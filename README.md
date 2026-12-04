@@ -2,11 +2,12 @@
 
 Frontends of ToloLink.
 
-| Folder | What                                       | Served at        |
-| ------ | ------------------------------------------ | ---------------- |
-| `app/` | The dashboard (links, QR codes, analytics) | app.tololink.com |
+| Folder  | What                                           | Served at        |
+| ------- | ---------------------------------------------- | ---------------- |
+| `app/`  | The dashboard (links, QR codes, analytics)     | app.tololink.com |
+| `site/` | Placeholder homepage: name, one line, "Log in" | tololink.com     |
 
-The marketing site (tololink.com) will get its own folder later.
+`site/` is plain HTML and CSS with no build step. The real marketing site will replace it later.
 
 The backend is [tololink](https://github.com/lealemseyoum/tololink) (FastAPI). The dashboard is
 served from the same origin as its API (`/api/v1`), so it signs in with authkit's session cookie.
@@ -46,3 +47,15 @@ nothing runs it). Deploy it from the tololink repository with
 `deploy/prod/deploy.sh --web <version>`: host nginx serves the files on
 app.tololink.com and proxies `/api/` to the backend on the same origin
 (tololink `docs/deployment/production.md`).
+
+## Deploying the homepage
+
+`site/` has no build and no image. Copy it to the VPS over WireGuard:
+
+```bash
+TOLOLINK_SSH_HOST=tololink-vps deploy/site.sh
+```
+
+It puts the files in `/var/www/tololink-site` (one sudo prompt), where host nginx serves
+them on tololink.com; no reload needed. The nginx site and certificate are set up once
+(tololink `docs/deployment/production.md`, "The homepage").
