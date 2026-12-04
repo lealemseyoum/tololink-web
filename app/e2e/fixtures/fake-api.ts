@@ -27,6 +27,9 @@ export class FakeApi {
   links: Json[] = [];
   qrCodes: Json[] = [];
   private nextLinkId = 1;
+  /** Query strings of every analytics request, in order. */
+  reportQueries: { report: string; params: URLSearchParams }[] = [];
+  exportPolls = 0;
 
   signedIn = false;
   email = 'ada@example.com';
@@ -99,6 +102,77 @@ export class FakeApi {
     qr.dynamic = qr.type === 'url';
     this.qrCodes.unshift(qr);
     return qr;
+  }
+
+  private exportJob(status: 'pending' | 'ready') {
+    return {
+      id: 'e1',
+      kind: 'report',
+      report: 'full',
+      format: 'xlsx',
+      status,
+      filename: status === 'ready' ? 'tololink-report.xlsx' : null,
+      size_bytes: null,
+      error: null,
+      download_url: null,
+      created_at: null,
+      finished_at: null,
+      expires_at: new Date(Date.now() + 86_400_000).toISOString(),
+    };
+  }
+
+  /** A small fixed report; scoped to one link it has fewer engagements. */
+  private report(name: string, params: URLSearchParams): Json {
+    const scoped = params.has('link_id');
+    const c = (clicks: number, scans: number) => ({
+      clicks,
+      scans,
+      total: clicks + scans,
+      unique_visitors: Math.round((clicks + scans) * 0.8),
+    });
+    const totals = scoped ? c(40, 10) : c(120, 30);
+    const sections: Record<string, Json[]> = {};
+    if (name === 'traffic') {
+      sections.trend = [1, 2, 3].map((d) => ({
+        start: `2026-12-0${d}T00:00:00+03:00`,
+        ...c(10 * d, d),
+      }));
+      sections.links = [
+        { value: 1, short_url: 'https://tolink.et/menu', title: 'Menu', ...c(80, 20) },
+        { value: 2, deleted: true, ...c(40, 10) },
+      ];
+      sections.referrers = [
+        { value: 't.me', ...c(60, 0) },
+        { value: null, ...c(60, 30) },
+      ];
+    }
+    if (name === 'geography') {
+      sections.countries = [
+        { value: 'ET', ...c(100, 30) },
+        { value: null, ...c(20, 0) },
+      ];
+      sections.regions = [];
+      sections.cities = [
+        { value: 'Addis Ababa', country: 'ET', region: 'Addis Ababa', ...c(90, 30) },
+      ];
+    }
+    return {
+      report: name,
+      period: {
+        start: '2026-11-05',
+        end: '2026-12-04',
+        days: 30,
+        time_zone: params.get('tz'),
+        truncated: false,
+      },
+      filters: {},
+      totals,
+      previous: name === 'overview' ? c(100, 20) : null,
+      change:
+        name === 'overview' ? { clicks: 20, scans: 50, total: 25, unique_visitors: 25 } : null,
+      sections,
+      meta: {},
+    };
   }
 
   async install(page: Page) {
@@ -175,7 +249,7 @@ export class FakeApi {
       this.workspaceHeaders.push(id);
       return this.json(route, 200, {
         plan: 'free',
-        capabilities: { 'export.csv': true, 'qr.logo': false },
+        capabilities: { 'export.csv': true, 'export.xlsx': true, 'qr.logo': false },
         limits: { 'links.per_month': 50 },
       });
     }
@@ -196,6 +270,26 @@ export class FakeApi {
     let m: RegExpMatchArray | null;
 
     if (method === 'GET' && path === '/utm-templates') return this.json(route, 200, []);
+
+    if ((m = /^\/analytics\/(\w+)$/.exec(path)) && method === 'GET') {
+      this.reportQueries.push({ report: m[1]!, params: url.searchParams });
+      return this.json(route, 200, this.report(m[1]!, url.searchParams));
+    }
+    if (path === '/exports' && method === 'POST') {
+      this.exportPolls = 0;
+      return this.json(route, 202, this.exportJob('pending'));
+    }
+    if (path === '/exports/e1' && method === 'GET') {
+      this.exportPolls += 1;
+      return this.json(route, 200, this.exportJob(this.exportPolls >= 2 ? 'ready' : 'pending'));
+    }
+    if (path === '/exports/e1/download' && method === 'GET') {
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        body: Buffer.from('PK fake xlsx'),
+      });
+    }
 
     if (path === '/links' && method === 'GET') {
       const q = (url.searchParams.get('q') ?? '').toLowerCase();

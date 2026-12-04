@@ -1,4 +1,5 @@
 import type { Qr } from '@/api/types';
+import { saveBlob } from '@/shared/saveBlob';
 
 import { fetchQrImage, type ImageFormat } from './api';
 
@@ -22,12 +23,5 @@ export async function downloadQr(
   size?: number,
 ): Promise<void> {
   const blob = await fetchQrImage(ws, qr.id, format, size);
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = qrFileName(qr, format);
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 0);
+  saveBlob(blob, qrFileName(qr, format));
 }

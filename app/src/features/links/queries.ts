@@ -28,12 +28,13 @@ export function useLinks(filters: MaybeRefOrGetter<LinkFilters>) {
   });
 }
 
-export function useLink(id: MaybeRefOrGetter<number>) {
+/** One link; nothing is fetched while `id` is null. */
+export function useLink(id: MaybeRefOrGetter<number | null>) {
   const store = useWorkspaceStore();
   return useQuery({
     queryKey: computed(() => [...linksKey(store.currentId), 'one', toValue(id)]),
-    queryFn: () => getLink(store.currentId!, toValue(id)),
-    enabled: computed(() => !!store.currentId),
+    queryFn: () => getLink(store.currentId!, toValue(id)!),
+    enabled: computed(() => !!store.currentId && toValue(id) != null),
   });
 }
 

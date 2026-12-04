@@ -5,8 +5,7 @@ export const analyticsRoutes: RouteRecordRaw[] = [
   {
     path: 'analytics',
     name: 'analytics',
-    component: () => import('@/shared/components/ComingSoon.vue'),
-    props: { title: 'Analytics' },
+    component: () => import('./pages/AnalyticsPage.vue'),
     meta: { title: 'Analytics' },
   },
 ];
