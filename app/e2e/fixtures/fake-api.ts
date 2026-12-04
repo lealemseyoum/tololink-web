@@ -13,7 +13,21 @@ interface Workspace {
   roles: string[];
 }
 
+type Json = Record<string, unknown>;
+
+/** A 1x1 PNG, enough for download tests. */
+const PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGNgAAAAAgABSK+kcQAAAABJRU5ErkJggg==',
+  'base64',
+);
+const SVG =
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 21 21"><rect width="7" height="7"/></svg>';
+
 export class FakeApi {
+  links: Json[] = [];
+  qrCodes: Json[] = [];
+  private nextLinkId = 1;
+
   signedIn = false;
   email = 'ada@example.com';
   workspaces: Workspace[] = [];
@@ -29,6 +43,62 @@ export class FakeApi {
     };
     this.workspaces.push(w);
     return w;
+  }
+
+  addLink(fields: Json = {}): Json {
+    const id = this.nextLinkId++;
+    const back = (fields.back_half as string | undefined) ?? `abc${id}xyz`;
+    const link = {
+      id,
+      short_url: `https://tolink.et/${back}`,
+      domain: 'tolink.et',
+      back_half: back,
+      kind: fields.back_half ? 'alias' : 'generated',
+      destination: 'https://example.com',
+      long_url: 'https://example.com',
+      title: null,
+      tags: [],
+      utm: { source: null, medium: null, campaign: null, term: null, content: null },
+      expires_at: null,
+      archived: false,
+      archived_at: null,
+      blocked: false,
+      created_by: 'u1',
+      created_at: new Date().toISOString(),
+      updated_at: null,
+      ...fields,
+    };
+    link.long_url = link.destination;
+    this.links.unshift(link);
+    return link;
+  }
+
+  addQr(fields: Json = {}): Json {
+    const id = crypto.randomUUID();
+    const qr = {
+      id,
+      type: 'url',
+      dynamic: true,
+      title: null,
+      link_id: null,
+      content: {},
+      encoded_text: 'https://tolink.et/abc?r=qr',
+      dark: '#000000',
+      light: '#ffffff',
+      error_correction: 'M',
+      encoded_level: 'M',
+      designation: '2-M',
+      has_logo: false,
+      svg_url: `http://localhost/api/v1/qr-codes/${id}/image.svg`,
+      png_url: `http://localhost/api/v1/qr-codes/${id}/image.png`,
+      created_by: 'u1',
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+      ...fields,
+    };
+    qr.dynamic = qr.type === 'url';
+    this.qrCodes.unshift(qr);
+    return qr;
   }
 
   async install(page: Page) {
@@ -109,7 +179,120 @@ export class FakeApi {
         limits: { 'links.per_month': 50 },
       });
     }
-    return this.json(route, 404, { error: 'not_found', message: `No fake for ${method} ${path}` });
+    return (
+      this.handleLinksAndQr(route, method, path) ??
+      this.json(route, 404, {
+        error: 'not_found',
+        message: `No fake for ${method} ${path}`,
+      })
+    );
+  }
+
+  /** Answers links and QR code routes; `null` when the route is not one of them. */
+  private handleLinksAndQr(route: Route, method: string, path: string): Promise<void> | null {
+    const req = route.request();
+    const url = new URL(req.url());
+    const body = () => (req.postDataJSON() ?? {}) as Json;
+    let m: RegExpMatchArray | null;
+
+    if (method === 'GET' && path === '/utm-templates') return this.json(route, 200, []);
+
+    if (path === '/links' && method === 'GET') {
+      const q = (url.searchParams.get('q') ?? '').toLowerCase();
+      const archived = url.searchParams.get('archived') === 'true';
+      const links = this.links.filter(
+        (l) =>
+          l.archived === archived &&
+          (!q ||
+            `${l.title as string} ${l.destination as string} ${l.back_half as string}`
+              .toLowerCase()
+              .includes(q)),
+      );
+      return this.json(route, 200, { links, next_before: null });
+    }
+    if (path === '/links' && method === 'POST') {
+      const b = body();
+      if (!/^https?:\/\//.test(b.destination as string)) {
+        return this.json(route, 422, {
+          error: 'scheme_not_allowed',
+          message: 'destination must start with http:// or https://',
+        });
+      }
+      if (b.back_half && this.links.some((l) => l.back_half === b.back_half)) {
+        return this.json(route, 409, { error: 'conflict', message: 'this back-half is taken' });
+      }
+      const { utm_template_id: _t, ...fields } = b;
+      void _t;
+      return this.json(route, 201, this.addLink(fields));
+    }
+    if ((m = /^\/links\/(\d+)(\/archive|\/unarchive)?$/.exec(path))) {
+      const link = this.links.find((l) => l.id === Number(m![1]));
+      if (!link) return this.json(route, 404, { error: 'not_found', message: 'no such link' });
+      if (method === 'GET') return this.json(route, 200, link);
+      if (method === 'PATCH') {
+        Object.assign(link, body(), { updated_at: new Date().toISOString() });
+        return this.json(route, 200, link);
+      }
+      if (method === 'POST' && m[2]) {
+        link.archived = m[2] === '/archive';
+        return this.json(route, 200, link);
+      }
+      if (method === 'DELETE') {
+        this.links = this.links.filter((l) => l !== link);
+        return route.fulfill({ status: 204 });
+      }
+    }
+
+    if (path === '/qr-codes' && method === 'GET') {
+      const linkId = url.searchParams.get('link_id');
+      const type = url.searchParams.get('type');
+      return this.json(
+        route,
+        200,
+        this.qrCodes.filter(
+          (q) => (!linkId || q.link_id === Number(linkId)) && (!type || q.type === type),
+        ),
+      );
+    }
+    if (path === '/qr-codes' && method === 'POST') {
+      const b = body();
+      let linkId = (b.link_id as number | undefined) ?? null;
+      let encoded = '';
+      if (b.link) {
+        const link = this.addLink(b.link as Json);
+        linkId = link.id as number;
+        encoded = `${link.short_url as string}?r=qr`;
+      }
+      const { link: _l, ...fields } = b;
+      void _l;
+      return this.json(
+        route,
+        201,
+        this.addQr({ ...fields, link_id: linkId, encoded_text: encoded || 'static' }),
+      );
+    }
+    if ((m = /^\/qr-codes\/([\w-]+)(\/image\.(svg|png)|\/logo)?$/.exec(path))) {
+      const qr = this.qrCodes.find((q) => q.id === m![1]);
+      if (!qr) return this.json(route, 404, { error: 'not_found', message: 'no such QR code' });
+      if (m[3] === 'svg')
+        return route.fulfill({ status: 200, contentType: 'image/svg+xml', body: SVG });
+      if (m[3] === 'png')
+        return route.fulfill({ status: 200, contentType: 'image/png', body: PNG });
+      if (m[2] === '/logo') {
+        qr.has_logo = method === 'PUT';
+        qr.updated_at = new Date().toISOString();
+        return this.json(route, 200, qr);
+      }
+      if (method === 'PATCH') {
+        Object.assign(qr, body(), { updated_at: new Date().toISOString() });
+        return this.json(route, 200, qr);
+      }
+      if (method === 'DELETE') {
+        this.qrCodes = this.qrCodes.filter((q) => q !== qr);
+        return route.fulfill({ status: 204 });
+      }
+    }
+    return null;
   }
 }
 

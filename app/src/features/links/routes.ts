@@ -5,8 +5,7 @@ export const linkRoutes: RouteRecordRaw[] = [
   {
     path: 'links',
     name: 'links',
-    component: () => import('@/shared/components/ComingSoon.vue'),
-    props: { title: 'Links' },
+    component: () => import('./pages/LinksPage.vue'),
     meta: { title: 'Links' },
   },
 ];

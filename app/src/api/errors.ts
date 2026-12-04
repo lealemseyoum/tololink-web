@@ -43,6 +43,11 @@ function text(value: unknown, fallback: string): string {
   return typeof value === 'string' && value ? value : fallback;
 }
 
+/** ToloLink's domain messages are lower-case fragments ("destination has no host"). */
+function sentence(message: string): string {
+  return message.charAt(0).toUpperCase() + message.slice(1);
+}
+
 function fieldErrorsFrom(list: unknown): FieldError[] {
   if (!Array.isArray(list)) return [];
   return list.map((item): FieldError => {
@@ -71,7 +76,7 @@ export function toApiError(status: number, body: unknown): ApiError {
   const fallback = STATUS_TEXT[status] ?? `The server answered ${status}.`;
   if (isObject(body)) {
     if (typeof body.error === 'string') {
-      return new ApiError(status, body.error, text(body.message, fallback), [], body);
+      return new ApiError(status, body.error, sentence(text(body.message, fallback)), [], body);
     }
     if (Array.isArray(body.detail)) {
       const errors = fieldErrorsFrom(body.detail);
