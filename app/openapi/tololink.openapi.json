@@ -2,12 +2,14 @@
   "openapi": "3.1.0",
   "info": {
     "title": "ToloLink API",
-    "version": "0.1.0.dev0"
+    "version": "0.1.0"
   },
   "paths": {
     "/api/v1/auth/sign-out": {
       "post": {
-        "tags": ["auth"],
+        "tags": [
+          "auth"
+        ],
         "summary": "Sign Out",
         "description": "Sign out: revoke the credential used for this request server side and clear it on the client.\n\nSigning out with an API key does not revoke the key.",
         "operationId": "sign_out_api_v1_auth_sign_out_post",
@@ -20,7 +22,9 @@
     },
     "/api/v1/auth/me": {
       "get": {
-        "tags": ["auth"],
+        "tags": [
+          "auth"
+        ],
         "summary": "Me",
         "description": "Return the caller's identity, assurance level, roles and permissions.",
         "operationId": "me_api_v1_auth_me_get",
@@ -40,7 +44,9 @@
     },
     "/api/v1/auth/register": {
       "post": {
-        "tags": ["auth"],
+        "tags": [
+          "auth"
+        ],
         "summary": "Register",
         "description": "Create an account and send a verification email.\n\nAlways answers 202 with the same body, whether or not the address is\nalready registered (the existing owner gets an email instead). Returns\n422 with ``errors`` if the password is too weak.",
         "operationId": "register_api_v1_auth_register_post",
@@ -78,7 +84,9 @@
     },
     "/api/v1/auth/sign-in": {
       "post": {
-        "tags": ["auth"],
+        "tags": [
+          "auth"
+        ],
         "summary": "Sign In",
         "description": "Sign in with email and password through the login backend (a session cookie by default).\n\nReturns ``{\"authenticated\": true}`` with the credential, or\n``{\"mfa_required\": true, ...}`` when a second factor is needed (then call\n``/mfa/verify``). Fails with 401 ``invalid_credentials`` for any wrong\ncombination, 429 when throttled, and 403 for cross-site browser posts.",
         "operationId": "sign_in_api_v1_auth_sign_in_post",
@@ -116,7 +124,9 @@
     },
     "/api/v1/auth/password/change": {
       "post": {
-        "tags": ["auth"],
+        "tags": [
+          "auth"
+        ],
         "summary": "Change Password",
         "description": "Change the signed-in user's password.\n\nRequires a recent sign-in (``reauth_max_age``). Signs out every other\ndevice and emails a notice. 401 if the current password is wrong, 422 if\nthe new one is too weak.",
         "operationId": "change_password_api_v1_auth_password_change_post",
@@ -149,7 +159,9 @@
     },
     "/api/v1/auth/me/sessions": {
       "get": {
-        "tags": ["sessions"],
+        "tags": [
+          "sessions"
+        ],
         "summary": "List Sessions",
         "description": "List the signed-in user's active sessions, most recently used first.",
         "operationId": "list_sessions_api_v1_auth_me_sessions_get",
@@ -173,7 +185,9 @@
     },
     "/api/v1/auth/me/sessions/{session_id}": {
       "delete": {
-        "tags": ["sessions"],
+        "tags": [
+          "sessions"
+        ],
         "summary": "Revoke Session",
         "description": "Sign out one of the user's own devices. 404 for sessions that aren't the user's.",
         "operationId": "revoke_session_api_v1_auth_me_sessions__session_id__delete",
@@ -208,7 +222,9 @@
     },
     "/api/v1/auth/sign-out-everywhere": {
       "post": {
-        "tags": ["sessions"],
+        "tags": [
+          "sessions"
+        ],
         "summary": "Sign Out Everywhere",
         "description": "Revoke every other session of the user; the current one stays signed in.",
         "operationId": "sign_out_everywhere_api_v1_auth_sign_out_everywhere_post",
@@ -221,7 +237,9 @@
     },
     "/api/v1/auth/token": {
       "post": {
-        "tags": ["tokens"],
+        "tags": [
+          "tokens"
+        ],
         "summary": "Token",
         "description": "Sign in as an API client: returns an access + refresh token pair.\n\nIf the user has MFA, returns ``{\"mfa_required\": true, \"challenge_token\": ...}``\ninstead; send the code and challenge token to ``/mfa/verify``.",
         "operationId": "token_api_v1_auth_token_post",
@@ -259,7 +277,9 @@
     },
     "/api/v1/auth/token/refresh": {
       "post": {
-        "tags": ["tokens"],
+        "tags": [
+          "tokens"
+        ],
         "summary": "Refresh",
         "description": "Exchange a refresh token for a new access + refresh token pair.\n\nEach refresh token works once. Re-using an old one revokes the whole\nsign-in (401), because it indicates the token was stolen. 403 if the\nuser's IP allowlist doesn't contain the caller's address.",
         "operationId": "refresh_api_v1_auth_token_refresh_post",
@@ -297,7 +317,9 @@
     },
     "/api/v1/auth/token/revoke": {
       "post": {
-        "tags": ["tokens"],
+        "tags": [
+          "tokens"
+        ],
         "summary": "Revoke",
         "description": "Revoke a refresh token and its whole sign-in (RFC 7009 style: always 200).",
         "operationId": "revoke_api_v1_auth_token_revoke_post",
@@ -335,7 +357,9 @@
     },
     "/api/v1/auth/.well-known/jwks.json": {
       "get": {
-        "tags": ["tokens"],
+        "tags": [
+          "tokens"
+        ],
         "summary": "Jwks",
         "description": "Public keys for verifying access tokens (empty when HMAC signing is used).",
         "operationId": "jwks_api_v1_auth__well_known_jwks_json_get",
@@ -351,9 +375,393 @@
         }
       }
     },
+    "/api/v1/auth/me/profile": {
+      "get": {
+        "tags": [
+          "profiles"
+        ],
+        "summary": "My Profile",
+        "description": "The caller's profile.",
+        "operationId": "my_profile_api_v1_auth_me_profile_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonProfile"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "profiles"
+        ],
+        "summary": "Update My Profile",
+        "description": "Change some fields of the caller's profile (``null`` clears a field). 422 with ``errors`` if invalid.",
+        "operationId": "update_my_profile_api_v1_auth_me_profile_patch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object",
+                "title": "Body"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonProfile"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/mfa/verify": {
+      "post": {
+        "tags": [
+          "mfa"
+        ],
+        "summary": "Verify",
+        "description": "Complete a sign-in that returned ``mfa_required``.\n\nOn success, issues the credential through the same backend as the first step\n(a session cookie, or tokens for API clients) with assurance level 2. Returns\n400 ``invalid_code`` for wrong codes; each challenge allows ``mfa_max_attempts``.",
+        "operationId": "verify_api_v1_auth_mfa_verify_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MfaVerifyIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/me/mfa/totp": {
+      "post": {
+        "tags": [
+          "mfa"
+        ],
+        "summary": "Begin Enrollment",
+        "description": "Start enrolling an authenticator app (requires a recent sign-in).\n\nReturns ``secret`` (for manual entry), ``otpauth_uri`` and, when a ``QrRenderer``\nis configured, ``qr_svg`` (the URI as a QR code to scan). Then call\n``/me/mfa/totp/confirm`` with a code from the app. 409 if already enabled.",
+        "operationId": "begin_enrollment_api_v1_auth_me_mfa_totp_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/me/mfa/totp/confirm": {
+      "post": {
+        "tags": [
+          "mfa"
+        ],
+        "summary": "Confirm Enrollment",
+        "description": "Activate the authenticator with a current code; returns one-time recovery codes (shown once).\n\nSigns out the user's other devices.",
+        "operationId": "confirm_enrollment_api_v1_auth_me_mfa_totp_confirm_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/me/mfa/totp/disable": {
+      "post": {
+        "tags": [
+          "mfa"
+        ],
+        "summary": "Disable",
+        "description": "Turn off the authenticator (requires a TOTP or recovery code). Signs out other devices.",
+        "operationId": "disable_api_v1_auth_me_mfa_totp_disable_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/me/mfa/recovery-codes": {
+      "post": {
+        "tags": [
+          "mfa"
+        ],
+        "summary": "Regenerate Recovery Codes",
+        "description": "Replace the recovery codes with a new set (requires a current TOTP code). The old codes stop working.",
+        "operationId": "regenerate_recovery_codes_api_v1_auth_me_mfa_recovery_codes_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/mfa/send": {
+      "post": {
+        "tags": [
+          "mfa"
+        ],
+        "summary": "Send Code",
+        "description": "During sign-in: send a code by SMS or email for the pending challenge. 429 when throttled.",
+        "operationId": "send_code_api_v1_auth_mfa_send_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/me/mfa": {
+      "get": {
+        "tags": [
+          "mfa"
+        ],
+        "summary": "My Mfa",
+        "description": "The caller's second factors, the channels they could turn on, and unused recovery codes.",
+        "operationId": "my_mfa_api_v1_auth_me_mfa_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/me/mfa/methods/{method}": {
+      "post": {
+        "tags": [
+          "mfa"
+        ],
+        "summary": "Enable Method",
+        "description": "Turn on SMS or email codes (recent sign-in). Returns ``recovery_codes`` (shown once) for a first factor.",
+        "operationId": "enable_method_api_v1_auth_me_mfa_methods__method__post",
+        "parameters": [
+          {
+            "name": "method",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "sms",
+                "email"
+              ],
+              "type": "string",
+              "title": "Method"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "mfa"
+        ],
+        "summary": "Disable Method",
+        "description": "Turn off SMS or email codes. Needs a recent sign-in that passed MFA.",
+        "operationId": "disable_method_api_v1_auth_me_mfa_methods__method__delete",
+        "parameters": [
+          {
+            "name": "method",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "sms",
+                "email"
+              ],
+              "type": "string",
+              "title": "Method"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/auth/orgs": {
       "post": {
-        "tags": ["organisations"],
+        "tags": [
+          "organisations"
+        ],
         "summary": "Create",
         "description": "Create an organisation; the caller becomes its owner.",
         "operationId": "create_api_v1_auth_orgs_post",
@@ -393,7 +801,9 @@
     },
     "/api/v1/auth/me/orgs": {
       "get": {
-        "tags": ["organisations"],
+        "tags": [
+          "organisations"
+        ],
         "summary": "Mine",
         "description": "Organisations the caller is a direct member of, with their roles.",
         "operationId": "mine_api_v1_auth_me_orgs_get",
@@ -417,7 +827,9 @@
     },
     "/api/v1/auth/orgs/{org_id}": {
       "get": {
-        "tags": ["organisations"],
+        "tags": [
+          "organisations"
+        ],
         "summary": "Get",
         "description": "One organisation (members only; 404 otherwise).",
         "operationId": "get_api_v1_auth_orgs__org_id__get",
@@ -457,7 +869,9 @@
         }
       },
       "patch": {
-        "tags": ["organisations"],
+        "tags": [
+          "organisations"
+        ],
         "summary": "Patch",
         "description": "Rename, change the slug or the attributes (``org:update``).",
         "operationId": "patch_api_v1_auth_orgs__org_id__patch",
@@ -507,7 +921,9 @@
         }
       },
       "delete": {
-        "tags": ["organisations"],
+        "tags": [
+          "organisations"
+        ],
         "summary": "Deactivate",
         "description": "Deactivate the organisation (``org:delete``, recent sign-in).",
         "operationId": "deactivate_api_v1_auth_orgs__org_id__delete",
@@ -542,7 +958,9 @@
     },
     "/api/v1/auth/orgs/{org_id}/children": {
       "get": {
-        "tags": ["organisations"],
+        "tags": [
+          "organisations"
+        ],
         "summary": "Children",
         "description": "Active child organisations (e.g. a company's team workspaces).",
         "operationId": "children_api_v1_auth_orgs__org_id__children_get",
@@ -588,7 +1006,9 @@
     },
     "/api/v1/auth/orgs/{org_id}/members": {
       "get": {
-        "tags": ["organisations"],
+        "tags": [
+          "organisations"
+        ],
         "summary": "Members",
         "description": "List members (``members:read``).",
         "operationId": "members_api_v1_auth_orgs__org_id__members_get",
@@ -632,7 +1052,9 @@
         }
       },
       "post": {
-        "tags": ["organisations"],
+        "tags": [
+          "organisations"
+        ],
         "summary": "Add Member",
         "description": "Add an existing user (``members:manage``). To add someone by email, invite them.",
         "operationId": "add_member_api_v1_auth_orgs__org_id__members_post",
@@ -684,7 +1106,9 @@
     },
     "/api/v1/auth/orgs/{org_id}/members/{user_id}": {
       "put": {
-        "tags": ["organisations"],
+        "tags": [
+          "organisations"
+        ],
         "summary": "Set Roles",
         "description": "Replace a member's roles (``members:manage``).",
         "operationId": "set_roles_api_v1_auth_orgs__org_id__members__user_id__put",
@@ -744,7 +1168,9 @@
         }
       },
       "delete": {
-        "tags": ["organisations"],
+        "tags": [
+          "organisations"
+        ],
         "summary": "Remove Member",
         "description": "Remove a member (``members:manage``), or leave when ``user_id`` is the caller.",
         "operationId": "remove_member_api_v1_auth_orgs__org_id__members__user_id__delete",
@@ -789,7 +1215,9 @@
     },
     "/api/v1/auth/orgs/{org_id}/groups": {
       "get": {
-        "tags": ["organisations"],
+        "tags": [
+          "organisations"
+        ],
         "summary": "Groups",
         "description": "The organisation's groups (``members:read``).",
         "operationId": "groups_api_v1_auth_orgs__org_id__groups_get",
@@ -833,7 +1261,9 @@
         }
       },
       "post": {
-        "tags": ["organisations"],
+        "tags": [
+          "organisations"
+        ],
         "summary": "Create Group",
         "description": "Create a group whose members hold ``roles`` (``members:manage``).",
         "operationId": "create_group_api_v1_auth_orgs__org_id__groups_post",
@@ -885,7 +1315,9 @@
     },
     "/api/v1/auth/orgs/{org_id}/groups/{group_id}": {
       "patch": {
-        "tags": ["organisations"],
+        "tags": [
+          "organisations"
+        ],
         "summary": "Update Group",
         "description": "Rename a group or replace its roles (``members:manage``).",
         "operationId": "update_group_api_v1_auth_orgs__org_id__groups__group_id__patch",
@@ -945,7 +1377,9 @@
         }
       },
       "delete": {
-        "tags": ["organisations"],
+        "tags": [
+          "organisations"
+        ],
         "summary": "Delete Group",
         "description": "Delete a group (``members:manage``).",
         "operationId": "delete_group_api_v1_auth_orgs__org_id__groups__group_id__delete",
@@ -990,7 +1424,9 @@
     },
     "/api/v1/auth/orgs/{org_id}/groups/{group_id}/members": {
       "get": {
-        "tags": ["organisations"],
+        "tags": [
+          "organisations"
+        ],
         "summary": "Group Members",
         "description": "User ids in a group (``members:read``).",
         "operationId": "group_members_api_v1_auth_orgs__org_id__groups__group_id__members_get",
@@ -1047,7 +1483,9 @@
     },
     "/api/v1/auth/orgs/{org_id}/groups/{group_id}/members/{user_id}": {
       "put": {
-        "tags": ["organisations"],
+        "tags": [
+          "organisations"
+        ],
         "summary": "Add Group Member",
         "description": "Put an organisation member into a group (``members:manage``).",
         "operationId": "add_group_member_api_v1_auth_orgs__org_id__groups__group_id__members__user_id__put",
@@ -1100,7 +1538,9 @@
         }
       },
       "delete": {
-        "tags": ["organisations"],
+        "tags": [
+          "organisations"
+        ],
         "summary": "Remove Group Member",
         "description": "Take a user out of a group (``members:manage``, or leave it yourself).",
         "operationId": "remove_group_member_api_v1_auth_orgs__org_id__groups__group_id__members__user_id__delete",
@@ -1155,7 +1595,9 @@
     },
     "/api/v1/auth/orgs/{org_id}/invitations": {
       "post": {
-        "tags": ["organisations"],
+        "tags": [
+          "organisations"
+        ],
         "summary": "Invite",
         "description": "Email an invitation (``members:invite``); a new one to the same address replaces older ones.",
         "operationId": "invite_api_v1_auth_orgs__org_id__invitations_post",
@@ -1205,7 +1647,9 @@
         }
       },
       "get": {
-        "tags": ["organisations"],
+        "tags": [
+          "organisations"
+        ],
         "summary": "Pending",
         "description": "Pending invitations (``members:invite``).",
         "operationId": "pending_api_v1_auth_orgs__org_id__invitations_get",
@@ -1251,7 +1695,9 @@
     },
     "/api/v1/auth/orgs/{org_id}/invitations/{invitation_id}": {
       "delete": {
-        "tags": ["organisations"],
+        "tags": [
+          "organisations"
+        ],
         "summary": "Revoke",
         "description": "Withdraw a pending invitation (``members:invite``).",
         "operationId": "revoke_api_v1_auth_orgs__org_id__invitations__invitation_id__delete",
@@ -1296,7 +1742,9 @@
     },
     "/api/v1/auth/invitations/preview": {
       "post": {
-        "tags": ["organisations"],
+        "tags": [
+          "organisations"
+        ],
         "summary": "Preview",
         "description": "What an invitation offers, for the page shown before sign-in. No authentication needed.",
         "operationId": "preview_api_v1_auth_invitations_preview_post",
@@ -1334,7 +1782,9 @@
     },
     "/api/v1/auth/invitations/accept": {
       "post": {
-        "tags": ["organisations"],
+        "tags": [
+          "organisations"
+        ],
         "summary": "Accept",
         "description": "Accept an invitation as the signed-in user (whose email must be the invited address).",
         "operationId": "accept_api_v1_auth_invitations_accept_post",
@@ -1372,9 +1822,469 @@
         }
       }
     },
+    "/api/v1/auth/me/api-keys": {
+      "get": {
+        "tags": [
+          "api keys"
+        ],
+        "summary": "List Keys",
+        "description": "List the caller's API keys, oldest first (secrets are never returned).",
+        "operationId": "list_keys_api_v1_auth_me_api_keys_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ApiKeyOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Keys Api V1 Auth Me Api Keys Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "api keys"
+        ],
+        "summary": "Create Key",
+        "description": "Create an API key (requires a recent sign-in).\n\nThe response includes ``key``, the full secret, exactly once; store it\nsafely. 403 if a requested scope isn't held by the caller or if the request\nis itself made with an API key.",
+        "operationId": "create_key_api_v1_auth_me_api_keys_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApiKeyIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/me/api-keys/{key_id}": {
+      "delete": {
+        "tags": [
+          "api keys"
+        ],
+        "summary": "Revoke Key",
+        "description": "Revoke one of the caller's API keys. 404 for keys that aren't the caller's.",
+        "operationId": "revoke_key_api_v1_auth_me_api_keys__key_id__delete",
+        "parameters": [
+          {
+            "name": "key_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Key Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/orgs/{org_id}/api-keys": {
+      "post": {
+        "tags": [
+          "api keys"
+        ],
+        "summary": "Create Org Key",
+        "description": "Create an organisation-owned key (``api_keys:manage`` in the organisation, recent sign-in).\n\nThe key acts for the organisation with exactly ``scopes``, each of which the\ncaller must hold there, and survives the caller leaving. The response\nincludes ``key`` exactly once.",
+        "operationId": "create_org_key_api_v1_auth_orgs__org_id__api_keys_post",
+        "parameters": [
+          {
+            "name": "org_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Org Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApiKeyIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "api keys"
+        ],
+        "summary": "List Org Keys",
+        "description": "List the organisation's keys (``api_keys:manage``), oldest first.",
+        "operationId": "list_org_keys_api_v1_auth_orgs__org_id__api_keys_get",
+        "parameters": [
+          {
+            "name": "org_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Org Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OrgApiKeyOut"
+                  },
+                  "title": "Response List Org Keys Api V1 Auth Orgs  Org Id  Api Keys Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/orgs/{org_id}/api-keys/{key_id}": {
+      "delete": {
+        "tags": [
+          "api keys"
+        ],
+        "summary": "Revoke Org Key",
+        "description": "Revoke one of the organisation's keys (``api_keys:manage``).",
+        "operationId": "revoke_org_key_api_v1_auth_orgs__org_id__api_keys__key_id__delete",
+        "parameters": [
+          {
+            "name": "org_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Org Id"
+            }
+          },
+          {
+            "name": "key_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Key Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/me/api-keys/{key_id}/allowed-ips": {
+      "get": {
+        "tags": [
+          "api keys"
+        ],
+        "summary": "Key Allowed Ips",
+        "description": "The networks one of the caller's keys works from (empty: anywhere).",
+        "operationId": "key_allowed_ips_api_v1_auth_me_api_keys__key_id__allowed_ips_get",
+        "parameters": [
+          {
+            "name": "key_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Key Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AllowedIpsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "api keys"
+        ],
+        "summary": "Set Key Allowed Ips",
+        "description": "Restrict one of the caller's keys to these networks (recent sign-in); empty removes the restriction.",
+        "operationId": "set_key_allowed_ips_api_v1_auth_me_api_keys__key_id__allowed_ips_put",
+        "parameters": [
+          {
+            "name": "key_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Key Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AllowedIpsIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AllowedIpsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/orgs/{org_id}/api-keys/{key_id}/allowed-ips": {
+      "get": {
+        "tags": [
+          "api keys"
+        ],
+        "summary": "Org Key Allowed Ips",
+        "description": "The networks one of the organisation's keys works from (``api_keys:manage``).",
+        "operationId": "org_key_allowed_ips_api_v1_auth_orgs__org_id__api_keys__key_id__allowed_ips_get",
+        "parameters": [
+          {
+            "name": "org_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Org Id"
+            }
+          },
+          {
+            "name": "key_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Key Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AllowedIpsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "api keys"
+        ],
+        "summary": "Set Org Key Allowed Ips",
+        "description": "Restrict one of the organisation's keys to these networks (``api_keys:manage``, recent sign-in).",
+        "operationId": "set_org_key_allowed_ips_api_v1_auth_orgs__org_id__api_keys__key_id__allowed_ips_put",
+        "parameters": [
+          {
+            "name": "org_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Org Id"
+            }
+          },
+          {
+            "name": "key_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Key Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AllowedIpsIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AllowedIpsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/auth/me/security-activity": {
       "get": {
-        "tags": ["audit"],
+        "tags": [
+          "audit"
+        ],
         "summary": "Security Activity",
         "description": "List the caller's recent security events, newest first (``limit`` 1-200, default 50).",
         "operationId": "security_activity_api_v1_auth_me_security_activity_get",
@@ -1420,9 +2330,86 @@
         }
       }
     },
+    "/api/v1/auth/password/forgot": {
+      "post": {
+        "tags": [
+          "password reset"
+        ],
+        "summary": "Forgot",
+        "description": "Email a password-reset link. Always 202 with the same body, whether or not the account exists.",
+        "operationId": "forgot_api_v1_auth_password_forgot_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForgotIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/password/reset": {
+      "post": {
+        "tags": [
+          "password reset"
+        ],
+        "summary": "Reset",
+        "description": "Set a new password with the token from the reset link.\n\nSigns out every device. There is no automatic sign-in: the user signs in\nagain (and still needs their second factor if MFA is enabled). Returns 400\nfor bad links and 422 with ``errors`` for a weak password (the link stays usable).",
+        "operationId": "reset_api_v1_auth_password_reset_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/health": {
       "get": {
-        "tags": ["health"],
+        "tags": [
+          "health"
+        ],
         "summary": "Liveness",
         "description": "The process is up (no dependencies checked).",
         "operationId": "liveness_api_v1_health_get",
@@ -1444,7 +2431,9 @@
     },
     "/api/v1/ready": {
       "get": {
-        "tags": ["health"],
+        "tags": [
+          "health"
+        ],
         "summary": "Readiness",
         "description": "Postgres and Redis answer; 503 otherwise.",
         "operationId": "readiness_api_v1_ready_get",
@@ -1464,9 +2453,33 @@
         }
       }
     },
+    "/api/v1/instance": {
+      "get": {
+        "tags": [
+          "accounts"
+        ],
+        "summary": "Instance",
+        "description": "Public facts about this installation the dashboard adapts to (for example, no email yet).",
+        "operationId": "instance_api_v1_instance_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstanceOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/workspaces/current": {
       "get": {
-        "tags": ["accounts"],
+        "tags": [
+          "accounts"
+        ],
         "summary": "Current Workspace",
         "description": "The workspace named by ``X-Org-Id``.",
         "operationId": "current_workspace_api_v1_workspaces_current_get",
@@ -1486,7 +2499,9 @@
     },
     "/api/v1/workspaces/current/owner": {
       "post": {
-        "tags": ["accounts"],
+        "tags": [
+          "accounts"
+        ],
         "summary": "Transfer Ownership",
         "description": "Hand the Owner role to another member; the caller becomes an Admin.",
         "operationId": "transfer_ownership_api_v1_workspaces_current_owner_post",
@@ -1517,9 +2532,79 @@
         }
       }
     },
+    "/api/v1/workspaces/current/members": {
+      "get": {
+        "tags": [
+          "accounts"
+        ],
+        "summary": "List Members",
+        "description": "Members of the current workspace with their email and display name (Owner first).",
+        "operationId": "list_members_api_v1_workspaces_current_members_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/WorkspaceMemberOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Members Api V1 Workspaces Current Members Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workspaces/current/invitations": {
+      "post": {
+        "tags": [
+          "accounts"
+        ],
+        "summary": "Invite",
+        "description": "Invite someone by email (Admin). Counts against the plan's ``members.max`` with pending invitations.\n\nWithout email delivery the response carries the one-time ``link``; list, withdraw and\naccept invitations with authkit's ``/auth/orgs/{id}/invitations`` and ``/auth/invitations/*``.",
+        "operationId": "invite_api_v1_workspaces_current_invitations_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkspaceInviteIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceInvitationOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/plans": {
       "get": {
-        "tags": ["plans"],
+        "tags": [
+          "plans"
+        ],
         "summary": "List Plans",
         "description": "Visible plans with prices (public).",
         "operationId": "list_plans_api_v1_plans_get",
@@ -1543,7 +2628,9 @@
     },
     "/api/v1/workspaces/current/entitlements": {
       "get": {
-        "tags": ["plans"],
+        "tags": [
+          "plans"
+        ],
         "summary": "Entitlements",
         "description": "What the current workspace may do.",
         "operationId": "entitlements_api_v1_workspaces_current_entitlements_get",
@@ -1563,7 +2650,9 @@
     },
     "/api/v1/links": {
       "post": {
-        "tags": ["links"],
+        "tags": [
+          "links"
+        ],
         "summary": "Create Link",
         "description": "Shorten a URL. Every call makes a new link with its own analytics.",
         "operationId": "create_link_api_v1_links_post",
@@ -1601,7 +2690,9 @@
         }
       },
       "get": {
-        "tags": ["links"],
+        "tags": [
+          "links"
+        ],
         "summary": "List Links",
         "description": "The workspace's links, newest first (archived ones only with ``archived=true``).",
         "operationId": "list_links_api_v1_links_get",
@@ -1709,7 +2800,9 @@
     },
     "/api/v1/links/{link_id}": {
       "get": {
-        "tags": ["links"],
+        "tags": [
+          "links"
+        ],
         "summary": "Get Link",
         "description": "One link.",
         "operationId": "get_link_api_v1_links__link_id__get",
@@ -1748,7 +2841,9 @@
         }
       },
       "patch": {
-        "tags": ["links"],
+        "tags": [
+          "links"
+        ],
         "summary": "Update Link",
         "description": "Change destination, title, tags, UTM values or expiry. Printed QR codes follow the new destination.",
         "operationId": "update_link_api_v1_links__link_id__patch",
@@ -1797,7 +2892,9 @@
         }
       },
       "delete": {
-        "tags": ["links"],
+        "tags": [
+          "links"
+        ],
         "summary": "Delete Link",
         "description": "Delete the link and its QR code for good (Admin). Printed copies stop working; prefer archiving.",
         "operationId": "delete_link_api_v1_links__link_id__delete",
@@ -1831,7 +2928,9 @@
     },
     "/api/v1/links/{link_id}/archive": {
       "post": {
-        "tags": ["links"],
+        "tags": [
+          "links"
+        ],
         "summary": "Archive Link",
         "description": "Hide the link and stop its redirect; its analytics are kept.",
         "operationId": "archive_link_api_v1_links__link_id__archive_post",
@@ -1872,7 +2971,9 @@
     },
     "/api/v1/links/{link_id}/unarchive": {
       "post": {
-        "tags": ["links"],
+        "tags": [
+          "links"
+        ],
         "summary": "Unarchive Link",
         "description": "Show the link again and resume its redirect.",
         "operationId": "unarchive_link_api_v1_links__link_id__unarchive_post",
@@ -1913,7 +3014,10 @@
     },
     "/api/v1/utm-templates": {
       "get": {
-        "tags": ["links", "utm"],
+        "tags": [
+          "links",
+          "utm"
+        ],
         "summary": "List Templates",
         "description": "The workspace's UTM templates.",
         "operationId": "list_templates_api_v1_utm_templates_get",
@@ -1935,7 +3039,10 @@
         }
       },
       "post": {
-        "tags": ["links", "utm"],
+        "tags": [
+          "links",
+          "utm"
+        ],
         "summary": "Create Template",
         "description": "Save a set of UTM values to apply to links in one step (``utm_template_id``).",
         "operationId": "create_template_api_v1_utm_templates_post",
@@ -1975,7 +3082,10 @@
     },
     "/api/v1/utm-templates/{template_id}": {
       "patch": {
-        "tags": ["links", "utm"],
+        "tags": [
+          "links",
+          "utm"
+        ],
         "summary": "Update Template",
         "description": "Rename a template or replace its values; existing links keep theirs.",
         "operationId": "update_template_api_v1_utm_templates__template_id__patch",
@@ -2025,7 +3135,10 @@
         }
       },
       "delete": {
-        "tags": ["links", "utm"],
+        "tags": [
+          "links",
+          "utm"
+        ],
         "summary": "Delete Template",
         "description": "Remove a template.",
         "operationId": "delete_template_api_v1_utm_templates__template_id__delete",
@@ -2060,7 +3173,10 @@
     },
     "/api/v1/abuse-reports": {
       "post": {
-        "tags": ["links", "abuse"],
+        "tags": [
+          "links",
+          "abuse"
+        ],
         "summary": "Report Abuse",
         "description": "Report a short link that leads to phishing, malware, spam or illegal content. No sign-in needed.",
         "operationId": "report_abuse_api_v1_abuse_reports_post",
@@ -2102,7 +3218,9 @@
     },
     "/api/v1/qr-codes": {
       "post": {
-        "tags": ["qr"],
+        "tags": [
+          "qr"
+        ],
         "summary": "Create Qr",
         "description": "Create a QR code; its SVG is rendered at once.",
         "operationId": "create_qr_api_v1_qr_codes_post",
@@ -2140,7 +3258,9 @@
         }
       },
       "get": {
-        "tags": ["qr"],
+        "tags": [
+          "qr"
+        ],
         "summary": "List Qr",
         "description": "The workspace's QR codes, newest first (``link_id`` finds a link's QR code).",
         "operationId": "list_qr_api_v1_qr_codes_get",
@@ -2231,7 +3351,9 @@
     },
     "/api/v1/qr-codes/{qr_id}": {
       "get": {
-        "tags": ["qr"],
+        "tags": [
+          "qr"
+        ],
         "summary": "Get Qr",
         "description": "One QR code.",
         "operationId": "get_qr_api_v1_qr_codes__qr_id__get",
@@ -2271,7 +3393,9 @@
         }
       },
       "patch": {
-        "tags": ["qr"],
+        "tags": [
+          "qr"
+        ],
         "summary": "Update Qr",
         "description": "Change the title, a static QR code's content, or the colours and error correction.",
         "operationId": "update_qr_api_v1_qr_codes__qr_id__patch",
@@ -2321,7 +3445,9 @@
         }
       },
       "delete": {
-        "tags": ["qr"],
+        "tags": [
+          "qr"
+        ],
         "summary": "Delete Qr",
         "description": "Delete a QR code (a website QR code's short link stays).",
         "operationId": "delete_qr_api_v1_qr_codes__qr_id__delete",
@@ -2356,7 +3482,9 @@
     },
     "/api/v1/qr-codes/{qr_id}/logo": {
       "put": {
-        "tags": ["qr"],
+        "tags": [
+          "qr"
+        ],
         "summary": "Set Logo",
         "description": "Upload a centre logo (raw PNG or SVG body, plan capability ``qr.logo``). Forces error correction H.",
         "operationId": "set_logo_api_v1_qr_codes__qr_id__logo_put",
@@ -2413,7 +3541,9 @@
         }
       },
       "delete": {
-        "tags": ["qr"],
+        "tags": [
+          "qr"
+        ],
         "summary": "Remove Logo",
         "description": "Remove the logo.",
         "operationId": "remove_logo_api_v1_qr_codes__qr_id__logo_delete",
@@ -2455,7 +3585,9 @@
     },
     "/api/v1/qr-codes/{qr_id}/image.svg": {
       "get": {
-        "tags": ["qr"],
+        "tags": [
+          "qr"
+        ],
         "summary": "Qr Svg",
         "description": "The QR code as SVG (scales without loss; best for print).",
         "operationId": "qr_svg_api_v1_qr_codes__qr_id__image_svg_get",
@@ -2500,7 +3632,9 @@
     },
     "/api/v1/qr-codes/{qr_id}/image.png": {
       "get": {
-        "tags": ["qr"],
+        "tags": [
+          "qr"
+        ],
         "summary": "Qr Png",
         "description": "The QR code as PNG: whole-pixel modules, no anti-aliasing, quiet zone kept.",
         "operationId": "qr_png_api_v1_qr_codes__qr_id__image_png_get",
@@ -2559,7 +3693,9 @@
     },
     "/api/v1/campaigns": {
       "get": {
-        "tags": ["campaigns"],
+        "tags": [
+          "campaigns"
+        ],
         "summary": "List Campaigns",
         "description": "The workspace's campaigns, newest first.",
         "operationId": "list_campaigns_api_v1_campaigns_get",
@@ -2581,7 +3717,9 @@
         }
       },
       "post": {
-        "tags": ["campaigns"],
+        "tags": [
+          "campaigns"
+        ],
         "summary": "Create Campaign",
         "description": "Create a campaign. Names are unique in a workspace, ignoring case.",
         "operationId": "create_campaign_api_v1_campaigns_post",
@@ -2621,7 +3759,9 @@
     },
     "/api/v1/campaigns/{campaign_id}": {
       "get": {
-        "tags": ["campaigns"],
+        "tags": [
+          "campaigns"
+        ],
         "summary": "Get Campaign",
         "description": "One campaign.",
         "operationId": "get_campaign_api_v1_campaigns__campaign_id__get",
@@ -2661,7 +3801,9 @@
         }
       },
       "patch": {
-        "tags": ["campaigns"],
+        "tags": [
+          "campaigns"
+        ],
         "summary": "Update Campaign",
         "description": "Rename the campaign or change its description or dates. Links keep their ``utm_campaign``.",
         "operationId": "update_campaign_api_v1_campaigns__campaign_id__patch",
@@ -2711,7 +3853,9 @@
         }
       },
       "delete": {
-        "tags": ["campaigns"],
+        "tags": [
+          "campaigns"
+        ],
         "summary": "Delete Campaign",
         "description": "Delete the campaign. Its links and their analytics stay.",
         "operationId": "delete_campaign_api_v1_campaigns__campaign_id__delete",
@@ -2746,7 +3890,9 @@
     },
     "/api/v1/campaigns/{campaign_id}/links": {
       "get": {
-        "tags": ["campaigns"],
+        "tags": [
+          "campaigns"
+        ],
         "summary": "Campaign Links",
         "description": "The campaign's links, newest first.",
         "operationId": "campaign_links_api_v1_campaigns__campaign_id__links_get",
@@ -2790,7 +3936,9 @@
         }
       },
       "post": {
-        "tags": ["campaigns"],
+        "tags": [
+          "campaigns"
+        ],
         "summary": "Add Campaign Links",
         "description": "Add links (moving them out of any other campaign). Links without ``utm_campaign`` get the campaign's name.",
         "operationId": "add_campaign_links_api_v1_campaigns__campaign_id__links_post",
@@ -2842,7 +3990,9 @@
     },
     "/api/v1/campaigns/{campaign_id}/links/{link_id}": {
       "delete": {
-        "tags": ["campaigns"],
+        "tags": [
+          "campaigns"
+        ],
         "summary": "Remove Campaign Link",
         "description": "Take a link out of the campaign; it keeps its UTM values.",
         "operationId": "remove_campaign_link_api_v1_campaigns__campaign_id__links__link_id__delete",
@@ -2886,7 +4036,9 @@
     },
     "/api/v1/analytics/overview": {
       "get": {
-        "tags": ["analytics"],
+        "tags": [
+          "analytics"
+        ],
         "summary": "Overview",
         "description": "Clicks, scans and unique visitors, with the change against the previous period of equal length.",
         "operationId": "overview_api_v1_analytics_overview_get",
@@ -2896,7 +4048,13 @@
             "in": "query",
             "required": false,
             "schema": {
-              "enum": ["today", "7d", "30d", "90d", "custom"],
+              "enum": [
+                "today",
+                "7d",
+                "30d",
+                "90d",
+                "custom"
+              ],
               "type": "string",
               "description": "Local days ending today, or custom",
               "default": "30d",
@@ -2947,13 +4105,19 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string",
-              "maxLength": 64,
-              "description": "IANA time zone of days and trend buckets",
-              "default": "Africa/Addis_Ababa",
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "IANA time zone of days and buckets; default: the workspace's",
               "title": "Tz"
             },
-            "description": "IANA time zone of days and trend buckets"
+            "description": "IANA time zone of days and buckets; default: the workspace's"
           },
           {
             "name": "link_id",
@@ -3018,7 +4182,10 @@
             "schema": {
               "anyOf": [
                 {
-                  "enum": ["click", "scan"],
+                  "enum": [
+                    "click",
+                    "scan"
+                  ],
                   "type": "string"
                 },
                 {
@@ -3057,7 +4224,12 @@
             "schema": {
               "anyOf": [
                 {
-                  "enum": ["mobile", "desktop", "tablet", "other"],
+                  "enum": [
+                    "mobile",
+                    "desktop",
+                    "tablet",
+                    "other"
+                  ],
                   "type": "string"
                 },
                 {
@@ -3106,7 +4278,9 @@
     },
     "/api/v1/analytics/traffic": {
       "get": {
-        "tags": ["analytics"],
+        "tags": [
+          "analytics"
+        ],
         "summary": "Traffic",
         "description": "Trend (sections ``trend``), top links (``links``) and top referrers (``referrers``).",
         "operationId": "traffic_api_v1_analytics_traffic_get",
@@ -3116,7 +4290,12 @@
             "in": "query",
             "required": false,
             "schema": {
-              "enum": ["hour", "day", "week", "month"],
+              "enum": [
+                "hour",
+                "day",
+                "week",
+                "month"
+              ],
               "type": "string",
               "default": "day",
               "title": "Interval"
@@ -3141,7 +4320,13 @@
             "in": "query",
             "required": false,
             "schema": {
-              "enum": ["today", "7d", "30d", "90d", "custom"],
+              "enum": [
+                "today",
+                "7d",
+                "30d",
+                "90d",
+                "custom"
+              ],
               "type": "string",
               "description": "Local days ending today, or custom",
               "default": "30d",
@@ -3192,13 +4377,19 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string",
-              "maxLength": 64,
-              "description": "IANA time zone of days and trend buckets",
-              "default": "Africa/Addis_Ababa",
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "IANA time zone of days and buckets; default: the workspace's",
               "title": "Tz"
             },
-            "description": "IANA time zone of days and trend buckets"
+            "description": "IANA time zone of days and buckets; default: the workspace's"
           },
           {
             "name": "link_id",
@@ -3263,7 +4454,10 @@
             "schema": {
               "anyOf": [
                 {
-                  "enum": ["click", "scan"],
+                  "enum": [
+                    "click",
+                    "scan"
+                  ],
                   "type": "string"
                 },
                 {
@@ -3302,7 +4496,12 @@
             "schema": {
               "anyOf": [
                 {
-                  "enum": ["mobile", "desktop", "tablet", "other"],
+                  "enum": [
+                    "mobile",
+                    "desktop",
+                    "tablet",
+                    "other"
+                  ],
                   "type": "string"
                 },
                 {
@@ -3351,7 +4550,9 @@
     },
     "/api/v1/analytics/geography": {
       "get": {
-        "tags": ["analytics"],
+        "tags": [
+          "analytics"
+        ],
         "summary": "Geography",
         "description": "Every country (for a world map), and the top regions and cities.",
         "operationId": "geography_api_v1_analytics_geography_get",
@@ -3375,7 +4576,13 @@
             "in": "query",
             "required": false,
             "schema": {
-              "enum": ["today", "7d", "30d", "90d", "custom"],
+              "enum": [
+                "today",
+                "7d",
+                "30d",
+                "90d",
+                "custom"
+              ],
               "type": "string",
               "description": "Local days ending today, or custom",
               "default": "30d",
@@ -3426,13 +4633,19 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string",
-              "maxLength": 64,
-              "description": "IANA time zone of days and trend buckets",
-              "default": "Africa/Addis_Ababa",
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "IANA time zone of days and buckets; default: the workspace's",
               "title": "Tz"
             },
-            "description": "IANA time zone of days and trend buckets"
+            "description": "IANA time zone of days and buckets; default: the workspace's"
           },
           {
             "name": "link_id",
@@ -3497,7 +4710,10 @@
             "schema": {
               "anyOf": [
                 {
-                  "enum": ["click", "scan"],
+                  "enum": [
+                    "click",
+                    "scan"
+                  ],
                   "type": "string"
                 },
                 {
@@ -3536,7 +4752,12 @@
             "schema": {
               "anyOf": [
                 {
-                  "enum": ["mobile", "desktop", "tablet", "other"],
+                  "enum": [
+                    "mobile",
+                    "desktop",
+                    "tablet",
+                    "other"
+                  ],
                   "type": "string"
                 },
                 {
@@ -3585,7 +4806,9 @@
     },
     "/api/v1/analytics/devices": {
       "get": {
-        "tags": ["analytics"],
+        "tags": [
+          "analytics"
+        ],
         "summary": "Devices",
         "description": "Device types, operating systems, browsers and languages.",
         "operationId": "devices_api_v1_analytics_devices_get",
@@ -3609,7 +4832,13 @@
             "in": "query",
             "required": false,
             "schema": {
-              "enum": ["today", "7d", "30d", "90d", "custom"],
+              "enum": [
+                "today",
+                "7d",
+                "30d",
+                "90d",
+                "custom"
+              ],
               "type": "string",
               "description": "Local days ending today, or custom",
               "default": "30d",
@@ -3660,13 +4889,19 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string",
-              "maxLength": 64,
-              "description": "IANA time zone of days and trend buckets",
-              "default": "Africa/Addis_Ababa",
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "IANA time zone of days and buckets; default: the workspace's",
               "title": "Tz"
             },
-            "description": "IANA time zone of days and trend buckets"
+            "description": "IANA time zone of days and buckets; default: the workspace's"
           },
           {
             "name": "link_id",
@@ -3731,7 +4966,10 @@
             "schema": {
               "anyOf": [
                 {
-                  "enum": ["click", "scan"],
+                  "enum": [
+                    "click",
+                    "scan"
+                  ],
                   "type": "string"
                 },
                 {
@@ -3770,7 +5008,12 @@
             "schema": {
               "anyOf": [
                 {
-                  "enum": ["mobile", "desktop", "tablet", "other"],
+                  "enum": [
+                    "mobile",
+                    "desktop",
+                    "tablet",
+                    "other"
+                  ],
                   "type": "string"
                 },
                 {
@@ -3819,7 +5062,9 @@
     },
     "/api/v1/analytics/utm": {
       "get": {
-        "tags": ["analytics"],
+        "tags": [
+          "analytics"
+        ],
         "summary": "Utm",
         "description": "Breakdowns by UTM source, medium, campaign, term and content.",
         "operationId": "utm_api_v1_analytics_utm_get",
@@ -3843,7 +5088,13 @@
             "in": "query",
             "required": false,
             "schema": {
-              "enum": ["today", "7d", "30d", "90d", "custom"],
+              "enum": [
+                "today",
+                "7d",
+                "30d",
+                "90d",
+                "custom"
+              ],
               "type": "string",
               "description": "Local days ending today, or custom",
               "default": "30d",
@@ -3894,13 +5145,19 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string",
-              "maxLength": 64,
-              "description": "IANA time zone of days and trend buckets",
-              "default": "Africa/Addis_Ababa",
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "IANA time zone of days and buckets; default: the workspace's",
               "title": "Tz"
             },
-            "description": "IANA time zone of days and trend buckets"
+            "description": "IANA time zone of days and buckets; default: the workspace's"
           },
           {
             "name": "link_id",
@@ -3965,7 +5222,10 @@
             "schema": {
               "anyOf": [
                 {
-                  "enum": ["click", "scan"],
+                  "enum": [
+                    "click",
+                    "scan"
+                  ],
                   "type": "string"
                 },
                 {
@@ -4004,7 +5264,12 @@
             "schema": {
               "anyOf": [
                 {
-                  "enum": ["mobile", "desktop", "tablet", "other"],
+                  "enum": [
+                    "mobile",
+                    "desktop",
+                    "tablet",
+                    "other"
+                  ],
                   "type": "string"
                 },
                 {
@@ -4053,7 +5318,9 @@
     },
     "/api/v1/analytics/campaigns/compare": {
       "get": {
-        "tags": ["analytics"],
+        "tags": [
+          "analytics"
+        ],
         "summary": "Compare Campaigns",
         "description": "Campaigns side by side: totals and daily trend of each over the same period.",
         "operationId": "compare_campaigns_api_v1_analytics_campaigns_compare_get",
@@ -4080,7 +5347,13 @@
             "in": "query",
             "required": false,
             "schema": {
-              "enum": ["today", "7d", "30d", "90d", "custom"],
+              "enum": [
+                "today",
+                "7d",
+                "30d",
+                "90d",
+                "custom"
+              ],
               "type": "string",
               "description": "Local days ending today, or custom",
               "default": "30d",
@@ -4131,13 +5404,19 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string",
-              "maxLength": 64,
-              "description": "IANA time zone of days and trend buckets",
-              "default": "Africa/Addis_Ababa",
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "IANA time zone of days and buckets; default: the workspace's",
               "title": "Tz"
             },
-            "description": "IANA time zone of days and trend buckets"
+            "description": "IANA time zone of days and buckets; default: the workspace's"
           },
           {
             "name": "link_id",
@@ -4202,7 +5481,10 @@
             "schema": {
               "anyOf": [
                 {
-                  "enum": ["click", "scan"],
+                  "enum": [
+                    "click",
+                    "scan"
+                  ],
                   "type": "string"
                 },
                 {
@@ -4241,7 +5523,12 @@
             "schema": {
               "anyOf": [
                 {
-                  "enum": ["mobile", "desktop", "tablet", "other"],
+                  "enum": [
+                    "mobile",
+                    "desktop",
+                    "tablet",
+                    "other"
+                  ],
                   "type": "string"
                 },
                 {
@@ -4294,7 +5581,9 @@
     },
     "/api/v1/analytics/campaigns/{campaign_id}": {
       "get": {
-        "tags": ["analytics"],
+        "tags": [
+          "analytics"
+        ],
         "summary": "Campaign Report",
         "description": "A campaign: totals, daily trend, links, UTM sources and mediums, top countries and devices.",
         "operationId": "campaign_report_api_v1_analytics_campaigns__campaign_id__get",
@@ -4328,7 +5617,13 @@
             "in": "query",
             "required": false,
             "schema": {
-              "enum": ["today", "7d", "30d", "90d", "custom"],
+              "enum": [
+                "today",
+                "7d",
+                "30d",
+                "90d",
+                "custom"
+              ],
               "type": "string",
               "description": "Local days ending today, or custom",
               "default": "30d",
@@ -4379,13 +5674,19 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string",
-              "maxLength": 64,
-              "description": "IANA time zone of days and trend buckets",
-              "default": "Africa/Addis_Ababa",
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "IANA time zone of days and buckets; default: the workspace's",
               "title": "Tz"
             },
-            "description": "IANA time zone of days and trend buckets"
+            "description": "IANA time zone of days and buckets; default: the workspace's"
           },
           {
             "name": "link_id",
@@ -4450,7 +5751,10 @@
             "schema": {
               "anyOf": [
                 {
-                  "enum": ["click", "scan"],
+                  "enum": [
+                    "click",
+                    "scan"
+                  ],
                   "type": "string"
                 },
                 {
@@ -4489,7 +5793,12 @@
             "schema": {
               "anyOf": [
                 {
-                  "enum": ["mobile", "desktop", "tablet", "other"],
+                  "enum": [
+                    "mobile",
+                    "desktop",
+                    "tablet",
+                    "other"
+                  ],
                   "type": "string"
                 },
                 {
@@ -4536,9 +5845,73 @@
         }
       }
     },
+    "/api/v1/analytics/settings": {
+      "get": {
+        "tags": [
+          "analytics"
+        ],
+        "summary": "Get Settings",
+        "description": "The workspace's report time zone.",
+        "operationId": "get_settings_api_v1_analytics_settings_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsOut"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "analytics"
+        ],
+        "summary": "Put Settings",
+        "description": "Change the workspace's report time zone (``org:update``: Admin or Owner). Stored events don't change.",
+        "operationId": "put_settings_api_v1_analytics_settings_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TimeZoneIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/exports": {
       "get": {
-        "tags": ["exports"],
+        "tags": [
+          "exports"
+        ],
         "summary": "My Exports",
         "description": "My exports in this workspace from the last 7 days, newest first.",
         "operationId": "my_exports_api_v1_exports_get",
@@ -4560,7 +5933,9 @@
         }
       },
       "post": {
-        "tags": ["exports"],
+        "tags": [
+          "exports"
+        ],
         "summary": "Request Export",
         "description": "Ask for an export. It is built in the background: poll ``GET /exports/{id}`` until ``ready``.\n\n403 ``capability_missing`` when the plan has no export in this format.",
         "operationId": "request_export_api_v1_exports_post",
@@ -4600,7 +5975,9 @@
     },
     "/api/v1/exports/{export_id}": {
       "get": {
-        "tags": ["exports"],
+        "tags": [
+          "exports"
+        ],
         "summary": "Get Export",
         "description": "One of my exports.",
         "operationId": "get_export_api_v1_exports__export_id__get",
@@ -4642,7 +6019,9 @@
     },
     "/api/v1/exports/{export_id}/download": {
       "get": {
-        "tags": ["exports"],
+        "tags": [
+          "exports"
+        ],
         "summary": "Download Export",
         "description": "The file of a ready export (409 ``export_pending`` / ``export_failed`` otherwise).",
         "operationId": "download_export_api_v1_exports__export_id__download_get",
@@ -4688,11 +6067,19 @@
             "type": "string",
             "maxLength": 2048,
             "title": "Url",
-            "examples": ["https://tolink.et/abc2345"]
+            "examples": [
+              "https://tolink.et/abc2345"
+            ]
           },
           "reason": {
             "type": "string",
-            "enum": ["phishing", "malware", "spam", "illegal", "other"],
+            "enum": [
+              "phishing",
+              "malware",
+              "spam",
+              "illegal",
+              "other"
+            ],
             "title": "Reason"
           },
           "details": {
@@ -4710,7 +6097,10 @@
         },
         "additionalProperties": false,
         "type": "object",
-        "required": ["url", "reason"],
+        "required": [
+          "url",
+          "reason"
+        ],
         "title": "AbuseIn",
         "description": "A report about a short link."
       },
@@ -4749,9 +6139,199 @@
           }
         },
         "type": "object",
-        "required": ["event", "occurred_at", "ip", "user_agent"],
+        "required": [
+          "event",
+          "occurred_at",
+          "ip",
+          "user_agent"
+        ],
         "title": "ActivityOut",
         "description": "One security event as shown to the user (metadata and request id are omitted).\n\nAttributes:\n    event: Event name, e.g. ``\"auth.signin.success\"``.\n    occurred_at: When it happened.\n    ip: Client IP address, if known.\n    user_agent: Client ``User-Agent``, if known."
+      },
+      "AllowedIpsIn": {
+        "properties": {
+          "networks": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Networks"
+          }
+        },
+        "type": "object",
+        "required": [
+          "networks"
+        ],
+        "title": "AllowedIpsIn",
+        "description": "Body of ``PUT .../allowed-ips``: the networks the key works from; empty removes the restriction."
+      },
+      "AllowedIpsOut": {
+        "properties": {
+          "networks": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Networks"
+          }
+        },
+        "type": "object",
+        "required": [
+          "networks"
+        ],
+        "title": "AllowedIpsOut",
+        "description": "A key's IP allowlist (empty: usable from anywhere)."
+      },
+      "ApiKeyIn": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "scopes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Scopes"
+          },
+          "expires_in_days": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 3650.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires In Days"
+          },
+          "rate_limit": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate Limit",
+            "description": "Requests per minute; default from settings"
+          },
+          "allowed_ips": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "maxItems": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allowed Ips",
+            "description": "IP addresses or CIDR ranges the key works from (IpAllowlists)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "ApiKeyIn",
+        "description": "Key-creation body.\n\nAttributes:\n    name: Label for the key.\n    scopes: Permissions to grant; each must be held by the caller.\n    expires_in_days: Optional lifetime in days (1-3650); omit for no expiry."
+      },
+      "ApiKeyOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "scopes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Scopes"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "last_used_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Used At"
+          },
+          "revoked_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revoked At"
+          },
+          "rate_limit": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate Limit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "scopes",
+          "created_at",
+          "expires_at",
+          "last_used_at",
+          "revoked_at"
+        ],
+        "title": "ApiKeyOut",
+        "description": "An API key as listed to its owner (never includes the secret).\n\nAttributes:\n    id: Record id, used to revoke the key.\n    name: Label.\n    scopes: Granted permissions.\n    created_at: Creation time.\n    expires_at: Expiry, if any.\n    last_used_at: Last use, if any.\n    revoked_at: Revocation time, if revoked."
       },
       "CampaignIn": {
         "properties": {
@@ -4759,7 +6339,9 @@
             "type": "string",
             "maxLength": 255,
             "title": "Name",
-            "examples": ["Meskel sale 2027"]
+            "examples": [
+              "Meskel sale 2027"
+            ]
           },
           "description": {
             "anyOf": [
@@ -4800,7 +6382,9 @@
         },
         "additionalProperties": false,
         "type": "object",
-        "required": ["name"],
+        "required": [
+          "name"
+        ],
         "title": "CampaignIn",
         "description": "A new campaign. Only ``name`` is required."
       },
@@ -4818,7 +6402,9 @@
         },
         "additionalProperties": false,
         "type": "object",
-        "required": ["link_ids"],
+        "required": [
+          "link_ids"
+        ],
         "title": "CampaignLinksIn",
         "description": "Links to put in the campaign (moved from any other campaign)."
       },
@@ -4998,9 +6584,28 @@
           }
         },
         "type": "object",
-        "required": ["current_password", "new_password"],
+        "required": [
+          "current_password",
+          "new_password"
+        ],
         "title": "ChangePasswordIn",
         "description": "Password-change body.\n\nAttributes:\n    current_password: The user's current password.\n    new_password: The new password."
+      },
+      "CodeIn": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 6,
+            "title": "Code"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code"
+        ],
+        "title": "CodeIn",
+        "description": "Body carrying a code.\n\nAttributes:\n    code: 6-digit TOTP code (or, where accepted, a recovery code)."
       },
       "CountsOut": {
         "properties": {
@@ -5022,7 +6627,12 @@
           }
         },
         "type": "object",
-        "required": ["clicks", "scans", "total", "unique_visitors"],
+        "required": [
+          "clicks",
+          "scans",
+          "total",
+          "unique_visitors"
+        ],
         "title": "CountsOut",
         "description": "Clicks (``click`` channel), scans (QR codes, ``?r=qr``), their total, and unique visitors.\n\n``unique_visitors`` counts a visitor once per day; over several days it is the sum of daily unique visitors."
       },
@@ -5062,7 +6672,11 @@
           }
         },
         "type": "object",
-        "required": ["plan", "capabilities", "limits"],
+        "required": [
+          "plan",
+          "capabilities",
+          "limits"
+        ],
         "title": "EntitlementsOut",
         "description": "Resolved capabilities and limits (``null`` limit = unlimited)."
       },
@@ -5070,13 +6684,19 @@
         "properties": {
           "kind": {
             "type": "string",
-            "enum": ["report", "links"],
+            "enum": [
+              "report",
+              "links"
+            ],
             "title": "Kind",
             "default": "report"
           },
           "format": {
             "type": "string",
-            "enum": ["xlsx", "csv"],
+            "enum": [
+              "xlsx",
+              "csv"
+            ],
             "title": "Format",
             "default": "xlsx"
           },
@@ -5084,7 +6704,15 @@
             "anyOf": [
               {
                 "type": "string",
-                "enum": ["full", "overview", "traffic", "geography", "devices", "utm", "campaign"]
+                "enum": [
+                  "full",
+                  "overview",
+                  "traffic",
+                  "geography",
+                  "devices",
+                  "utm",
+                  "campaign"
+                ]
               },
               {
                 "type": "null"
@@ -5098,7 +6726,12 @@
           },
           "interval": {
             "type": "string",
-            "enum": ["hour", "day", "week", "month"],
+            "enum": [
+              "hour",
+              "day",
+              "week",
+              "month"
+            ],
             "title": "Interval",
             "description": "traffic report: trend buckets",
             "default": "day"
@@ -5158,7 +6791,11 @@
           },
           "status": {
             "type": "string",
-            "enum": ["pending", "ready", "failed"],
+            "enum": [
+              "pending",
+              "ready",
+              "failed"
+            ],
             "title": "Status"
           },
           "filename": {
@@ -5254,6 +6891,21 @@
         "title": "ExportOut",
         "description": "An export: ``pending`` while it is built, then ``ready`` (download it) or ``failed`` (see ``error``)."
       },
+      "ForgotIn": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email"
+        ],
+        "title": "ForgotIn",
+        "description": "Forgot-password body.\n\nAttributes:\n    email: The account's email address."
+      },
       "GroupIn": {
         "properties": {
           "name": {
@@ -5273,7 +6925,9 @@
           }
         },
         "type": "object",
-        "required": ["name"],
+        "required": [
+          "name"
+        ],
         "title": "GroupIn",
         "description": "Body of ``POST /orgs/{id}/groups``."
       },
@@ -5309,7 +6963,12 @@
           }
         },
         "type": "object",
-        "required": ["id", "name", "roles", "created_at"],
+        "required": [
+          "id",
+          "name",
+          "roles",
+          "created_at"
+        ],
         "title": "GroupOut",
         "description": "A group."
       },
@@ -5361,6 +7020,26 @@
         "type": "object",
         "title": "HTTPValidationError"
       },
+      "InstanceOut": {
+        "properties": {
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "email_delivery": {
+            "type": "boolean",
+            "title": "Email Delivery",
+            "description": "False: no invitation or password-reset emails are sent"
+          }
+        },
+        "type": "object",
+        "required": [
+          "version",
+          "email_delivery"
+        ],
+        "title": "InstanceOut",
+        "description": "What this ToloLink installation can do, for clients to adapt (no secrets)."
+      },
       "InvitationOut": {
         "properties": {
           "id": {
@@ -5410,7 +7089,14 @@
           }
         },
         "type": "object",
-        "required": ["id", "email", "roles", "invited_by", "created_at", "expires_at"],
+        "required": [
+          "id",
+          "email",
+          "roles",
+          "invited_by",
+          "created_at",
+          "expires_at"
+        ],
         "title": "InvitationOut",
         "description": "A pending invitation (never includes the token)."
       },
@@ -5432,7 +7118,10 @@
           }
         },
         "type": "object",
-        "required": ["email", "roles"],
+        "required": [
+          "email",
+          "roles"
+        ],
         "title": "InviteIn",
         "description": "Body of ``POST /orgs/{id}/invitations``."
       },
@@ -5442,7 +7131,9 @@
             "type": "string",
             "maxLength": 2048,
             "title": "Destination",
-            "examples": ["https://shop.example.et/meskel-sale"]
+            "examples": [
+              "https://shop.example.et/meskel-sale"
+            ]
           },
           "back_half": {
             "anyOf": [
@@ -5516,7 +7207,9 @@
         },
         "additionalProperties": false,
         "type": "object",
-        "required": ["destination"],
+        "required": [
+          "destination"
+        ],
         "title": "LinkIn",
         "description": "A new short link. Only ``destination`` is required."
       },
@@ -5540,7 +7233,10 @@
           },
           "kind": {
             "type": "string",
-            "enum": ["generated", "alias"],
+            "enum": [
+              "generated",
+              "alias"
+            ],
             "title": "Kind"
           },
           "destination": {
@@ -5688,7 +7384,10 @@
           }
         },
         "type": "object",
-        "required": ["links", "next_before"],
+        "required": [
+          "links",
+          "next_before"
+        ],
         "title": "LinkPage",
         "description": "A page of links, newest first; pass ``next_before`` as ``before`` for the next page."
       },
@@ -5868,7 +7567,14 @@
           }
         },
         "type": "object",
-        "required": ["user_id", "aal", "amr", "roles", "permissions", "transport"],
+        "required": [
+          "user_id",
+          "aal",
+          "amr",
+          "roles",
+          "permissions",
+          "transport"
+        ],
         "title": "MeOut",
         "description": "The caller's identity and authentication state.\n\nAttributes:\n    user_id: The user's id.\n    email: Email address, if an identity repository is configured.\n    is_verified: Whether the email is verified, if known.\n    aal: Authenticator assurance level of this session (1 or 2).\n    amr: Authentication methods used, e.g. ``[\"pwd\", \"otp\"]``.\n    roles: Effective roles, sorted.\n    permissions: Effective permissions, sorted.\n    transport: Backend that authenticated the request, e.g. ``\"cookie\"``.\n    org_id: Active organisation of the request, if one was named.\n    org_roles: The caller's roles in that organisation, sorted.\n    org_permissions: Permissions those roles grant there, sorted."
       },
@@ -5890,7 +7596,10 @@
           }
         },
         "type": "object",
-        "required": ["user_id", "roles"],
+        "required": [
+          "user_id",
+          "roles"
+        ],
         "title": "MemberIn",
         "description": "Body of ``POST /orgs/{id}/members``."
       },
@@ -5922,9 +7631,41 @@
           }
         },
         "type": "object",
-        "required": ["user_id", "roles", "created_at"],
+        "required": [
+          "user_id",
+          "roles",
+          "created_at"
+        ],
         "title": "MemberOut",
         "description": "A membership."
+      },
+      "MfaVerifyIn": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 6,
+            "title": "Code"
+          },
+          "challenge_token": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 256
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Challenge Token"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code"
+        ],
+        "title": "MfaVerifyIn",
+        "description": "Second sign-in step body.\n\nAttributes:\n    code: 6-digit TOTP code or a recovery code.\n    challenge_token: The challenge token, for API clients. Browsers omit it:\n        the challenge is carried by the ``__Host-mfa`` cookie."
       },
       "MyOrgOut": {
         "properties": {
@@ -5996,6 +7737,96 @@
         "title": "MyOrgOut",
         "description": "An organisation the caller belongs to, with their roles in it."
       },
+      "OrgApiKeyOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "scopes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Scopes"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "last_used_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Used At"
+          },
+          "revoked_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revoked At"
+          },
+          "rate_limit": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate Limit"
+          },
+          "created_by": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Created By"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "scopes",
+          "created_at",
+          "expires_at",
+          "last_used_at",
+          "revoked_at",
+          "created_by"
+        ],
+        "title": "OrgApiKeyOut",
+        "description": "An organisation's API key; ``created_by`` is the member who created it."
+      },
       "OrgCreateIn": {
         "properties": {
           "name": {
@@ -6043,7 +7874,9 @@
           }
         },
         "type": "object",
-        "required": ["name"],
+        "required": [
+          "name"
+        ],
         "title": "OrgCreateIn",
         "description": "Body of ``POST /orgs``."
       },
@@ -6097,7 +7930,15 @@
           }
         },
         "type": "object",
-        "required": ["id", "name", "slug", "kind", "parent_id", "attributes", "created_at"],
+        "required": [
+          "id",
+          "name",
+          "slug",
+          "kind",
+          "parent_id",
+          "attributes",
+          "created_at"
+        ],
         "title": "OrgOut",
         "description": "An organisation as returned by the API."
       },
@@ -6172,9 +8013,110 @@
           }
         },
         "type": "object",
-        "required": ["start", "end", "days", "time_zone", "truncated"],
+        "required": [
+          "start",
+          "end",
+          "days",
+          "time_zone",
+          "truncated"
+        ],
         "title": "PeriodOut",
         "description": "The local dates a report covers (both included)."
+      },
+      "PersonProfile": {
+        "properties": {
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
+          "given_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Given Name"
+          },
+          "family_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Family Name"
+          },
+          "locale": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 35
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locale",
+            "description": "BCP 47 tag, e.g. am-ET or en"
+          },
+          "timezone": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timezone",
+            "description": "IANA zone, e.g. Europe/Paris"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone",
+            "description": "E.164, e.g. +251911234567"
+          },
+          "avatar_url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2048
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avatar Url",
+            "description": "https URL"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "PersonProfile",
+        "description": "Default profile schema. Apps pass their own (often a subclass) to ``Profiles(schema=...)``.\n\nEvery field is optional. ``phone`` here is contact data the user typed, not\na verified identifier."
       },
       "PlanOut": {
         "properties": {
@@ -6216,7 +8158,13 @@
           }
         },
         "type": "object",
-        "required": ["code", "name", "prices", "capabilities", "limits"],
+        "required": [
+          "code",
+          "name",
+          "prices",
+          "capabilities",
+          "limits"
+        ],
         "title": "PlanOut",
         "description": "A plan as customers see it."
       },
@@ -6236,7 +8184,11 @@
           }
         },
         "type": "object",
-        "required": ["currency", "billing_period", "amount_minor"],
+        "required": [
+          "currency",
+          "billing_period",
+          "amount_minor"
+        ],
         "title": "PriceOut",
         "description": "A price in minor units (santim / cents)."
       },
@@ -6306,7 +8258,9 @@
         },
         "additionalProperties": false,
         "type": "object",
-        "required": ["type"],
+        "required": [
+          "type"
+        ],
         "title": "QrIn",
         "description": "A new QR code.\n\nWebsite (`url`, dynamic): give `link_id` of an existing link, or `link` to create the short link in the\nsame step. Other types (static): give `content`."
       },
@@ -6528,7 +8482,15 @@
       },
       "QrType": {
         "type": "string",
-        "enum": ["url", "wifi", "vcard", "phone", "sms", "email", "text"],
+        "enum": [
+          "url",
+          "wifi",
+          "vcard",
+          "phone",
+          "sms",
+          "email",
+          "text"
+        ],
         "title": "QrType",
         "description": "The seven QR types of the MVP: one dynamic, six static."
       },
@@ -6543,7 +8505,9 @@
           }
         },
         "type": "object",
-        "required": ["refresh_token"],
+        "required": [
+          "refresh_token"
+        ],
         "title": "RefreshIn",
         "description": "Body carrying a refresh token.\n\nAttributes:\n    refresh_token: The refresh token to exchange or revoke."
       },
@@ -6563,7 +8527,10 @@
           }
         },
         "type": "object",
-        "required": ["email", "password"],
+        "required": [
+          "email",
+          "password"
+        ],
         "title": "RegisterIn",
         "description": "Default registration body. Replace it with ``Passwords(register_schema=...)``.\n\nAttributes:\n    email: Address to register.\n    password: Chosen password."
       },
@@ -6571,7 +8538,13 @@
         "properties": {
           "period": {
             "type": "string",
-            "enum": ["today", "7d", "30d", "90d", "custom"],
+            "enum": [
+              "today",
+              "7d",
+              "30d",
+              "90d",
+              "custom"
+            ],
             "title": "Period",
             "default": "30d"
           },
@@ -6600,10 +8573,17 @@
             "title": "End"
           },
           "tz": {
-            "type": "string",
-            "maxLength": 64,
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Tz",
-            "default": "Africa/Addis_Ababa"
+            "description": "Default: the workspace's time zone"
           },
           "link_id": {
             "anyOf": [
@@ -6644,7 +8624,10 @@
             "anyOf": [
               {
                 "type": "string",
-                "enum": ["click", "scan"]
+                "enum": [
+                  "click",
+                  "scan"
+                ]
               },
               {
                 "type": "null"
@@ -6669,7 +8652,12 @@
             "anyOf": [
               {
                 "type": "string",
-                "enum": ["mobile", "desktop", "tablet", "other"]
+                "enum": [
+                  "mobile",
+                  "desktop",
+                  "tablet",
+                  "other"
+                ]
               },
               {
                 "type": "null"
@@ -6756,9 +8744,50 @@
           }
         },
         "type": "object",
-        "required": ["report", "period", "filters", "totals"],
+        "required": [
+          "report",
+          "period",
+          "filters",
+          "totals"
+        ],
         "title": "ReportOut",
         "description": "A report. Each section is a list of rows:\n\n* breakdowns: ``{\"value\": ..., \"clicks\", \"scans\", \"total\", \"unique_visitors\"}``; ``value`` ``null`` means\n  unknown or not set (for referrers: direct or hidden). Link rows add ``short_url`` and ``title`` (or\n  ``deleted``); region and city rows add ``country`` (and ``region``).\n* trends (``trend``): ``{\"start\": <local time with offset>, \"clicks\", ...}``, one per bucket, zeros included."
+      },
+      "ResetIn": {
+        "properties": {
+          "token": {
+            "type": "string",
+            "maxLength": 256,
+            "format": "password",
+            "title": "Token",
+            "writeOnly": true
+          },
+          "new_password": {
+            "type": "string",
+            "maxLength": 1024,
+            "format": "password",
+            "title": "New Password",
+            "writeOnly": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "token",
+          "new_password"
+        ],
+        "title": "ResetIn",
+        "description": "Reset body.\n\nAttributes:\n    token: The ``token`` query parameter from the emailed link.\n    new_password: The new password."
+      },
+      "Role": {
+        "type": "string",
+        "enum": [
+          "owner",
+          "admin",
+          "editor",
+          "viewer"
+        ],
+        "title": "Role",
+        "description": "Workspace roles, highest first."
       },
       "RolesIn": {
         "properties": {
@@ -6773,9 +8802,41 @@
           }
         },
         "type": "object",
-        "required": ["roles"],
+        "required": [
+          "roles"
+        ],
         "title": "RolesIn",
         "description": "Body of ``PUT /orgs/{id}/members/{user_id}``."
+      },
+      "SendIn": {
+        "properties": {
+          "method": {
+            "type": "string",
+            "enum": [
+              "sms",
+              "email"
+            ],
+            "title": "Method"
+          },
+          "challenge_token": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 256
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Challenge Token"
+          }
+        },
+        "type": "object",
+        "required": [
+          "method"
+        ],
+        "title": "SendIn",
+        "description": "Body of ``POST /mfa/send``."
       },
       "SessionOut": {
         "properties": {
@@ -6826,9 +8887,32 @@
           }
         },
         "type": "object",
-        "required": ["id", "created_at", "last_seen_at", "ip", "user_agent", "aal", "current"],
+        "required": [
+          "id",
+          "created_at",
+          "last_seen_at",
+          "ip",
+          "user_agent",
+          "aal",
+          "current"
+        ],
         "title": "SessionOut",
         "description": "One active session, as shown on a \"your devices\" page.\n\nAttributes:\n    id: Session id (use it to revoke the session).\n    created_at: When the user signed in on that device.\n    last_seen_at: Last activity.\n    ip: IP address at sign-in.\n    user_agent: Browser user agent at sign-in.\n    aal: ``2`` if the sign-in used MFA.\n    current: ``True`` for the session making this request."
+      },
+      "SettingsOut": {
+        "properties": {
+          "time_zone": {
+            "type": "string",
+            "title": "Time Zone",
+            "description": "IANA name; days and trend buckets of reports and exports use it."
+          }
+        },
+        "type": "object",
+        "required": [
+          "time_zone"
+        ],
+        "title": "SettingsOut",
+        "description": "Analytics settings of the workspace."
       },
       "SignInIn": {
         "properties": {
@@ -6851,7 +8935,10 @@
           }
         },
         "type": "object",
-        "required": ["email", "password"],
+        "required": [
+          "email",
+          "password"
+        ],
         "title": "SignInIn",
         "description": "Sign-in body.\n\nAttributes:\n    email: Account email.\n    password: Account password.\n    remember: Keep the user signed in for ``session_remember_ttl`` instead\n        of ``session_short_ttl``."
       },
@@ -6861,7 +8948,9 @@
             "type": "string",
             "maxLength": 100,
             "title": "Name",
-            "examples": ["Telegram channel"]
+            "examples": [
+              "Telegram channel"
+            ]
           },
           "utm": {
             "$ref": "#/components/schemas/UtmIn"
@@ -6869,7 +8958,10 @@
         },
         "additionalProperties": false,
         "type": "object",
-        "required": ["name", "utm"],
+        "required": [
+          "name",
+          "utm"
+        ],
         "title": "TemplateIn",
         "description": "A UTM template."
       },
@@ -6901,7 +8993,12 @@
           }
         },
         "type": "object",
-        "required": ["id", "name", "utm", "created_at"],
+        "required": [
+          "id",
+          "name",
+          "utm",
+          "created_at"
+        ],
         "title": "TemplateOut",
         "description": "A UTM template."
       },
@@ -6935,6 +9032,25 @@
         "title": "TemplatePatch",
         "description": "Fields to change."
       },
+      "TimeZoneIn": {
+        "properties": {
+          "time_zone": {
+            "type": "string",
+            "maxLength": 64,
+            "title": "Time Zone",
+            "examples": [
+              "Africa/Addis_Ababa"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "time_zone"
+        ],
+        "title": "TimeZoneIn",
+        "description": "The workspace's report time zone."
+      },
       "TransferIn": {
         "properties": {
           "user_id": {
@@ -6944,7 +9060,9 @@
           }
         },
         "type": "object",
-        "required": ["user_id"],
+        "required": [
+          "user_id"
+        ],
         "title": "TransferIn",
         "description": "New owner (must already be a member)."
       },
@@ -6961,7 +9079,9 @@
               }
             ],
             "title": "Source",
-            "examples": ["telegram"]
+            "examples": [
+              "telegram"
+            ]
           },
           "medium": {
             "anyOf": [
@@ -6974,7 +9094,9 @@
               }
             ],
             "title": "Medium",
-            "examples": ["social"]
+            "examples": [
+              "social"
+            ]
           },
           "campaign": {
             "anyOf": [
@@ -7077,7 +9199,13 @@
           }
         },
         "type": "object",
-        "required": ["source", "medium", "campaign", "term", "content"],
+        "required": [
+          "source",
+          "medium",
+          "campaign",
+          "term",
+          "content"
+        ],
         "title": "UtmOut",
         "description": "UTM values of a link or template."
       },
@@ -7114,8 +9242,142 @@
           }
         },
         "type": "object",
-        "required": ["loc", "msg", "type"],
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
         "title": "ValidationError"
+      },
+      "WorkspaceInvitationOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "roles": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Roles"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires At"
+          },
+          "link": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link"
+          },
+          "emailed": {
+            "type": "boolean",
+            "title": "Emailed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "email",
+          "roles",
+          "expires_at",
+          "emailed"
+        ],
+        "title": "WorkspaceInvitationOut",
+        "description": "A sent invitation. ``link`` is set only while ToloLink sends no email: pass it on yourself."
+      },
+      "WorkspaceInviteIn": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role",
+            "description": "One workspace role; an invitation never offers Owner"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "role"
+        ],
+        "title": "WorkspaceInviteIn",
+        "description": "Who to invite and with which role."
+      },
+      "WorkspaceMemberOut": {
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
+          "roles": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Roles"
+          },
+          "joined_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Joined At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id",
+          "email",
+          "display_name",
+          "roles",
+          "joined_at"
+        ],
+        "title": "WorkspaceMemberOut",
+        "description": "A workspace member."
       },
       "WorkspaceOut": {
         "properties": {
@@ -7141,7 +9403,12 @@
           }
         },
         "type": "object",
-        "required": ["id", "name", "slug", "roles"],
+        "required": [
+          "id",
+          "name",
+          "slug",
+          "roles"
+        ],
         "title": "WorkspaceOut",
         "description": "The current workspace and the caller's roles in it."
       },
@@ -7155,7 +9422,9 @@
           }
         },
         "type": "object",
-        "required": ["token"],
+        "required": [
+          "token"
+        ],
         "title": "TokenIn",
         "description": "Body carrying an invitation token from the emailed link."
       },
@@ -7175,7 +9444,10 @@
           }
         },
         "type": "object",
-        "required": ["email", "password"],
+        "required": [
+          "email",
+          "password"
+        ],
         "title": "TokenIn",
         "description": "Password grant body for ``POST /token``.\n\nAttributes:\n    email: Account email.\n    password: Account password."
       }

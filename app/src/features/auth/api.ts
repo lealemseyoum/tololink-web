@@ -31,3 +31,20 @@ export async function register(body: RegisterBody): Promise<void> {
 export async function signOut(): Promise<void> {
   await unwrap(api.POST('/api/v1/auth/sign-out'));
 }
+
+/** Second sign-in step: an authenticator code or a recovery code. */
+export async function verifySecondFactor(code: string): Promise<void> {
+  await unwrap(api.POST('/api/v1/auth/mfa/verify', { body: { code } }));
+}
+
+/** Email a password-reset link (only when the server sends email; see `/instance`). */
+export async function forgotPassword(email: string): Promise<void> {
+  await unwrap(api.POST('/api/v1/auth/password/forgot', { body: { email } }));
+}
+
+/** Set a new password with the token from the emailed link. */
+export async function resetPassword(token: string, newPassword: string): Promise<void> {
+  await unwrap(
+    api.POST('/api/v1/auth/password/reset', { body: { token, new_password: newPassword } }),
+  );
+}

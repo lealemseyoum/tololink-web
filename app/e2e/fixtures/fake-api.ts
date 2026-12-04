@@ -33,6 +33,58 @@ export class FakeApi {
 
   signedIn = false;
   email = 'ada@example.com';
+  /** Entitlements of every workspace. */
+  capabilities: Record<string, boolean> = {
+    'export.csv': true,
+    'export.xlsx': true,
+    'qr.logo': false,
+  };
+  limits: Record<string, number | null> = { 'links.per_month': 50, 'members.max': 5 };
+
+  // --- settings state ---
+  emailDelivery = false;
+  /** Sign-in asks for a second factor (code `123456`, or a recovery code). */
+  mfaEnabled = false;
+  private mfaChallenge = false;
+  /** How many sensitive calls answer `step_up_required` before succeeding. */
+  stepUps = 0;
+  /** Successful sign-ins (including re-authentication). */
+  signIns = 0;
+  profile: Json = {
+    display_name: null,
+    given_name: null,
+    family_name: null,
+    phone: null,
+    timezone: null,
+    locale: null,
+  };
+  sessions: Json[] = [
+    {
+      id: 's-current',
+      created_at: '2026-12-01T08:00:00Z',
+      last_seen_at: '2026-12-04T08:00:00Z',
+      ip: '10.0.0.2',
+      user_agent: 'Mozilla/5.0 (X11; Linux x86_64) Chrome/140.0 Safari/537.36',
+      aal: 1,
+      current: true,
+    },
+    {
+      id: 's-phone',
+      created_at: '2026-11-20T08:00:00Z',
+      last_seen_at: '2026-12-03T08:00:00Z',
+      ip: '10.0.0.9',
+      user_agent:
+        'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Version/18.0 Mobile Safari/604.1',
+      aal: 1,
+      current: false,
+    },
+  ];
+  revokedSessions: string[] = [];
+  passwordChanges = 0;
+  members: Json[] = [];
+  invitations: Json[] = [];
+  apiKeys: Json[] = [];
+  timeZone = 'Africa/Addis_Ababa';
   workspaces: Workspace[] = [];
   /** `X-Org-Id` of every workspace-scoped request, in order. */
   workspaceHeaders: string[] = [];
@@ -198,8 +250,40 @@ export class FakeApi {
           code: 'invalid_credentials',
         });
       }
+      if (this.mfaEnabled) {
+        this.mfaChallenge = true;
+        return this.json(route, 200, { mfa_required: true, methods: ['totp'] });
+      }
       this.signedIn = true;
+      this.signIns++;
       return this.json(route, 200, { authenticated: true });
+    }
+    if (method === 'POST' && path === '/auth/mfa/verify') {
+      const { code } = req.postDataJSON() as { code: string };
+      if (!this.mfaChallenge || (code !== '123456' && code !== 'rc-one-1111')) {
+        return this.json(route, 400, { detail: 'Invalid or expired code.', code: 'invalid_code' });
+      }
+      this.mfaChallenge = false;
+      this.signedIn = true;
+      this.signIns++;
+      return this.json(route, 200, { authenticated: true });
+    }
+    if (method === 'GET' && path === '/instance') {
+      return this.json(route, 200, { version: '0.1.0', email_delivery: this.emailDelivery });
+    }
+    if (method === 'POST' && path === '/auth/invitations/preview') {
+      const { token } = req.postDataJSON() as { token: string };
+      if (token !== 'good-token') {
+        return this.json(route, 400, {
+          detail: 'Invalid or expired link.',
+          code: 'invalid_or_expired_token',
+        });
+      }
+      return this.json(route, 200, {
+        org_name: 'Invited Co',
+        email: this.email,
+        roles: ['editor'],
+      });
     }
     if (method === 'POST' && path === '/auth/register') {
       return this.json(route, 202, { status: 'pending_verification' });
@@ -249,17 +333,215 @@ export class FakeApi {
       this.workspaceHeaders.push(id);
       return this.json(route, 200, {
         plan: 'free',
-        capabilities: { 'export.csv': true, 'export.xlsx': true, 'qr.logo': false },
-        limits: { 'links.per_month': 50 },
+        capabilities: this.capabilities,
+        limits: this.limits,
       });
     }
     return (
+      this.handleSettings(route, method, path) ??
       this.handleLinksAndQr(route, method, path) ??
       this.json(route, 404, {
         error: 'not_found',
         message: `No fake for ${method} ${path}`,
       })
     );
+  }
+
+  /** The members list starts with the signed-in user as Owner of every workspace. */
+  private memberList(): Json[] {
+    if (!this.members.length) {
+      this.members.push({
+        user_id: 'u1',
+        email: this.email,
+        display_name: null,
+        roles: ['owner'],
+        joined_at: '2026-12-01T08:00:00Z',
+      });
+    }
+    return this.members;
+  }
+
+  /** `step_up_required` while {@link stepUps} lasts. */
+  private stepUp(route: Route): Promise<void> | null {
+    if (this.stepUps <= 0) return null;
+    this.stepUps--;
+    return this.json(route, 401, { detail: 'Please confirm it is you.', code: 'step_up_required' });
+  }
+
+  /** Account and workspace settings routes; `null` when the route is not one of them. */
+  private handleSettings(route: Route, method: string, path: string): Promise<void> | null {
+    const req = route.request();
+    const body = () => req.postDataJSON() as Json;
+    let m: RegExpExecArray | null;
+    if (path === '/auth/me/profile') {
+      if (method === 'PATCH') {
+        const patch = body();
+        if (typeof patch.phone === 'string' && !patch.phone.startsWith('+')) {
+          return this.json(route, 422, {
+            detail: 'Some profile fields are invalid.',
+            code: 'invalid_input',
+            errors: [{ field: 'phone', message: 'Use international format, e.g. +251911234567.' }],
+          });
+        }
+        Object.assign(this.profile, patch);
+      }
+      return this.json(route, 200, this.profile);
+    }
+    if (path === '/auth/password/change' && method === 'POST') {
+      const step = this.stepUp(route);
+      if (step) return step;
+      const b = body();
+      if (b.current_password !== PASSWORD) {
+        return this.json(route, 401, {
+          detail: 'Invalid credentials.',
+          code: 'invalid_credentials',
+        });
+      }
+      this.passwordChanges++;
+      return route.fulfill({ status: 204 });
+    }
+    if (path === '/auth/me/mfa' && method === 'GET') {
+      return this.json(route, 200, {
+        enabled: this.mfaEnabled,
+        methods: this.mfaEnabled ? ['totp'] : [],
+        available: [],
+        recovery_codes_left: this.mfaEnabled ? 10 : 0,
+      });
+    }
+    if (path === '/auth/me/mfa/totp' && method === 'POST') {
+      const step = this.stepUp(route);
+      if (step) return step;
+      return this.json(route, 200, {
+        secret: 'JBSWY3DPEHPK3PXP',
+        otpauth_uri: 'otpauth://totp/ToloLink:ada?secret=JBSWY3DPEHPK3PXP',
+        qr_svg: SVG,
+      });
+    }
+    if (path === '/auth/me/mfa/totp/confirm' && method === 'POST') {
+      if (body().code !== '123456') {
+        return this.json(route, 400, { detail: 'Invalid or expired code.', code: 'invalid_code' });
+      }
+      this.mfaEnabled = true;
+      return this.json(route, 200, { recovery_codes: ['rc-one-1111', 'rc-two-2222'] });
+    }
+    if (path === '/auth/me/mfa/totp/disable' && method === 'POST') {
+      this.mfaEnabled = false;
+      return route.fulfill({ status: 204 });
+    }
+    if (path === '/auth/me/sessions' && method === 'GET') {
+      return this.json(
+        route,
+        200,
+        this.sessions.filter((s) => !this.revokedSessions.includes(s.id as string)),
+      );
+    }
+    if ((m = /^\/auth\/me\/sessions\/([\w-]+)$/.exec(path)) && method === 'DELETE') {
+      this.revokedSessions.push(m[1]!);
+      return route.fulfill({ status: 204 });
+    }
+    if (path === '/auth/sign-out-everywhere' && method === 'POST') {
+      this.revokedSessions.push(
+        ...this.sessions.filter((s) => !s.current).map((s) => s.id as string),
+      );
+      return route.fulfill({ status: 204 });
+    }
+    if (path === '/analytics/settings') {
+      if (method === 'PUT') this.timeZone = body().time_zone as string;
+      return this.json(route, 200, { time_zone: this.timeZone });
+    }
+    if ((m = /^\/auth\/orgs\/([\w-]+)$/.exec(path)) && method === 'PATCH') {
+      const w = this.workspaces.find((x) => x.id === m![1]);
+      if (w) w.name = body().name as string;
+      return this.json(route, 200, { ...w, kind: 'default', parent_id: null, attributes: {} });
+    }
+    if (path === '/workspaces/current/members' && method === 'GET') {
+      return this.json(route, 200, this.memberList());
+    }
+    if (path === '/workspaces/current/invitations' && method === 'POST') {
+      const b = body();
+      const max = this.limits['members.max'];
+      if (max != null && this.memberList().length + this.invitations.length >= max) {
+        return this.json(route, 403, {
+          error: 'limit_reached',
+          message: 'Your plan allows 1 member in a workspace.',
+        });
+      }
+      const email = (b.email as string).toLowerCase();
+      this.invitations = this.invitations.filter((i) => i.email !== email);
+      const inv = {
+        id: crypto.randomUUID(),
+        email,
+        roles: [b.role],
+        invited_by: 'u1',
+        created_at: new Date().toISOString(),
+        expires_at: '2026-12-11T08:00:00Z',
+      };
+      this.invitations.push(inv);
+      return this.json(route, 201, {
+        ...inv,
+        link: this.emailDelivery ? null : `http://localhost:9000/accept-invite?token=tok-${inv.id}`,
+        emailed: this.emailDelivery,
+      });
+    }
+    if ((m = /^\/auth\/orgs\/[\w-]+\/invitations(?:\/([\w-]+))?$/.exec(path))) {
+      if (method === 'GET') return this.json(route, 200, this.invitations);
+      if (method === 'DELETE') {
+        this.invitations = this.invitations.filter((i) => i.id !== m![1]);
+        return route.fulfill({ status: 204 });
+      }
+    }
+    if ((m = /^\/auth\/orgs\/[\w-]+\/members\/([\w-]+)$/.exec(path))) {
+      const member = this.memberList().find((x) => x.user_id === m![1]);
+      if (!member) return this.json(route, 404, { detail: 'Not found.', code: 'not_found' });
+      if (method === 'PUT') {
+        member.roles = body().roles;
+        return this.json(route, 200, {
+          user_id: member.user_id,
+          roles: member.roles,
+          created_at: null,
+        });
+      }
+      if (method === 'DELETE') {
+        this.members = this.members.filter((x) => x !== member);
+        return route.fulfill({ status: 204 });
+      }
+    }
+    if (path === '/auth/invitations/accept' && method === 'POST') {
+      const w = this.addWorkspace('Invited Co', ['editor']);
+      return this.json(route, 200, { ...w, kind: 'default', parent_id: null, attributes: {} });
+    }
+    if ((m = /^\/auth\/orgs\/[\w-]+\/api-keys(?:\/([\w-]+))?$/.exec(path))) {
+      if (method === 'GET') return this.json(route, 200, this.apiKeys);
+      if (method === 'POST') {
+        const step = this.stepUp(route);
+        if (step) return step;
+        if (!this.capabilities.api_keys) {
+          return this.json(route, 403, {
+            error: 'limit_reached',
+            message: 'Your plan does not include API keys.',
+          });
+        }
+        const b = body();
+        const key = {
+          id: crypto.randomUUID(),
+          name: b.name,
+          scopes: b.scopes,
+          created_at: new Date().toISOString(),
+          expires_at: null,
+          last_used_at: null,
+          revoked_at: null,
+          created_by: 'u1',
+        };
+        this.apiKeys.push(key);
+        return this.json(route, 201, { ...key, key: 'sk_test_secret_value' });
+      }
+      if (method === 'DELETE') {
+        const key = this.apiKeys.find((k) => k.id === m![1]);
+        if (key) key.revoked_at = new Date().toISOString();
+        return route.fulfill({ status: 204 });
+      }
+    }
+    return null;
   }
 
   /** Answers links and QR code routes; `null` when the route is not one of them. */

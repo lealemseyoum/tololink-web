@@ -1,6 +1,7 @@
 /**
  * Installs TanStack Query and sends the user to sign-in when the session ends
- * (any query or mutation answered 401).
+ * (any query or mutation answered 401, except the 401s that keep the session:
+ * a wrong current password, or a request to confirm the password again).
  */
 import { defineBoot } from '#q-app';
 import { VueQueryPlugin } from '@tanstack/vue-query';
@@ -9,11 +10,14 @@ import { ApiError } from '@/api/errors';
 import { queryClient } from '@/api/queryClient';
 import { meKey } from '@/features/auth/queries';
 
+/** 401 answers that do not mean "signed out". */
+const SESSION_KEPT = new Set(['step_up_required', 'invalid_credentials']);
+
 export default defineBoot(({ app, router }) => {
   app.use(VueQueryPlugin, { queryClient });
 
   const onError = (err: unknown) => {
-    if (!(err instanceof ApiError) || err.status !== 401) return;
+    if (!(err instanceof ApiError) || err.status !== 401 || SESSION_KEPT.has(err.code)) return;
     const current = router.currentRoute.value;
     if (current.meta.public) return;
     queryClient.setQueryData(meKey, null);

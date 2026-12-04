@@ -49,6 +49,8 @@
     <q-page-container>
       <router-view />
     </q-page-container>
+
+    <ReauthDialog />
   </q-layout>
 </template>
 
@@ -56,6 +58,7 @@
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 
+import ReauthDialog from '@/features/auth/components/ReauthDialog.vue';
 import { useMe, useSignOut } from '@/features/auth/queries';
 import WorkspaceSwitcher from '@/features/workspaces/components/WorkspaceSwitcher.vue';
 

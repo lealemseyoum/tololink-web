@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
 
-import { fetchMe, register, signIn, signOut } from './api';
+import { fetchMe, register, signIn, signOut, verifySecondFactor } from './api';
 
 export const meKey = ['me'] as const;
 
@@ -15,6 +15,14 @@ export function useSignIn() {
   return useMutation({
     mutationFn: signIn,
     // A new identity: drop everything cached for the previous one.
+    onSuccess: () => qc.clear(),
+  });
+}
+
+export function useVerifySecondFactor() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: verifySecondFactor,
     onSuccess: () => qc.clear(),
   });
 }

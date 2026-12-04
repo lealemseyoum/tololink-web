@@ -266,6 +266,204 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/auth/me/profile': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * My Profile
+     * @description The caller's profile.
+     */
+    get: operations['my_profile_api_v1_auth_me_profile_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Update My Profile
+     * @description Change some fields of the caller's profile (``null`` clears a field). 422 with ``errors`` if invalid.
+     */
+    patch: operations['update_my_profile_api_v1_auth_me_profile_patch'];
+    trace?: never;
+  };
+  '/api/v1/auth/mfa/verify': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Verify
+     * @description Complete a sign-in that returned ``mfa_required``.
+     *
+     *     On success, issues the credential through the same backend as the first step
+     *     (a session cookie, or tokens for API clients) with assurance level 2. Returns
+     *     400 ``invalid_code`` for wrong codes; each challenge allows ``mfa_max_attempts``.
+     */
+    post: operations['verify_api_v1_auth_mfa_verify_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/me/mfa/totp': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Begin Enrollment
+     * @description Start enrolling an authenticator app (requires a recent sign-in).
+     *
+     *     Returns ``secret`` (for manual entry), ``otpauth_uri`` and, when a ``QrRenderer``
+     *     is configured, ``qr_svg`` (the URI as a QR code to scan). Then call
+     *     ``/me/mfa/totp/confirm`` with a code from the app. 409 if already enabled.
+     */
+    post: operations['begin_enrollment_api_v1_auth_me_mfa_totp_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/me/mfa/totp/confirm': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Confirm Enrollment
+     * @description Activate the authenticator with a current code; returns one-time recovery codes (shown once).
+     *
+     *     Signs out the user's other devices.
+     */
+    post: operations['confirm_enrollment_api_v1_auth_me_mfa_totp_confirm_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/me/mfa/totp/disable': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Disable
+     * @description Turn off the authenticator (requires a TOTP or recovery code). Signs out other devices.
+     */
+    post: operations['disable_api_v1_auth_me_mfa_totp_disable_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/me/mfa/recovery-codes': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Regenerate Recovery Codes
+     * @description Replace the recovery codes with a new set (requires a current TOTP code). The old codes stop working.
+     */
+    post: operations['regenerate_recovery_codes_api_v1_auth_me_mfa_recovery_codes_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/mfa/send': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Send Code
+     * @description During sign-in: send a code by SMS or email for the pending challenge. 429 when throttled.
+     */
+    post: operations['send_code_api_v1_auth_mfa_send_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/me/mfa': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * My Mfa
+     * @description The caller's second factors, the channels they could turn on, and unused recovery codes.
+     */
+    get: operations['my_mfa_api_v1_auth_me_mfa_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/me/mfa/methods/{method}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Enable Method
+     * @description Turn on SMS or email codes (recent sign-in). Returns ``recovery_codes`` (shown once) for a first factor.
+     */
+    post: operations['enable_method_api_v1_auth_me_mfa_methods__method__post'];
+    /**
+     * Disable Method
+     * @description Turn off SMS or email codes. Needs a recent sign-in that passed MFA.
+     */
+    delete: operations['disable_method_api_v1_auth_me_mfa_methods__method__delete'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/auth/orgs': {
     parameters: {
       query?: never;
@@ -578,6 +776,150 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/auth/me/api-keys': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Keys
+     * @description List the caller's API keys, oldest first (secrets are never returned).
+     */
+    get: operations['list_keys_api_v1_auth_me_api_keys_get'];
+    put?: never;
+    /**
+     * Create Key
+     * @description Create an API key (requires a recent sign-in).
+     *
+     *     The response includes ``key``, the full secret, exactly once; store it
+     *     safely. 403 if a requested scope isn't held by the caller or if the request
+     *     is itself made with an API key.
+     */
+    post: operations['create_key_api_v1_auth_me_api_keys_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/me/api-keys/{key_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Revoke Key
+     * @description Revoke one of the caller's API keys. 404 for keys that aren't the caller's.
+     */
+    delete: operations['revoke_key_api_v1_auth_me_api_keys__key_id__delete'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/orgs/{org_id}/api-keys': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Org Keys
+     * @description List the organisation's keys (``api_keys:manage``), oldest first.
+     */
+    get: operations['list_org_keys_api_v1_auth_orgs__org_id__api_keys_get'];
+    put?: never;
+    /**
+     * Create Org Key
+     * @description Create an organisation-owned key (``api_keys:manage`` in the organisation, recent sign-in).
+     *
+     *     The key acts for the organisation with exactly ``scopes``, each of which the
+     *     caller must hold there, and survives the caller leaving. The response
+     *     includes ``key`` exactly once.
+     */
+    post: operations['create_org_key_api_v1_auth_orgs__org_id__api_keys_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/orgs/{org_id}/api-keys/{key_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Revoke Org Key
+     * @description Revoke one of the organisation's keys (``api_keys:manage``).
+     */
+    delete: operations['revoke_org_key_api_v1_auth_orgs__org_id__api_keys__key_id__delete'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/me/api-keys/{key_id}/allowed-ips': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Key Allowed Ips
+     * @description The networks one of the caller's keys works from (empty: anywhere).
+     */
+    get: operations['key_allowed_ips_api_v1_auth_me_api_keys__key_id__allowed_ips_get'];
+    /**
+     * Set Key Allowed Ips
+     * @description Restrict one of the caller's keys to these networks (recent sign-in); empty removes the restriction.
+     */
+    put: operations['set_key_allowed_ips_api_v1_auth_me_api_keys__key_id__allowed_ips_put'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/orgs/{org_id}/api-keys/{key_id}/allowed-ips': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Org Key Allowed Ips
+     * @description The networks one of the organisation's keys works from (``api_keys:manage``).
+     */
+    get: operations['org_key_allowed_ips_api_v1_auth_orgs__org_id__api_keys__key_id__allowed_ips_get'];
+    /**
+     * Set Org Key Allowed Ips
+     * @description Restrict one of the organisation's keys to these networks (``api_keys:manage``, recent sign-in).
+     */
+    put: operations['set_org_key_allowed_ips_api_v1_auth_orgs__org_id__api_keys__key_id__allowed_ips_put'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/auth/me/security-activity': {
     parameters: {
       query?: never;
@@ -592,6 +934,50 @@ export interface paths {
     get: operations['security_activity_api_v1_auth_me_security_activity_get'];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/password/forgot': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Forgot
+     * @description Email a password-reset link. Always 202 with the same body, whether or not the account exists.
+     */
+    post: operations['forgot_api_v1_auth_password_forgot_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/password/reset': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Reset
+     * @description Set a new password with the token from the reset link.
+     *
+     *     Signs out every device. There is no automatic sign-in: the user signs in
+     *     again (and still needs their second factor if MFA is enabled). Returns 400
+     *     for bad links and 422 with ``errors`` for a weak password (the link stays usable).
+     */
+    post: operations['reset_api_v1_auth_password_reset_post'];
     delete?: never;
     options?: never;
     head?: never;
@@ -638,6 +1024,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/instance': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Instance
+     * @description Public facts about this installation the dashboard adapts to (for example, no email yet).
+     */
+    get: operations['instance_api_v1_instance_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/workspaces/current': {
     parameters: {
       query?: never;
@@ -672,6 +1078,49 @@ export interface paths {
      * @description Hand the Owner role to another member; the caller becomes an Admin.
      */
     post: operations['transfer_ownership_api_v1_workspaces_current_owner_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/workspaces/current/members': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Members
+     * @description Members of the current workspace with their email and display name (Owner first).
+     */
+    get: operations['list_members_api_v1_workspaces_current_members_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/workspaces/current/invitations': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Invite
+     * @description Invite someone by email (Admin). Counts against the plan's ``members.max`` with pending invitations.
+     *
+     *     Without email delivery the response carries the one-time ``link``; list, withdraw and
+     *     accept invitations with authkit's ``/auth/orgs/{id}/invitations`` and ``/auth/invitations/*``.
+     */
+    post: operations['invite_api_v1_workspaces_current_invitations_post'];
     delete?: never;
     options?: never;
     head?: never;
@@ -1230,6 +1679,30 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/analytics/settings': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Settings
+     * @description The workspace's report time zone.
+     */
+    get: operations['get_settings_api_v1_analytics_settings_get'];
+    /**
+     * Put Settings
+     * @description Change the workspace's report time zone (``org:update``: Admin or Owner). Stored events don't change.
+     */
+    put: operations['put_settings_api_v1_analytics_settings_put'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/exports': {
     parameters: {
       query?: never;
@@ -1342,6 +1815,86 @@ export interface components {
       user_agent: string | null;
     };
     /**
+     * AllowedIpsIn
+     * @description Body of ``PUT .../allowed-ips``: the networks the key works from; empty removes the restriction.
+     */
+    AllowedIpsIn: {
+      /** Networks */
+      networks: string[];
+    };
+    /**
+     * AllowedIpsOut
+     * @description A key's IP allowlist (empty: usable from anywhere).
+     */
+    AllowedIpsOut: {
+      /** Networks */
+      networks: string[];
+    };
+    /**
+     * ApiKeyIn
+     * @description Key-creation body.
+     *
+     *     Attributes:
+     *         name: Label for the key.
+     *         scopes: Permissions to grant; each must be held by the caller.
+     *         expires_in_days: Optional lifetime in days (1-3650); omit for no expiry.
+     */
+    ApiKeyIn: {
+      /** Name */
+      name: string;
+      /** Scopes */
+      scopes?: string[];
+      /** Expires In Days */
+      expires_in_days?: number | null;
+      /**
+       * Rate Limit
+       * @description Requests per minute; default from settings
+       */
+      rate_limit?: number | null;
+      /**
+       * Allowed Ips
+       * @description IP addresses or CIDR ranges the key works from (IpAllowlists)
+       */
+      allowed_ips?: string[] | null;
+    };
+    /**
+     * ApiKeyOut
+     * @description An API key as listed to its owner (never includes the secret).
+     *
+     *     Attributes:
+     *         id: Record id, used to revoke the key.
+     *         name: Label.
+     *         scopes: Granted permissions.
+     *         created_at: Creation time.
+     *         expires_at: Expiry, if any.
+     *         last_used_at: Last use, if any.
+     *         revoked_at: Revocation time, if revoked.
+     */
+    ApiKeyOut: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Name */
+      name: string;
+      /** Scopes */
+      scopes: string[];
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Expires At */
+      expires_at: string | null;
+      /** Last Used At */
+      last_used_at: string | null;
+      /** Revoked At */
+      revoked_at: string | null;
+      /** Rate Limit */
+      rate_limit?: number | null;
+    };
+    /**
      * CampaignIn
      * @description A new campaign. Only ``name`` is required.
      */
@@ -1426,6 +1979,17 @@ export interface components {
        * Format: password
        */
       new_password: string;
+    };
+    /**
+     * CodeIn
+     * @description Body carrying a code.
+     *
+     *     Attributes:
+     *         code: 6-digit TOTP code (or, where accepted, a recovery code).
+     */
+    CodeIn: {
+      /** Code */
+      code: string;
     };
     /**
      * CountsOut
@@ -1549,6 +2113,20 @@ export interface components {
       expires_at: string;
     };
     /**
+     * ForgotIn
+     * @description Forgot-password body.
+     *
+     *     Attributes:
+     *         email: The account's email address.
+     */
+    ForgotIn: {
+      /**
+       * Email
+       * Format: email
+       */
+      email: string;
+    };
+    /**
      * GroupIn
      * @description Body of ``POST /orgs/{id}/groups``.
      */
@@ -1592,6 +2170,19 @@ export interface components {
     HTTPValidationError: {
       /** Detail */
       detail?: components['schemas']['ValidationError'][];
+    };
+    /**
+     * InstanceOut
+     * @description What this ToloLink installation can do, for clients to adapt (no secrets).
+     */
+    InstanceOut: {
+      /** Version */
+      version: string;
+      /**
+       * Email Delivery
+       * @description False: no invitation or password-reset emails are sent
+       */
+      email_delivery: boolean;
     };
     /**
      * InvitationOut
@@ -1815,6 +2406,21 @@ export interface components {
       created_at: string | null;
     };
     /**
+     * MfaVerifyIn
+     * @description Second sign-in step body.
+     *
+     *     Attributes:
+     *         code: 6-digit TOTP code or a recovery code.
+     *         challenge_token: The challenge token, for API clients. Browsers omit it:
+     *             the challenge is carried by the ``__Host-mfa`` cookie.
+     */
+    MfaVerifyIn: {
+      /** Code */
+      code: string;
+      /** Challenge Token */
+      challenge_token?: string | null;
+    };
+    /**
      * MyOrgOut
      * @description An organisation the caller belongs to, with their roles in it.
      */
@@ -1840,6 +2446,39 @@ export interface components {
       created_at: string | null;
       /** Roles */
       roles: string[];
+    };
+    /**
+     * OrgApiKeyOut
+     * @description An organisation's API key; ``created_by`` is the member who created it.
+     */
+    OrgApiKeyOut: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Name */
+      name: string;
+      /** Scopes */
+      scopes: string[];
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Expires At */
+      expires_at: string | null;
+      /** Last Used At */
+      last_used_at: string | null;
+      /** Revoked At */
+      revoked_at: string | null;
+      /** Rate Limit */
+      rate_limit?: number | null;
+      /**
+       * Created By
+       * Format: uuid
+       */
+      created_by: string;
     };
     /**
      * OrgCreateIn
@@ -1928,6 +2567,41 @@ export interface components {
        * @description The start was moved forward to the plan's analytics history limit.
        */
       truncated: boolean;
+    };
+    /**
+     * PersonProfile
+     * @description Default profile schema. Apps pass their own (often a subclass) to ``Profiles(schema=...)``.
+     *
+     *     Every field is optional. ``phone`` here is contact data the user typed, not
+     *     a verified identifier.
+     */
+    PersonProfile: {
+      /** Display Name */
+      display_name?: string | null;
+      /** Given Name */
+      given_name?: string | null;
+      /** Family Name */
+      family_name?: string | null;
+      /**
+       * Locale
+       * @description BCP 47 tag, e.g. am-ET or en
+       */
+      locale?: string | null;
+      /**
+       * Timezone
+       * @description IANA zone, e.g. Europe/Paris
+       */
+      timezone?: string | null;
+      /**
+       * Phone
+       * @description E.164, e.g. +251911234567
+       */
+      phone?: string | null;
+      /**
+       * Avatar Url
+       * @description https URL
+       */
+      avatar_url?: string | null;
     };
     /**
      * PlanOut
@@ -2149,9 +2823,9 @@ export interface components {
       end?: string | null;
       /**
        * Tz
-       * @default Africa/Addis_Ababa
+       * @description Default: the workspace's time zone
        */
-      tz?: string;
+      tz?: string | null;
       /** Link Id */
       link_id?: number | null;
       /** Tag */
@@ -2209,12 +2883,51 @@ export interface components {
       };
     };
     /**
+     * ResetIn
+     * @description Reset body.
+     *
+     *     Attributes:
+     *         token: The ``token`` query parameter from the emailed link.
+     *         new_password: The new password.
+     */
+    ResetIn: {
+      /**
+       * Token
+       * Format: password
+       */
+      token: string;
+      /**
+       * New Password
+       * Format: password
+       */
+      new_password: string;
+    };
+    /**
+     * Role
+     * @description Workspace roles, highest first.
+     * @enum {string}
+     */
+    Role: 'owner' | 'admin' | 'editor' | 'viewer';
+    /**
      * RolesIn
      * @description Body of ``PUT /orgs/{id}/members/{user_id}``.
      */
     RolesIn: {
       /** Roles */
       roles: string[];
+    };
+    /**
+     * SendIn
+     * @description Body of ``POST /mfa/send``.
+     */
+    SendIn: {
+      /**
+       * Method
+       * @enum {string}
+       */
+      method: 'sms' | 'email';
+      /** Challenge Token */
+      challenge_token?: string | null;
     };
     /**
      * SessionOut
@@ -2253,6 +2966,17 @@ export interface components {
       aal: number;
       /** Current */
       current: boolean;
+    };
+    /**
+     * SettingsOut
+     * @description Analytics settings of the workspace.
+     */
+    SettingsOut: {
+      /**
+       * Time Zone
+       * @description IANA name; days and trend buckets of reports and exports use it.
+       */
+      time_zone: string;
     };
     /**
      * SignInIn
@@ -2319,6 +3043,17 @@ export interface components {
       utm?: components['schemas']['UtmIn'] | null;
     };
     /**
+     * TimeZoneIn
+     * @description The workspace's report time zone.
+     */
+    TimeZoneIn: {
+      /**
+       * Time Zone
+       * @example Africa/Addis_Ababa
+       */
+      time_zone: string;
+    };
+    /**
      * TransferIn
      * @description New owner (must already be a member).
      */
@@ -2379,6 +3114,62 @@ export interface components {
       input?: unknown;
       /** Context */
       ctx?: Record<string, never>;
+    };
+    /**
+     * WorkspaceInvitationOut
+     * @description A sent invitation. ``link`` is set only while ToloLink sends no email: pass it on yourself.
+     */
+    WorkspaceInvitationOut: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Email */
+      email: string;
+      /** Roles */
+      roles: string[];
+      /**
+       * Expires At
+       * Format: date-time
+       */
+      expires_at: string;
+      /** Link */
+      link?: string | null;
+      /** Emailed */
+      emailed: boolean;
+    };
+    /**
+     * WorkspaceInviteIn
+     * @description Who to invite and with which role.
+     */
+    WorkspaceInviteIn: {
+      /**
+       * Email
+       * Format: email
+       */
+      email: string;
+      /** @description One workspace role; an invitation never offers Owner */
+      role: components['schemas']['Role'];
+    };
+    /**
+     * WorkspaceMemberOut
+     * @description A workspace member.
+     */
+    WorkspaceMemberOut: {
+      /**
+       * User Id
+       * Format: uuid
+       */
+      user_id: string;
+      /** Email */
+      email: string | null;
+      /** Display Name */
+      display_name: string | null;
+      /** Roles */
+      roles: string[];
+      /** Joined At */
+      joined_at: string | null;
     };
     /**
      * WorkspaceOut
@@ -2751,6 +3542,324 @@ export interface operations {
         };
         content: {
           'application/json': unknown;
+        };
+      };
+    };
+  };
+  my_profile_api_v1_auth_me_profile_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PersonProfile'];
+        };
+      };
+    };
+  };
+  update_my_profile_api_v1_auth_me_profile_patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          [key: string]: unknown;
+        };
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PersonProfile'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  verify_api_v1_auth_mfa_verify_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['MfaVerifyIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  begin_enrollment_api_v1_auth_me_mfa_totp_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+    };
+  };
+  confirm_enrollment_api_v1_auth_me_mfa_totp_confirm_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CodeIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  disable_api_v1_auth_me_mfa_totp_disable_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CodeIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  regenerate_recovery_codes_api_v1_auth_me_mfa_recovery_codes_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CodeIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  send_code_api_v1_auth_mfa_send_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SendIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  my_mfa_api_v1_auth_me_mfa_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+    };
+  };
+  enable_method_api_v1_auth_me_mfa_methods__method__post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        method: 'sms' | 'email';
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  disable_method_api_v1_auth_me_mfa_methods__method__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        method: 'sms' | 'email';
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
         };
       };
     };
@@ -3454,6 +4563,318 @@ export interface operations {
       };
     };
   };
+  list_keys_api_v1_auth_me_api_keys_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiKeyOut'][];
+        };
+      };
+    };
+  };
+  create_key_api_v1_auth_me_api_keys_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ApiKeyIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  revoke_key_api_v1_auth_me_api_keys__key_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        key_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  list_org_keys_api_v1_auth_orgs__org_id__api_keys_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OrgApiKeyOut'][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  create_org_key_api_v1_auth_orgs__org_id__api_keys_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ApiKeyIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  revoke_org_key_api_v1_auth_orgs__org_id__api_keys__key_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        key_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  key_allowed_ips_api_v1_auth_me_api_keys__key_id__allowed_ips_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        key_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AllowedIpsOut'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  set_key_allowed_ips_api_v1_auth_me_api_keys__key_id__allowed_ips_put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        key_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AllowedIpsIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AllowedIpsOut'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  org_key_allowed_ips_api_v1_auth_orgs__org_id__api_keys__key_id__allowed_ips_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        key_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AllowedIpsOut'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  set_org_key_allowed_ips_api_v1_auth_orgs__org_id__api_keys__key_id__allowed_ips_put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        key_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AllowedIpsIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AllowedIpsOut'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
   security_activity_api_v1_auth_me_security_activity_get: {
     parameters: {
       query?: {
@@ -3473,6 +4894,70 @@ export interface operations {
         content: {
           'application/json': components['schemas']['ActivityOut'][];
         };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  forgot_api_v1_auth_password_forgot_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ForgotIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  reset_api_v1_auth_password_reset_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ResetIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Validation Error */
       422: {
@@ -3529,6 +5014,26 @@ export interface operations {
       };
     };
   };
+  instance_api_v1_instance_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['InstanceOut'];
+        };
+      };
+    };
+  };
   current_workspace_api_v1_workspaces_current_get: {
     parameters: {
       query?: never;
@@ -3568,6 +5073,59 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  list_members_api_v1_workspaces_current_members_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['WorkspaceMemberOut'][];
+        };
+      };
+    };
+  };
+  invite_api_v1_workspaces_current_invitations_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['WorkspaceInviteIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['WorkspaceInvitationOut'];
+        };
       };
       /** @description Validation Error */
       422: {
@@ -4545,8 +6103,8 @@ export interface operations {
         start?: string | null;
         /** @description custom: last day (local), included */
         end?: string | null;
-        /** @description IANA time zone of days and trend buckets */
-        tz?: string;
+        /** @description IANA time zone of days and buckets; default: the workspace's */
+        tz?: string | null;
         /** @description Link scope */
         link_id?: number | null;
         /** @description Links tagged so (now) */
@@ -4599,8 +6157,8 @@ export interface operations {
         start?: string | null;
         /** @description custom: last day (local), included */
         end?: string | null;
-        /** @description IANA time zone of days and trend buckets */
-        tz?: string;
+        /** @description IANA time zone of days and buckets; default: the workspace's */
+        tz?: string | null;
         /** @description Link scope */
         link_id?: number | null;
         /** @description Links tagged so (now) */
@@ -4652,8 +6210,8 @@ export interface operations {
         start?: string | null;
         /** @description custom: last day (local), included */
         end?: string | null;
-        /** @description IANA time zone of days and trend buckets */
-        tz?: string;
+        /** @description IANA time zone of days and buckets; default: the workspace's */
+        tz?: string | null;
         /** @description Link scope */
         link_id?: number | null;
         /** @description Links tagged so (now) */
@@ -4705,8 +6263,8 @@ export interface operations {
         start?: string | null;
         /** @description custom: last day (local), included */
         end?: string | null;
-        /** @description IANA time zone of days and trend buckets */
-        tz?: string;
+        /** @description IANA time zone of days and buckets; default: the workspace's */
+        tz?: string | null;
         /** @description Link scope */
         link_id?: number | null;
         /** @description Links tagged so (now) */
@@ -4758,8 +6316,8 @@ export interface operations {
         start?: string | null;
         /** @description custom: last day (local), included */
         end?: string | null;
-        /** @description IANA time zone of days and trend buckets */
-        tz?: string;
+        /** @description IANA time zone of days and buckets; default: the workspace's */
+        tz?: string | null;
         /** @description Link scope */
         link_id?: number | null;
         /** @description Links tagged so (now) */
@@ -4811,8 +6369,8 @@ export interface operations {
         start?: string | null;
         /** @description custom: last day (local), included */
         end?: string | null;
-        /** @description IANA time zone of days and trend buckets */
-        tz?: string;
+        /** @description IANA time zone of days and buckets; default: the workspace's */
+        tz?: string | null;
         /** @description Link scope */
         link_id?: number | null;
         /** @description Links tagged so (now) */
@@ -4864,8 +6422,8 @@ export interface operations {
         start?: string | null;
         /** @description custom: last day (local), included */
         end?: string | null;
-        /** @description IANA time zone of days and trend buckets */
-        tz?: string;
+        /** @description IANA time zone of days and buckets; default: the workspace's */
+        tz?: string | null;
         /** @description Link scope */
         link_id?: number | null;
         /** @description Links tagged so (now) */
@@ -4895,6 +6453,59 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['ReportOut'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  get_settings_api_v1_analytics_settings_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SettingsOut'];
+        };
+      };
+    };
+  };
+  put_settings_api_v1_analytics_settings_put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['TimeZoneIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SettingsOut'];
         };
       };
       /** @description Validation Error */

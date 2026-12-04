@@ -1,0 +1,258 @@
+import { expect, PASSWORD, test } from './fixtures/fake-api';
+
+test.describe('account', () => {
+  test('signing in with a second factor', async ({ page, api }) => {
+    api.addWorkspace('Acme');
+    api.mfaEnabled = true;
+
+    await page.goto('/sign-in');
+    await page.getByLabel('Email').fill(api.email);
+    await page.getByLabel('Password').fill(PASSWORD);
+    await page.getByRole('button', { name: 'Sign in' }).click();
+
+    await page.getByTestId('code').fill('000000');
+    await page.getByTestId('verify').click();
+    await expect(page.getByTestId('error')).toHaveText('That code is not right or has expired.');
+
+    await page.getByTestId('code').fill('123456');
+    await page.getByTestId('verify').click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByTestId('workspace-name')).toHaveText('Acme');
+  });
+
+  test('no reset email: sign-in explains what to do instead', async ({ page, api }) => {
+    await page.goto('/sign-in');
+    await expect(page.getByTestId('forgot-link')).toHaveCount(0);
+    await page.getByLabel('Email').fill(api.email);
+    await page.getByLabel('Password').fill('not the password');
+    await page.getByRole('button', { name: 'Sign in' }).click();
+    await expect(page.getByTestId('forgot-hint')).toContainText("can't send reset emails yet");
+  });
+
+  test('with email, "Forgot password?" leads to the reset request', async ({ page, api }) => {
+    api.emailDelivery = true;
+    await page.goto('/sign-in');
+    await page.getByTestId('forgot-link').click();
+    await expect(page).toHaveURL(/\/forgot-password$/);
+  });
+
+  test('editing the profile', async ({ page, api }) => {
+    api.signedIn = true;
+    api.addWorkspace('Acme');
+
+    await page.goto('/settings/account');
+    await page.getByTestId('display-name').fill('ለማ Lemma');
+    await page.getByTestId('phone').fill('0911234567');
+    await page.getByTestId('save-profile').click();
+    await expect(page.getByText('Use international format')).toBeVisible();
+
+    await page.getByTestId('phone').fill('+251911234567');
+    await page.getByTestId('save-profile').click();
+    await expect(page.getByText('Profile saved')).toBeVisible();
+    expect(api.profile.display_name).toBe('ለማ Lemma');
+    expect(api.profile.given_name).toBeNull();
+  });
+
+  test('changing the password asks to confirm it is you, then retries', async ({ page, api }) => {
+    api.signedIn = true;
+    api.addWorkspace('Acme');
+    api.stepUps = 1;
+
+    await page.goto('/settings/account/security');
+    await page.getByTestId('current-password').fill(PASSWORD);
+    await page.getByTestId('new-password').fill('a brand new long passphrase');
+    await page.getByTestId('change-password').click();
+
+    await expect(page.getByTestId('reauth-dialog')).toBeVisible();
+    await page.getByTestId('reauth-password').fill(PASSWORD);
+    await page.getByTestId('reauth-submit').click();
+
+    await expect(page.getByText('Password changed')).toBeVisible();
+    expect(api.passwordChanges).toBe(1);
+    expect(api.signIns).toBe(1);
+    // The session from before the confirmation is signed out.
+    expect(api.revokedSessions).toEqual(['s-current']);
+  });
+
+  test('a wrong current password keeps the user signed in', async ({ page, api }) => {
+    api.signedIn = true;
+    api.addWorkspace('Acme');
+
+    await page.goto('/settings/account/security');
+    await page.getByTestId('current-password').fill('not my password');
+    await page.getByTestId('new-password').fill('a brand new long passphrase');
+    await page.getByTestId('change-password').click();
+    await expect(page.getByTestId('password-error')).toHaveText(
+      'Your current password is not right.',
+    );
+    await expect(page).toHaveURL(/\/settings\/account\/security$/);
+  });
+
+  test('turning on two-step verification shows the recovery codes once', async ({ page, api }) => {
+    api.signedIn = true;
+    api.addWorkspace('Acme');
+
+    await page.goto('/settings/account/security');
+    await expect(page.getByTestId('mfa-status')).toHaveText('Off');
+    await page.getByTestId('mfa-enable').click();
+    await expect(page.getByTestId('totp-qr')).toBeVisible();
+    await expect(page.getByTestId('totp-secret')).toHaveText('JBSW Y3DP EHPK 3PXP');
+
+    await page.getByTestId('totp-code').fill('123456');
+    await page.getByTestId('totp-confirm').click();
+    await expect(page.getByTestId('recovery-code')).toHaveText(['rc-one-1111', 'rc-two-2222']);
+    await page.getByTestId('codes-saved').click();
+    await expect(page.getByTestId('mfa-status')).toHaveText('On: authenticator app');
+  });
+
+  test('signing out another device', async ({ page, api }) => {
+    api.signedIn = true;
+    api.addWorkspace('Acme');
+
+    await page.goto('/settings/account/devices');
+    await expect(page.getByTestId('session')).toHaveCount(2);
+    await expect(page.getByTestId('session').first()).toContainText('Chrome on Linux');
+    await page.getByTestId('revoke-session').click();
+    await expect(page.getByTestId('session')).toHaveCount(1);
+    expect(api.revokedSessions).toEqual(['s-phone']);
+  });
+});
+
+test.describe('workspace', () => {
+  test('renaming the workspace and setting its time zone', async ({ page, api }) => {
+    api.signedIn = true;
+    api.addWorkspace('Acme');
+
+    await page.goto('/settings');
+    await expect(page).toHaveURL(/\/settings\/workspace$/);
+    const name = page.getByTestId('workspace-name-input');
+    await name.fill('Acme Ethiopia');
+    await page.getByTestId('save-name').click();
+    await expect(page.getByText('Workspace renamed')).toBeVisible();
+    await expect(page.getByTestId('workspace-switcher')).toContainText('Acme Ethiopia');
+
+    await page.getByTestId('workspace-tz').click();
+    await page.keyboard.type('Nairobi');
+    await page.getByRole('option', { name: 'Africa/Nairobi' }).click();
+    await page.getByTestId('save-tz').click();
+    await expect(page.getByText('Time zone saved')).toBeVisible();
+    expect(api.timeZone).toBe('Africa/Nairobi');
+  });
+
+  test('viewers see settings read-only', async ({ page, api }) => {
+    api.signedIn = true;
+    api.addWorkspace('Shared', ['viewer']);
+
+    await page.goto('/settings/workspace');
+    await expect(page.getByTestId('save-name')).toHaveCount(0);
+    await expect(page.getByTestId('settings-nav')).not.toContainText('API keys');
+  });
+
+  test('inviting without email gives a link to pass on', async ({ page, api }) => {
+    api.signedIn = true;
+    api.addWorkspace('Acme');
+    api.limits['members.max'] = 2;
+
+    await page.goto('/settings/workspace/members');
+    await expect(page.getByTestId('member')).toHaveCount(1);
+    await expect(page.getByTestId('seats')).toHaveText('1 of 2 seats used');
+
+    await page.getByTestId('invite-email').fill('Bekele@Example.com');
+    await page.getByTestId('invite-submit').click();
+    await expect(page.getByTestId('invite-link')).toHaveValue(/\/accept-invite\?token=tok-/);
+    await page.getByRole('button', { name: 'Done' }).click();
+
+    await expect(page.getByTestId('invitation')).toContainText('bekele@example.com');
+    await expect(page.getByTestId('seats')).toHaveText('2 of 2 seats used');
+    await expect(page.getByTestId('seats-full')).toBeVisible();
+
+    await page.getByTestId('invitation-withdraw').click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Withdraw' }).click();
+    await expect(page.getByTestId('invitation')).toHaveCount(0);
+  });
+
+  test('changing a member role and removing a member', async ({ page, api }) => {
+    api.signedIn = true;
+    api.addWorkspace('Acme');
+    api.members = [
+      { user_id: 'u1', email: api.email, display_name: 'Ada', roles: ['owner'], joined_at: null },
+      {
+        user_id: 'u2',
+        email: 'sam@example.com',
+        display_name: 'Sam',
+        roles: ['viewer'],
+        joined_at: null,
+      },
+    ];
+
+    await page.goto('/settings/workspace/members');
+    await page.getByTestId('member-role').click();
+    await page.getByRole('option', { name: 'Editor' }).click();
+    await expect(page.getByText('Sam is now Editor')).toBeVisible();
+    expect(api.members[1]!.roles).toEqual(['editor']);
+
+    await page.getByTestId('member-actions').last().click();
+    await page.getByTestId('member-remove').click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Remove' }).click();
+    await expect(page.getByTestId('member')).toHaveCount(1);
+  });
+
+  test('API keys need the plan, then show the secret once', async ({ page, api }) => {
+    api.signedIn = true;
+    api.addWorkspace('Acme');
+
+    await page.goto('/settings/workspace/api-keys');
+    await expect(page.getByTestId('keys-not-in-plan')).toBeVisible();
+    await expect(page.getByTestId('create-key')).toBeDisabled();
+
+    api.capabilities.api_keys = true;
+    api.stepUps = 1;
+    await page.reload();
+    await page.getByTestId('create-key').click();
+    await page.getByTestId('key-name').fill('CRM import');
+    await page.getByTestId('key-create-submit').click();
+    await page.getByTestId('reauth-password').fill(PASSWORD);
+    await page.getByTestId('reauth-submit').click();
+
+    await expect(page.getByTestId('key-secret')).toHaveValue('sk_test_secret_value');
+    await page.getByTestId('key-secret-done').click();
+    await expect(page.getByTestId('api-key')).toContainText('CRM import');
+    await expect(page.getByTestId('api-key')).toContainText('Read links, Create and edit links');
+  });
+
+  test('the plan page shows the plans and how to change', async ({ page, api }) => {
+    api.signedIn = true;
+    api.addWorkspace('Acme');
+
+    await page.goto('/settings/workspace/plan');
+    await expect(page.getByTestId('plan-name')).toHaveText('Free');
+    await expect(page.getByTestId('plan-card')).toContainText('Your plan');
+    await expect(page.getByTestId('billing-note')).toContainText(
+      "Paying online isn't available yet",
+    );
+  });
+});
+
+test.describe('invitations', () => {
+  test('signed out: sign in, then accept', async ({ page, api }) => {
+    api.addWorkspace('Acme');
+
+    await page.goto('/accept-invite?token=good-token');
+    await expect(page.getByTestId('invite-org')).toHaveText('Invited Co');
+    await page.getByTestId('invite-sign-in').click();
+    await page.getByLabel('Email').fill(api.email);
+    await page.getByLabel('Password').fill(PASSWORD);
+    await page.getByRole('button', { name: 'Sign in' }).click();
+
+    await expect(page).toHaveURL(/\/accept-invite\?token=good-token$/);
+    await page.getByTestId('invite-accept').click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByTestId('workspace-name')).toHaveText('Invited Co');
+    await expect(page.getByTestId('workspace-role')).toHaveText('Editor');
+  });
+
+  test('a bad link says so', async ({ page }) => {
+    await page.goto('/accept-invite?token=used');
+    await expect(page.getByTestId('invite-invalid')).toBeVisible();
+  });
+});

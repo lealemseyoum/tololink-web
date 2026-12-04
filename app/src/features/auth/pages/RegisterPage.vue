@@ -5,11 +5,14 @@
     </q-card-section>
 
     <q-card-section v-if="done" data-test="done">
-      <p>
+      <p v-if="instance.data.value?.email_delivery">
         Check <strong>{{ email }}</strong> for an email from ToloLink to confirm your address, then
         sign in.
       </p>
-      <q-btn color="primary" unelevated label="Go to sign in" :to="{ name: 'sign-in' }" />
+      <p v-else>
+        Your account is ready. Sign in with <strong>{{ email }}</strong> and your password.
+      </p>
+      <q-btn color="primary" unelevated label="Go to sign in" :to="signInLink" />
     </q-card-section>
 
     <q-form v-else class="q-gutter-md q-pa-md" @submit="submit">
@@ -55,19 +58,28 @@
 
     <q-card-section class="text-center">
       Already have an account?
-      <router-link :to="{ name: 'sign-in' }">Sign in</router-link>
+      <router-link :to="signInLink">Sign in</router-link>
     </q-card-section>
   </q-card>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
+import { useRoute } from 'vue-router';
 
 import { ApiError, errorMessage } from '@/api/errors';
+import { useInstance } from '@/features/settings/queries';
 
 import { useRegister } from '../queries';
 
 const registerMutation = useRegister();
+const instance = useInstance();
+const route = useRoute();
+/** Keeps `?redirect=` (for example back to an invitation) across sign-up and sign-in. */
+const signInLink = computed(() => ({
+  name: 'sign-in',
+  query: typeof route.query.redirect === 'string' ? { redirect: route.query.redirect } : {},
+}));
 
 const email = ref('');
 const password = ref('');
