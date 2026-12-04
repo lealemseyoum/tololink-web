@@ -1,17 +1,14 @@
 <template>
-  <div class="fullscreen bg-blue text-white text-center q-pa-md flex flex-center">
+  <div class="fullscreen bg-grey-2 text-center q-pa-md flex flex-center">
     <div>
-      <div style="font-size: 30vh">404</div>
-
-      <div class="text-h2" style="opacity: 0.4">Oops. Nothing here...</div>
-
+      <div class="text-h2 text-weight-bold text-primary">404</div>
+      <div class="text-h6 text-grey-8 q-mt-sm">We could not find that page.</div>
       <q-btn
-        class="q-mt-xl"
-        color="white"
-        text-color="blue"
+        class="q-mt-lg"
+        color="primary"
         unelevated
         to="/"
-        label="Go Home"
+        label="Go to the dashboard"
         no-caps
       />
     </div>

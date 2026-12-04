@@ -3,6 +3,15 @@
 
 import { defineConfig } from '#q-app';
 
+/**
+ * Where `quasar dev` sends `/api` requests. The dashboard and the API share one
+ * origin in production (app.tololink.com); in development the dev server
+ * proxies to a local backend. Run the backend with
+ * `AUTH_BASE_URL=http://localhost:9000 AUTH_COOKIE_SECURE=false` so its CSRF
+ * origin check and session cookie match the dev server.
+ */
+const API_TARGET = process.env.TOLOLINK_API_URL ?? 'http://localhost:8000';
+
 export default defineConfig((/* ctx */) => {
   return {
     // https://v2.quasar.dev/quasar-cli-vite/prefetch-feature
@@ -11,7 +20,7 @@ export default defineConfig((/* ctx */) => {
     // app boot file (/src/boot)
     // --> boot files are part of "main.js"
     // https://v2.quasar.dev/quasar-cli-vite/boot-files
-    boot: [],
+    boot: ['query'],
 
     // https://v2.quasar.dev/quasar-cli-vite/quasar-config-file#css
     css: ['app.scss'],
@@ -45,7 +54,7 @@ export default defineConfig((/* ctx */) => {
       // https://v2.quasar.dev/quasar-cli-vite/page-routing-with-vue-router#filename-based-routing
       // filenameBasedRouting: true,
 
-      vueRouterMode: 'hash', // available values: 'hash', 'history'
+      vueRouterMode: 'history', // app.tololink.com serves index.html for unknown paths
       // vueRouterBase,
 
       // publicPath: '/',
@@ -62,26 +71,34 @@ export default defineConfig((/* ctx */) => {
       // https://v2.quasar.dev/quasar-cli-vite/handling-vite#jsx-tsx
       // vueJsx: true,
 
-      vitePlugins: [
-        [
-          'vite-plugin-checker',
-          {
-            vueTsc: true,
-            eslint: {
-              lintCommand: 'eslint -c ./eslint.config.js "./src*/**/*.{ts,js,mjs,cjs,vue}"',
-              useFlatConfig: true,
-            },
-          },
-          { server: false },
-        ],
-      ],
+      // Type and lint errors show as an overlay in `quasar dev`. End-to-end tests
+      // turn it off (TOLOLINK_E2E=1): CI checks types and lint in their own steps.
+      vitePlugins: process.env.TOLOLINK_E2E
+        ? []
+        : [
+            [
+              'vite-plugin-checker',
+              {
+                vueTsc: true,
+                eslint: {
+                  lintCommand: 'eslint -c ./eslint.config.js "./src*/**/*.{ts,js,mjs,cjs,vue}"',
+                  useFlatConfig: true,
+                },
+              },
+              { server: false },
+            ],
+          ],
     },
 
     // https://v2.quasar.dev/quasar-cli-vite/quasar-config-file#devserver
     devServer: {
       // vueDevtools: true,
       // https: true,
-      open: true, // opens browser window automatically
+      port: 9000,
+      open: false,
+      proxy: {
+        '/api': { target: API_TARGET, changeOrigin: false },
+      },
     },
 
     // https://v2.quasar.dev/quasar-cli-vite/quasar-config-file#framework
@@ -99,7 +116,7 @@ export default defineConfig((/* ctx */) => {
       // directives: [],
 
       // Quasar plugins
-      plugins: [],
+      plugins: ['Notify', 'Dialog'],
     },
 
     // animations: 'all', // --- includes all animations

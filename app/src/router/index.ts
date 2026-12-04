@@ -1,38 +1,45 @@
 import { defineRouter } from '#q-app';
-import {
-  createMemoryHistory,
-  createRouter,
-  createWebHashHistory,
-  createWebHistory,
-} from 'vue-router';
+import { createRouter, createWebHashHistory, createWebHistory } from 'vue-router';
 
+import { queryClient } from '@/api/queryClient';
+import { meQuery } from '@/features/auth/queries';
+import { myWorkspacesQuery } from '@/features/workspaces/queries';
+import { useWorkspaceStore } from '@/features/workspaces/store';
+
+import { resolveNavigation } from './guard';
 import routes from './routes';
 
-/*
- * If not building with SSR mode, you can
- * directly export the Router instantiation;
- *
- * The function below can be async too; either use
- * async/await or return a Promise which resolves
- * with the Router instance.
- */
+declare module 'vue-router' {
+  interface RouteMeta {
+    public?: boolean;
+    guestOnly?: boolean;
+    requiresWorkspace?: boolean;
+    title?: string;
+  }
+}
 
-export default defineRouter((/* { store, ssrContext } */) => {
-  const createHistory = import.meta.env.QUASAR_SERVER
-    ? createMemoryHistory
-    : import.meta.env.QUASAR_VUE_ROUTER_MODE === 'history'
-      ? createWebHistory
-      : createWebHashHistory;
+export default defineRouter(({ store }) => {
+  const createHistory =
+    import.meta.env.QUASAR_VUE_ROUTER_MODE === 'history' ? createWebHistory : createWebHashHistory;
 
-  const Router = createRouter({
+  const router = createRouter({
     scrollBehavior: () => ({ left: 0, top: 0 }),
     routes,
-
-    // Leave this as is and make changes in quasar.conf.js instead!
-    // quasar.conf.js -> build -> vueRouterMode
-    // quasar.conf.js -> build -> publicPath
     history: createHistory(import.meta.env.QUASAR_VUE_ROUTER_BASE),
   });
 
-  return Router;
+  router.beforeEach((to) => {
+    const workspaces = useWorkspaceStore(store);
+    return resolveNavigation(to, {
+      getMe: () => queryClient.ensureQueryData(meQuery),
+      getWorkspaces: () => queryClient.ensureQueryData(myWorkspacesQuery),
+      reconcileWorkspace: (ids) => workspaces.reconcile(ids),
+    });
+  });
+
+  router.afterEach((to) => {
+    document.title = to.meta.title ? `${to.meta.title} · ToloLink` : 'ToloLink';
+  });
+
+  return router;
 });

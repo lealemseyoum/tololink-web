@@ -1,20 +1,42 @@
 import type { RouteRecordRaw } from 'vue-router';
 
+import { analyticsRoutes } from '@/features/analytics/routes';
+import { authRoutes } from '@/features/auth/routes';
+import { campaignRoutes } from '@/features/campaigns/routes';
+import { linkRoutes } from '@/features/links/routes';
+import { qrRoutes } from '@/features/qr/routes';
+import { settingsRoutes } from '@/features/settings/routes';
+import { workspaceRoutes } from '@/features/workspaces/routes';
+
 const routes: RouteRecordRaw[] = [
+  // Each sign-in page is its own record so that `/` stays the dashboard's.
+  ...authRoutes.map(({ path, ...page }): RouteRecordRaw => ({
+    path,
+    component: () => import('@/layouts/AuthLayout.vue'),
+    children: [{ ...page, path: '' }],
+  })),
   {
     path: '/',
-    component: () => import('@/layouts/MainLayout.vue'),
+    component: () => import('@/layouts/DashboardLayout.vue'),
     children: [
-      { path: '', component: () => import('@/pages/IndexPage.vue') },
-      { path: 'second', component: () => import('@/pages/SecondPage.vue') },
+      {
+        path: '',
+        name: 'home',
+        component: () => import('@/features/home/HomePage.vue'),
+        meta: { title: 'Home' },
+      },
+      ...linkRoutes,
+      ...qrRoutes,
+      ...campaignRoutes,
+      ...analyticsRoutes,
+      ...settingsRoutes,
+      ...workspaceRoutes,
     ],
   },
-
-  // Always leave this as last one,
-  // but you can also remove it
   {
     path: '/:catchAll(.*)*',
     component: () => import('@/pages/ErrorNotFound.vue'),
+    meta: { public: true },
   },
 ];
 
