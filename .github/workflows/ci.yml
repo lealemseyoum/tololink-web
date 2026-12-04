@@ -2,7 +2,9 @@ name: CI
 
 on:
   push:
+    branches: ['**']  # tags: release.yml runs CI itself
   pull_request:
+  workflow_call:  # release.yml runs the whole CI before publishing
 
 permissions:
   contents: read

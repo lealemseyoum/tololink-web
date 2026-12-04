@@ -31,3 +31,18 @@ See [app/README.md](app/README.md) for the stack, layout and checks.
 ## License
 
 Proprietary. See [LICENSE](LICENSE).
+
+## Releasing and deploying the dashboard
+
+Set the version in `app/package.json`, commit on `main`, then tag and push:
+
+```bash
+git tag -a v0.1.0 -m "tololink-web 0.1.0" && git push origin main v0.1.0
+```
+
+`.github/workflows/release.yml` runs the whole CI, builds `app/dist/spa` and pushes it to
+`ghcr.io/lealemseyoum/tololink-web:<version>` as a files-only image (`deploy/Dockerfile`;
+nothing runs it). Deploy it from the tololink repository with
+`deploy/prod/deploy.sh --web <version>`: host nginx serves the files on
+app.tololink.com and proxies `/api/` to the backend on the same origin
+(tololink `docs/deployment/production.md`).
