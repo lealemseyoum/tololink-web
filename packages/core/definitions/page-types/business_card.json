@@ -1,0 +1,13 @@
+{
+  "type_id": "business_card",
+  "name": "Digital business card",
+  "description": "Your professional identity with one-tap contact actions and a Save Contact button.",
+  "category": "personal",
+  "icon": "badge",
+  "version": 1,
+  "enabled": true,
+  "default_template_id": "card_classic",
+  "allowed_blocks": ["profile", "heading", "text", "image", "button", "link_list", "contact", "social", "divider", "save_contact", "share"],
+  "required_blocks": ["profile", "contact", "save_contact"],
+  "default_layout": { "width": "narrow", "spacing": "normal" }
+}

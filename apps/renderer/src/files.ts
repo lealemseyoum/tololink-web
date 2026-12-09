@@ -3,14 +3,14 @@ import { mkdir, readdir, readlink, rename, rm, symlink, writeFile } from "node:f
 import { dirname, join, relative } from "node:path";
 
 /**
- * Layout of the pages volume (served by host nginx under https://tolink.et/p/):
+ * Layout of the pages volume (served by the web server, see deploy/nginx):
  *
  *   <root>/pages/<page_id>/<version>-<build>/index.html   one directory per render, immutable
- *   <root>/by-host/<host>/<slug> -> ../../pages/<page_id>/<version>-<build>
+ *   <root>/sites/<site>/<slug> -> ../../pages/<page_id>/<version>-<build>
  *
- * Files are keyed by page id; a host/slug symlink, swapped atomically, decides what is live.
- * Rollback is a symlink change, and custom domains are just another by-host/<domain>/ entry.
- * The volume is a cache: everything in it can be rebuilt from the database.
+ * Files are keyed by page id; a site/slug symlink, swapped atomically, decides what is live.
+ * Rollback is a symlink change; a custom domain is another sites/<site>/ directory.
+ * The volume is a cache: the host can republish everything from its stored documents.
  */
 export const KEEP_RENDERS = 3;
 
@@ -26,7 +26,7 @@ export interface RenderTarget {
   pageId: string;
   version: number;
   build: string;
-  host: string;
+  site: string;
   slug: string;
 }
 
@@ -34,8 +34,8 @@ export function renderDir(t: RenderTarget): string {
   return join(t.root, "pages", segment("page id", t.pageId), `${t.version}-${segment("build", t.build)}`);
 }
 
-export function liveLink(root: string, host: string, slug: string): string {
-  return join(root, "by-host", segment("host", host), segment("slug", slug));
+export function liveLink(root: string, site: string, slug: string): string {
+  return join(root, "sites", segment("site", site), segment("slug", slug));
 }
 
 /** Writes a render's files, then points the page's URL at them. Safe to repeat (idempotent). */
@@ -48,14 +48,14 @@ export async function publishFiles(t: RenderTarget, files: Record<string, string
   }
   await rm(dir, { recursive: true, force: true });
   await rename(tmp, dir);
-  await swapLink(liveLink(t.root, t.host, t.slug), dir);
+  await swapLink(liveLink(t.root, t.site, t.slug), dir);
   await pruneRenders(dirname(dir), dir);
   return dir;
 }
 
 /** Takes a page offline (unpublish, block, delete). Its render directories stay until pruned. */
-export async function unpublishFiles(root: string, host: string, slug: string): Promise<void> {
-  await rm(liveLink(root, host, slug), { force: true });
+export async function unpublishFiles(root: string, site: string, slug: string): Promise<void> {
+  await rm(liveLink(root, site, slug), { force: true });
 }
 
 async function swapLink(link: string, target: string): Promise<void> {
@@ -78,9 +78,9 @@ function versionOf(dir: string): number {
   return Number.parseInt(dir.slice(dir.lastIndexOf("/") + 1), 10) || 0;
 }
 
-export async function currentTarget(root: string, host: string, slug: string): Promise<string | null> {
+export async function currentTarget(root: string, site: string, slug: string): Promise<string | null> {
   try {
-    return await readlink(liveLink(root, host, slug));
+    return await readlink(liveLink(root, site, slug));
   } catch {
     return null;
   }

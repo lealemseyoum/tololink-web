@@ -5,18 +5,22 @@ import { createSSRApp, h } from "vue";
 import { renderToString } from "vue/server-renderer";
 
 /**
- * The only script on a published page: a view beacon on load, and a beacon for clicks on
- * elements marked data-track (phone, email, share, save contact). Button links need none:
- * they are short links, counted by cpplink. The text never changes, so its CSP hash is fixed.
+ * The only script on a published page. It opens the share sheet for [data-share] buttons
+ * (copying the address where Web Share isn't available), and, when the host gave a beacon
+ * URL, sends a view beacon on load and an action beacon for [data-track] elements (phone,
+ * email, share, save contact). Outbound links need no script. The text never changes, so
+ * its CSP hash is fixed.
  */
-export const BEACON_SCRIPT =
-  "(()=>{const d=document.body.dataset,b=d.beacon;if(!b||!navigator.sendBeacon)return;" +
-  "const s=(a,k)=>navigator.sendBeacon(b,JSON.stringify({page:d.page,version:d.version,action:a,key:k||null}));" +
+export const PAGE_SCRIPT =
+  "(()=>{const d=document.body.dataset,b=d.beacon,s=(a,k)=>{if(b&&navigator.sendBeacon)" +
+  "navigator.sendBeacon(b,JSON.stringify({page_id:d.page,version:Number(d.version),action:a,key:k||null}))};" +
   's("view");document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-track]");' +
-  "if(t)s(t.dataset.track,t.dataset.key)})})()";
+  "if(!t)return;s(t.dataset.track,t.dataset.key);if(t.hasAttribute(\"data-share\")){const u=location.href.split(\"#\")[0];" +
+  "if(navigator.share)navigator.share({title:document.title,url:u}).catch(()=>{});" +
+  "else if(navigator.clipboard)navigator.clipboard.writeText(u).then(()=>{t.dataset.copied=\"\"})}})})()";
 
-/** For nginx: `script-src 'sha256-…'` on published pages. */
-export const BEACON_SCRIPT_CSP_HASH = `'sha256-${createHash("sha256").update(BEACON_SCRIPT).digest("base64")}'`;
+/** For the web server: `script-src 'sha256-…'` on published pages. */
+export const PAGE_SCRIPT_CSP_HASH = `'sha256-${createHash("sha256").update(PAGE_SCRIPT).digest("base64")}'`;
 
 const ESCAPES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 
@@ -27,12 +31,17 @@ export function escapeHtml(value: string): string {
 export interface PageMeta {
   pageId: string;
   version: number;
+  /** File name offered for contact.vcf downloads. */
+  vcardFileName?: string;
 }
 
 /** Renders a whole published page: head (SEO, Open Graph), inlined CSS, blocks, beacon. */
 export async function renderPageHtml(doc: PageDocument, context: RenderContext, meta: PageMeta): Promise<string> {
   const app = createSSRApp({ render: () => h(PageView, { doc, context, mode: "publish" }) });
-  const body = await renderToString(app);
+  let body = await renderToString(app);
+  if (meta.vcardFileName) {
+    body = body.replace('href="contact.vcf" download', `href="contact.vcf" download="${escapeHtml(meta.vcardFileName)}"`);
+  }
   const seo = doc.seo;
   const ogImage = seo.og_image_asset_id ? context.assets[seo.og_image_asset_id] : undefined;
   const head = [
@@ -54,7 +63,8 @@ export async function renderPageHtml(doc: PageDocument, context: RenderContext, 
     .filter(Boolean)
     .join("\n");
   const beacon = context.beaconUrl ? ` data-beacon="${escapeHtml(context.beaconUrl)}"` : "";
-  const script = context.beaconUrl ? `<script>${BEACON_SCRIPT}</script>` : "";
+  const needsScript = Boolean(context.beaconUrl) || body.includes("data-share");
+  const script = needsScript ? `<script>${PAGE_SCRIPT}</script>` : "";
   return (
     `<!doctype html>\n<html lang="${escapeHtml(pageLanguage(doc))}">\n<head>\n${head}\n</head>\n` +
     `<body data-page="${escapeHtml(meta.pageId)}" data-version="${meta.version}"${beacon}>\n${body}\n${script}\n</body>\n</html>\n`

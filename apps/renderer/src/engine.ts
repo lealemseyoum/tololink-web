@@ -1,0 +1,155 @@
+import {
+  buildVCard,
+  createFromTemplate,
+  extractLinks,
+  getCatalog,
+  migrate,
+  MigrationError,
+  validate,
+  vcardFileName,
+  type Catalog,
+  type PageDocument,
+  type PageLink,
+  type ValidationError,
+  type ValidationResult,
+  type VCardPhoto,
+} from "@tololink-pages/core";
+import { MissingLinkError } from "@tololink-pages/blocks";
+import { publishFiles, unpublishFiles } from "./files";
+import { renderPageHtml } from "./html";
+
+/** Where a site's pages are served; configured by whoever deploys Pages, not by the host per call. */
+export interface SiteConfig {
+  /** Public base URL, slug appended: "https://tolink.et/p/" */
+  base_url: string;
+}
+
+export interface EngineConfig {
+  /** The pages volume. */
+  root: string;
+  /** Identifies this renderer release; pages rendered by an older build can be republished. */
+  build: string;
+  sites: Record<string, SiteConfig>;
+}
+
+export interface PublishInput {
+  site: string;
+  slug: string;
+  page_id: string;
+  version: number;
+  /** A page document of any schema version; it is migrated and validated first. */
+  document: unknown;
+  /** Replacements for outbound links, keyed as extractLinks keys them. */
+  links?: Record<string, string>;
+  /** Public URLs of the host's images, keyed by asset id. */
+  assets?: Record<string, string>;
+  options?: {
+    branding?: boolean;
+    beacon_url?: string | null;
+    /** Fail if any outbound link has no entry in `links`. */
+    require_links?: boolean;
+    /** Embedded in contact.vcf for business cards. */
+    vcard_photo?: VCardPhoto;
+  };
+}
+
+export interface PublishResult {
+  url: string;
+  build: string;
+  files: string[];
+}
+
+export type PublishErrorCode = "unknown_site" | "invalid_document" | "missing_link";
+
+export class PublishError extends Error {
+  constructor(
+    readonly code: PublishErrorCode,
+    message: string,
+    readonly errors: ValidationError[] = [],
+  ) {
+    super(message);
+  }
+}
+
+const SLUG = /^[a-z0-9](?:[a-z0-9_-]{1,62}[a-z0-9])$/;
+
+/**
+ * The whole contract as plain functions. Transports (CLI now; HTTP or gRPC later) call these
+ * and only translate inputs and errors.
+ */
+export interface Engine {
+  getCatalog(): Catalog;
+  createFromTemplate(templateId: string): PageDocument;
+  validate(document: unknown): ValidationResult;
+  migrate(document: unknown): Record<string, unknown>;
+  extractLinks(document: unknown): PageLink[];
+  publish(input: PublishInput): Promise<PublishResult>;
+  unpublish(input: { site: string; slug: string }): Promise<void>;
+}
+
+export function createEngine(config: EngineConfig): Engine {
+  const site = (name: string): SiteConfig => {
+    const s = config.sites[name];
+    if (!s) throw new PublishError("unknown_site", `unknown site ${name}`);
+    return s;
+  };
+  const migrateAndValidate = (document: unknown): ValidationResult => {
+    try {
+      return validate(migrate(document));
+    } catch (err) {
+      if (err instanceof MigrationError) return { ok: false, errors: [{ path: ["schema_version"], message: err.message }] };
+      throw err;
+    }
+  };
+  const checked = (document: unknown): PageDocument => {
+    const result = migrateAndValidate(document);
+    if (!result.ok) throw new PublishError("invalid_document", "the page document is not valid", result.errors);
+    return result.doc;
+  };
+
+  return {
+    getCatalog,
+    createFromTemplate: (templateId) => createFromTemplate(templateId),
+    validate: migrateAndValidate,
+    migrate,
+    extractLinks: (document) => extractLinks(checked(document)),
+
+    async publish(input) {
+      const target = site(input.site);
+      if (!SLUG.test(input.slug)) throw new PublishError("invalid_document", `invalid slug ${input.slug}`);
+      const doc = checked(input.document);
+      const url = target.base_url + input.slug;
+      const vcard = buildVCard(doc, input.options?.vcard_photo);
+      let html: string;
+      try {
+        html = await renderPageHtml(
+          doc,
+          {
+            url,
+            links: input.links ?? {},
+            assets: input.assets ?? {},
+            beaconUrl: input.options?.beacon_url ?? null,
+            branding: input.options?.branding ?? true,
+            requireLinks: input.options?.require_links ?? false,
+          },
+          { pageId: input.page_id, version: input.version, ...(vcard ? { vcardFileName: vcardFileName(doc) } : {}) },
+        );
+      } catch (err) {
+        if (err instanceof MissingLinkError) throw new PublishError("missing_link", err.message);
+        throw err;
+      }
+      const files: Record<string, string> = { "index.html": html };
+      if (vcard) files["contact.vcf"] = vcard;
+      await publishFiles(
+        { root: config.root, pageId: input.page_id, version: input.version, build: config.build, site: input.site, slug: input.slug },
+        files,
+      );
+      return { url, build: config.build, files: Object.keys(files) };
+    },
+
+    async unpublish({ site: name, slug }) {
+      site(name);
+      await unpublishFiles(config.root, name, slug);
+    },
+  };
+}

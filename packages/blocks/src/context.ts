@@ -15,27 +15,32 @@ export function useBlockEnv(): BlockEnv {
   return env;
 }
 
-/** Thrown at publish when a button has no short link: publishing must never ship a raw destination. */
+/** Thrown when the host asked for every link to be replaced (requireLinks) and one wasn't. */
 export class MissingLinkError extends Error {
   constructor(readonly key: string) {
-    super(`no short link for button ${key}`);
+    super(`no link provided for ${key}`);
   }
 }
 
-const SAFE_PREVIEW_URL = /^https?:\/\//i;
+const WEB_URL = /^https?:\/\//i;
 
 /**
- * The href of a button. Published pages use the short link the backend created for it
- * (clicks are then counted by cpplink). The editor preview has no short links yet and
- * falls back to the typed URL, http(s) only.
+ * The href of an outbound link: the host's replacement for `key` when there is one (a short
+ * link, say), otherwise the original URL, which core's validate() has already restricted to
+ * http(s). With requireLinks, a missing replacement fails the publish.
  */
-export function buttonHref(env: BlockEnv, key: string, typedUrl: string): string | undefined {
-  const short = env.links[key];
-  if (short) return short;
-  if (env.mode === "publish") throw new MissingLinkError(key);
-  return SAFE_PREVIEW_URL.test(typedUrl) ? typedUrl : undefined;
+export function linkHref(env: BlockEnv, key: string, url: string): string | undefined {
+  const replaced = env.links[key];
+  if (replaced) return replaced;
+  if (env.requireLinks && env.mode === "publish") throw new MissingLinkError(key);
+  return WEB_URL.test(url) ? url : undefined;
 }
 
 export function assetUrl(env: BlockEnv, assetId: string | null | undefined): string | undefined {
   return assetId ? env.assets[assetId] : undefined;
+}
+
+/** "+251 911 234567" -> "tel:+251911234567" */
+export function telHref(phone: string): string {
+  return `tel:${phone.replace(/[^0-9+]/g, "")}`;
 }

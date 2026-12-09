@@ -13,7 +13,8 @@
     "typecheck": "vue-tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "vue": "^3.5.47"
+    "vue": "^3.5.47",
+    "@tololink-pages/core": "workspace:*"
   },
   "devDependencies": {
     "@tololink-pages/fixtures": "workspace:*",
