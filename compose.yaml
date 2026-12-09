@@ -1,0 +1,30 @@
+# Run Pages locally from source: `docker compose up --build`, then open http://localhost:8080/
+# Publish a fixture to try the pages volume:
+#   docker compose run --rm renderer fixture business-card /srv/pages
+#   (fixtures go to the "local" site; open http://localhost:8080/p/business-card)
+# The server setup (images from GHCR, TLS) is deploy/vps/compose.yaml.
+name: tololink-pages
+
+services:
+  web:
+    build: { context: ., target: web }
+    image: tololink-pages-web:local
+    environment:
+      PAGES_SITE: local
+    ports:
+      - "8080:80"
+    volumes:
+      - pages:/srv/pages:ro
+
+  renderer:
+    build: { context: ., target: renderer }
+    image: tololink-pages-renderer:local
+    # A command-line tool, not a server: it runs once per command with `docker compose run`.
+    profiles: [tools]
+    environment:
+      PAGES_SITES: '{"local":{"base_url":"http://localhost:8080/p/"}}'
+    volumes:
+      - pages:/srv/pages
+
+volumes:
+  pages:

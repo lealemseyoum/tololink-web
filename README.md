@@ -59,6 +59,7 @@ is the first adapter.
 | `apps/renderer` | The engine: publish/unpublish to static files, Vue SSR, CLI adapter |
 | `apps/editor` | The editor app; it reads and writes pages through the `EditorHost` interface (browser storage for now) |
 | `deploy/nginx` | Web server configuration for serving a site from the pages volume |
+| `Dockerfile`, `compose.yaml`, `deploy/vps` | Docker images (web, renderer), local compose, server deploy ([deploy/README.md](deploy/README.md)) |
 
 ## Serving
 
@@ -103,6 +104,13 @@ address (or a map link the user gives) instead of embedding a map.
 | A page type from existing blocks | One page-type JSON file and one template |
 | A block | `defineBlock` in `packages/core/src/blocks/definitions.ts`, `Render.vue` in `packages/blocks`, one `registerBlock` line, a fixture |
 | A block version | Bump `version`, add a `migrations` entry |
+
+## Deploy
+
+Two Docker images, `tololink-pages-web` (nginx: editor and published pages) and
+`tololink-pages-renderer` (the engine CLI), are pushed to GHCR on `main` and on `v*` tags.
+`docker compose up --build` runs them locally; [deploy/README.md](deploy/README.md) covers the
+VPS setup and `deploy/vps/deploy.sh <version>`.
 
 ## Develop
 
