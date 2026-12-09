@@ -1,0 +1,24 @@
+{
+  "doc": {
+    "schema_version": 1,
+    "page_type": { "id": "link_in_bio", "version": 1 },
+    "template": null,
+    "settings": {},
+    "theme": { "appearance": "dark", "primary": "#F5B700", "background": "#111111", "text": "#F5F5F5", "font": "noto_serif", "button": "outline", "radius": "pill" },
+    "layout": { "width": "narrow", "spacing": "relaxed" },
+    "seo": { "title": "ቡና ቤት", "description": "የአዲስ አበባ ቡና", "og_image_asset_id": null, "noindex": false },
+    "blocks": [
+      { "id": "b_prof", "type": "profile", "version": 1, "visible": true, "props": { "name": "ቡና ቤት", "bio": "ምርጥ የኢትዮጵያ ቡና" } },
+      { "id": "b_h", "type": "heading", "version": 1, "visible": true, "props": { "text": "አገናኞች", "level": 2 }, "style": { "align": "center" } },
+      { "id": "b_cta", "type": "button", "version": 1, "visible": true, "props": { "label": "ይዘዙ", "url": "https://shop.example.com/" } }
+    ]
+  },
+  "context": {
+    "url": "https://tolink.et/p/buna",
+    "links": { "b_cta": "https://tolink.et/q4r5s" },
+    "assets": {},
+    "beaconUrl": "https://tolink.et/p/_e",
+    "branding": false
+  },
+  "expect": { "contains": ["ቡና ቤት", "ምርጥ የኢትዮጵያ ቡና", "አገናኞች", "https://tolink.et/q4r5s"], "absent": ["Made with ToloLink"] }
+}

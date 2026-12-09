@@ -1,0 +1,69 @@
+/*
+ * Styles for published pages and the editor preview (one stylesheet, inlined by the render worker).
+ * Mobile first: base rules target a 360 px phone. Breakpoint tokens: sm 480, md 768, lg 1024, xl 1280.
+ * Blocks respond to the space they get through container queries on .tp-page__column.
+ */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; }
+img { max-width: 100%; height: auto; }
+
+.tp-page {
+  min-height: 100vh;
+  background: var(--tp-bg);
+  color: var(--tp-text);
+  font-family: var(--tp-font);
+  line-height: 1.5;
+  padding: 1.5rem 1rem 2rem;
+  overflow-wrap: anywhere;
+}
+.tp-page__column {
+  container-type: inline-size;
+  max-width: var(--tp-width);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--tp-gap);
+}
+
+/* Profile */
+.tp-profile { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.75rem; }
+.tp-profile__avatar { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; }
+.tp-profile__name { font-size: 1.5rem; margin: 0; }
+.tp-profile__bio { margin: 0; opacity: 0.85; }
+@container (min-width: 640px) {
+  .tp-profile--wide-side-by-side { flex-direction: row; text-align: start; }
+}
+
+/* Heading */
+.tp-heading { margin: 0.5rem 0 0; font-size: 1.25rem; }
+
+/* Buttons and link list */
+.tp-button {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 48px; /* touch target */
+  padding: 0.75rem 1rem;
+  border-radius: var(--tp-radius);
+  border: 2px solid var(--tp-primary);
+  background: var(--tp-primary);
+  color: #fff;
+  text-decoration: none;
+  font-weight: 600;
+  text-align: center;
+}
+.tp-btn--outline .tp-button { background: transparent; color: var(--tp-primary); }
+.tp-btn--soft .tp-button { background: color-mix(in srgb, var(--tp-primary) 15%, transparent); color: var(--tp-text); border-color: transparent; }
+.tp-button:focus-visible { outline: 3px solid var(--tp-text); outline-offset: 2px; }
+.tp-links { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.75rem; }
+.tp-links__description { font-weight: 400; font-size: 0.875rem; opacity: 0.9; }
+
+/* Divider */
+.tp-divider { border: 0; border-top: 1px solid currentColor; opacity: 0.2; width: 100%; }
+.tp-spacer { height: 1rem; }
+
+/* Editor-only placeholder */
+.tp-unknown { padding: 0.75rem; border: 1px dashed currentColor; border-radius: 8px; font-size: 0.875rem; opacity: 0.7; }
+
+.tp-branding { margin-top: 2rem; text-align: center; font-size: 0.8rem; opacity: 0.7; }
+.tp-branding a { color: inherit; }
+
+.tp-page--dark { color-scheme: dark; }

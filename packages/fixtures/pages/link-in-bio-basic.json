@@ -1,0 +1,32 @@
+{
+  "doc": {
+    "schema_version": 1,
+    "page_type": { "id": "link_in_bio", "version": 1 },
+    "template": { "id": "bio_classic", "version": 1 },
+    "settings": {},
+    "theme": { "appearance": "light", "primary": "#0E7C66", "background": "#FFFFFF", "text": "#1A1A1A", "font": "noto_sans", "button": "filled", "radius": "rounded" },
+    "layout": { "width": "narrow", "spacing": "normal" },
+    "seo": { "title": "Abebe Kebede", "description": "Coffee roaster in Addis Ababa", "og_image_asset_id": null, "noindex": false },
+    "blocks": [
+      { "id": "b_prof", "type": "profile", "version": 1, "visible": true, "props": { "name": "Abebe Kebede", "bio": "Coffee roaster in Addis Ababa", "avatar_asset_id": "a_avatar" } },
+      { "id": "b_links", "type": "link_list", "version": 1, "visible": true, "props": { "items": [
+        { "id": "i_shop", "label": "Shop", "description": "Order beans online", "url": "https://shop.example.com/", "visible": true },
+        { "id": "i_hidden", "label": "Old menu", "url": "https://old.example.com/", "visible": false },
+        { "id": "i_blog", "label": "Blog", "url": "https://blog.example.com/", "visible": true }
+      ] } },
+      { "id": "b_div", "type": "divider", "version": 1, "visible": true, "props": { "kind": "line" } },
+      { "id": "b_cta", "type": "button", "version": 1, "visible": true, "props": { "label": "Visit the roastery", "url": "https://maps.example.com/roastery" } }
+    ]
+  },
+  "context": {
+    "url": "https://tolink.et/p/abebe",
+    "links": { "b_links/i_shop": "https://tolink.et/k3x9a", "b_links/i_blog": "https://tolink.et/m2p7q", "b_cta": "https://tolink.et/z8w1c" },
+    "assets": { "a_avatar": "https://tolink.et/p-assets/ws1/a_avatar-480.webp" },
+    "beaconUrl": "https://tolink.et/p/_e",
+    "branding": true
+  },
+  "expect": {
+    "contains": ["Abebe Kebede", "https://tolink.et/k3x9a", "https://tolink.et/m2p7q", "https://tolink.et/z8w1c", "Made with ToloLink"],
+    "absent": ["shop.example.com", "blog.example.com", "Old menu"]
+  }
+}
