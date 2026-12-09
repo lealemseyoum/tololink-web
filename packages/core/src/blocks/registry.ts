@@ -2,6 +2,16 @@ import { z } from "zod";
 
 export type BlockCategory = "profile" | "content" | "links" | "contact" | "layout" | "actions";
 
+/** Display order and names of block categories in the editor library. */
+export const BLOCK_CATEGORIES: { id: BlockCategory; name: string }[] = [
+  { id: "profile", name: "Introduce" },
+  { id: "content", name: "Content" },
+  { id: "links", name: "Links and buttons" },
+  { id: "contact", name: "Contact" },
+  { id: "actions", name: "Actions" },
+  { id: "layout", name: "Layout" },
+];
+
 /** An outbound web link inside a block; `key` is what the host's `links` map is keyed by. */
 export interface BlockLink {
   key: string;

@@ -135,3 +135,73 @@ img { max-width: 100%; height: auto; }
 /* Action buttons */
 button.tp-button { width: 100%; font: inherit; font-weight: 600; cursor: pointer; }
 .tp-button--secondary { background: transparent; color: var(--tp-primary); }
+
+/* Alignment presets */
+.tp-align--start { text-align: start; }
+.tp-align--center { text-align: center; }
+
+/* Hero: text then image on phones; side by side on wider columns when the block asks. */
+.tp-hero { display: grid; gap: 1.25rem; align-items: center; }
+.tp-hero__text { display: flex; flex-direction: column; gap: 0.75rem; }
+.tp-align--center .tp-hero__text { align-items: center; }
+.tp-align--start .tp-hero__text { align-items: flex-start; }
+.tp-hero__tagline { margin: 0; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--tp-primary); }
+.tp-hero__headline { margin: 0; font-size: 2rem; line-height: 1.15; }
+.tp-hero__body { margin: 0; font-size: 1.05rem; opacity: 0.85; max-width: 40rem; }
+.tp-hero__cta { min-width: 12rem; }
+.tp-hero__image { display: block; width: 100%; border-radius: var(--tp-radius); object-fit: cover; aspect-ratio: 4 / 3; }
+@container (min-width: 640px) {
+  .tp-hero__headline { font-size: 2.75rem; }
+  .tp-hero--with-image.tp-hero--wide-image-start, .tp-hero--with-image.tp-hero--wide-image-end { grid-template-columns: 1fr 1fr; gap: 2rem; }
+  .tp-hero--with-image.tp-hero--wide-image-start .tp-hero__image { order: -1; }
+}
+
+/* Grids (products, highlights, gallery): columns follow the space the block gets. */
+.tp-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: 1fr; }
+@container (min-width: 480px) {
+  .tp-grid--wide-2, .tp-grid--wide-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (min-width: 768px) {
+  .tp-grid--wide-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* Products and services */
+.tp-product {
+  display: flex; flex-direction: column; overflow: hidden;
+  border-radius: var(--tp-radius);
+  background: color-mix(in srgb, var(--tp-text) 5%, var(--tp-bg));
+}
+.tp-product__image { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.tp-product__body { display: flex; flex-direction: column; gap: 0.4rem; padding: 1rem; flex: 1; }
+.tp-product__category { margin: 0; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--tp-primary); }
+.tp-product__name { margin: 0; font-size: 1.1rem; }
+.tp-product__description { margin: 0; opacity: 0.85; }
+.tp-product__price { margin: 0; font-weight: 700; font-size: 1.05rem; }
+.tp-product__cta { margin-top: auto; }
+/* Keeps a gap above the button, which sits at the bottom so buttons line up across a row. */
+.tp-product__body > :nth-last-child(2) { margin-bottom: 0.5rem; }
+
+/* Highlights */
+.tp-feature { padding: 1rem; border-radius: var(--tp-radius); border: 1px solid color-mix(in srgb, var(--tp-text) 15%, transparent); }
+.tp-feature__title { margin: 0 0 0.25rem; font-size: 1.1rem; color: var(--tp-primary); }
+.tp-feature__text { margin: 0; opacity: 0.85; }
+
+/* Gallery: two columns even on phones. */
+.tp-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+@container (min-width: 480px) {
+  .tp-gallery.tp-grid--wide-3, .tp-gallery.tp-grid--wide-4 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@container (min-width: 768px) {
+  .tp-gallery.tp-grid--wide-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.tp-gallery__item { margin: 0; }
+.tp-gallery__item img, .tp-gallery__placeholder { display: block; width: 100%; object-fit: cover; border-radius: var(--tp-radius); aspect-ratio: 1 / 1; }
+.tp-gallery--4x3 img, .tp-gallery--4x3 .tp-gallery__placeholder { aspect-ratio: 4 / 3; }
+.tp-gallery--16x9 img, .tp-gallery--16x9 .tp-gallery__placeholder { aspect-ratio: 16 / 9; }
+.tp-gallery__placeholder { background: color-mix(in srgb, var(--tp-text) 12%, transparent); }
+.tp-gallery__item figcaption { font-size: 0.85rem; opacity: 0.8; margin-top: 0.25rem; }
+
+/* Location */
+.tp-location { display: flex; flex-direction: column; gap: 0.5rem; }
+.tp-location__address { font-style: normal; }
+.tp-location__hours { margin: 0; opacity: 0.8; }

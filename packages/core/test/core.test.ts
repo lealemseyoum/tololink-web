@@ -34,10 +34,10 @@ describe("catalog", () => {
 
   it("lists page types, templates and blocks with JSON Schemas", () => {
     const catalog = getCatalog();
-    expect(catalog.page_types.map((t) => t.type_id)).toEqual(["link_in_bio", "business_card"]);
-    expect(catalog.templates.map((t) => t.template_id)).toEqual(["bio_classic", "card_classic"]);
+    expect(catalog.page_types.map((t) => t.type_id)).toEqual(["link_in_bio", "business_card", "products_services", "campaign"]);
+    expect(catalog.templates.map((t) => t.template_id)).toEqual(["bio_classic", "card_classic", "shop_grid", "campaign_launch"]);
     expect(catalog.blocks.map((b) => b.type)).toEqual([
-      "button", "contact", "divider", "heading", "image", "link_list", "profile", "save_contact", "share", "social", "text",
+      "button", "contact", "divider", "features", "gallery", "heading", "hero", "image", "link_list", "location", "product_service", "profile", "save_contact", "share", "social", "text",
     ]);
     const button = catalog.blocks.find((b) => b.type === "button")!;
     expect(button.schema).toMatchObject({ type: "object", required: ["label", "url"] });
@@ -98,7 +98,7 @@ describe("validate", () => {
     card.blocks = card.blocks.filter((b) => b.type !== "save_contact");
     const missing = validate(card);
     expect(missing.ok).toBe(false);
-    if (!missing.ok) expect(missing.errors.map((e) => e.message)).toContain("Digital business card pages need a Save contact block");
+    if (!missing.ok) expect(missing.errors.map((e) => e.message)).toContain("This page needs a save contact block");
   });
 
   it("refuses duplicate ids, unknown styles and unknown wide-screen settings", () => {
@@ -191,5 +191,47 @@ describe("buildVCard", () => {
     expect(vcardFileName(doc)).toBe("Selam Tesfaye.vcf");
     doc.blocks = doc.blocks.filter((b) => b.type !== "save_contact");
     expect(buildVCard(doc)).toBeNull();
+  });
+});
+
+describe("release 2 blocks", () => {
+  it("creates valid pages from the new templates", () => {
+    for (const id of ["shop_grid", "campaign_launch"]) {
+      const result = validate(createFromTemplate(id));
+      expect(result.ok, JSON.stringify(result)).toBe(true);
+    }
+  });
+
+  it("needs both a label and a link for the hero button", () => {
+    const doc = createFromTemplate("campaign_launch");
+    const hero = doc.blocks.find((b) => b.type === "hero")!;
+    delete hero.props["cta_url"];
+    const result = validate(doc);
+    expect(result.ok).toBe(false);
+    expect(!result.ok && result.errors[0]!.path).toEqual(["blocks", 0, "props", "cta_url"]);
+  });
+
+  it("only lists product buttons that are visible and have a link, and maps a location", () => {
+    const doc = createFromTemplate("shop_grid");
+    const products = doc.blocks.find((b) => b.type === "product_service")!;
+    (products.props["items"] as { visible: boolean }[])[1]!.visible = false;
+    const links = extractLinks(doc);
+    const productLinks = links.filter((l) => l.block_id === products.id);
+    expect(productLinks.map((l) => l.item_id)).toEqual([(products.props["items"] as { id: string }[])[0]!.id]);
+    const location = links.find((l) => l.key === doc.blocks.find((b) => b.type === "location")!.id)!;
+    expect(location.url).toBe("https://www.google.com/maps/search/?api=1&query=Bole%20Road%2C%20Addis%20Ababa");
+  });
+
+  it("limits wider-screen columns to the allowed values", () => {
+    const doc = createFromTemplate("shop_grid");
+    doc.blocks.find((b) => b.type === "product_service")!.responsive = { wide: { columns: "5" } };
+    expect(validate(doc).ok).toBe(false);
+  });
+
+  it("keeps campaign pages from dropping their hero", () => {
+    const doc = createFromTemplate("campaign_launch");
+    doc.blocks = doc.blocks.filter((b) => b.type !== "hero");
+    const result = validate(doc);
+    expect(!result.ok && result.errors.map((e) => e.message)).toContain("This page needs a hero block");
   });
 });

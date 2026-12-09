@@ -1,9 +1,13 @@
 import { z } from "zod";
 import { THEME_PRESETS } from "./tokens";
 import businessCard from "../definitions/page-types/business_card.json" with { type: "json" };
+import campaign from "../definitions/page-types/campaign.json" with { type: "json" };
 import linkInBio from "../definitions/page-types/link_in_bio.json" with { type: "json" };
+import productsServices from "../definitions/page-types/products_services.json" with { type: "json" };
 import bioClassic from "../definitions/templates/bio_classic.json" with { type: "json" };
+import campaignLaunch from "../definitions/templates/campaign_launch.json" with { type: "json" };
 import cardClassic from "../definitions/templates/card_classic.json" with { type: "json" };
+import shopGrid from "../definitions/templates/shop_grid.json" with { type: "json" };
 import { blockDefinitions, getBlockDefinition } from "./blocks";
 import { Block, Layout, Seo, Theme } from "./document";
 import { Id } from "./primitives";
@@ -44,8 +48,8 @@ export const TemplateDefinition = z.object({
 export type PageTypeDefinition = z.infer<typeof PageTypeDefinition>;
 export type TemplateDefinition = z.infer<typeof TemplateDefinition>;
 
-const PAGE_TYPES = [linkInBio, businessCard].map((d) => PageTypeDefinition.parse(d));
-const TEMPLATES = [bioClassic, cardClassic].map((d) => TemplateDefinition.parse(d));
+const PAGE_TYPES = [linkInBio, businessCard, productsServices, campaign].map((d) => PageTypeDefinition.parse(d));
+const TEMPLATES = [bioClassic, cardClassic, shopGrid, campaignLaunch].map((d) => TemplateDefinition.parse(d));
 
 export function pageTypes(): PageTypeDefinition[] {
   return PAGE_TYPES;

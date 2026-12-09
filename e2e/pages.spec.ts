@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 const BASE = "http://localhost:4174/p/";
-const SLUGS = ["link-in-bio-basic", "business-card", "amharic"];
+const SLUGS = ["link-in-bio-basic", "business-card", "amharic", "products", "campaign"];
 
 for (const slug of SLUGS) {
   test(`published ${slug} fits the screen and runs under the CSP`, async ({ page }, info) => {
@@ -46,4 +46,20 @@ test("business card offers the vCard", async ({ page, request }) => {
   await expect(link).toBeVisible();
   const vcf = await request.get(BASE + "business-card/contact.vcf");
   expect(await vcf.text()).toContain("BEGIN:VCARD");
+});
+
+test("product cards go from one column to two to three as the screen widens", async ({ page }, info) => {
+  await page.goto(BASE + "products");
+  const columns = await page.locator(".tp-products").evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(" ").length);
+  expect(columns).toBe({ phone: 1, tablet: 2, desktop: 3 }[info.project.name as "phone" | "tablet" | "desktop"]);
+  // The gallery keeps two columns even on phones and skips photos that weren't uploaded.
+  await expect(page.locator(".tp-gallery li")).toHaveCount(1);
+});
+
+test("the campaign hero puts its image beside the text on wider screens", async ({ page }, info) => {
+  await page.goto(BASE + "campaign");
+  const text = await page.locator(".tp-hero__text").boundingBox();
+  const image = await page.locator(".tp-hero__image").boundingBox();
+  if (info.project.name === "phone") expect(image!.y).toBeGreaterThan(text!.y + text!.height - 1);
+  else expect(image!.x).toBeGreaterThan(text!.x + text!.width - 1);
 });

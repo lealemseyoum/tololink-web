@@ -5,7 +5,10 @@
  */
 export const BREAKPOINTS = { sm: 480, md: 768, lg: 1024, xl: 1280 } as const;
 
-/** Blocks switch to their "wider screens" layout when their column is at least this wide. */
+/**
+ * Blocks switch to their "wider screens" layout when their column is at least this wide.
+ * Grids add columns at BREAKPOINTS.sm (two) and BREAKPOINTS.md (three) of column width.
+ */
 export const WIDE_CONTAINER = 640;
 
 /** Maximum width of the page column for each layout width. */

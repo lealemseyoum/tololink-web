@@ -36,6 +36,17 @@ const LABELS: Record<string, string> = {
   job_title: "Job title",
   office_phone: "Office phone",
   noindex: "Hide from search engines",
+  cta_label: "Button label",
+  cta_url: "Button link",
+  price_label: "Currency or price note",
+  map_url: "Map link (optional; made from the address if empty)",
+  link_label: "Link text",
+  tagline: "Small text above the headline",
+  alt: "Image description",
+  hours: "Opening hours",
+  columns: "Columns",
+  layout: "Layout",
+  align: "Alignment",
 };
 
 const OPTION_LABELS: Record<string, string> = {

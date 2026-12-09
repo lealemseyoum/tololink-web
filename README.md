@@ -77,6 +77,24 @@ Sites are configured when Pages is deployed (`PAGES_SITES`, e.g.
 `{"tolink":{"base_url":"https://tolink.et/p/"}}`); `deploy/nginx/pages-site.conf` serves one.
 The volume is a cache: the host can republish everything from its stored documents.
 
+## Page types and blocks
+
+| Page type | Template | Required | Notes |
+|---|---|---|---|
+| Link-in-bio (`link_in_bio`) | Classic | profile | Narrow column |
+| Digital business card (`business_card`) | Classic card | profile, contact, save contact | vCard at `<page>/contact.vcf` |
+| Products & services (`products_services`) | Shop grid | products and services | Medium width; no cart or checkout |
+| Campaign landing page (`campaign`) | Launch | hero | Wide; multi-column sections |
+
+Blocks: profile, hero, heading, text, image, button, link list, products and services,
+highlights, gallery, contact, location, social links, divider, save contact, share. Blocks
+are mobile first. Each block's "wider screens" settings (columns, hero image beside the text,
+profile side by side, image shape) apply when its column is wide enough, using container
+queries, so the editor preview and the published page match. Product and highlight grids use
+one column on phones, two from 480 px of column width and three from 768 px when the block
+asks for three. Galleries start at two columns. Location links to a map search for the
+address (or a map link the user gives) instead of embedding a map.
+
 ## Adding things
 
 | To add | Where |

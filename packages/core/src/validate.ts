@@ -86,7 +86,7 @@ export function validate(input: unknown): ValidationResult {
   for (const required of pageType?.required_blocks ?? []) {
     if (!doc.blocks.some((b) => b.type === required)) {
       const name = getBlockDefinition(required)?.name ?? required;
-      errors.push({ path: ["blocks"], message: `${pageType!.name} pages need a ${name} block` });
+      errors.push({ path: ["blocks"], message: `This page needs a ${name.toLowerCase()} block` });
     }
   }
 
