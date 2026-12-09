@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { THEME_PRESETS } from "./tokens";
 import businessCard from "../definitions/page-types/business_card.json" with { type: "json" };
 import linkInBio from "../definitions/page-types/link_in_bio.json" with { type: "json" };
 import bioClassic from "../definitions/templates/bio_classic.json" with { type: "json" };
@@ -80,6 +81,8 @@ export interface Catalog {
   version: string;
   /** JSON Schemas of the page-level settings, for the editor's page settings form. */
   page_schemas: { theme: unknown; layout: unknown; seo: unknown };
+  /** Colour sets the editor offers for the theme. */
+  theme_presets: typeof THEME_PRESETS;
   page_types: PageTypeDefinition[];
   templates: TemplateDefinition[];
   blocks: CatalogBlock[];
@@ -104,7 +107,7 @@ export function getCatalog(): Catalog {
   }));
   const toSchema = (schema: z.ZodType) => z.toJSONSchema(schema, { io: "input", unrepresentable: "any" });
   const page_schemas = { theme: toSchema(Theme), layout: toSchema(Layout), seo: toSchema(Seo) };
-  const body = { page_schemas, page_types: PAGE_TYPES.filter((t) => t.enabled), templates: TEMPLATES.filter((t) => t.enabled), blocks };
+  const body = { page_schemas, theme_presets: THEME_PRESETS, page_types: PAGE_TYPES.filter((t) => t.enabled), templates: TEMPLATES.filter((t) => t.enabled), blocks };
   cached = { version: fingerprint(JSON.stringify(body)), ...body };
   return cached;
 }

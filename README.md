@@ -32,7 +32,14 @@ unless `options.require_links` is set, in which case publish fails with `missing
 ToloLink will replace every link with a short link; another host may pass nothing.
 
 **Images.** The host uploads and stores them; documents refer to them by asset id and
-`publish` gets their public URLs in `assets`.
+`publish` gets them in `assets`: either a public URL, or
+`{url, width, height, variants: [{url, width}]}`. With sizes and resized copies, published
+images get `srcset`, `sizes` and `width`/`height` (no layout shift) and the sharing image gets
+`og:image:width`/`height`.
+
+**Search and sharing.** Every page has a title, description, canonical URL, Open Graph and
+Twitter tags, `lang="am"` for Amharic titles, and schema.org `ProfilePage` data built from the
+profile, contact and social blocks.
 
 **Events.** If `options.beacon_url` is set, published pages send beacons there:
 `{"page_id", "version", "action", "key"}` with action `view`, `phone`, `email`, `share` or
@@ -58,7 +65,13 @@ is the first adapter.
 ```
 <root>/pages/<page_id>/<version>-<build>/index.html (+ contact.vcf)   immutable, last 3 kept
 <root>/sites/<site>/<slug> -> ../../pages/<page_id>/<version>-<build>   swapped atomically
+<root>/assets/fonts/<name>.<hash>.woff2                                 shared fonts, cached for good
 ```
+
+Fonts are self-hosted (Noto Sans and Noto Serif, each with its Ethiopic sibling; the
+Ethiopic file only downloads for Ethiopic text). The renderer installs them on its first
+publish. A site's `assets_url` (default `base_url + "_assets/"`) is where `<root>/assets/` is
+served. Themes can also pick the device font, which loads nothing.
 
 Sites are configured when Pages is deployed (`PAGES_SITES`, e.g.
 `{"tolink":{"base_url":"https://tolink.et/p/"}}`); `deploy/nginx/pages-site.conf` serves one.
@@ -82,4 +95,9 @@ pnpm install
 pnpm test && pnpm typecheck && pnpm build
 pnpm --filter @tololink-pages/renderer render-fixture business-card ./out   # render a fixture
 pnpm --filter @tololink-pages/editor dev                                    # http://localhost:5173/
+pnpm build && pnpm e2e    # browser tests at phone, tablet and desktop widths (Playwright)
 ```
+
+`pnpm e2e` drives the built editor, and publishes every fixture and serves it with the nginx
+routes and CSP (`e2e/serve-pages.mjs`), then checks layout, fonts, beacons and sharing at
+375, 768 and 1280 px. CI runs it and keeps the screenshots as an artifact.

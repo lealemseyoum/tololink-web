@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { assetUrl, useBlockEnv } from "../../context";
+import { imageAttrs, useBlockEnv } from "../../context";
 import type { Block } from "../../types";
 
 export interface ProfileProps {
@@ -13,13 +13,13 @@ export interface ProfileProps {
 
 const props = defineProps<{ block: Block<ProfileProps> }>();
 const env = useBlockEnv();
-const avatar = computed(() => assetUrl(env, props.block.props.avatar_asset_id));
+const avatar = computed(() => imageAttrs(env, props.block.props.avatar_asset_id, 96));
 const layout = computed(() => props.block.responsive?.wide?.layout === "side_by_side" ? "side-by-side" : "stacked");
 </script>
 
 <template>
   <header class="tp-profile" :class="`tp-profile--wide-${layout}`">
-    <img v-if="avatar" class="tp-profile__avatar" :src="avatar" alt="" width="96" height="96" />
+    <img v-if="avatar" class="tp-profile__avatar" :src="avatar.src" :srcset="avatar.srcset" :sizes="avatar.srcset ? '96px' : undefined" alt="" width="96" height="96" />
     <div class="tp-profile__text">
       <h1 class="tp-profile__name">{{ block.props.name }}</h1>
       <p v-if="block.props.job_title || block.props.company" class="tp-profile__role">

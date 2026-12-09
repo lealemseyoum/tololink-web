@@ -7,6 +7,7 @@ import {
   MigrationError,
   validate,
   vcardFileName,
+  type AssetRef,
   type Catalog,
   type PageDocument,
   type PageLink,
@@ -16,12 +17,15 @@ import {
 } from "@tololink-pages/core";
 import { MissingLinkError } from "@tololink-pages/blocks";
 import { publishFiles, unpublishFiles } from "./files";
+import { installAssets, type AssetManifest } from "./assets";
 import { renderPageHtml } from "./html";
 
 /** Where a site's pages are served; configured by whoever deploys Pages, not by the host per call. */
 export interface SiteConfig {
   /** Public base URL, slug appended: "https://tolink.et/p/" */
   base_url: string;
+  /** Public URL of <root>/assets/ (fonts); default base_url + "_assets/". */
+  assets_url?: string;
 }
 
 export interface EngineConfig {
@@ -41,8 +45,8 @@ export interface PublishInput {
   document: unknown;
   /** Replacements for outbound links, keyed as extractLinks keys them. */
   links?: Record<string, string>;
-  /** Public URLs of the host's images, keyed by asset id. */
-  assets?: Record<string, string>;
+  /** The host's images, keyed by asset id: a URL, or { url, width, height, variants } for srcset. */
+  assets?: Record<string, AssetRef>;
   options?: {
     branding?: boolean;
     beacon_url?: string | null;
@@ -93,6 +97,11 @@ export function createEngine(config: EngineConfig): Engine {
     if (!s) throw new PublishError("unknown_site", `unknown site ${name}`);
     return s;
   };
+  let assetsReady: Promise<AssetManifest> | null = null;
+  const ensureAssets = () => (assetsReady ??= installAssets(config.root).catch((err) => {
+    assetsReady = null;
+    throw err;
+  }));
   const migrateAndValidate = (document: unknown): ValidationResult => {
     try {
       return validate(migrate(document));
@@ -120,6 +129,7 @@ export function createEngine(config: EngineConfig): Engine {
       const doc = checked(input.document);
       const url = target.base_url + input.slug;
       const vcard = buildVCard(doc, input.options?.vcard_photo);
+      const manifest = await ensureAssets();
       let html: string;
       try {
         html = await renderPageHtml(
@@ -132,7 +142,13 @@ export function createEngine(config: EngineConfig): Engine {
             branding: input.options?.branding ?? true,
             requireLinks: input.options?.require_links ?? false,
           },
-          { pageId: input.page_id, version: input.version, ...(vcard ? { vcardFileName: vcardFileName(doc) } : {}) },
+          {
+            pageId: input.page_id,
+            version: input.version,
+            assetsUrl: target.assets_url ?? `${target.base_url}_assets/`,
+            assetManifest: manifest,
+            ...(vcard ? { vcardFileName: vcardFileName(doc) } : {}),
+          },
         );
       } catch (err) {
         if (err instanceof MissingLinkError) throw new PublishError("missing_link", err.message);

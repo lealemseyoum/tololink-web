@@ -25,7 +25,8 @@ registerBlock("save_contact", { render: SaveContactRender });
 registerBlock("share", { render: ShareRender });
 
 export { default as PageView } from "./PageView.vue";
-export { assetUrl, linkHref, MissingLinkError, telHref, type BlockEnv, type RenderMode } from "./context";
+export { assetUrl, imageAttrs, linkHref, MissingLinkError, telHref, type BlockEnv, type ImageAttrs, type RenderMode } from "./context";
+export { FONT_FILES, FONT_STACKS, fontFaceCss, fontFamilyFor, type FontFamily, type FontFile } from "./fonts";
 export { registerBlock, registeredBlockTypes, resolveBlock, type BlockComponents } from "./registry";
-export { PAGE_WIDTHS, themeVars } from "./theme";
+export { onColour, PAGE_WIDTHS, themeVars } from "./theme";
 export * from "./types";

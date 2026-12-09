@@ -30,7 +30,8 @@ describe("renderPageHtml", () => {
   it("has no script without a beacon or share button", async () => {
     const fx = fixtures["unknown-block"]!;
     const html = await renderPageHtml(fx.doc as PageDocument, fx.context as RenderContext, meta);
-    expect(html).not.toContain("<script");
+    // Only the structured-data block, which browsers don't run.
+    expect(html.match(/<script[^>]*>/g) ?? []).toEqual(['<script type="application/ld+json">']);
     expect(html).toContain('<meta name="robots" content="noindex">');
   });
 
@@ -138,5 +139,52 @@ describe("engine contract", () => {
       expect(engine.validate(doc).ok).toBe(true);
       await expect(engine.publish({ site: "tolink", slug: t.template_id.replace("_", "-"), page_id: `p_${t.template_id}`, version: 1, document: doc })).resolves.toBeTruthy();
     }
+  });
+});
+
+describe("release 1 serving details", () => {
+  it("installs hashed fonts once and links them from the page", async () => {
+    const { root, engine } = await engineFor();
+    await engine.publish(input(1));
+    const fonts = await readdir(join(root, "assets", "fonts"));
+    expect(fonts).toHaveLength(6);
+    expect(fonts.every((f) => /\.[0-9a-f]{10}\.woff2$/.test(f))).toBe(true);
+    const html = await readFile(join(liveLink(root, "tolink", "selam"), "index.html"), "utf8");
+    const ethiopic = fonts.find((f) => f.startsWith("noto-sans-ethiopic-ethiopic"))!;
+    expect(html).toContain(`https://tolink.et/p/_assets/fonts/${ethiopic}`);
+    expect(html).toContain('rel="preload"');
+  });
+
+  it("leaves fonts out for the system font", async () => {
+    const fx = fixtures["link-in-bio-basic"]!;
+    const doc = structuredClone(fx.doc) as PageDocument;
+    doc.theme.font = "system";
+    const html = await renderPageHtml(doc, fx.context as RenderContext, meta);
+    expect(html).not.toContain("@font-face");
+    expect(html).not.toContain('rel="preload"');
+  });
+
+  it("describes the person with schema.org data, using the page's own links", async () => {
+    const fx = fixtures["business-card"]!;
+    const html = await renderPageHtml(fx.doc as PageDocument, fx.context as RenderContext, meta);
+    const json = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)![1]!);
+    expect(json["@type"]).toBe("ProfilePage");
+    expect(json.mainEntity["@type"]).toBe("Person");
+    expect(json.mainEntity.sameAs).toContain("https://tolink.et/w3");
+  });
+
+  it("gives images srcset and the sharing image its size", async () => {
+    const fx = fixtures["link-in-bio-basic"]!;
+    const doc = structuredClone(fx.doc) as PageDocument;
+    doc.seo.og_image_asset_id = "og";
+    doc.blocks.push({ id: "b_img", type: "image", version: 1, visible: true, props: { asset_id: "og", alt: "Shop", aspect: "16:9" } });
+    const context = {
+      ...(fx.context as RenderContext),
+      assets: { og: { url: "https://img.test/og.jpg", width: 1200, height: 630, variants: [{ url: "https://img.test/og-600.jpg", width: 600 }] } },
+    };
+    const html = await renderPageHtml(doc, context, meta);
+    expect(html).toContain('<meta property="og:image:width" content="1200">');
+    expect(html).toContain('srcset="https://img.test/og-600.jpg 600w, https://img.test/og.jpg 1200w"');
+    expect(html).toContain('width="1200" height="630"');
   });
 });

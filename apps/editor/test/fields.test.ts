@@ -30,6 +30,6 @@ describe("schema-driven fields", () => {
   it("maps page settings, including colours", () => {
     const theme = fieldsFor(getCatalog().page_schemas.theme as JsonSchema);
     expect(theme.find((f) => f.key === "primary")).toMatchObject({ kind: "colour" });
-    expect(theme.find((f) => f.key === "font")).toMatchObject({ kind: "select", options: ["noto_sans", "noto_serif"] });
+    expect(theme.find((f) => f.key === "font")).toMatchObject({ kind: "select", options: ["noto_sans", "noto_serif", "system"] });
   });
 });

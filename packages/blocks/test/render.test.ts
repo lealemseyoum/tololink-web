@@ -38,7 +38,7 @@ describe("PageView", () => {
     expect(html).toContain("<strong>wholesale</strong>");
     expect(html).toContain('<a href="https://tolink.et/w2" rel="noopener">catalogue</a>');
     expect(html).toContain('href="https://tolink.et/w3"');
-    expect(html).toContain('href="contact.vcf" download data-track="save_contact"');
+    expect(html).toContain('/contact.vcf" download data-track="save_contact"');
     expect(html).toContain('data-share');
   });
 
