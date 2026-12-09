@@ -1,0 +1,32 @@
+{
+  "name": "@tololink-pages/editor",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "The Pages editor, served at app.tololink.com/pages/ (same origin as the dashboard and API).",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit -p tsconfig.json && vite build",
+    "preview": "vite preview",
+    "test": "vitest run --passWithNoTests",
+    "typecheck": "vue-tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@quasar/extras": "^2.1.0",
+    "@tololink-pages/blocks": "workspace:*",
+    "quasar": "^2.36.0",
+    "vue": "^3.5.47"
+  },
+  "devDependencies": {
+    "@quasar/vite-plugin": "^2.0.2",
+    "@tololink-pages/fixtures": "workspace:*",
+    "@vitejs/plugin-vue": "^6.1.1",
+    "happy-dom": "^21.0.4",
+    "sass-embedded": "^1.109.0",
+    "@vue/test-utils": "^2.6.0",
+    "typescript": "~5.9.3",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2",
+    "vue-tsc": "^3.4.1"
+  }
+}

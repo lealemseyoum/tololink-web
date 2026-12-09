@@ -1,0 +1,28 @@
+{
+  "name": "@tololink-pages/render-worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Renders published pages to static files (Vue SSR) from jobs on the Redis Stream pages:render.",
+  "scripts": {
+    "build": "vite build --ssr --outDir dist",
+    "start": "node dist/main.js",
+    "render-fixture": "vite build --ssr --outDir dist && node dist/cli.js",
+    "test": "vitest run",
+    "typecheck": "vue-tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@tololink-pages/blocks": "workspace:*",
+    "redis": "^6.4.0",
+    "vue": "^3.5.47"
+  },
+  "devDependencies": {
+    "@tololink-pages/fixtures": "workspace:*",
+    "@types/node": "^22",
+    "@vitejs/plugin-vue": "^6.1.1",
+    "typescript": "~5.9.3",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2",
+    "vue-tsc": "^3.4.1"
+  }
+}
