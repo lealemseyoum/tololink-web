@@ -14,6 +14,11 @@ Caddy sits in front and handles HTTPS with Let's Encrypt certificates that renew
 internet ──443──> caddy ──> web (nginx) ──reads──> [pages volume] <──writes── renderer (run per command)
 ```
 
+**Why Caddy in front of nginx?** nginx serves everything (editor, pages, CSP and cache
+headers). Caddy only terminates HTTPS: it gets and renews Let's Encrypt certificates by
+itself, redirects HTTP to HTTPS and speaks HTTP/3, with a five-line config and no certbot or
+renewal cron.
+
 ## Images and tags
 
 `.github/workflows/images.yml` builds both images on every push. It pushes them only for:
@@ -145,6 +150,48 @@ deploy/vps/deploy.sh 0.3.0      # or "main" before the first release tag
 
 Then open `https://pages.example.com/`. The first request can take a few seconds while Caddy
 gets the certificate.
+
+### Sharing the VPS with ToloLink (or anything else on 80/443)
+
+Only one program can listen on ports 80 and 443. If ToloLink's nginx runs on the same VPS,
+one of the two proxies must sit behind the other:
+
+**A. Caddy stays in front (keeps automatic certificates for both).** Move ToloLink's nginx
+to a local port, e.g. `listen 127.0.0.1:8081;` with no TLS, and add its domain to
+`deploy/vps/Caddyfile`:
+
+```
+tolink.example.com {
+	reverse_proxy host.docker.internal:8081
+}
+```
+
+and give the caddy service `extra_hosts: ["host.docker.internal:host-gateway"]` in
+`compose.yaml` (if ToloLink's nginx is a container, put it on the same Docker network and
+proxy to its service name instead). ToloLink's own certbot setup is then no longer needed.
+
+**B. ToloLink's nginx stays in front.** Remove the `caddy` service, publish the web
+container on a local port only (`ports: ["127.0.0.1:8090:80"]` under `web`), and add a
+server block to ToloLink's nginx with its certificate (certbot):
+
+```nginx
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name pages.example.com;
+    ssl_certificate     /etc/letsencrypt/live/pages.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/pages.example.com/privkey.pem;
+    location / {
+        proxy_pass http://127.0.0.1:8090;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+}
+```
+
+Either way `deploy.sh` works unchanged; with B, its final `https://<domain>/healthz` check
+goes through ToloLink's nginx.
 
 ## Each release
 
