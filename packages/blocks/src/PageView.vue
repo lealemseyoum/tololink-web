@@ -2,13 +2,13 @@
 import { computed, provide } from "vue";
 import { blockEnvKey, type RenderMode } from "./context";
 import { resolveBlock } from "./registry";
-import { themeVars } from "./theme";
+import { PAGE_WIDTHS, themeVars } from "./theme";
 import type { PageDocument, RenderContext } from "./types";
 import UnknownBlock from "./UnknownBlock.vue";
 
 const props = defineProps<{ doc: PageDocument; context: RenderContext; mode: RenderMode }>();
 
-provide(blockEnvKey, { ...props.context, mode: props.mode });
+provide(blockEnvKey, { ...props.context, mode: props.mode, pageWidth: PAGE_WIDTHS[props.doc.layout.width] ?? PAGE_WIDTHS.narrow });
 
 const blocks = computed(() =>
   props.doc.blocks

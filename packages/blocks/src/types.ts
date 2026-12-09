@@ -1,5 +1,6 @@
 /** Document types come from @tololink-pages/core (zod schemas are the single source). */
-export type { Block, Layout, PageDocument, Seo, Theme } from "@tololink-pages/core";
+export type { AssetRef, Block, Layout, PageDocument, Seo, Theme } from "@tololink-pages/core";
+import type { AssetRef } from "@tololink-pages/core";
 export { SCHEMA_VERSION } from "@tololink-pages/core";
 
 /**
@@ -11,8 +12,8 @@ export interface RenderContext {
   url: string;
   /** Host-provided replacements for outbound links, keyed as extractLinks() keys them. */
   links: Record<string, string>;
-  /** Public URLs of the host's stored images, keyed by asset id. */
-  assets: Record<string, string>;
+  /** The host's stored images, keyed by asset id: a URL, or a URL with size and resized copies. */
+  assets: Record<string, AssetRef>;
   /** Where published pages send view and action beacons; null for none. */
   beaconUrl: string | null;
   /** Show the "Made with ToloLink" footer. */

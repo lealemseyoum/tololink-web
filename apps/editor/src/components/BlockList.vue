@@ -35,10 +35,13 @@ function onUpdate(event: { oldIndex?: number; newIndex?: number }): void {
         clickable
         dense
         :active="store.selectedId.value === block.id"
+        class="block-list__item"
+        :aria-label="`${title(block)}${block.visible ? '' : ' (hidden)'}${errorBlocks.has(block.id) ? ', has a problem' : ''}`"
+        :aria-current="store.selectedId.value === block.id ? 'true' : undefined"
         :class="{ 'block-list__hidden': !block.visible }"
         @click="store.selectedId.value = block.id"
       >
-        <q-item-section avatar class="block-list__handle" aria-label="Drag to reorder">
+        <q-item-section avatar class="block-list__handle" aria-hidden="true">
           <q-icon name="drag_indicator" />
         </q-item-section>
         <q-item-section>

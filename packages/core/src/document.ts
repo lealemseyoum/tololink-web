@@ -8,9 +8,9 @@ export const Theme = z.object({
   primary: HexColour,
   background: HexColour,
   text: HexColour,
-  font: z.enum(["noto_sans", "noto_serif"]),
-  button: z.enum(["filled", "outline", "soft"]),
-  radius: z.enum(["square", "rounded", "pill"]),
+  font: z.enum(["noto_sans", "noto_serif", "system"]),
+  button: z.enum(["filled", "outline", "soft", "shadow"]),
+  radius: z.enum(["square", "soft", "rounded", "pill"]),
 });
 
 export const Layout = z.object({

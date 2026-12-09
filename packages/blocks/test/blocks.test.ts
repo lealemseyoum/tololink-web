@@ -1,0 +1,66 @@
+import { BREAKPOINTS, WIDE_CONTAINER } from "@tololink-pages/core";
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { fontFaceCss, imageAttrs, onColour, themeVars, type BlockEnv } from "../src";
+
+const css = readFileSync(new URL("../src/styles/pages.css", import.meta.url), "utf8");
+
+describe("design tokens", () => {
+  it("uses only token values in media and container queries", () => {
+    const media = [...css.matchAll(/@media \(min-width: (\d+)px\)/g)].map((m) => Number(m[1]));
+    const container = [...css.matchAll(/@container \(min-width: (\d+)px\)/g)].map((m) => Number(m[1]));
+    expect(media.length).toBeGreaterThan(0);
+    for (const w of media) expect(Object.values(BREAKPOINTS)).toContain(w);
+    for (const w of container) expect(w).toBe(WIDE_CONTAINER);
+  });
+});
+
+describe("theme", () => {
+  it("picks readable text for buttons", () => {
+    expect(onColour("#0E7C66")).toBe("#ffffff");
+    expect(onColour("#5EEAD4")).toBe("#000000");
+    expect(onColour("#FBBF24")).toBe("#000000");
+  });
+
+  it("falls back on bad values instead of emitting them", () => {
+    const vars = themeVars(
+      { appearance: "light", primary: "red;}", background: "#FFFFFF", text: "#000000", font: "system", button: "shadow", radius: "soft" } as never,
+      { width: "wide", spacing: "relaxed" },
+    );
+    expect(vars["--tp-primary"]).toBe("#0e7c66");
+    expect(vars["--tp-radius"]).toBe("6px");
+    expect(vars["--tp-width"]).toBe("1120px");
+    expect(vars["--tp-font"]).not.toContain("TP Sans");
+  });
+
+  it("writes @font-face rules with Ethiopic ranges", () => {
+    const faces = fontFaceCss(["TP Serif"], (f) => `/fonts/${f}`);
+    expect(faces).toContain('font-family:"TP Serif"');
+    expect(faces).toContain("/fonts/noto-serif-ethiopic-ethiopic-wght-normal.woff2");
+    expect(faces).toContain("U+1200-1399");
+    expect(faces).not.toContain("TP Sans");
+  });
+});
+
+describe("images", () => {
+  const env = (assets: BlockEnv["assets"]) => ({ assets, pageWidth: 480 }) as BlockEnv;
+
+  it("passes a plain URL through", () => {
+    expect(imageAttrs(env({ a: "https://img.test/a.jpg" }), "a", 480)).toEqual({ src: "https://img.test/a.jpg" });
+  });
+
+  it("builds srcset and sizes from resized copies", () => {
+    const attrs = imageAttrs(
+      env({ a: { url: "https://img.test/a.jpg", width: 2000, height: 1000, variants: [{ url: "https://img.test/a-480.jpg", width: 480 }, { url: "https://img.test/a-960.jpg", width: 960 }] } }),
+      "a",
+      480,
+    );
+    expect(attrs).toEqual({
+      src: "https://img.test/a.jpg",
+      width: 2000,
+      height: 1000,
+      srcset: "https://img.test/a-480.jpg 480w, https://img.test/a-960.jpg 960w, https://img.test/a.jpg 2000w",
+      sizes: "(min-width: 480px) 480px, 100vw",
+    });
+  });
+});

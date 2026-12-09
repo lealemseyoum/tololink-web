@@ -38,6 +38,35 @@ const LABELS: Record<string, string> = {
   noindex: "Hide from search engines",
 };
 
+const OPTION_LABELS: Record<string, string> = {
+  noto_sans: "Sans (Noto Sans, Ethiopic included)",
+  noto_serif: "Serif (Noto Serif, Ethiopic included)",
+  system: "Device font (fastest)",
+  filled: "Filled",
+  outline: "Outline",
+  soft: "Soft",
+  shadow: "Raised",
+  square: "Square",
+  rounded: "Rounded",
+  pill: "Pill",
+  light: "Light",
+  dark: "Dark",
+  narrow: "Narrow",
+  medium: "Medium",
+  wide: "Wide",
+  compact: "Compact",
+  normal: "Normal",
+  relaxed: "Relaxed",
+};
+
+/** A readable label for an enum value; "16:9" and numbers stay as they are. */
+export function optionLabel(key: string, value: string | number): string {
+  // "soft" means a light fill for buttons and slightly rounded corners for radius.
+  if (key === "radius" && value === "soft") return "Slightly rounded";
+  if (typeof value === "number") return String(value);
+  return OPTION_LABELS[value] ?? value.charAt(0).toUpperCase() + value.slice(1).replace(/_/g, " ");
+}
+
 export function labelFor(key: string): string {
   return LABELS[key] ?? key.charAt(0).toUpperCase() + key.slice(1).replace(/_/g, " ");
 }

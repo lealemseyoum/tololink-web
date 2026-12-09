@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { PageView, type PageDocument, type RenderContext } from "@tololink-pages/blocks";
+import { assetUrl, fontFaceCss, fontFamilyFor, FONT_FILES, imageAttrs, PageView, type PageDocument, type RenderContext } from "@tololink-pages/blocks";
 import css from "@tololink-pages/blocks/styles/pages.css?raw";
 import { createSSRApp, h } from "vue";
 import { renderToString } from "vue/server-renderer";
@@ -33,6 +33,10 @@ export interface PageMeta {
   version: number;
   /** File name offered for contact.vcf downloads. */
   vcardFileName?: string;
+  /** Public URL of the shared assets directory (fonts), ending in "/". */
+  assetsUrl?: string;
+  /** Published names of the shared files (installAssets); without it, fonts use their plain names. */
+  assetManifest?: Record<string, string>;
 }
 
 /** Renders a whole published page: head (SEO, Open Graph), inlined CSS, blocks, beacon. */
@@ -40,24 +44,36 @@ export async function renderPageHtml(doc: PageDocument, context: RenderContext, 
   const app = createSSRApp({ render: () => h(PageView, { doc, context, mode: "publish" }) });
   let body = await renderToString(app);
   if (meta.vcardFileName) {
-    body = body.replace('href="contact.vcf" download', `href="contact.vcf" download="${escapeHtml(meta.vcardFileName)}"`);
+    body = body.replace(/(href="[^"]*\/contact\.vcf") download(?=[ >])/, `$1 download="${escapeHtml(meta.vcardFileName)}"`);
   }
   const seo = doc.seo;
-  const ogImage = seo.og_image_asset_id ? context.assets[seo.og_image_asset_id] : undefined;
+  const og = seo.og_image_asset_id ? imageAttrs({ ...context, mode: "publish", pageWidth: 1200 }, seo.og_image_asset_id, 1200) : undefined;
+  const family = fontFamilyFor(doc.theme.font);
+  const fontUrl = (file: string) => (meta.assetsUrl ?? "/_assets/") + (meta.assetManifest?.[file] ?? `fonts/${file}`);
+  const fonts = family ? fontFaceCss([family], fontUrl) : "";
+  const latinFont = family ? FONT_FILES.find((f) => f.family === family) : undefined;
   const head = [
     '<meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
     `<title>${escapeHtml(seo.title)}</title>`,
-    `<meta name="description" content="${escapeHtml(seo.description)}">`,
+    seo.description ? `<meta name="description" content="${escapeHtml(seo.description)}">` : "",
     `<link rel="canonical" href="${escapeHtml(context.url)}">`,
     seo.noindex ? '<meta name="robots" content="noindex">' : "",
-    '<meta property="og:type" content="website">',
+    '<meta property="og:type" content="profile">',
     `<meta property="og:title" content="${escapeHtml(seo.title)}">`,
-    `<meta property="og:description" content="${escapeHtml(seo.description)}">`,
+    seo.description ? `<meta property="og:description" content="${escapeHtml(seo.description)}">` : "",
     `<meta property="og:url" content="${escapeHtml(context.url)}">`,
-    ogImage ? `<meta property="og:image" content="${escapeHtml(ogImage)}">` : "",
-    `<meta name="twitter:card" content="${ogImage ? "summary_large_image" : "summary"}">`,
+    `<meta property="og:locale" content="${pageLanguage(doc) === "am" ? "am_ET" : "en_US"}">`,
+    og ? `<meta property="og:image" content="${escapeHtml(og.src)}">` : "",
+    og?.width ? `<meta property="og:image:width" content="${og.width}">` : "",
+    og?.height ? `<meta property="og:image:height" content="${og.height}">` : "",
+    `<meta name="twitter:card" content="${og ? "summary_large_image" : "summary"}">`,
+    `<meta name="twitter:title" content="${escapeHtml(seo.title)}">`,
+    seo.description ? `<meta name="twitter:description" content="${escapeHtml(seo.description)}">` : "",
     `<meta name="theme-color" content="${escapeHtml(doc.theme.background)}">`,
+    latinFont ? `<link rel="preload" href="${escapeHtml(fontUrl(latinFont.file))}" as="font" type="font/woff2" crossorigin>` : "",
+    structuredData(doc, context),
+    fonts ? `<style>${fonts}</style>` : "",
     `<style>${css}</style>`,
   ]
     .filter(Boolean)
@@ -74,4 +90,35 @@ export async function renderPageHtml(doc: PageDocument, context: RenderContext, 
 /** Amharic pages get lang="am" (better fonts and screen readers); Ethiopic script in the title decides. */
 function pageLanguage(doc: PageDocument): string {
   return /[ሀ-፿]/.test(doc.seo.title) ? "am" : "en";
+}
+
+/**
+ * schema.org data for search engines: a ProfilePage about the person on the page, with their
+ * contact details and social profiles. A data block, not a script, so CSP doesn't apply.
+ */
+export function structuredData(doc: PageDocument, context: RenderContext): string {
+  const find = (type: string) => doc.blocks.find((b) => b.visible && b.type === type);
+  const block = (type: string) => find(type)?.props as Record<string, unknown> | undefined;
+  const profile = block("profile");
+  if (!profile || typeof profile["name"] !== "string") return "";
+  const contact = block("contact");
+  const social = block("social");
+  const person: Record<string, unknown> = { "@type": "Person", name: profile["name"] };
+  if (profile["job_title"]) person["jobTitle"] = profile["job_title"];
+  if (profile["company"]) person["worksFor"] = { "@type": "Organization", name: profile["company"] };
+  if (profile["bio"]) person["description"] = profile["bio"];
+  const image = assetUrl(context, profile["avatar_asset_id"] as string | null | undefined);
+  if (image) person["image"] = image;
+  if (contact?.["phone"]) person["telephone"] = contact["phone"];
+  if (contact?.["email"]) person["email"] = contact["email"];
+  if (contact?.["address"]) person["address"] = contact["address"];
+  // Profiles as the page links them: the host's replacement when it gave one.
+  const socialBlock = find("social");
+  const sameAs = ((social?.["items"] as { id?: unknown; url?: unknown; visible?: unknown }[] | undefined) ?? [])
+    .filter((i) => i.visible !== false && typeof i.url === "string")
+    .map((i) => context.links[`${socialBlock!.id}/${String(i.id)}`] ?? (i.url as string));
+  if (sameAs.length) person["sameAs"] = sameAs;
+  const data = { "@context": "https://schema.org", "@type": "ProfilePage", url: context.url, mainEntity: person };
+  // "<" escaped so the text can never close the element.
+  return `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>`;
 }

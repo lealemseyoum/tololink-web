@@ -1,7 +1,10 @@
 /*
  * Styles for published pages and the editor preview (one stylesheet, inlined by the render worker).
- * Mobile first: base rules target a 360 px phone. Breakpoint tokens: sm 480, md 768, lg 1024, xl 1280.
- * Blocks respond to the space they get through container queries on .tp-page__column.
+ * Mobile first: base rules target a 360 px phone. Breakpoints come from @tololink-pages/core
+ * tokens.ts (BREAKPOINTS sm 480, md 768, lg 1024, xl 1280; WIDE_CONTAINER 640). CSS can't read
+ * variables in queries, so the numbers are repeated here and a test keeps them in step.
+ * The page frame responds to the viewport (@media); blocks respond to the width of their column
+ * (@container), so they look the same in the editor preview and on the published page.
  */
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; }
@@ -45,14 +48,24 @@ img { max-width: 100%; height: auto; }
   border-radius: var(--tp-radius);
   border: 2px solid var(--tp-primary);
   background: var(--tp-primary);
-  color: #fff;
+  color: var(--tp-on-primary);
   text-decoration: none;
   font-weight: 600;
   text-align: center;
+  transition: transform 0.1s ease, filter 0.1s ease;
 }
+@media (hover: hover) {
+  .tp-button:hover, .tp-contact a:hover, .tp-social__link:hover { filter: brightness(1.06); }
+}
+.tp-button:active { transform: translateY(1px); }
+.tp-btn--shadow .tp-button { box-shadow: 0 4px 0 color-mix(in srgb, var(--tp-primary) 55%, #000); margin-bottom: 4px; }
+.tp-btn--shadow .tp-button:active { transform: translateY(3px); box-shadow: 0 1px 0 color-mix(in srgb, var(--tp-primary) 55%, #000); }
 .tp-btn--outline .tp-button { background: transparent; color: var(--tp-primary); }
 .tp-btn--soft .tp-button { background: color-mix(in srgb, var(--tp-primary) 15%, transparent); color: var(--tp-text); border-color: transparent; }
-.tp-button:focus-visible { outline: 3px solid var(--tp-text); outline-offset: 2px; }
+.tp-button:focus-visible, .tp-contact a:focus-visible, .tp-social__link:focus-visible, .tp-text a:focus-visible, .tp-image a:focus-visible, .tp-branding a:focus-visible {
+  outline: 3px solid var(--tp-text); outline-offset: 2px;
+}
+.tp-button[data-copied]::after { content: "Link copied"; display: block; font-size: 0.75rem; font-weight: 400; }
 .tp-links { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.75rem; }
 .tp-links__description { font-weight: 400; font-size: 0.875rem; opacity: 0.9; }
 
@@ -67,6 +80,18 @@ img { max-width: 100%; height: auto; }
 .tp-branding a { color: inherit; }
 
 .tp-page--dark { color-scheme: dark; }
+
+/* Wider screens: more room around the page and a larger name. */
+@media (min-width: 768px) {
+  .tp-page { padding: 3rem 2rem 4rem; }
+}
+@container (min-width: 640px) {
+  .tp-profile__name { font-size: 2rem; }
+  .tp-heading { font-size: 1.5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tp-button { transition: none; }
+}
 
 /* Profile role line */
 .tp-profile__role { margin: 0; font-weight: 600; opacity: 0.85; }

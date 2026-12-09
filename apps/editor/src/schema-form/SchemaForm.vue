@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { newId } from "@tololink-pages/core";
 import AssetField from "./AssetField.vue";
-import type { Field } from "./fields";
+import { optionLabel, type Field } from "./fields";
 
 export type Uploader = (file: File) => Promise<{ asset_id: string; url: string }>;
 
@@ -93,7 +93,9 @@ function moveItem(key: string, index: number, delta: number): void {
       <q-select
         v-else-if="field.kind === 'select'"
         :model-value="modelValue[field.key] ?? field.options[0]"
-        :options="field.options"
+        :options="field.options.map((o) => ({ label: optionLabel(field.key, o), value: o }))"
+        emit-value
+        map-options
         :label="field.label"
         dense
         outlined

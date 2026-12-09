@@ -33,3 +33,19 @@ export const OptionalText = (max: number) => z.string().trim().max(max).optional
 
 /** Assets are stored by the host; the document only refers to them by id. */
 export const AssetId = z.string().regex(/^[A-Za-z0-9_-]{1,64}$/);
+
+/**
+ * An image the host stores, as passed to publish in `assets`: its public URL, or the URL plus
+ * its size and resized copies, which give published pages srcset and width/height (no layout
+ * shift).
+ */
+export const AssetRef = z.union([
+  z.string().url(),
+  z.object({
+    url: z.string().url(),
+    width: z.number().int().positive().optional(),
+    height: z.number().int().positive().optional(),
+    variants: z.array(z.object({ url: z.string().url(), width: z.number().int().positive() })).max(10).optional(),
+  }),
+]);
+export type AssetRef = z.infer<typeof AssetRef>;

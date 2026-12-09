@@ -13,11 +13,16 @@
     "typecheck": "vue-tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "vue": "^3.5.47",
-    "@tololink-pages/core": "workspace:*"
+    "@fontsource-variable/noto-sans": "^5.3.1",
+    "@fontsource-variable/noto-sans-ethiopic": "^5.3.1",
+    "@fontsource-variable/noto-serif": "^5.3.1",
+    "@fontsource-variable/noto-serif-ethiopic": "^5.3.1",
+    "@tololink-pages/core": "workspace:*",
+    "vue": "^3.5.47"
   },
   "devDependencies": {
     "@tololink-pages/fixtures": "workspace:*",
+    "@types/node": "^22.20.7",
     "@vitejs/plugin-vue": "^6.1.1",
     "typescript": "~5.9.3",
     "vite": "^8.4.2",
