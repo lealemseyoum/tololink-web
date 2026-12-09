@@ -1,42 +1,32 @@
-import { createFromTemplate, type PageDocument } from "@tololink-pages/core";
-import { describe, expect, it, vi } from "vitest";
-import { createHttpHost, HostApiError, httpHostConfigFromLocation } from "../src/hosts/http";
-import { createLocalHost } from "../src/hosts/local";
+import type { PageDocument } from "@tololink-pages/core";
+import { describe, expect, it } from "vitest";
+import { createLocalStore } from "../src/hosts/local";
 
-describe("http host", () => {
-  it("reads its config from the URL fragment and insists on https", () => {
-    expect(httpHostConfigFromLocation({ hash: "#api=https://api.example.com/v1/&page=p1&token=t" })).toEqual({ api: "https://api.example.com/v1", page: "p1", token: "t" });
-    expect(httpHostConfigFromLocation({ hash: "" })).toBeNull();
-    expect(() => httpHostConfigFromLocation({ hash: "#api=http://evil.example&page=p&token=t" })).toThrow();
-  });
+function memoryStorage(): Storage {
+  const map = new Map<string, string>();
+  return {
+    get length() {
+      return map.size;
+    },
+    key: (i: number) => [...map.keys()][i] ?? null,
+    getItem: (k: string) => map.get(k) ?? null,
+    setItem: (k: string, v: string) => void map.set(k, v),
+    removeItem: (k: string) => void map.delete(k),
+    clear: () => map.clear(),
+  };
+}
 
-  it("calls the host API with the bearer token", async () => {
-    const fetch = vi.fn(async (_url: string, _init?: RequestInit) => new Response(JSON.stringify({ url: "https://x.test/p/a" }), { status: 200 }));
-    const host = createHttpHost({ api: "https://api.test", page: "p 1", token: "tok", fetch: fetch as unknown as typeof globalThis.fetch });
-    const result = await host.publish(createFromTemplate("bio_classic") as PageDocument);
-    expect(result.url).toBe("https://x.test/p/a");
-    const [url, init] = fetch.mock.calls[0]!;
-    expect(url).toBe("https://api.test/pages/p%201/publish");
-    expect(init!.method).toBe("POST");
-    expect((init!.headers as Record<string, string>)["Authorization"]).toBe("Bearer tok");
-  });
-
-  it("surfaces the host's error message", async () => {
-    const fetch = async () => new Response(JSON.stringify({ message: "Link quota reached" }), { status: 402 });
-    const host = createHttpHost({ api: "https://api.test", page: "p", token: "t", fetch: fetch as unknown as typeof globalThis.fetch });
-    await expect(host.save(createFromTemplate("bio_classic") as PageDocument)).rejects.toEqual(new HostApiError(402, "Link quota reached"));
-  });
-});
-
-describe("local host", () => {
-  it("starts from the template and keeps saves", async () => {
-    const storage = new Map<string, string>();
-    const fake = { getItem: (k: string) => storage.get(k) ?? null, setItem: (k: string, v: string) => void storage.set(k, v) } as Storage;
-    const host = createLocalHost({ templateId: "card_classic", storage: fake });
-    const session = await host.load();
-    const doc = session.document as PageDocument;
+describe("local page store", () => {
+  it("creates pages from templates, saves and lists them", async () => {
+    const store = createLocalStore(memoryStorage());
+    const id = store.create("card_classic");
+    const host = store.host(id);
+    const doc = (await host.load()).document as PageDocument;
     expect(doc.page_type.id).toBe("business_card");
     await host.save({ ...doc, seo: { ...doc.seo, title: "Mine" } });
-    expect(((await host.load()).document as PageDocument).seo.title).toBe("Mine");
+    expect(store.list()).toEqual([expect.objectContaining({ id, title: "Mine", page_type: "business_card" })]);
+    store.remove(id);
+    expect(store.list()).toEqual([]);
+    await expect(host.load()).rejects.toThrow();
   });
 });

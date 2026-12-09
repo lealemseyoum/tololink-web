@@ -99,8 +99,8 @@ async function publish(): Promise<void> {
   try {
     const { url } = await props.host.publish(doc);
     s.markSaved(doc);
-    if (session.value) session.value = { ...session.value, page_url: url };
-    $q.notify({ message: "Published", caption: url, type: "positive" });
+    if (session.value && url) session.value = { ...session.value, page_url: url };
+    $q.notify({ message: "Published", ...(url ? { caption: url } : {}), type: "positive" });
   } catch (err) {
     $q.notify({ message: `Couldn't publish: ${message(err)}`, type: "negative" });
   } finally {
@@ -149,6 +149,7 @@ defineExpose({ reload: load });
   <q-layout v-else view="hHh LpR fFf">
     <q-header bordered class="bg-white text-dark">
       <q-toolbar>
+        <q-btn flat round dense icon="arrow_back" aria-label="All pages" :to="{ name: 'pages' }" class="q-mr-sm" />
         <q-toolbar-title class="text-subtitle1">
           {{ store.doc.value.seo.title || "Untitled page" }}
           <span class="text-caption text-grey-7 q-ml-sm">{{ store.dirty.value ? "Unsaved changes" : "Saved" }}</span>

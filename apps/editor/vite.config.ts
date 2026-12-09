@@ -3,8 +3,8 @@ import vue from "@vitejs/plugin-vue";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
-  // A standalone web app. It has no backend: a host app opens it with its API address, the page
-  // id and a short-lived token in the URL fragment (src/hosts/http.ts).
+  // A static Vue app: `vite build` writes dist/, which nginx serves (deploy/nginx/editor.conf).
+  // Build with `--base /some/path/` to serve it under a sub-path.
   base: "/",
   plugins: [vue({ template: { transformAssetUrls } }), quasar()],
   test: { environment: "happy-dom" },

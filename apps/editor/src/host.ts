@@ -1,10 +1,8 @@
 import type { PageDocument, ValidationError } from "@tololink-pages/core";
 
 /**
- * Everything the editor needs from whoever embeds it. The editor makes no network calls and
- * knows nothing about how it is embedded: a host passes an object implementing this interface
- * to mountEditor(). How that object talks to the host's backend (fetch, gRPC-web, a message
- * channel to a parent window, local storage...) is the host's business.
+ * Where the editor's pages come from and go to. The editor only talks to this interface; the
+ * implementation (browser storage today, src/hosts/local.ts) is swappable without touching it.
  */
 export interface EditorHost {
   /** The document to edit plus what the editor needs to show it. Called on mount and on reload(). */
@@ -31,7 +29,8 @@ export interface EditorSession {
 }
 
 export interface PublishOutcome {
-  url: string;
+  /** The public URL, when the implementation knows one. */
+  url: string | null;
 }
 
 export interface UploadedAsset {
