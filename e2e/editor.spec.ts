@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-async function newPage(page: Page, template: "Classic" | "Classic card" = "Classic"): Promise<void> {
+async function newPage(page: Page, template: "Classic" | "Classic card" | "Shop grid" | "Launch" = "Classic"): Promise<void> {
   await page.goto("http://localhost:4173/");
   await page.evaluate(() => localStorage.clear());
   await page.reload();
@@ -88,4 +88,25 @@ test("applies a colour preset", async ({ page }) => {
 test("screenshot", async ({ page }, info) => {
   await newPage(page);
   await page.screenshot({ path: info.outputPath(`editor-${info.project.name}.png`) });
+});
+
+test("builds a products page: adds a product and switches to three columns on wider screens", async ({ page }) => {
+  await newPage(page, "Shop grid");
+  await page.locator(".page-preview__host .tp-products").click();
+  await page.getByRole("button", { name: "Add item" }).click();
+  const names = page.getByLabel("Name", { exact: true });
+  await names.last().fill("Gift box");
+  await expect(page.locator(".page-preview__host .tp-product__name").last()).toHaveText("Gift box");
+  await page.getByLabel("Columns").click();
+  await page.getByRole("option", { name: "3 columns" }).click();
+  await expect(page.locator(".page-preview__host .tp-products")).toHaveClass(/tp-grid--wide-3/);
+  if (isPhone(page)) await page.getByRole("button", { name: "Done" }).click();
+  await expect(page.getByRole("button", { name: /problems? to fix/ })).toHaveCount(0);
+});
+
+test("a campaign page keeps its hero", async ({ page }) => {
+  await newPage(page, "Launch");
+  await openBlocks(page);
+  const hero = page.getByRole("button", { name: "Hero", exact: true });
+  await expect(hero.getByRole("button", { name: "Delete" })).toBeDisabled();
 });

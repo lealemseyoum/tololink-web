@@ -21,8 +21,8 @@ Status: accepted, 2026-12-09 (Lealem). Replaces the first draft, which put the b
 - **Static pages:** files keyed by page id, live link `sites/<site>/<slug>` swapped atomically,
   last 3 renders kept. One small script (share and beacons), no cookies.
 - **Unknown blocks** are skipped on published pages and shown as a placeholder in the editor.
-- **MVP:** Link-in-bio and Business Card first, then Products & Services and Campaign Landing
-  Page. WhatsApp and Telegram are a later feature.
+- **MVP:** Link-in-bio and Business Card first (release 1), then Products & Services and Campaign Landing
+  Page (release 2). WhatsApp and Telegram are a later feature.
 
 ## Consequences
 

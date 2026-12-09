@@ -169,3 +169,127 @@ export const share = defineBlock({
   props: z.object({ label: ShortText(40) }),
   defaults: { label: "Share" },
 });
+
+const ColumnsWide = ["1", "2", "3"] as const;
+
+export const hero = defineBlock({
+  type: "hero",
+  version: 1,
+  name: "Hero",
+  description: "A big headline with supporting text, an image and a call to action.",
+  category: "profile",
+  icon: "campaign",
+  props: z
+    .object({
+      tagline: OptionalText(60),
+      headline: ShortText(120),
+      text: OptionalText(300),
+      asset_id: AssetId.nullable().optional(),
+      alt: z.string().trim().max(200).default(""),
+      cta_label: OptionalText(60),
+      cta_url: WebUrl.optional(),
+    })
+    .refine((p) => Boolean(p.cta_label) === Boolean(p.cta_url), { message: "add both a button label and its link, or neither", path: ["cta_url"] }),
+  defaults: { headline: "Something new is here", text: "One or two lines on what it is and why it matters.", alt: "", cta_label: "Learn more", cta_url: "https://example.com/" },
+  // Wider screens can put the image beside the text.
+  responsive: { layout: ["stacked", "image_start", "image_end"] },
+  style: { align: ALIGN },
+  links: (props, id) => (props.cta_url ? [{ key: id, url: props.cta_url }] : []),
+});
+
+const ProductItem = z.object({
+  id: Id,
+  name: ShortText(80),
+  description: OptionalText(300),
+  asset_id: AssetId.nullable().optional(),
+  price: OptionalText(20),
+  price_label: OptionalText(20),
+  category: OptionalText(40),
+  cta_label: OptionalText(40),
+  cta_url: WebUrl.optional(),
+  visible: z.boolean().default(true),
+});
+
+export const product_service = defineBlock({
+  type: "product_service",
+  version: 1,
+  name: "Products and services",
+  description: "Cards with a photo, description, optional price and a button. One column on phones, two or three on wider screens.",
+  category: "content",
+  icon: "storefront",
+  props: z.object({ items: z.array(ProductItem).min(1).max(60) }),
+  defaults: {
+    items: [
+      { id: "i_first", name: "First product", description: "What it is and who it's for.", price: "500", price_label: "ETB", cta_label: "Order", cta_url: "https://example.com/", visible: true },
+      { id: "i_second", name: "A service", description: "What you do and how to book it.", price_label: "From ETB 1,000", visible: true },
+    ],
+  },
+  itemsKey: "items",
+  responsive: { columns: ColumnsWide },
+  links: (props, id) =>
+    props.items.filter((i) => i.visible && i.cta_url).map((i) => ({ key: `${id}/${i.id}`, url: i.cta_url!, item_id: i.id })),
+});
+
+export const gallery = defineBlock({
+  type: "gallery",
+  version: 1,
+  name: "Gallery",
+  description: "A grid of photos. Two columns on phones, more on wider screens.",
+  category: "content",
+  icon: "photo_library",
+  props: z.object({
+    aspect: z.enum(["1:1", "4:3", "16:9"]).default("1:1"),
+    items: z
+      .array(z.object({ id: Id, asset_id: AssetId.nullable(), alt: z.string().trim().max(200).default(""), caption: OptionalText(120) }))
+      .min(1)
+      .max(24),
+  }),
+  defaults: { aspect: "1:1", items: [{ id: "i_one", asset_id: null, alt: "" }, { id: "i_two", asset_id: null, alt: "" }] },
+  itemsKey: "items",
+  responsive: { columns: ["2", "3", "4"] },
+});
+
+export const features = defineBlock({
+  type: "features",
+  version: 1,
+  name: "Highlights",
+  description: "Short points side by side, such as features, benefits or what's included.",
+  category: "content",
+  icon: "view_module",
+  props: z.object({
+    items: z.array(z.object({ id: Id, title: ShortText(60), text: OptionalText(200) })).min(1).max(12),
+  }),
+  defaults: {
+    items: [
+      { id: "i_one", title: "Fast", text: "Why this matters to your customer." },
+      { id: "i_two", title: "Local", text: "Another reason to choose you." },
+      { id: "i_three", title: "Trusted", text: "Proof, a guarantee or a result." },
+    ],
+  },
+  itemsKey: "items",
+  responsive: { columns: ColumnsWide },
+  style: { align: ALIGN },
+});
+
+/** A map search for an address; no embedded map, so pages stay light. */
+export function mapSearchUrl(address: string): string {
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
+}
+
+export const location = defineBlock({
+  type: "location",
+  version: 1,
+  name: "Location",
+  description: "Your address with a link that opens it in a maps app.",
+  category: "contact",
+  icon: "place",
+  props: z.object({
+    title: OptionalText(60),
+    address: ShortText(200),
+    hours: OptionalText(120),
+    map_url: WebUrl.optional(),
+    link_label: ShortText(40).default("Open in maps"),
+  }),
+  defaults: { title: "Visit us", address: "Bole Road, Addis Ababa", link_label: "Open in maps" },
+  links: (props, id) => [{ key: id, url: props.map_url ?? mapSearchUrl(props.address) }],
+});

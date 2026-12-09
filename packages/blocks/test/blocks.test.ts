@@ -11,7 +11,7 @@ describe("design tokens", () => {
     const container = [...css.matchAll(/@container \(min-width: (\d+)px\)/g)].map((m) => Number(m[1]));
     expect(media.length).toBeGreaterThan(0);
     for (const w of media) expect(Object.values(BREAKPOINTS)).toContain(w);
-    for (const w of container) expect(w).toBe(WIDE_CONTAINER);
+    for (const w of container) expect([WIDE_CONTAINER, ...Object.values(BREAKPOINTS)]).toContain(w);
   });
 });
 

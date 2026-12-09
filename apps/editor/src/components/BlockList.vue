@@ -16,7 +16,7 @@ function title(block: Block): string {
 
 function summary(block: Block): string {
   const p = block.props as Record<string, unknown>;
-  for (const key of ["name", "text", "label", "alt"]) if (typeof p[key] === "string" && p[key]) return p[key] as string;
+  for (const key of ["name", "headline", "text", "label", "title", "address", "alt"]) if (typeof p[key] === "string" && p[key]) return p[key] as string;
   const items = p["items"];
   return Array.isArray(items) ? `${items.length} item${items.length === 1 ? "" : "s"}` : "";
 }

@@ -135,7 +135,7 @@ function moveItem(key: string, index: number, delta: number): void {
           outline
           dense
           icon="add"
-          label="Add"
+          label="Add item"
           :disable="field.maxItems !== undefined && items(field.key).length >= field.maxItems"
           @click="addItem(field)"
         />
