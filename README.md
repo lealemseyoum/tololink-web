@@ -2,7 +2,8 @@
 
 A host-agnostic page builder engine with two jobs:
 
-1. **The block editor**: an embeddable web app for building pages from blocks.
+1. **The block editor**: a standalone web app for building pages from blocks, with no backend
+   or sign-in of its own. It loads and saves through a host API ([docs/editor-host-api.md](docs/editor-host-api.md)).
 2. **Static pages**: turning a page document into static files, and the serving layout for them.
 
 Pages owns page types, templates, the block registry and schemas, the page document format
@@ -49,7 +50,7 @@ is the first adapter.
 | `packages/blocks` | One `Render.vue` per block, `PageView`, theme tokens, `styles/pages.css` (mobile first, container queries) |
 | `packages/fixtures` | Page documents with expectations: the contract tests for Pages and for hosts |
 | `apps/renderer` | The engine: publish/unpublish to static files, Vue SSR, CLI adapter |
-| `apps/editor` | The embeddable editor (and, next, a dev host that stands in for a real host) |
+| `apps/editor` | The editor web app, its `EditorHost` interface, the HTTP host adapter and a local demo host |
 | `deploy/nginx` | Web server configuration for serving a site from the pages volume |
 
 ## Serving
@@ -80,5 +81,5 @@ Node 22 and pnpm 10 (`corepack enable`).
 pnpm install
 pnpm test && pnpm typecheck && pnpm build
 pnpm --filter @tololink-pages/renderer render-fixture business-card ./out   # render a fixture
-pnpm --filter @tololink-pages/editor dev                                    # http://localhost:5173/pages/
+pnpm --filter @tololink-pages/editor dev                                    # http://localhost:5173/ (local demo host; ?template=card_classic&reset)
 ```

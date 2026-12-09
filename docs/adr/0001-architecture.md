@@ -14,7 +14,12 @@ Status: accepted, 2026-12-09 (Lealem). Replaces the first draft, which put the b
   HTTP or gRPC adapters will translate inputs and errors only.
 - **Link resolution hook:** `extractLinks` lists outbound links; the host returns replacements in
   `links`; `require_links` makes a missing one fail the publish.
-- **Editor embedding:** iframe plus `postMessage`; the editor makes no network calls of its own.
+- **Editor delivery:** a standalone web app with no backend or sign-in of its own (revised
+  2026-12-09; replaces iframe plus `postMessage`). It depends only on the `EditorHost` interface.
+  The shipped adapter calls a small host API ([editor-host-api.md](../editor-host-api.md)) with
+  the address, page id and a short-lived token the host puts in the URL fragment. Without them
+  it runs against a local demo host. How a host integrates it (link, new tab, embed) is the
+  host's choice.
 - **Static pages:** files keyed by page id, live link `sites/<site>/<slug>` swapped atomically,
   last 3 renders kept. One small script (share and beacons), no cookies.
 - **Unknown blocks** are skipped on published pages and shown as a placeholder in the editor.

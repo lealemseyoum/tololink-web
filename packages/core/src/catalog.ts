@@ -78,6 +78,8 @@ export interface CatalogBlock {
 
 export interface Catalog {
   version: string;
+  /** JSON Schemas of the page-level settings, for the editor's page settings form. */
+  page_schemas: { theme: unknown; layout: unknown; seo: unknown };
   page_types: PageTypeDefinition[];
   templates: TemplateDefinition[];
   blocks: CatalogBlock[];
@@ -100,7 +102,9 @@ export function getCatalog(): Catalog {
     style: b.style ?? {},
     schema: z.toJSONSchema(b.props, { io: "input", unrepresentable: "any" }),
   }));
-  const body = { page_types: PAGE_TYPES.filter((t) => t.enabled), templates: TEMPLATES.filter((t) => t.enabled), blocks };
+  const toSchema = (schema: z.ZodType) => z.toJSONSchema(schema, { io: "input", unrepresentable: "any" });
+  const page_schemas = { theme: toSchema(Theme), layout: toSchema(Layout), seo: toSchema(Seo) };
+  const body = { page_schemas, page_types: PAGE_TYPES.filter((t) => t.enabled), templates: TEMPLATES.filter((t) => t.enabled), blocks };
   cached = { version: fingerprint(JSON.stringify(body)), ...body };
   return cached;
 }

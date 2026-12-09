@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "The Pages editor, served at app.tololink.com/pages/ (same origin as the dashboard and API).",
+  "description": "The Pages block editor: a standalone web app with no backend; it talks to a host API (or a local demo host).",
   "scripts": {
     "dev": "vite",
     "build": "vue-tsc --noEmit -p tsconfig.json && vite build",
@@ -15,7 +15,13 @@
     "@quasar/extras": "^2.1.0",
     "@tololink-pages/blocks": "workspace:*",
     "quasar": "^2.36.0",
-    "vue": "^3.5.47"
+    "vue": "^3.5.47",
+    "@tololink-pages/core": "workspace:*",
+    "@tiptap/vue-3": "^3.35.2",
+    "@tiptap/starter-kit": "^3.35.2",
+    "@tiptap/pm": "^3.35.2",
+    "@tiptap/core": "^3.35.2",
+    "vue-draggable-plus": "^0.6.1"
   },
   "devDependencies": {
     "@quasar/vite-plugin": "^2.0.2",
