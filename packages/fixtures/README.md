@@ -1,11 +1,10 @@
 # Fixtures
 
-Page documents in `pages/`, each a `{ "doc": PageDocument, "context": RenderContext }` pair.
-They are the contract between the repositories:
+Page documents in `pages/`: `{ "doc", "context", "valid", "expect" }`. They are the contract tests:
 
-- tololink's `pages` module validates every `doc` with its Pydantic models (pytest, later);
-- `packages/blocks` renders each one with Vue's server renderer (Vitest);
-- `apps/render-worker` renders and writes each one, and Playwright screenshots it at 360, 768 and 1280 px (later).
+- `packages/core` checks that `validate(doc).ok` equals `valid`;
+- `packages/blocks` renders them with Vue's server renderer;
+- `apps/renderer` renders each one and checks `expect.contains` / `expect.absent` against the HTML.
 
-Add a fixture for every template and every edge case a bug report teaches us. File name = fixture name.
-`expect` lists strings the rendered HTML must contain (`contains`) or must not contain (`absent`).
+A host can run its own integration tests against the same files. Add one for every template
+and for every edge case a bug report teaches us. File name = fixture name.

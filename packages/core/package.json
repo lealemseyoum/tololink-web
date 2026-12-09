@@ -1,0 +1,20 @@
+{
+  "name": "@tololink-pages/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Host-agnostic page engine: catalog (page types, templates, blocks), document schema, validate, migrate, extractLinks, vCard.",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tololink-pages/fixtures": "workspace:*",
+    "typescript": "~5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { buttonHref, useBlockEnv } from "../../context";
+import { linkHref, useBlockEnv } from "../../context";
 import type { Block } from "../../types";
 
 export interface ButtonProps {
@@ -10,7 +10,7 @@ export interface ButtonProps {
 
 const props = defineProps<{ block: Block<ButtonProps> }>();
 const env = useBlockEnv();
-const href = computed(() => buttonHref(env, props.block.id, props.block.props.url));
+const href = computed(() => linkHref(env, props.block.id, props.block.props.url));
 </script>
 
 <template>

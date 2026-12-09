@@ -1,17 +1,67 @@
 {
   "doc": {
     "schema_version": 1,
-    "page_type": { "id": "link_in_bio", "version": 1 },
+    "page_type": {
+      "id": "link_in_bio",
+      "version": 1
+    },
     "template": null,
     "settings": {},
-    "theme": { "appearance": "light", "primary": "#0E7C66", "background": "#FFFFFF", "text": "#1A1A1A", "font": "noto_sans", "button": "soft", "radius": "square" },
-    "layout": { "width": "narrow", "spacing": "compact" },
-    "seo": { "title": "Unknown block", "description": "", "og_image_asset_id": null, "noindex": true },
+    "theme": {
+      "appearance": "light",
+      "primary": "#0E7C66",
+      "background": "#FFFFFF",
+      "text": "#1A1A1A",
+      "font": "noto_sans",
+      "button": "soft",
+      "radius": "square"
+    },
+    "layout": {
+      "width": "narrow",
+      "spacing": "compact"
+    },
+    "seo": {
+      "title": "Unknown block",
+      "description": "",
+      "og_image_asset_id": null,
+      "noindex": true
+    },
     "blocks": [
-      { "id": "b_prof", "type": "profile", "version": 1, "visible": true, "props": { "name": "Still renders" } },
-      { "id": "b_future", "type": "countdown", "version": 3, "visible": true, "props": { "until": "2027-01-01" } }
+      {
+        "id": "b_prof",
+        "type": "profile",
+        "version": 1,
+        "visible": true,
+        "props": {
+          "name": "Still renders"
+        }
+      },
+      {
+        "id": "b_future",
+        "type": "countdown",
+        "version": 3,
+        "visible": true,
+        "props": {
+          "until": "2027-01-01"
+        }
+      }
     ]
   },
-  "context": { "url": "https://tolink.et/p/unknown", "links": {}, "assets": {}, "beaconUrl": null, "branding": true },
-  "expect": { "contains": ["Still renders"], "absent": ["countdown", "Unsupported block"] }
+  "context": {
+    "url": "https://tolink.et/p/unknown",
+    "links": {},
+    "assets": {},
+    "beaconUrl": null,
+    "branding": true
+  },
+  "expect": {
+    "contains": [
+      "Still renders"
+    ],
+    "absent": [
+      "countdown",
+      "Unsupported block"
+    ]
+  },
+  "valid": false
 }

@@ -1,4 +1,5 @@
 import amharic from "./pages/amharic.json" with { type: "json" };
+import businessCard from "./pages/business-card.json" with { type: "json" };
 import empty from "./pages/empty.json" with { type: "json" };
 import linkInBioBasic from "./pages/link-in-bio-basic.json" with { type: "json" };
 import unknownBlock from "./pages/unknown-block.json" with { type: "json" };
@@ -7,12 +8,15 @@ import unknownBlock from "./pages/unknown-block.json" with { type: "json" };
 export interface RawFixture {
   doc: unknown;
   context: unknown;
+  /** Whether core's validate() accepts `doc`; invalid fixtures test the renderer's robustness. */
+  valid: boolean;
   expect: { contains: string[]; absent: string[] };
 }
 
 export const fixtures: Record<string, RawFixture> = {
   "link-in-bio-basic": linkInBioBasic,
   amharic,
+  "business-card": businessCard,
   "unknown-block": unknownBlock,
   empty,
 };

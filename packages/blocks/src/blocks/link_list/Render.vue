@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { buttonHref, useBlockEnv } from "../../context";
+import { linkHref, useBlockEnv } from "../../context";
 import type { Block } from "../../types";
 
 export interface LinkItem {
@@ -20,7 +20,7 @@ const env = useBlockEnv();
 const items = computed(() =>
   props.block.props.items
     .filter((item) => item.visible)
-    .map((item) => ({ ...item, href: buttonHref(env, `${props.block.id}/${item.id}`, item.url) })),
+    .map((item) => ({ ...item, href: linkHref(env, `${props.block.id}/${item.id}`, item.url) })),
 );
 </script>
 

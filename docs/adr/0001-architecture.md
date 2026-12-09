@@ -1,32 +1,31 @@
-# ADR 0001: Pages architecture
+# ADR 0001: Pages is a host-agnostic engine
 
-Status: accepted, 2026-12-09 (Lealem)
+Status: accepted, 2026-12-09 (Lealem). Replaces the first draft, which put the backend in tololink.
 
 ## Decision
 
-- **One backend.** The `pages` module in tololink owns page types, templates and block schemas
-  (served by `GET /api/v1/pages/catalog`), pages and versions, validation, publishing, assets,
-  short links and analytics. This repository has no database and no auth.
-- **Static published pages.** On publish, tololink queues a job on the Redis Stream
-  `pages:render`; the Node render worker renders the page with Vue SSR, using the same
-  `Render.vue` components as the editor preview, and writes `index.html` (and `contact.vcf`)
-  to the pages volume. Host nginx serves `https://tolink.et/p/<slug>` from it.
-- **Files by page id, live link by host and slug**, swapped atomically; the last 3 renders are kept.
-  Slugs are fixed after the first publish.
-- **Every button is a ToloLink short link** created by tololink at publish (one per button, reused on
-  republish, counted in `links.per_month`). Publishing fails if a button has no short link
-  (`MissingLinkError`): a published page never links to a raw destination.
-- **One beacon** (`/p/_e`) for views, phone, email, share and save contact. It is the only script on a page.
-- **Only the backend knows old schema versions**; this repository always receives the latest.
+- **Two jobs only:** the block editor, and rendering page documents to static files with the
+  serving layout for them. No users, sign-in, database, plans, quotas or short-link logic.
+- **Pages owns** page types, templates, block registry and schemas (zod 4), the page document
+  format and its migrations, validation, themes, rendering (Vue SSR) and vCard files.
+- **The host owns** users, permissions, document storage, slugs, quotas, short links, image
+  storage and analytics. It talks to Pages through the contract in the README.
+- **Transport later.** The engine is plain functions (`createEngine`); a CLI adapter exists, and
+  HTTP or gRPC adapters will translate inputs and errors only.
+- **Link resolution hook:** `extractLinks` lists outbound links; the host returns replacements in
+  `links`; `require_links` makes a missing one fail the publish.
+- **Editor delivery:** a static Vue 3 app (Vite build to `dist/`, Vue Router, served by nginx);
+  no Node.js or application server, no iframe. How it integrates with any other app is decided
+  outside this repository. Inside, the editor reads and writes pages only through the
+  `EditorHost` interface; the built-in implementation keeps pages in the browser.
+- **Static pages:** files keyed by page id, live link `sites/<site>/<slug>` swapped atomically,
+  last 3 renders kept. One small script (share and beacons), no cookies.
 - **Unknown blocks** are skipped on published pages and shown as a placeholder in the editor.
-- **Editor at `app.tololink.com/pages/`**, same origin as the dashboard and API; its preview iframe
-  is sandboxed without `allow-same-origin` and receives the document by `postMessage`.
-- **MVP scope:** Link-in-bio and Business Card first, then Products & Services and Campaign Landing Page.
-  WhatsApp and Telegram are a later feature.
+- **MVP:** Link-in-bio and Business Card first, then Products & Services and Campaign Landing
+  Page. WhatsApp and Telegram are a later feature.
 
 ## Consequences
 
-- A Node runtime joins the VPS (one compose service), off the request path: if it stops,
-  publishing waits but live pages stay up.
-- Changing a block component, the base CSS or the page shell needs a re-render of all pages
-  (a new `PAGES_RENDER_BUILD`; tololink re-queues pages built by an older one).
+- Pages can serve any host; ToloLink is one configured site (`tolink.et/p/`).
+- A change to a block component, the base CSS or the page shell changes the render build; the
+  host republishes pages built by an older one.

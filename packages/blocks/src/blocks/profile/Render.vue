@@ -5,6 +5,8 @@ import type { Block } from "../../types";
 
 export interface ProfileProps {
   name: string;
+  job_title?: string;
+  company?: string;
   bio?: string;
   avatar_asset_id?: string | null;
 }
@@ -20,6 +22,9 @@ const layout = computed(() => props.block.responsive?.wide?.layout === "side_by_
     <img v-if="avatar" class="tp-profile__avatar" :src="avatar" alt="" width="96" height="96" />
     <div class="tp-profile__text">
       <h1 class="tp-profile__name">{{ block.props.name }}</h1>
+      <p v-if="block.props.job_title || block.props.company" class="tp-profile__role">
+        {{ [block.props.job_title, block.props.company].filter(Boolean).join(" · ") }}
+      </p>
       <p v-if="block.props.bio" class="tp-profile__bio">{{ block.props.bio }}</p>
     </div>
   </header>
