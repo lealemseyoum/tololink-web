@@ -6,3 +6,4 @@ coverage/
 out/
 test-results/
 playwright-report/
+deploy/vps/deploy.env
