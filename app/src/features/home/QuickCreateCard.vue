@@ -119,15 +119,19 @@ import { copyText } from '@/shared/clipboard';
 
 import { displayUrl } from './home';
 
-const props = defineProps<{ domain?: string | null }>();
+const props = defineProps<{
+  domain?: string | null;
+  /** Filled in from the homepage's hero form (`/?url=...&type=qr`). */
+  initial?: { url: string; kind: 'link' | 'qr' } | null;
+}>();
 
 const { can } = useCurrentWorkspace();
 const store = useWorkspaceStore();
 const links = useLinkMutations();
 const qrs = useQrMutations();
 
-const kind = ref<'link' | 'qr'>('link');
-const destination = ref('');
+const kind = ref<'link' | 'qr'>(props.initial?.kind ?? 'link');
+const destination = ref(props.initial?.url ?? '');
 const backHalf = ref('');
 const error = ref('');
 const result = ref<{ shortUrl: string; destination: string; qr: Qr | null } | null>(null);

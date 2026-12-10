@@ -4,14 +4,218 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>ToloLink</title>
+<title>ToloLink: short links, QR codes and analytics for Ethiopia</title>
+<meta name="description" content="Create short links and QR codes, then see every click and scan. Free to start, priced in birr.">
 <link rel="stylesheet" href="/style.css">
+<script src="/site.js" defer></script>
 </head>
 <body>
-<main>
-  <h1>ToloLink</h1>
-  <p>Short links, QR codes and click analytics.</p>
-  <a href="https://app.tololink.com/sign-in">Log in</a>
+<a class="skip" href="#main">Skip to main content</a>
+
+<header class="nav">
+  <div class="wrap nav-row">
+    <a class="logo" href="/">ToloLink</a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="#product">Product</a>
+      <a href="#uses">Who it's for</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#switch">Switching</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="nav-actions">
+      <a class="btn btn-ghost" href="https://app.tololink.com/sign-in">Log in</a>
+      <a class="btn btn-primary" href="https://app.tololink.com/register">Sign up free</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap">
+      <h1>Short links and QR codes that show you what works</h1>
+      <p class="lead">Create short links and QR codes in seconds, share them anywhere, and see every click and scan. Built for Ethiopia, priced in birr.</p>
+
+      <div class="maker" id="maker">
+        <div class="tabs" role="tablist" aria-label="What to create">
+          <button type="button" role="tab" id="tab-link" aria-selected="true" aria-controls="maker-form" data-type="link">Short link</button>
+          <button type="button" role="tab" id="tab-qr" aria-selected="false" aria-controls="maker-form" data-type="qr" tabindex="-1">QR code</button>
+        </div>
+        <form class="maker-card" id="maker-form" role="tabpanel" aria-labelledby="tab-link" action="https://app.tololink.com/" method="get">
+          <h2 id="maker-title">Shorten a long link</h2>
+          <p class="muted">No credit card required.</p>
+          <label for="maker-url" id="maker-label">Paste your long link here</label>
+          <input id="maker-url" name="url" type="text" inputmode="url" autocomplete="url" placeholder="https://example.com/my-long-url" maxlength="2048" required>
+          <input type="hidden" name="type" id="maker-type" value="link">
+          <button class="btn btn-primary btn-lg" type="submit" id="maker-submit">Get your link for free →</button>
+        </form>
+      </div>
+
+      <ul class="free-line" aria-label="Your free plan includes">
+        <li class="free-title">Your free plan includes:</li>
+        <li>50 short links a month</li>
+        <li>5 dynamic QR codes</li>
+        <li>Unlimited clicks and scans</li>
+        <li>No ads on your links</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="product">
+    <div class="wrap">
+      <h2 class="center">Everything you share, in one place</h2>
+      <p class="center muted narrow">Make a short link or QR code, change where it leads any time, and see how people reach it.</p>
+
+      <div class="bento">
+        <article class="card card-wide">
+          <div class="card-text">
+            <p class="eyebrow">Short links</p>
+            <h3>Short links that do more</h3>
+            <p>Pick your own back-half, add tags and UTM values, and fix a destination after you have shared the link.</p>
+            <a class="btn btn-primary" href="https://app.tololink.com/register">Get started for free</a>
+          </div>
+          <div class="mock" aria-hidden="true">
+            <div class="mock-chip">tolink.et/meskel</div>
+            <div class="mock-row"><span>shop.example.et/meskel-sale</span><span class="mock-tag">Redirect</span></div>
+            <div class="mock-row"><span>Tags</span><span><span class="mock-tag">holiday</span> <span class="mock-tag">telegram</span></span></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-text">
+            <p class="eyebrow">QR codes</p>
+            <h3>Codes you can edit and track</h3>
+            <p>Print once. Change where the code leads without reprinting, and count every scan.</p>
+          </div>
+          <div class="mock" aria-hidden="true">
+            <div class="mock-row"><span>Destination</span><span class="mock-tag">Edit</span></div>
+            <div class="mock-row"><span>Total scans</span><strong>1,200</strong></div>
+            <div class="mock-row"><span>This week</span><strong class="up">+23%</strong></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-text">
+            <p class="eyebrow">Analytics</p>
+            <h3>See every click and scan</h3>
+            <p>Clicks and scans over time, by city, device and source. Export to Excel on Pro.</p>
+          </div>
+          <div class="mock bars" aria-hidden="true">
+            <span class="h40"></span><span class="h65"></span><span class="h50"></span><span class="h85"></span><span class="h70"></span><span class="h95"></span><span class="h60"></span>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt" id="uses">
+    <div class="wrap">
+      <h2 class="center">Made for how Ethiopia shares</h2>
+      <div class="uses">
+        <article class="use"><h3>Shops and restaurants</h3><p>A QR code on the table for the menu, a short link in every Telegram post.</p></article>
+        <article class="use"><h3>Events</h3><p>Tickets, maps and programmes behind one code on a poster you can keep current.</p></article>
+        <article class="use"><h3>NGOs and campaigns</h3><p>Know which channel brings people to your forms and reports.</p></article>
+        <article class="use"><h3>Media and creators</h3><p>Clean links for posts and broadcasts, with clicks you can show sponsors.</p></article>
+        <article class="use"><h3>Public notices</h3><p>Point printed notices to pages you can update.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="pricing">
+    <div class="wrap">
+      <h2 class="center">Simple pricing in birr</h2>
+      <div class="billing" role="group" aria-label="Billing period">
+        <button type="button" class="seg" aria-pressed="true" data-period="month">Pay monthly</button>
+        <button type="button" class="seg" aria-pressed="false" data-period="year">Pay yearly</button>
+        <span class="save">2 months free yearly</span>
+      </div>
+
+      <div class="plans">
+        <article class="plan">
+          <h3>Free</h3>
+          <p class="muted">Everything to get started</p>
+          <p class="price"><strong>0 ETB</strong><span>/month</span></p>
+          <p class="muted small">Free forever</p>
+          <a class="btn btn-outline" href="https://app.tololink.com/register">Get started</a>
+          <ul class="ticks">
+            <li><b>50</b> short links a month</li>
+            <li><b>5</b> dynamic QR codes</li>
+            <li><b>30 days</b> of click and scan data</li>
+            <li>Custom back-halves</li>
+            <li>Logos on QR codes</li>
+            <li>Unlimited clicks and scans, no ads</li>
+          </ul>
+        </article>
+        <article class="plan plan-featured">
+          <p class="badge">Recommended</p>
+          <h3>Pro</h3>
+          <p class="muted">For teams and growing brands</p>
+          <p class="price" id="pro-price"><strong>1,500 ETB</strong><span>/month</span></p>
+          <p class="muted small" id="pro-note">Billed monthly</p>
+          <a class="btn btn-primary" href="https://app.tololink.com/settings/plan">Choose Pro</a>
+          <ul class="ticks">
+            <li>Everything in Free, plus:</li>
+            <li><b>3,000</b> short links a month</li>
+            <li><b>500</b> dynamic QR codes</li>
+            <li><b>13 months</b> of click and scan data</li>
+            <li>Up to <b>10</b> team members</li>
+            <li>Excel and CSV exports</li>
+            <li>API keys</li>
+          </ul>
+        </article>
+      </div>
+      <p class="center muted small">Paying online is coming soon. Until then, sign up and contact us from the Plan page to move to Pro.</p>
+    </div>
+  </section>
+
+  <section class="section alt" id="switch">
+    <div class="wrap narrow">
+      <h2 class="center">Switching from another shortener?</h2>
+      <p class="center">ToloLink works the way you are used to: the same menu, the same create form and the same words. The free plan does more, and moving your links takes one step.</p>
+      <ol class="steps">
+        <li><strong>Sign up free.</strong> No credit card.</li>
+        <li><strong>Import your links.</strong> Upload the CSV export from your current service. Titles, tags and back-halves come with them.</li>
+        <li><strong>Share the new links.</strong> Your old links keep working where they are, so you can switch at your own pace.</li>
+      </ol>
+      <p class="center"><a class="btn btn-primary" href="https://app.tololink.com/register">Start moving your links</a></p>
+    </div>
+  </section>
+
+  <section class="section" id="faq">
+    <div class="wrap narrow">
+      <h2 class="center">Frequently asked questions</h2>
+      <details><summary>Is ToloLink free?</summary><p>Yes. The Free plan gives you 50 short links a month, 5 dynamic QR codes and 30 days of analytics, with no ads and no credit card.</p></details>
+      <details><summary>Are ToloLink links safe to open?</summary><p>Destinations are checked before a link is created, and anyone can report a link for abuse so it can be blocked.</p></details>
+      <details><summary>Can I change where a QR code leads after printing it?</summary><p>Yes. Website QR codes hold a short link, so you can change its destination at any time without reprinting.</p></details>
+      <details><summary>Do people need an account to open my links?</summary><p>No. Anyone can open a ToloLink link or scan a code. Only you need an account to create and track them.</p></details>
+      <details><summary>Can I pay in birr?</summary><p>Yes. Plans are priced in birr. Paying online is coming soon.</p></details>
+    </div>
+  </section>
+
+  <section class="closing">
+    <div class="wrap center">
+      <h2>More than a link shortener</h2>
+      <p>Make it, share it, and see what works, all in one place.</p>
+      <a class="btn btn-light btn-lg" href="https://app.tololink.com/register">Get started for free</a>
+    </div>
+  </section>
 </main>
+
+<footer class="footer">
+  <div class="wrap footer-cols">
+    <div>
+      <p class="logo">ToloLink</p>
+      <p class="muted small">Short links, QR codes and analytics for Ethiopia.</p>
+    </div>
+    <nav aria-label="Product"><h3>Product</h3><a href="#product">Short links</a><a href="#product">QR codes</a><a href="#product">Analytics</a><a href="#pricing">Pricing</a></nav>
+    <nav aria-label="Help"><h3>Help</h3><a href="#faq">FAQ</a><a href="#switch">Switching</a><a href="https://app.tololink.com/sign-in">Log in</a></nav>
+  </div>
+  <div class="wrap small muted footer-bottom">© ToloLink</div>
+</footer>
+
+<div class="start-now">
+  <span>Start now:</span>
+  <a href="#maker" data-type="link">Link</a>
+  <a href="#maker" data-type="qr">QR</a>
+</div>
 </body>
 </html>

@@ -5,9 +5,12 @@ Frontends of ToloLink.
 | Folder  | What                                           | Served at        |
 | ------- | ---------------------------------------------- | ---------------- |
 | `app/`  | The dashboard (links, QR codes, analytics)     | app.tololink.com |
-| `site/` | Placeholder homepage: name, one line, "Log in" | tololink.com     |
+| `site/` | Homepage: hero link/QR form, product, pricing, FAQ | tololink.com     |
 
-`site/` is plain HTML and CSS with no build step. The real marketing site will replace it later.
+`site/` is plain HTML, CSS and one small script (`site.js`) with no build step. Its hero form sends the
+URL to the dashboard (`app.tololink.com/?url=...&type=link|qr`), which opens Home with it filled in
+after sign-in. It needs the tololink.com nginx CSP to allow `script-src 'self'` and
+`form-action https://app.tololink.com` (tololink `deploy/nginx/sites/tololink.com.conf`).
 
 The backend is [tololink](https://github.com/lealemseyoum/tololink) (FastAPI). The dashboard is
 served from the same origin as its API (`/api/v1`), so it signs in with authkit's session cookie.

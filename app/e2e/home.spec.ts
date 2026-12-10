@@ -38,3 +38,15 @@ test('Home shows the plan limits and recent links', async ({ page, api }) => {
   await expect(page.getByTestId('recent-link')).toContainText('Menu');
   await expect(page.getByTestId('quick-submit')).toBeDisabled();
 });
+
+test('the homepage form fills quick create after sign-in', async ({ page, api }) => {
+  api.signedIn = false;
+  api.addWorkspace('Acme', ['editor']);
+  await page.goto('/?url=example.com%2Fmenu&type=qr');
+  await expect(page).toHaveURL(/sign-in/);
+  api.signedIn = true;
+  await page.goto(new URL(page.url()).searchParams.get('redirect') ?? '/');
+  await expect(page.getByTestId('quick-destination')).toHaveValue('example.com/menu');
+  await expect(page.getByTestId('quick-submit')).toHaveText('Create QR code');
+  await expect(page).toHaveURL(/\/$/);
+});

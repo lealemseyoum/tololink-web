@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Entitlements } from '@/api/types';
-import { displayUrl, usageRows } from '@/features/home/home';
+import { displayUrl, prefillFromQuery, usageRows } from '@/features/home/home';
 
 describe('displayUrl', () => {
   it('drops the scheme', () => {
@@ -40,5 +40,20 @@ describe('usageRows', () => {
       { key: 'links.per_month', label: 'Short links', value: 'Unlimited' },
     ]);
     expect(usageRows(undefined)).toEqual([]);
+  });
+});
+
+describe('prefillFromQuery', () => {
+  it('reads the URL and kind sent by the homepage', () => {
+    expect(prefillFromQuery({ url: ' example.com/menu ', type: 'qr' })).toEqual({
+      url: 'example.com/menu',
+      kind: 'qr',
+    });
+    expect(prefillFromQuery({ url: 'example.com' })).toEqual({ url: 'example.com', kind: 'link' });
+  });
+
+  it('ignores an empty or missing URL', () => {
+    expect(prefillFromQuery({})).toBeNull();
+    expect(prefillFromQuery({ url: '  ' })).toBeNull();
   });
 });
