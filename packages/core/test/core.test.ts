@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildVCard,
   cloneBlock,
+  createBlank,
   createFromTemplate,
   definitionProblems,
   extractLinks,
@@ -35,7 +36,7 @@ describe("catalog", () => {
   it("lists page types, templates and blocks with JSON Schemas", () => {
     const catalog = getCatalog();
     expect(catalog.page_types.map((t) => t.type_id)).toEqual(["link_in_bio", "business_card", "products_services", "campaign"]);
-    expect(catalog.templates.map((t) => t.template_id)).toEqual(["bio_classic", "card_classic", "shop_grid", "campaign_launch"]);
+    expect(catalog.templates.map((t) => t.template_id)).toEqual(["bio_classic", "bio_night", "card_classic", "card_minimal", "shop_grid", "shop_cafe", "campaign_launch", "campaign_event"]);
     expect(catalog.blocks.map((b) => b.type)).toEqual([
       "button", "contact", "divider", "features", "gallery", "heading", "hero", "image", "link_list", "location", "product_service", "profile", "save_contact", "share", "social", "telegram", "text", "whatsapp",
     ]);
@@ -53,8 +54,15 @@ describe("createFromTemplate", () => {
       expect(doc.template).toEqual({ id: t.template_id, version: t.version });
       expect(doc.blocks.map((b) => b.id)).not.toContain(t.blocks[0]!.id);
       expect(doc.blocks.every((b) => /^b_[a-z0-9]{8}$/.test(b.id))).toBe(true);
+      expect(doc.blocks.every((b) => b.sample === true)).toBe(true);
     });
   }
+
+  it("offers at least two templates per page type", () => {
+    for (const t of getCatalog().page_types) {
+      expect(getCatalog().templates.filter((x) => x.page_type_id === t.type_id).length, t.type_id).toBeGreaterThanOrEqual(2);
+    }
+  });
 
   it("refuses unknown templates", () => {
     expect(() => createFromTemplate("nope")).toThrow("unknown template");
@@ -67,6 +75,21 @@ describe("createFromTemplate", () => {
     const ids = (b: typeof list) => (b.props["items"] as { id: string }[]).map((i) => i.id);
     expect(copy.id).not.toBe(list.id);
     expect(ids(copy)).not.toEqual(ids(list));
+  });
+});
+
+describe("createBlank", () => {
+  for (const t of getCatalog().page_types) {
+    it(`creates a valid blank ${t.type_id} page with only its required blocks`, () => {
+      const doc = valid(createBlank(t.type_id, seeded()));
+      expect(doc.template).toBeNull();
+      expect(doc.blocks.map((b) => b.type)).toEqual(t.required_blocks);
+      expect(doc.blocks.every((b) => b.sample)).toBe(true);
+    });
+  }
+
+  it("refuses unknown page types", () => {
+    expect(() => createBlank("nope")).toThrow("unknown page type");
   });
 });
 

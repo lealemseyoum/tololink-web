@@ -1,0 +1,24 @@
+{
+  "template_id": "bio_night",
+  "page_type_id": "link_in_bio",
+  "name": "Night",
+  "description": "Dark and bold: your Telegram channel and WhatsApp first, then your links.",
+  "version": 1,
+  "enabled": true,
+  "theme": { "appearance": "dark", "primary": "#5EEAD4", "background": "#0F172A", "text": "#F1F5F9", "font": "noto_sans", "button": "outline", "radius": "pill" },
+  "layout": { "width": "narrow", "spacing": "normal" },
+  "seo": { "title": "Find me here", "description": "", "og_image_asset_id": null, "noindex": false },
+  "blocks": [
+    { "id": "b_profile", "type": "profile", "version": 1, "visible": true, "props": { "name": "Your name", "bio": "Creator, Addis Ababa" } },
+    { "id": "b_telegram", "type": "telegram", "version": 1, "visible": true, "props": { "action": "channel", "label": "Join my Telegram channel", "username": "@your_channel" } },
+    { "id": "b_whatsapp", "type": "whatsapp", "version": 1, "visible": true, "props": { "action": "chat", "label": "Chat on WhatsApp", "phone": "+251 911 000000", "message": "Hi! I found you on your page." } },
+    { "id": "b_links", "type": "link_list", "version": 1, "visible": true, "props": { "items": [
+      { "id": "i_one", "label": "My latest video", "url": "https://youtube.com/", "visible": true },
+      { "id": "i_two", "label": "Work with me", "url": "https://example.com/", "visible": true }
+    ] } },
+    { "id": "b_social", "type": "social", "version": 1, "visible": true, "props": { "items": [
+      { "id": "i_tiktok", "network": "tiktok", "url": "https://tiktok.com/" },
+      { "id": "i_instagram", "network": "instagram", "url": "https://instagram.com/" }
+    ] } }
+  ]
+}

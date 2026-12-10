@@ -38,6 +38,11 @@ export const Block = z.object({
   props: z.record(z.string(), z.unknown()),
   style: z.record(z.string(), z.string().max(40)).optional(),
   responsive: z.object({ wide: z.record(z.string(), SettingValue).optional() }).optional(),
+  /**
+   * Placeholder content copied from a template or a blank page, not yet edited. The editor
+   * marks it "Sample content" and clears the flag on the first edit; renderers ignore it.
+   */
+  sample: z.boolean().optional(),
 });
 
 export const PageDocument = z.object({

@@ -66,11 +66,11 @@ is the first adapter.
 
 | Path | What it is |
 |---|---|
-| `packages/core` | zod schemas (document, blocks, rich text), page types and templates (`definitions/*.json`), `validate`, `migrate`, `extractLinks`, `createFromTemplate`, vCard 3.0 |
+| `packages/core` | zod schemas (document, blocks, rich text), page types and templates (`definitions/*.json`), `validate`, `migrate`, `extractLinks`, `createFromTemplate`, `createBlank`, vCard 3.0 |
 | `packages/blocks` | One `Render.vue` per block, `PageView`, theme tokens, `styles/pages.css` (mobile first, container queries) |
 | `packages/fixtures` | Page documents with expectations: the contract tests for Pages and for hosts |
 | `apps/renderer` | The engine: publish/unpublish to static files, Vue SSR, CLI adapter |
-| `apps/editor` | The editor app (Vue 3 with Quasar components); it reads and writes pages through the `EditorHost` interface (browser storage for now) |
+| `apps/editor` | The editor app (Vue 3 with Quasar components): pages list, template picker, Build/Design/Settings tabs ([docs/editor.md](docs/editor.md)); it reads and writes pages through the `EditorHost` interface (browser storage for now) |
 | `deploy/nginx` | Web server configuration for serving a site from the pages volume |
 | `Dockerfile`, `compose.yaml`, `deploy/vps` | Docker images (web, renderer), local compose, server deploy ([deploy/README.md](deploy/README.md)) |
 

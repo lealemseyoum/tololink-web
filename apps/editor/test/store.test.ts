@@ -53,4 +53,15 @@ describe("editor store", () => {
     store.updateBlock(links.id, { props: { items: [{ id: "i_bad", label: "x", url: "javascript:alert(1)", visible: true }] } });
     expect(store.errors.value.some((e) => e.block_id === links.id)).toBe(true);
   });
+
+  it("clears a block's sample-content mark on its first edit only", () => {
+    const store = fresh();
+    const [profile, links] = store.doc.value.blocks;
+    expect(profile!.sample).toBe(true);
+    store.updateBlock(profile!.id, { props: { ...profile!.props, name: "Abebe" } });
+    store.toggleVisible(links!.id);
+    expect(store.doc.value.blocks[0]!.sample).toBeUndefined();
+    expect(store.doc.value.blocks[1]!.sample).toBe(true);
+    expect(store.validation.value.ok).toBe(true);
+  });
 });

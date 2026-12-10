@@ -1,3 +1,4 @@
+import { getBlockDefinition } from "./blocks";
 import { getPageType, getTemplate } from "./catalog";
 import { SCHEMA_VERSION, type Block, type PageDocument } from "./document";
 
@@ -37,6 +38,31 @@ export function createFromTemplate(templateId: string, random?: () => number): P
     theme: structuredClone(template.theme),
     layout: structuredClone(template.layout),
     seo: structuredClone(template.seo),
-    blocks: template.blocks.map((b) => cloneBlock(b as Block, random)),
+    blocks: template.blocks.map((b) => ({ ...cloneBlock(b as Block, random), sample: true })),
+  };
+}
+
+/**
+ * A new page with nothing but the page type's required blocks (with their defaults, marked as
+ * sample content) and the look of the page type's default template: "start from scratch".
+ */
+export function createBlank(pageTypeId: string, random?: () => number): PageDocument {
+  const pageType = getPageType(pageTypeId);
+  const template = pageType && getTemplate(pageType.default_template_id);
+  if (!pageType || !template) throw new UnknownTemplateError(`unknown page type ${pageTypeId}`);
+  const blocks = pageType.required_blocks.map((type) => {
+    const def = getBlockDefinition(type)!;
+    const block: Block = { id: "b_new", type, version: def.version, visible: true, props: structuredClone(def.defaults) as Record<string, unknown> };
+    return { ...cloneBlock(block, random), sample: true };
+  });
+  return {
+    schema_version: SCHEMA_VERSION,
+    page_type: { id: pageType.type_id, version: pageType.version },
+    template: null,
+    settings: {},
+    theme: structuredClone(template.theme),
+    layout: structuredClone(pageType.default_layout),
+    seo: { title: pageType.name, description: "", og_image_asset_id: null, noindex: false },
+    blocks,
   };
 }
