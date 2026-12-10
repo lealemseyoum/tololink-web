@@ -4,7 +4,7 @@ Pages is released with tololink-web since the move: its tag `v<version>` makes t
 (editor bundled) and the renderer and web images at that version. Entries up to 0.2.0 are
 tololink-pages releases.
 
-## Unreleased
+## 0.5.0 - 2026-12-10
 
 - Moved into tololink-web (`pages/`, history kept). The dashboard links and bundles the editor
   plugin; no plugin tags or `PAGES_TOKEN`. The images are built and pushed by tololink-web's

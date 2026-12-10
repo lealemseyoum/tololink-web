@@ -1,6 +1,6 @@
 {
   "name": "@tololink-pages/core",
-  "version": "0.2.0",
+  "version": "0.5.0",
   "private": true,
   "type": "module",
   "description": "Host-agnostic page engine: catalog (page types, templates, blocks), document schema, validate, migrate, extractLinks, vCard.",
