@@ -26,7 +26,9 @@ editor mounted (and its undo history).
   "N to fix", and Publish (Publish changes once published; Published when nothing changed).
 - **Left column**: the tabs. On narrow screens it is the whole screen.
 - **Right column**: a sticky "Draft preview" in a phone frame, with phone, tablet and desktop
-  widths. Clicking a block in the preview opens it in the Build tab. On screens narrower than
+  widths. The page always renders at the chosen width and is scaled down to fit the column (the
+  caption says by how much), so the blocks column keeps 380 to 600 px. Clicking a block in the
+  preview opens it in the Build tab. On screens narrower than
   1024 px the preview opens from a Preview button instead.
 
 ### Build

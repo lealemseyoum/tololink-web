@@ -45,6 +45,24 @@ const sizes = [
 ];
 const width = ref<number>(PREVIEW_WIDTHS.phone);
 
+// The preview column's size, so a wide preview can be scaled to fit it.
+const frame = ref<HTMLElement | null>(null);
+const frameWidth = ref(0);
+const frameHeight = ref(600);
+let frameObserver: ResizeObserver | null = null;
+watch(frame, (el) => {
+  frameObserver?.disconnect();
+  if (!el) return;
+  frameObserver = new ResizeObserver(([entry]) => {
+    frameWidth.value = entry!.contentRect.width;
+    frameHeight.value = entry!.contentRect.height;
+  });
+  frameObserver.observe(el);
+});
+/** The preview's own width plus its frame (the phone outline is 10 px each side). */
+const outerWidth = computed(() => width.value + (width.value === PREVIEW_WIDTHS.phone ? 20 : 2));
+const scale = computed(() => (frameWidth.value > 0 ? Math.min(1, frameWidth.value / outerWidth.value) : 1));
+
 const autosave = createAutosave<PageDocument>((doc) => props.host.save(doc), {
   onSaved: (doc) => store.value?.markSaved(doc),
 });
@@ -205,6 +223,7 @@ onBeforeUnmount(() => {
   autosave.dispose();
   window.removeEventListener("keydown", onKey);
   window.removeEventListener("beforeunload", onBeforeUnload);
+  frameObserver?.disconnect();
 });
 
 defineExpose({ reload: load });
@@ -287,10 +306,18 @@ defineExpose({ reload: load });
             <span class="draft-label">Draft preview</span>
             <q-btn-toggle v-model="width" flat dense :options="sizes.map((s) => ({ value: s.value, icon: s.icon, attrs: { 'aria-label': `${s.label} preview` } }))" />
           </div>
-          <div class="editor__frame" :class="{ 'editor__frame--phone': width === PREVIEW_WIDTHS.phone }">
-            <PagePreview :doc="store.doc.value" :context="context" :width="width" :selected-id="store.selectedId.value" @select="openBlock" />
+          <div ref="frame" class="editor__frame" :class="{ 'editor__frame--phone': width === PREVIEW_WIDTHS.phone }">
+            <!-- The page renders at the chosen width and is scaled down to fit, so tablet and desktop
+                 show their real layout without squeezing the blocks column. -->
+            <div class="editor__scaled" :style="{ width: `${outerWidth * scale}px`, height: `${frameHeight}px` }">
+              <div :style="{ width: `${outerWidth}px`, height: `${frameHeight / scale}px`, transform: `scale(${scale})`, transformOrigin: 'top left' }">
+                <PagePreview :doc="store.doc.value" :context="context" :width="width" :selected-id="store.selectedId.value" @select="openBlock" />
+              </div>
+            </div>
           </div>
-          <div class="text-caption ed-muted text-center q-mt-sm">Hidden blocks aren't shown. Click a block to edit it.</div>
+          <div class="text-caption ed-muted text-center q-mt-sm">
+            <span v-if="scale < 1">{{ sizes.find((s) => s.value === width)?.label }} ({{ width }} px) shown at {{ Math.round(scale * 100) }}%. </span>Hidden blocks aren't shown. Click a block to edit it.
+          </div>
         </aside>
       </q-page>
 
@@ -319,16 +346,19 @@ defineExpose({ reload: load });
 <style scoped>
 .editor-bar { gap: 6px; min-height: 60px; }
 .editor-bar__title { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 0 1 auto; }
-.editor { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 32px; max-width: 1280px; margin: 0 auto; padding: 16px clamp(12px, 3vw, 32px) 96px; align-items: start; }
-.editor__main { min-width: 0; max-width: 680px; width: 100%; justify-self: center; }
+/* Blocks column: 380 to 600 px; the preview takes the rest and scales a wide page to fit. */
+.editor { display: grid; grid-template-columns: minmax(380px, 600px) minmax(400px, 1fr); gap: 32px; max-width: 1600px; margin: 0 auto; padding: 16px clamp(12px, 3vw, 32px) 96px; align-items: start; }
+.editor__main { min-width: 0; width: 100%; }
 .editor__tabs { border-bottom: 1px solid var(--ed-border); }
 .block-cards { display: flex; flex-direction: column; gap: 12px; }
-.editor__preview { position: sticky; top: 76px; display: flex; flex-direction: column; align-items: center; }
+.editor__preview { position: sticky; top: 76px; display: flex; flex-direction: column; align-items: center; min-width: 0; }
 .editor__preview-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; margin-bottom: 8px; }
 .draft-label { padding: 2px 10px; border-radius: 999px; background: #fdf0c4; color: #6b4b00; font-size: 0.75rem; font-weight: 600; }
-.editor__frame { height: calc(100vh - 170px); max-width: calc(100vw - 760px); min-width: 320px; display: flex; justify-content: center; }
+.editor__frame { height: calc(100vh - 170px); width: 100%; display: flex; justify-content: center; overflow: hidden; }
+.editor__scaled { flex: none; }
+.editor__scaled :deep(.page-preview) { height: 100%; }
 .editor__frame--phone :deep(.page-preview) { border: 10px solid #1d2433; border-radius: 34px; box-shadow: 0 12px 40px rgba(20, 30, 60, 0.18); }
 @media (max-width: 1023px) {
-  .editor { grid-template-columns: 1fr; }
+  .editor { grid-template-columns: minmax(0, 1fr); }
 }
 </style>

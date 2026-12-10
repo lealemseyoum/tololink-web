@@ -177,3 +177,18 @@ test("a campaign page keeps its hero", async ({ page }) => {
   await page.getByRole("button", { name: "More actions for Hero" }).click();
   await expect(page.getByRole("menuitem").filter({ hasText: "Delete" }).or(page.locator(".q-item").filter({ hasText: "Delete" }))).toHaveClass(/disabled/);
 });
+
+test("a wide preview is scaled to fit and never squeezes the blocks column", async ({ page }) => {
+  test.skip(isNarrow(page), "the preview sits beside the blocks only on wide screens");
+  await newPage(page);
+  for (const size of ["Tablet", "Desktop", "Phone"]) {
+    await page.getByRole("button", { name: `${size} preview` }).click();
+    const main = await page.locator(".editor__main").boundingBox();
+    expect(main!.width, size).toBeGreaterThanOrEqual(380);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), size).toBe(true);
+  }
+  await page.getByRole("button", { name: "Desktop preview" }).click();
+  await expect(page.getByText(/Desktop \(1280 px\) shown at \d+%/)).toBeVisible();
+  await page.locator(".page-preview__host .tp-profile__name").click();
+  await expect(card(page, "Profile")).toHaveClass(/block-card--open/);
+});
