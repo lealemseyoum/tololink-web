@@ -1,14 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Entitlements } from '@/api/types';
-import { displayUrl, prefillFromQuery, usageRows } from '@/features/home/home';
-
-describe('displayUrl', () => {
-  it('drops the scheme', () => {
-    expect(displayUrl('https://tolink.et/meskel')).toBe('tolink.et/meskel');
-    expect(displayUrl('http://tolink.et/a')).toBe('tolink.et/a');
-  });
-});
+import { prefillFromQuery, usageRows } from '@/features/home/home';
 
 describe('usageRows', () => {
   it('lists the limits people meet first, in a fixed order', () => {

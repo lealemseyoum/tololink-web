@@ -1,11 +1,6 @@
 /** Helpers of the Home page (pure, unit-tested). */
 import type { Entitlements } from '@/api/types';
 
-/** A short URL as people say it: no scheme. */
-export function displayUrl(url: string): string {
-  return url.replace(/^https?:\/\//i, '');
-}
-
 export interface UsageRow {
   key: string;
   label: string;
