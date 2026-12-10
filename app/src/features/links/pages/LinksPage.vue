@@ -5,6 +5,17 @@
       <q-space />
       <q-btn
         v-if="can('editor')"
+        flat
+        no-caps
+        color="primary"
+        icon="upload_file"
+        label="Import"
+        class="q-mr-sm"
+        :to="{ name: 'links-import' }"
+        data-test="import-links"
+      />
+      <q-btn
+        v-if="can('editor')"
         color="primary"
         unelevated
         no-caps
