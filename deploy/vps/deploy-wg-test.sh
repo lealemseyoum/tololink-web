@@ -9,6 +9,9 @@
 # serves the web container on the server's WireGuard IP only (found by itself, or WG_IP), on
 # PAGES_PORT (default 8090), and publishes the sample pages. It never touches 80/443 or
 # ToloLink. Its files live in WG_TEST_DIR (default ~/tololink-pages-test) on the server.
+#
+# DEPLOY_SUDO=1 runs docker on the server through sudo (asks for your sudo password), for an
+# SSH user that is not in the docker group. The GHCR login is then root's: `sudo docker login`.
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -24,10 +27,12 @@ arg="${arg#v}"
 
 target="$DEPLOY_USER@$DEPLOY_HOST"
 ssh_opts=(-p "$DEPLOY_SSH_PORT" -o ServerAliveInterval=30)
+sudo=""
+if [[ "${DEPLOY_SUDO:-0}" == 1 ]]; then sudo="sudo"; ssh_opts+=(-t); fi
 
 if [[ "$arg" == down ]]; then
   # shellcheck disable=SC2029
-  ssh "${ssh_opts[@]}" "$target" "cd '$WG_TEST_DIR' && docker compose down -v"
+  ssh "${ssh_opts[@]}" "$target" "cd '$WG_TEST_DIR' && $sudo docker compose down -v"
   exit 0
 fi
 
@@ -36,8 +41,10 @@ echo "==> Copying compose.wg-test.yaml to $target:$WG_TEST_DIR/compose.yaml"
 ssh "${ssh_opts[@]}" "$target" "mkdir -p '$WG_TEST_DIR'"
 scp -P "$DEPLOY_SSH_PORT" -q "$here/compose.wg-test.yaml" "$target:$WG_TEST_DIR/compose.yaml"
 
-# shellcheck disable=SC2087
-ssh "${ssh_opts[@]}" "$target" bash -s -- "$WG_TEST_DIR" "$arg" "${WG_IP:-}" "${PAGES_PORT:-8090}" <<'REMOTE'
+# The server side is copied as a file and run with a terminal, so sudo can ask for a password.
+remote="$(mktemp)"
+trap 'rm -f "$remote"' EXIT
+cat > "$remote" <<'REMOTE'
 set -euo pipefail
 dir="$1"; tag="$2"; wg_ip="$3"; port="$4"
 cd "$dir"
@@ -62,7 +69,7 @@ printf 'PAGES_BIND_IP=%s\nPAGES_PORT=%s\nPAGES_TAG=%s\n' "$wg_ip" "$port" "$tag"
 echo "==> Pulling images (tag $tag)"
 docker compose --profile tools pull --quiet || {
   echo "Pull failed. The images are private: log in once on the server with a read:packages token," >&2
-  echo "  echo '<token>' | docker login ghcr.io -u lealemseyoum --password-stdin" >&2
+  echo "  echo '<token>' | docker login ghcr.io -u lealemseyoum --password-stdin   (with sudo if you deploy with DEPLOY_SUDO=1)" >&2
   exit 1
 }
 docker compose up -d --remove-orphans
@@ -83,3 +90,7 @@ echo "==> Open over WireGuard:"
 echo "    editor        http://$wg_ip:$port/"
 echo "    sample page   http://$wg_ip:$port/p/link-in-bio-basic"
 REMOTE
+scp -P "$DEPLOY_SSH_PORT" -q "$remote" "$target:$WG_TEST_DIR/.deploy-remote.sh"
+# shellcheck disable=SC2029
+ssh "${ssh_opts[@]}" "$target" \
+  "$sudo bash '$WG_TEST_DIR/.deploy-remote.sh' '$WG_TEST_DIR' '$arg' '${WG_IP:-}' '${PAGES_PORT:-8090}'"
