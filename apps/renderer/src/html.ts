@@ -92,7 +92,7 @@ export async function renderPageHtml(doc: PageDocument, context: RenderContext, 
   const script = needsScript ? `<script>${PAGE_SCRIPT}</script>` : "";
   return (
     `<!doctype html>\n<html lang="${escapeHtml(pageLanguage(doc))}">\n<head>\n${head}\n</head>\n` +
-    `<body data-page="${escapeHtml(meta.pageId)}" data-version="${meta.version}"${beacon}>\n${body}\n${script}\n</body>\n</html>\n`
+    `<body class="pages-body" data-page="${escapeHtml(meta.pageId)}" data-version="${meta.version}"${beacon}>\n${body}\n${script}\n</body>\n</html>\n`
   );
 }
 

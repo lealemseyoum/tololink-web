@@ -37,7 +37,7 @@
   },
   "expect": {
     "contains": [
-      "--tp-primary:#0e7c66",
+      "--page-primary:#0e7c66",
       "&lt;script&gt;alert(1)&lt;/script&gt;"
     ],
     "absent": [

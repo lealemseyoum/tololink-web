@@ -24,27 +24,43 @@ naming rules and the checklist for a new block. In short:
   file in a `<style>` element on every published page (the CSP allows inline styles, not
   external ones). The editor injects the same file into the preview. Comment freely: comments
   don't reach published pages.
+- **Scope.** Every selector starts with `.pages-root` (the published `<body>` uses
+  `.pages-body`), so page styles can't reach another application and don't rely on one.
+  A test fails on any unscoped selector, `!important` or id selector.
+- **Sections.** 1 Reset and base, 2 Design tokens, 3 Page container and layout,
+  4 Typography, 5 Shared components, 6 Blocks, 7 Responsive rules, 8 Accessibility and
+  interaction states. New rules go in the section they belong to.
 - **Theme variables.** `themeVars()` in `packages/blocks/src/theme.ts` turns the document's
-  theme and layout into `--tp-*` custom properties on `.tp-page`, after validating every
-  value. Styles use only these for colour, radius, font, block spacing and column width.
-  Tints mix theme colours (`color-mix(in srgb, var(--tp-text) 6%, transparent)`) so they work
-  on light and dark themes.
+  theme and layout into `--page-*` custom properties on `.pages-root` (the only inline style
+  on a page). Every value is validated, and colours are adjusted to pass WCAG AA (4.5:1)
+  against the background: text falls back to black or white, links and accent text fall back
+  to the text colour, muted text to the text colour.
 
-  | Variable | From | Used for |
+  | Tier | Variable | Set from |
   |---|---|---|
-  | `--tp-primary` | `theme.primary` | Buttons, links, accents |
-  | `--tp-on-primary` | Computed | Text on primary (black or white, by contrast) |
-  | `--tp-bg` | `theme.background` | Page background |
-  | `--tp-text` | `theme.text` | Text, and the base for subtle tints and borders |
-  | `--tp-radius` | `theme.radius` | Corners |
-  | `--tp-font` | `theme.font` | Font stack |
-  | `--tp-gap` | `layout.spacing` | Space between blocks |
-  | `--tp-width` | `layout.width` | Maximum width of the page column |
+  | Global | `--page-primary` | `theme.primary` |
+  | Global | `--page-on-primary` | Black or white, whichever reads on primary |
+  | Global | `--page-background` | `theme.background` |
+  | Global | `--page-text` | `theme.text` (AA on background) |
+  | Global | `--page-muted` | Text mixed 75% into background (AA), for secondary text |
+  | Global | `--page-link-color` | Primary if AA on background, else text |
+  | Global | `--page-border-radius` | `theme.radius`: 0, 6, 12 or 999px |
+  | Global | `--page-font-family` | `theme.font` |
+  | Global | `--page-shadow` | pages.css |
+  | Layout | `--page-content-width` | `layout.width`: 480, 768 or 1120px |
+  | Layout | `--page-block-spacing` | `layout.spacing`: 0.75, 1 or 1.5rem |
+  | Layout | `--page-section-spacing`, `--page-container-padding`, `--page-container-padding-block` | pages.css (padding grows from 768px) |
+  | Component | `--page-button-background`, `--page-button-text`, `--page-button-border`, `--page-button-radius` | pages.css, from the global ones and the button style |
+  | Component | `--page-card-background`, `--page-card-border`, `--page-tint` | pages.css, theme colours mixed |
 
+  Section 2 of pages.css gives every variable a default, so the stylesheet works on its own.
+  Predefined themes are `THEME_PRESETS` in `packages/core/src/tokens.ts`; a page stores the
+  resulting colours, so editing a preset never changes existing pages. Responsive behaviour
+  doesn't depend on the theme.
 - **Mobile first.** Base rules are for a 360 px phone. Wider layouts are added with
   `min-width` queries only.
 - **Media queries for the frame, container queries for blocks.** `@media` only changes the
-  page padding. Everything inside a block uses `@container`, measured on `.tp-page__column`.
+  page padding. Everything inside a block uses `@container`, measured on `.pages-root__main`.
   That keeps the editor preview and the published page identical, and keeps a narrow
   link-in-bio column in its phone layout on a desktop screen.
 - **Breakpoints are tokens.** Query widths come from `packages/core/src/tokens.ts`:
@@ -55,12 +71,13 @@ naming rules and the checklist for a new block. In short:
   breakpoint in `tokens.ts` and in the stylesheet together.
 - **Names.** BEM with a `tp-` prefix: `.tp-<block>`, `.tp-<block>__<part>`,
   `.tp-<block>--<variant>`. A "wider screens" setting renders as `.tp-<block>--wide-<value>`
-  and only applies inside `@container (min-width: 640px)`. Page-level classes on `.tp-page`:
-  `.tp-page--<width>`, `.tp-page--light|dark` and `.tp-btn--<button style>`.
+  and only applies inside `@container (min-width: 640px)`. Page-level classes on `.pages-root`:
+  `.pages-root--<width>`, `.pages-root--light|dark` and `.pages-root--btn-<button style>`.
+  Shared pieces: `.tp-button`, `.tp-grid`, `.tp-card` (`--outlined`).
 
 ## Page structure
 
-`PageView.vue` renders `div.tp-page` (theme variables) > `main.tp-page__column` (the query
+`PageView.vue` renders `div.pages-root` (theme variables) > `main.pages-root__main` (the query
 container) > one element per block, then `footer.tp-branding` after `main`. There is no
 wrapper per block: each block's root element is its semantic element, and gets `.tp-block`
 and `data-block` (the editor preview uses them to select blocks).
@@ -78,19 +95,20 @@ and `data-block` (the editor preview uses them to select blocks).
 
 Card titles are `h3` after a section heading, `h2` otherwise (`headingLevels()` in
 `packages/blocks/src/context.ts`). Alignment settings are classes (`.tp-align--*`), never
-`style` attributes: the theme variables on `.tp-page` are the only inline style on a page.
+`style` attributes: the theme variables on `.pages-root` are the only inline style on a page.
 
 ## Styling a new block
 
 1. Make the root element of the block's `Render.vue` the semantic element it stands for (one
    root, so `.tp-block` and `data-block` fall through to it), with the class `.tp-<block>`, and
    its parts `.tp-<block>__<part>`. Take heading levels from `headingLevel()`.
-2. Add a section to `pages.css` with the same header style as the others.
-3. Write the phone layout first, with `--tp-*` variables for colour, radius, font and gaps.
+2. Add its phone layout to section 6 of `pages.css` and its wider layouts to section 7, every
+   selector starting with `.pages-root`.
+3. Write the phone layout first, with `--page-*` variables for colour, radius, font and gaps.
 4. Reuse `.tp-button` for actions and `.tp-grid` for card grids.
 5. Put wider layouts in `@container (min-width: 640px)` (480 or 768 for grid columns), keyed on
    `.tp-<block>--wide-<value>` when the user chooses them. Don't use `@media` in a block.
-6. Keep touch targets at least 44 px (48 px for main buttons), and add the block's links to
-   the `:focus-visible` rule.
+6. Keep touch targets at least 44 px (48 px for main buttons). Links and buttons get the
+   shared focus outline (section 8) without extra rules.
 7. Run `pnpm test` (breakpoint check) and `pnpm build && pnpm e2e` (layouts at 375, 768 and
    1280 px).

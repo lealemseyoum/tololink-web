@@ -48,7 +48,7 @@ describe("renderPageHtml", () => {
     const css = stripCssComments(source);
     expect(source).toContain("/*");
     expect(css).not.toContain("/*");
-    expect(css).toContain(".tp-page__column {");
+    expect(css).toContain(".pages-root__main {");
   });
 
   it("drops Vue's hydration markers from published HTML", async () => {

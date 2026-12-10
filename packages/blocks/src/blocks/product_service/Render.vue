@@ -38,7 +38,7 @@ const items = computed(() =>
   <section class="tp-products-section" aria-label="Products and services">
     <ul class="tp-grid tp-products" :class="`tp-grid--wide-${columns}`">
       <li v-for="item in items" :key="item.id">
-        <article class="tp-product">
+        <article class="tp-product tp-card">
           <img v-if="item.img" class="tp-product__image" v-bind="item.img" :alt="item.name" loading="lazy" decoding="async" />
           <div class="tp-product__body">
             <p v-if="item.category" class="tp-product__category">{{ item.category }}</p>

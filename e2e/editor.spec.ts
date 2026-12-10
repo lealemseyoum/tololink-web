@@ -82,7 +82,7 @@ test("applies a colour preset", async ({ page }) => {
   await openBlocks(page);
   await page.getByRole("tab", { name: "Page" }).click();
   await page.getByRole("button", { name: "Midnight" }).click();
-  await expect(page.locator(".page-preview__host .tp-page")).toHaveCSS("background-color", "rgb(15, 23, 42)");
+  await expect(page.locator(".page-preview__host .pages-root")).toHaveCSS("background-color", "rgb(15, 23, 42)");
 });
 
 test("screenshot", async ({ page }, info) => {
