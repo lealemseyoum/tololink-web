@@ -1,0 +1,40 @@
+import { expect, test } from './fixtures/fake-api';
+
+test.beforeEach(({ api }) => {
+  api.signedIn = true;
+});
+
+test('quick create makes a short link from Home', async ({ page, api }) => {
+  api.addWorkspace('Acme', ['editor']);
+  await page.goto('/');
+  await expect(page.getByTestId('recent-empty')).toBeVisible();
+  await page.getByTestId('quick-destination').fill('shop.example.et/timket');
+  await page.getByTestId('quick-back-half').fill('timket');
+  await page.getByTestId('quick-submit').click();
+
+  await expect(page.getByTestId('quick-short-url')).toHaveText('tolink.et/timket');
+  expect(api.links[0]!.destination).toBe('https://shop.example.et/timket');
+  await expect(page.getByTestId('recent-link')).toHaveCount(1);
+  await expect(page.getByTestId('recent-link')).toContainText('tolink.et/timket');
+});
+
+test('quick create makes a QR code from Home', async ({ page, api }) => {
+  api.addWorkspace('Acme', ['editor']);
+  await page.goto('/');
+  await page.getByTestId('quick-kind').getByRole('button', { name: 'QR code' }).click();
+  await page.getByTestId('quick-destination').fill('example.com/menu');
+  await page.getByTestId('quick-submit').click();
+  await expect(page.getByTestId('quick-result').getByTestId('qr-img')).toBeVisible();
+  await expect(page.getByTestId('quick-download')).toBeVisible();
+  expect(api.links[0]!.destination).toBe('https://example.com/menu');
+});
+
+test('Home shows the plan limits and recent links', async ({ page, api }) => {
+  api.addWorkspace('Acme', ['viewer']);
+  api.addLink({ title: 'Menu', back_half: 'menu' });
+  await page.goto('/');
+  await expect(page.getByTestId('plan-name')).toHaveText('Free');
+  await expect(page.getByTestId('usage-links.per_month')).toContainText('a month');
+  await expect(page.getByTestId('recent-link')).toContainText('Menu');
+  await expect(page.getByTestId('quick-submit')).toBeDisabled();
+});
