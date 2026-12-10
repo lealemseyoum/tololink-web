@@ -10,7 +10,7 @@ export const CREATE_CHOICES: { kind: CreateKind; label: string; icon: string; ke
 
 /** Where each choice opens its create form. */
 export function createRoute(kind: CreateKind): RouteLocationRaw {
-  return { name: kind === 'link' ? 'links' : 'qr-codes', query: { create: '1' } };
+  return { name: kind === 'link' ? 'link-create' : 'qr-create' };
 }
 
 /**

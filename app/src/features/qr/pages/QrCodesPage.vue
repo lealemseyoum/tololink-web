@@ -11,7 +11,7 @@
         icon="add"
         label="Create QR code"
         data-test="create-qr"
-        @click="createOpen = true"
+        :to="{ name: 'qr-create', query: linkId != null ? { link_id: linkId } : {} }"
       />
     </div>
 
@@ -60,7 +60,13 @@
         <template v-if="linkId != null">This link has no QR code yet.</template>
         <template v-else>No QR codes yet.</template>
         <div v-if="can('editor')" class="q-mt-md">
-          <q-btn outline color="primary" no-caps label="Create one" @click="createOpen = true" />
+          <q-btn
+            outline
+            color="primary"
+            no-caps
+            label="Create one"
+            :to="{ name: 'qr-create', query: linkId != null ? { link_id: linkId } : {} }"
+          />
         </div>
       </div>
     </div>
@@ -76,7 +82,6 @@
       />
     </div>
 
-    <QrCreateDialog v-model="createOpen" :link-id="linkId" @created="onCreated" />
     <QrEditDialog
       v-model="editOpen"
       :qr="editing"
@@ -92,13 +97,11 @@ import { useRoute, useRouter } from 'vue-router';
 
 import { errorMessage } from '@/api/errors';
 import type { Qr, QrType } from '@/api/types';
-import { useCreateQuery } from '@/features/create/useCreateQuery';
 import { useCurrentWorkspace } from '@/features/workspaces/queries';
 import { useWorkspaceStore } from '@/features/workspaces/store';
 
 import type { ImageFormat } from '../api';
 import QrCard from '../components/QrCard.vue';
-import QrCreateDialog from '../components/QrCreateDialog.vue';
 import QrEditDialog from '../components/QrEditDialog.vue';
 import { QR_TYPES } from '../content';
 import { downloadQr } from '../download';
@@ -121,20 +124,11 @@ const linkId = computed(() => {
 const codes = useQrCodes(() => ({ type: type.value, linkId: linkId.value }));
 const items = computed(() => codes.data.value?.pages.flat() ?? []);
 
-const createOpen = ref(false);
-useCreateQuery(
-  () => (createOpen.value = true),
-  () => can('editor'),
-);
 const editOpen = ref(false);
 const editing = ref<Qr | null>(null);
 
 function clearLink() {
   void router.replace({ query: { ...route.query, link_id: undefined } });
-}
-
-function onCreated() {
-  $q.notify({ type: 'positive', message: 'QR code created' });
 }
 
 function openEdit(qr: Qr) {

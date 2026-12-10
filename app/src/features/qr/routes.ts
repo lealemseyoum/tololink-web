@@ -8,4 +8,10 @@ export const qrRoutes: RouteRecordRaw[] = [
     component: () => import('./pages/QrCodesPage.vue'),
     meta: { title: 'QR Codes' },
   },
+  {
+    path: 'qr-codes/new',
+    name: 'qr-create',
+    component: () => import('./pages/QrCreatePage.vue'),
+    meta: { title: 'Create a QR code' },
+  },
 ];
