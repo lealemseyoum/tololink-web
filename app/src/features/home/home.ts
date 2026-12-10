@@ -12,6 +12,7 @@ export interface UsageRow {
 const USAGE_LIMITS: { key: string; label: string; unit: (n: number) => string }[] = [
   { key: 'links.per_month', label: 'Short links', unit: (n) => `${n} a month` },
   { key: 'qr.dynamic.max', label: 'Dynamic QR codes', unit: (n) => `Up to ${n}` },
+  { key: 'pages.max', label: 'Pages', unit: (n) => `Up to ${n}` },
   { key: 'analytics.history_days', label: 'Analytics history', unit: (n) => `${n} days` },
   { key: 'members.max', label: 'Team members', unit: (n) => `Up to ${n}` },
 ];

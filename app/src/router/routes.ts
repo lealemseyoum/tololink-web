@@ -4,6 +4,7 @@ import { analyticsRoutes } from '@/features/analytics/routes';
 import { authRoutes } from '@/features/auth/routes';
 import { campaignRoutes } from '@/features/campaigns/routes';
 import { linkRoutes } from '@/features/links/routes';
+import { pagesRoutes } from '@/features/pages/routes';
 import { qrRoutes } from '@/features/qr/routes';
 import { settingsRoutes } from '@/features/settings/routes';
 import { workspaceRoutes } from '@/features/workspaces/routes';
@@ -27,6 +28,7 @@ const routes: RouteRecordRaw[] = [
       },
       ...linkRoutes,
       ...qrRoutes,
+      ...pagesRoutes,
       ...campaignRoutes,
       ...analyticsRoutes,
       ...settingsRoutes,

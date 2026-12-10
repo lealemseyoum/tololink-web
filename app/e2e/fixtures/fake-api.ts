@@ -26,6 +26,7 @@ const SVG =
 export class FakeApi {
   links: Json[] = [];
   qrCodes: Json[] = [];
+  pages: Json[] = [];
   private nextLinkId = 1;
   /** Query strings of every analytics request, in order. */
   reportQueries: { report: string; params: URLSearchParams }[] = [];
@@ -552,6 +553,18 @@ export class FakeApi {
     let m: RegExpMatchArray | null;
 
     if (method === 'GET' && path === '/utm-templates') return this.json(route, 200, []);
+
+    if (method === 'GET' && path === '/pages/context') {
+      return this.json(route, 200, {
+        used: this.pages.length,
+        limit: this.limits['pages.max'] ?? 1,
+        custom_branding: false,
+        upload_max_bytes: 5242880,
+        base_url: 'https://tolink.et/p/',
+        can_edit: true,
+      });
+    }
+    if (method === 'GET' && path === '/pages') return this.json(route, 200, this.pages);
 
     if ((m = /^\/analytics\/(\w+)$/.exec(path)) && method === 'GET') {
       this.reportQueries.push({ report: m[1]!, params: url.searchParams });
