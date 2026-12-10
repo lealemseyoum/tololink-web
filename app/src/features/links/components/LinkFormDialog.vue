@@ -6,7 +6,7 @@
   >
     <q-card style="width: 640px; max-width: 95vw">
       <q-card-section class="row items-center">
-        <div class="text-h6">{{ link ? 'Edit link' : 'Create a link' }}</div>
+        <div class="text-h6">{{ link ? 'Edit link' : 'Create a new link' }}</div>
         <q-space />
         <q-btn v-close-popup flat round dense icon="close" aria-label="Close" />
       </q-card-section>
@@ -26,15 +26,6 @@
             data-test="destination"
           />
           <q-input
-            v-model="form.title"
-            label="Title (optional)"
-            outlined
-            maxlength="255"
-            :error="!!fieldError('title')"
-            :error-message="fieldError('title')"
-            data-test="title"
-          />
-          <q-input
             v-model="form.backHalf"
             label="Custom back-half (optional)"
             outlined
@@ -46,6 +37,15 @@
             :error="!!fieldError('back_half')"
             :error-message="fieldError('back_half')"
             data-test="back-half"
+          />
+          <q-input
+            v-model="form.title"
+            label="Title (optional)"
+            outlined
+            maxlength="255"
+            :error="!!fieldError('title')"
+            :error-message="fieldError('title')"
+            data-test="title"
           />
           <q-select
             v-model="form.tags"
