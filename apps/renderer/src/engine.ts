@@ -27,8 +27,12 @@ import { renderPageHtml } from "./html";
 export interface SiteConfig {
   /** Public base URL, slug appended: "https://tolink.et/p/" */
   base_url: string;
-  /** Public URL of <root>/assets/ (fonts); default base_url + "_assets/". */
+  /** Public URL of <root>/assets/ (stylesheet, fonts); default base_url + "_assets/". */
   assets_url?: string;
+  /** og:site_name on every page, e.g. "ToloLink". */
+  name?: string;
+  /** Icon for every page (absolute http(s) URL). */
+  favicon_url?: string;
 }
 
 export interface EngineConfig {
@@ -188,6 +192,8 @@ export function createEngine(config: EngineConfig): Engine {
             assetsUrl: target.assets_url ?? `${target.base_url}_assets/`,
             assetManifest: manifest,
             standalone: extras.options?.standalone ?? false,
+            ...(target.name ? { siteName: target.name } : {}),
+            ...(target.favicon_url ? { faviconUrl: target.favicon_url } : {}),
             ...(vcard ? { vcardFileName: vcardFileName(doc) } : {}),
           },
         );

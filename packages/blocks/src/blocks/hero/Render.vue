@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { headingLevel, imageAttrs, linkHref, useBlockEnv } from "../../context";
+import { headingLevel, imageAttrs, imageLoading, linkHref, useBlockEnv } from "../../context";
 import type { Block } from "../../types";
 
 export interface HeroProps {
@@ -30,6 +30,6 @@ const align = computed(() => props.block.style?.["align"] ?? "center");
       <p v-if="block.props.text" class="tp-hero__body">{{ block.props.text }}</p>
       <a v-if="href && block.props.cta_label" class="tp-button tp-hero__cta" :href="href" rel="noopener">{{ block.props.cta_label }}</a>
     </div>
-    <img v-if="img" class="tp-hero__image" v-bind="img" :alt="block.props.alt" fetchpriority="high" decoding="async" />
+    <img v-if="img" class="tp-hero__image" v-bind="{ ...img, ...imageLoading(env, block.id) }" :alt="block.props.alt" decoding="async" />
   </header>
 </template>

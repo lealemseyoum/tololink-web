@@ -49,7 +49,15 @@ export interface PageMeta {
   assetManifest?: Record<string, string>;
   /** Inline the CSS even when a shared stylesheet exists: for a page saved or sent as one file. */
   standalone?: boolean;
+  /** og:site_name, e.g. "ToloLink". */
+  siteName?: string;
+  /** The site's icon (absolute http(s) URL); pages without one get no icon link. */
+  faviconUrl?: string;
 }
+
+/** Link-in-bio pages and business cards are about a person or business; the rest are websites. */
+const PROFILE_PAGE_TYPES = new Set(["link_in_bio", "business_card"]);
+const OG_LOCALES: Record<string, string> = { am: "am_ET", en: "en_US" };
 
 /** Renders a whole published page: head (SEO, Open Graph), inlined CSS, blocks, beacon. */
 export async function renderPageHtml(doc: PageDocument, context: RenderContext, meta: PageMeta): Promise<string> {
@@ -73,18 +81,20 @@ export async function renderPageHtml(doc: PageDocument, context: RenderContext, 
     `<title>${escapeHtml(seo.title)}</title>`,
     seo.description ? `<meta name="description" content="${escapeHtml(seo.description)}">` : "",
     `<link rel="canonical" href="${escapeHtml(context.url)}">`,
-    seo.noindex ? '<meta name="robots" content="noindex">' : "",
-    '<meta property="og:type" content="profile">',
+    `<meta name="robots" content="${seo.noindex ? "noindex, nofollow" : "index, follow, max-image-preview:large"}">`,
+    meta.faviconUrl && isHttpUrl(meta.faviconUrl) ? `<link rel="icon" href="${escapeHtml(meta.faviconUrl)}">` : "",
+    `<meta property="og:type" content="${PROFILE_PAGE_TYPES.has(doc.page_type.id) ? "profile" : "website"}">`,
+    meta.siteName ? `<meta property="og:site_name" content="${escapeHtml(meta.siteName)}">` : "",
     `<meta property="og:title" content="${escapeHtml(seo.title)}">`,
     seo.description ? `<meta property="og:description" content="${escapeHtml(seo.description)}">` : "",
     `<meta property="og:url" content="${escapeHtml(context.url)}">`,
-    `<meta property="og:locale" content="${pageLanguage(doc) === "am" ? "am_ET" : "en_US"}">`,
+    `<meta property="og:locale" content="${OG_LOCALES[pageLanguage(doc)]}">`,
     og ? `<meta property="og:image" content="${escapeHtml(og.src)}">` : "",
     og?.width ? `<meta property="og:image:width" content="${og.width}">` : "",
     og?.height ? `<meta property="og:image:height" content="${og.height}">` : "",
+    og ? `<meta property="og:image:alt" content="${escapeHtml(seo.title)}">` : "",
+    // X reads og:title, og:description and og:image itself; only the card type is its own.
     `<meta name="twitter:card" content="${og ? "summary_large_image" : "summary"}">`,
-    `<meta name="twitter:title" content="${escapeHtml(seo.title)}">`,
-    seo.description ? `<meta name="twitter:description" content="${escapeHtml(seo.description)}">` : "",
     `<meta name="theme-color" content="${escapeHtml(doc.theme.background)}">`,
     latinFont ? `<link rel="preload" href="${escapeHtml(fontUrl(latinFont.file))}" as="font" type="font/woff2" crossorigin>` : "",
     structuredData(doc, context),
@@ -104,8 +114,13 @@ export async function renderPageHtml(doc: PageDocument, context: RenderContext, 
   );
 }
 
-/** Amharic pages get lang="am" (better fonts and screen readers); Ethiopic script in the title decides. */
-function pageLanguage(doc: PageDocument): string {
+/**
+ * The page's language: seo.language when the author chose one, otherwise Amharic when the
+ * title has Ethiopic script, else English. lang="am" gives better fonts and screen readers.
+ */
+export function pageLanguage(doc: PageDocument): "en" | "am" {
+  const chosen = doc.seo.language;
+  if (chosen === "en" || chosen === "am") return chosen;
   return /[ሀ-፿]/.test(doc.seo.title) ? "am" : "en";
 }
 

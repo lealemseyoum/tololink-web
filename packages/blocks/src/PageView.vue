@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, provide } from "vue";
-import { blockEnvKey, headingLevels, type RenderMode } from "./context";
+import { blockEnvKey, headingLevels, priorityImageBlock, type RenderMode } from "./context";
 import { resolveBlock } from "./registry";
 import { PAGE_WIDTHS, themeVars } from "./theme";
 import type { PageDocument, RenderContext } from "./types";
@@ -11,6 +11,7 @@ const props = defineProps<{ doc: PageDocument; context: RenderContext; mode: Ren
 const visible = computed(() => props.doc.blocks.filter((block) => block.visible));
 
 const levels = computed(() => headingLevels(visible.value));
+const priority = computed(() => priorityImageBlock(visible.value));
 provide(blockEnvKey, {
   ...props.context,
   mode: props.mode,
@@ -18,6 +19,9 @@ provide(blockEnvKey, {
   // A getter, so heading levels follow block edits in the editor preview.
   get headingLevels() {
     return levels.value;
+  },
+  get priorityImage() {
+    return priority.value;
   },
 });
 

@@ -12,6 +12,26 @@ export interface BlockEnv extends RenderContext {
   pageWidth: number;
   /** Heading level each block's own title uses, keyed by block id (see headingLevels). */
   headingLevels: Record<string, HeadingLevel>;
+  /** The block whose (first) image is likely the largest thing on screen at load (see priorityImageBlock). */
+  priorityImage?: string | null;
+}
+
+/** Blocks that show images in the page column. A profile avatar is small and always eager. */
+const IMAGE_BLOCKS = new Set(["hero", "image", "product_service", "gallery"]);
+
+/**
+ * The block whose first image loads eagerly with high priority (the likely Largest Contentful
+ * Paint): the first image block, if it is among the first three blocks. Every other image is
+ * lazy, so phones only fetch what scrolls into view.
+ */
+export function priorityImageBlock(blocks: readonly { id: string; type: string }[]): string | null {
+  const index = blocks.findIndex((b) => IMAGE_BLOCKS.has(b.type));
+  return index >= 0 && index < 3 ? blocks[index]!.id : null;
+}
+
+/** loading and fetchpriority for an image: `first` is whether it is the block's first image. */
+export function imageLoading(env: BlockEnv, blockId: string, first = true): { loading: "eager" | "lazy"; fetchpriority?: "high" } {
+  return env.priorityImage === blockId && first ? { loading: "eager", fetchpriority: "high" } : { loading: "lazy" };
 }
 
 /** The heading level a block's title (or its cards' titles) should use. */
