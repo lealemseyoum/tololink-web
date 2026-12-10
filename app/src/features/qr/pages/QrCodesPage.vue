@@ -92,6 +92,7 @@ import { useRoute, useRouter } from 'vue-router';
 
 import { errorMessage } from '@/api/errors';
 import type { Qr, QrType } from '@/api/types';
+import { useCreateQuery } from '@/features/create/useCreateQuery';
 import { useCurrentWorkspace } from '@/features/workspaces/queries';
 import { useWorkspaceStore } from '@/features/workspaces/store';
 
@@ -121,6 +122,10 @@ const codes = useQrCodes(() => ({ type: type.value, linkId: linkId.value }));
 const items = computed(() => codes.data.value?.pages.flat() ?? []);
 
 const createOpen = ref(false);
+useCreateQuery(
+  () => (createOpen.value = true),
+  () => can('editor'),
+);
 const editOpen = ref(false);
 const editing = ref<Qr | null>(null);
 

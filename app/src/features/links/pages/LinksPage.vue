@@ -98,6 +98,7 @@ import { computed, ref } from 'vue';
 
 import { errorMessage } from '@/api/errors';
 import type { Link } from '@/api/types';
+import { useCreateQuery } from '@/features/create/useCreateQuery';
 import { useCurrentWorkspace } from '@/features/workspaces/queries';
 import { copyText } from '@/shared/clipboard';
 
@@ -132,6 +133,8 @@ function openCreate() {
   editing.value = null;
   dialogOpen.value = true;
 }
+
+useCreateQuery(openCreate, () => can('editor'));
 
 function openEdit(link: Link) {
   editing.value = link;

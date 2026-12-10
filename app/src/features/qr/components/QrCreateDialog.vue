@@ -6,7 +6,7 @@
   >
     <q-card style="width: 680px; max-width: 95vw">
       <q-card-section class="row items-center">
-        <div class="text-h6">Create a QR code</div>
+        <div class="text-h6">Create a new QR code</div>
         <q-space />
         <q-btn v-close-popup flat round dense icon="close" aria-label="Close" />
       </q-card-section>
