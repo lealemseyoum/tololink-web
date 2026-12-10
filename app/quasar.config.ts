@@ -3,6 +3,9 @@
 
 import { defineConfig } from '#q-app';
 
+/** Shared with the Pages editor plugin (its peer dependencies): one copy each. */
+const PAGES_SHARED_DEPS = ['vue', 'vue-router', 'quasar', '@quasar/extras'];
+
 /**
  * Where `quasar dev` sends `/api` requests. The dashboard and the API share one
  * origin in production (app.tololink.com); in development the dev server
@@ -64,7 +67,13 @@ export default defineConfig((/* ctx */) => {
       // minify: false,
       // distDir
 
-      // extendViteConf (viteConf) {},
+      // The Pages editor (../pages/packages/editor-plugin) is linked from this repository, so
+      // its imports of Vue, Vue Router and Quasar must resolve to the app's copies, not to the
+      // ones in pages/node_modules: one Vue instance, one Quasar.
+      extendViteConf(viteConf) {
+        viteConf.resolve ??= {};
+        viteConf.resolve.dedupe = [...(viteConf.resolve.dedupe ?? []), ...PAGES_SHARED_DEPS];
+      },
       // viteVuePluginOptions: {},
 
       // to write components with JSX/TSX:

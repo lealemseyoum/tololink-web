@@ -1,8 +1,7 @@
 // Lays out the installable package in ../../release/editor-plugin/: the built dist/, a
 // package.json with only what a host needs (peer dependencies, exports to dist/) and the
-// README. The release workflow commits that directory as the tag editor-plugin-v<version>
-// (so `npm install github:lealemseyoum/tololink-pages#editor-plugin-v<version>` works) and
-// attaches `npm pack` of it to the GitHub release. Run `pnpm build` first.
+// README, for a host outside tololink-web (`npm pack` it there). tololink-web's dashboard links
+// the package from the repository instead. Run `pnpm build` first.
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 
 const here = new URL("../", import.meta.url);
@@ -21,7 +20,7 @@ const manifest = {
   type: "module",
   description: pkg.description,
   license: pkg.license,
-  repository: { type: "git", url: "git+https://github.com/lealemseyoum/tololink-pages.git", directory: "packages/editor-plugin" },
+  repository: { type: "git", url: "git+https://github.com/lealemseyoum/tololink-web.git", directory: "pages/packages/editor-plugin" },
   sideEffects: pkg.sideEffects,
   exports: {
     ".": { types: "./dist/index.d.ts", default: "./dist/index.js" },

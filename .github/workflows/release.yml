@@ -1,10 +1,13 @@
 # Publishes ghcr.io/lealemseyoum/tololink-web (the dashboard's static build) when a tag
 # v<x.y.z> is pushed:
-#   - checks the tag against app/package.json,
+#   - checks the tag against app/package.json and every Pages package.json (pages/: one version),
 #   - runs the full CI (lint, types, unit tests, build, end-to-end tests),
 #   - builds app/dist/spa and pushes it as a files-only image, tags x.y.z and x.y,
+#   - pushes Pages' server images at the same version: ghcr.io/lealemseyoum/tololink-pages-renderer
+#     (the renderer's HTTP API the backend publishes through) and tololink-pages-web (nginx: /p/),
 #   - creates the GitHub Release.
-# Deploy it from the tololink repository: deploy/prod/deploy.sh --web <x.y.z>.
+# Deploy it from the tololink repository: deploy/prod/deploy.sh --web <x.y.z>, and set
+# PAGES_VERSION=<x.y.z> in /srv/tololink/.env for the Pages containers.
 name: Release
 
 on:
@@ -36,6 +39,10 @@ jobs:
           pkg="$(node -p "require('./app/package.json').version")"
           echo "tag $version, package.json $pkg"
           [ "$pkg" = "$version" ]
+          for f in pages/package.json pages/packages/*/package.json pages/apps/*/package.json; do
+            v="$(node -p "require('./$f').version")"
+            [ "$v" = "$version" ] || { echo "::error file=$f::version $v, tag $version"; exit 1; }
+          done
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
   ci:
@@ -53,21 +60,17 @@ jobs:
       packages: write
     steps:
       - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
         with:
-          # see ci.yml: the checkout token would override PAGES_TOKEN for the Pages plugin
-          persist-credentials: false
+          package_json_file: pages/package.json
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
           cache: npm
           cache-dependency-path: app/package-lock.json
-      # The Pages editor plugin is a git dependency on the private tololink-pages repository.
-      - name: Read the private Pages repository over HTTPS with PAGES_TOKEN
-        env:
-          TOKEN: ${{ secrets.PAGES_TOKEN }}
-        run: |
-          test -n "$TOKEN" || { echo "::error::Set the PAGES_TOKEN secret (read access to lealemseyoum/tololink-pages)"; exit 1; }
-          git config --global url."https://x-access-token:${TOKEN}@github.com/".insteadOf "ssh://git@github.com/"
+      - name: Build the Pages editor plugin (linked into the app)
+        working-directory: pages
+        run: pnpm install --frozen-lockfile && pnpm --filter @tololink-pages/editor-plugin build
       - name: Build
         working-directory: app
         run: npm ci && npm run build && test -f dist/spa/index.html
@@ -95,9 +98,45 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
 
+  pages-images:
+    name: Pages image (${{ matrix.target }})
+    needs: [version, ci]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [web, renderer]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/tololink-pages-${{ matrix.target }}
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+      - uses: docker/build-push-action@v6
+        with:
+          context: pages
+          target: ${{ matrix.target }}
+          build-args: |
+            PAGES_VERSION=${{ needs.version.outputs.version }}
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+
   release:
     name: GitHub Release
-    needs: [version, image]
+    needs: [version, image, pages-images]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -108,5 +147,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           v="${{ needs.version.outputs.version }}"
-          printf 'Image: `docker pull %s:%s`\n\nDeploy (tololink repository): `deploy/prod/deploy.sh --web %s`\n' "$IMAGE_NAME" "$v" "$v" > notes.md
+          printf 'Image: `docker pull %s:%s`\n\nPages images: `tololink-pages-renderer:%s`, `tololink-pages-web:%s`\n\nDeploy (tololink repository): `deploy/prod/deploy.sh --web %s`, and `PAGES_VERSION=%s` in /srv/tololink/.env\n' "$IMAGE_NAME" "$v" "$v" "$v" "$v" "$v" > notes.md
           gh release create "$GITHUB_REF_NAME" --title "tololink-web $v" --notes-file notes.md --generate-notes --verify-tag

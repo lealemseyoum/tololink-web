@@ -65,7 +65,8 @@ stylesheet it was rendered with.
 - **A renderer or stylesheet release** changes nothing on live pages. Each keeps its HTML and
   stylesheet until the host republishes it, which picks up the new HTML and stylesheet
   together. Republish everything after a release when the change matters (security fixes,
-  metadata); see "Republish after a renderer change" in deploy/README.md.
+  metadata). Pages keep the HTML of the release that rendered them; the host republishes from
+  its stored documents when it wants the new rendering.
 - **Unknown block types** (for example a document from a newer editor) fail validation, so a
   publish never silently drops content. If such a document is rendered anyway, published pages
   skip the block and the editor preview shows a placeholder.

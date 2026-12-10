@@ -14,24 +14,20 @@ slugs, plan limits, short links and analytics (ADR 0001).
 
 ## Versions
 
-Releases are git tags `v<version>`. Each one makes:
-
-| What | Where |
-| --- | --- |
-| Editor plugin (built: ESM, CSS, fonts, types) | tag `editor-plugin-v<version>`, and a `.tgz` on the GitHub release |
-| Renderer image (CLI and HTTP API) | `ghcr.io/lealemseyoum/tololink-pages-renderer:<version>` |
-| Web image (nginx: published pages, standalone editor) | `ghcr.io/lealemseyoum/tololink-pages-web:<version>` |
-
-Use the same version for all three. To cut a release: bump `version` in every `package.json`
-(they move together), add a `CHANGELOG.md` entry, merge, then tag `v<version>` on main.
+Pages is released with tololink-web: its tag `v<version>` makes the dashboard image (with the
+editor bundled) and `ghcr.io/lealemseyoum/tololink-pages-renderer:<version>` and
+`tololink-pages-web:<version>`. Every Pages `package.json` carries the dashboard's version (the
+release checks it). Up to 0.2.0 these came from the tololink-pages repository, which also
+published the plugin as a git tag.
 
 ## 1. The editor plugin
 
 ### Install
 
-```sh
-npm install "github:lealemseyoum/tololink-pages#editor-plugin-v0.2.0"
-```
+In tololink-web the dashboard links it from this repository
+(`"@tololink-pages/editor-plugin": "file:../pages/packages/editor-plugin"`, built first) and
+dedupes `vue`, `vue-router`, `quasar` and `@quasar/extras` in Vite. Another host would install a
+packed build (`pnpm --filter @tololink-pages/editor-plugin pack:release`).
 
 The tag holds only the built package, so npm installs it without building anything. The
 repository is private: the machine running `npm install` needs read access to it (an SSH key

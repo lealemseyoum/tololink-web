@@ -1,4 +1,7 @@
-# tololink-pages
+# Pages
+
+Part of tololink-web (was the tololink-pages repository up to 0.2.0). The dashboard (`../app`)
+bundles the editor plugin; one version for the dashboard and Pages (`../README.md`).
 
 A host-agnostic page builder engine with two jobs:
 
@@ -77,7 +80,7 @@ count (for example through its short links). Pages stores nothing.
 | `packages/editor-plugin` | The editor as a Vue plugin with routes (Quasar components): pages list, template picker, setup, Build/Design/Settings tabs ([docs/editor.md](docs/editor.md)). It reads and writes pages only through `PagesHost` and `EditorHost`; built as a library for host apps ([docs/embedding.md](docs/embedding.md)) |
 | `apps/editor` | The standalone editor: a thin app that installs the plugin with the browser-storage host |
 | `deploy/nginx` | Web server configuration for serving a site from the pages volume |
-| `Dockerfile`, `compose.yaml`, `deploy/vps` | Docker images (web, renderer), local compose, server deploy ([deploy/README.md](deploy/README.md)) |
+| `Dockerfile`, `compose.yaml` | Docker images (web, renderer) and local compose; tololink-web's release publishes them |
 
 ## Serving
 
@@ -135,10 +138,11 @@ address (or a map link the user gives) instead of embedding a map.
 
 ## Deploy
 
-Two Docker images, `tololink-pages-web` (nginx: editor and published pages) and
-`tololink-pages-renderer` (the engine CLI), are pushed to GHCR on `main` and on `v*` tags.
-`docker compose up --build` runs them locally; [deploy/README.md](deploy/README.md) covers the
-VPS setup and `deploy/vps/deploy.sh <version>`.
+Two Docker images, `tololink-pages-renderer` (the engine; ToloLink's backend calls its HTTP API)
+and `tololink-pages-web` (nginx: published pages at /p/), are built from this folder's
+`Dockerfile` and pushed to GHCR by tololink-web's release (tag `v<version>`), at the dashboard's
+version. ToloLink's server runs them (`PAGES_VERSION` in its `.env`, compose profile `pages`).
+`docker compose up --build` here runs them locally.
 
 ## Develop
 

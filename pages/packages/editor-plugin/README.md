@@ -13,7 +13,7 @@ app.use(TololinkPages, { host: myPagesHost });
 const { inLayout, fullScreen } = pagesRoutes(); // add to the router
 ```
 
-Install a release with `npm install "github:lealemseyoum/tololink-pages#editor-plugin-v<version>"`.
+In tololink-web the dashboard links this package from `../pages/packages/editor-plugin` (see the repository README).
 The full guide (routes, the host contract, theming, the renderer API) is
 [docs/embedding.md](https://github.com/lealemseyoum/tololink-pages/blob/main/docs/embedding.md).
 

@@ -10,6 +10,74 @@ permissions:
   contents: read
 
 jobs:
+  pages:
+    name: Pages (pages/; typecheck, test, build)
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: pages
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: pages/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: pages/.nvmrc
+          cache: pnpm
+          cache-dependency-path: pages/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+
+  pages-e2e:
+    name: Pages browser tests (phone, tablet, desktop)
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: pages
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: pages/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: pages/.nvmrc
+          cache: pnpm
+          cache-dependency-path: pages/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm build
+      - run: pnpm e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pages-playwright-report
+          path: |
+            pages/playwright-report/
+            pages/test-results/
+          retention-days: 7
+
+  pages-images:
+    name: Pages image (${{ matrix.target }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [web, renderer]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: pages
+          target: ${{ matrix.target }}
+          push: false
+          cache-from: type=gha,scope=pages-${{ matrix.target }}
+          cache-to: type=gha,mode=max,scope=pages-${{ matrix.target }}
+
   app:
     name: Dashboard (app/)
     runs-on: ubuntu-24.04
@@ -18,25 +86,20 @@ jobs:
         working-directory: app
     steps:
       - uses: actions/checkout@v4
-        with:
-          # The checkout token only reaches this repository and would override PAGES_TOKEN
-          # when npm fetches the private Pages plugin, so don't keep it in git config.
-          persist-credentials: false
 
+      # The Pages editor comes from this repository (pages/packages/editor-plugin, linked in
+      # app/package.json): build it before the app installs and builds.
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: pages/package.json
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
           cache: npm
           cache-dependency-path: app/package-lock.json
-
-      # The Pages editor plugin is a git dependency on the private tololink-pages repository.
-      # PAGES_TOKEN: a GitHub token that can read lealemseyoum/tololink-pages (contents: read).
-      - name: Read the private Pages repository over HTTPS with PAGES_TOKEN
-        env:
-          TOKEN: ${{ secrets.PAGES_TOKEN }}
-        run: |
-          test -n "$TOKEN" || { echo "::error::Set the PAGES_TOKEN secret (read access to lealemseyoum/tololink-pages)"; exit 1; }
-          git config --global url."https://x-access-token:${TOKEN}@github.com/".insteadOf "ssh://git@github.com/"
+      - name: Build the Pages editor plugin
+        working-directory: pages
+        run: pnpm install --frozen-lockfile && pnpm --filter @tololink-pages/editor-plugin build
 
       - run: npm ci
 

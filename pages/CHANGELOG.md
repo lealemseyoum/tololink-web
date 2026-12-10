@@ -1,7 +1,14 @@
 # Changelog
 
-Releases are tags `v<version>`; each makes the editor plugin (tag `editor-plugin-v<version>`)
-and the Docker images at that version ([docs/embedding.md](docs/embedding.md#versions)).
+Pages is released with tololink-web since the move: its tag `v<version>` makes the dashboard
+(editor bundled) and the renderer and web images at that version. Entries up to 0.2.0 are
+tololink-pages releases.
+
+## Unreleased
+
+- Moved into tololink-web (`pages/`, history kept). The dashboard links and bundles the editor
+  plugin; no plugin tags or `PAGES_TOKEN`. The images are built and pushed by tololink-web's
+  release. This folder's own workflows and its standalone VPS deploy are gone.
 
 ## 0.2.0
 
