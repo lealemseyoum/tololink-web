@@ -8,7 +8,7 @@
     </div>
 
     <div class="home-grid">
-      <QuickCreateCard :domain="domain" class="q-mb-md" />
+      <QuickCreateCard :domain="domain" :initial="prefill" class="q-mb-md" />
 
       <div class="row q-col-gutter-md">
         <div class="col-12 col-md-7">
@@ -24,16 +24,22 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 
 import { useLinks } from '@/features/links/queries';
 import { useCurrentWorkspace } from '@/features/workspaces/queries';
 import { ROLE_LABELS } from '@/features/workspaces/roles';
 
+import { prefillFromQuery } from './home';
 import QuickCreateCard from './QuickCreateCard.vue';
 import RecentLinks from './RecentLinks.vue';
 import UsageCard from './UsageCard.vue';
 
 const { workspace, role } = useCurrentWorkspace();
+const route = useRoute();
+const router = useRouter();
+const prefill = prefillFromQuery(route.query);
+if (prefill) void router.replace({ query: { ...route.query, url: undefined, type: undefined } });
 const links = useLinks(() => ({}));
 const recent = computed(() => links.data.value?.pages[0]?.links.slice(0, 5) ?? []);
 const domain = computed(() => recent.value[0]?.domain ?? null);

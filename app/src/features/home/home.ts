@@ -28,3 +28,13 @@ export function usageRows(entitlements: Entitlements | undefined): UsageRow[] {
     return { key: l.key, label: l.label, value: n == null ? 'Unlimited' : l.unit(n) };
   });
 }
+
+/** What the homepage's hero form asked for (`?url=...&type=link|qr`), or null. */
+export function prefillFromQuery(query: Record<string, unknown>): {
+  url: string;
+  kind: 'link' | 'qr';
+} | null {
+  const raw = Array.isArray(query.url) ? query.url[0] : query.url;
+  if (typeof raw !== 'string' || !raw.trim()) return null;
+  return { url: raw.trim().slice(0, 2048), kind: query.type === 'qr' ? 'qr' : 'link' };
+}
