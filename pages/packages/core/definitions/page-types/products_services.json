@@ -1,0 +1,13 @@
+{
+  "type_id": "products_services",
+  "name": "Products & services",
+  "description": "A light catalogue: what you sell or offer, with photos, prices and a way to get in touch. No cart or checkout.",
+  "category": "business",
+  "icon": "storefront",
+  "version": 2,
+  "enabled": true,
+  "default_template_id": "shop_grid",
+  "allowed_blocks": ["profile", "hero", "heading", "text", "image", "product_service", "features", "gallery", "button", "link_list", "contact", "location", "social", "telegram", "whatsapp", "divider", "share"],
+  "required_blocks": ["product_service"],
+  "default_layout": { "width": "medium", "spacing": "normal" }
+}

@@ -1,0 +1,47 @@
+/*
+ * Editor UI styles (not published pages: those are packages/blocks/src/styles/pages.css).
+ *
+ * Everything is scoped under .tlp-root, the class on the root element of every Pages screen
+ * (and on the editor's dialogs and menus, which Quasar teleports to <body>). Nothing here styles
+ * html, body or :root, sets Quasar's brand or loads Quasar's CSS: the host app owns those.
+ *
+ * Colours come from the host. Each --ed-* variable reads, in order:
+ *   1. --tlp-* set by the host, to tune Pages without touching the rest of the app;
+ *   2. the host's Quasar brand (--q-primary, --q-dark, ...), which Quasar sets on :root;
+ *   3. a neutral fallback.
+ * Components use only --ed-* variables and Quasar's colour names (color="primary").
+ */
+.tlp-root {
+  --ed-primary: var(--tlp-primary, var(--q-primary, #1976d2));
+  --ed-primary-soft: var(--tlp-primary-soft, color-mix(in srgb, var(--ed-primary) 10%, var(--ed-card)));
+  --ed-canvas: var(--tlp-canvas, #f5f6f8);
+  --ed-card: var(--tlp-card, #ffffff);
+  --ed-text: var(--tlp-text, inherit);
+  --ed-border: var(--tlp-border, rgba(0, 0, 0, 0.12));
+  --ed-muted: var(--tlp-muted, rgba(0, 0, 0, 0.62));
+  --ed-radius: var(--tlp-radius, 12px);
+  --ed-phone-frame: var(--tlp-phone-frame, #1d2433);
+}
+
+/* Quasar's dark mode (body.body--dark): same variables, dark fallbacks. */
+.body--dark .tlp-root {
+  --ed-canvas: var(--tlp-canvas, var(--q-dark-page, #121212));
+  --ed-card: var(--tlp-card, var(--q-dark, #1d1d1d));
+  --ed-border: var(--tlp-border, rgba(255, 255, 255, 0.16));
+  --ed-muted: var(--tlp-muted, rgba(255, 255, 255, 0.7));
+  --ed-phone-frame: var(--tlp-phone-frame, #000000);
+}
+
+.tlp-root .ed-card {
+  background: var(--ed-card);
+  border: 1px solid var(--ed-border);
+  border-radius: var(--ed-radius);
+}
+
+.tlp-root .ed-section-title { font-size: 1rem; font-weight: 600; margin: 0 0 12px; }
+.tlp-root .ed-muted { color: var(--ed-muted); }
+.tlp-root .ed-page-title { font-size: 1.75rem; font-weight: 700; line-height: 1.2; margin: 0; }
+
+.tlp-root .ed-focus:focus-visible { outline: 3px solid var(--ed-primary); outline-offset: 2px; }
+
+.tlp-root .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

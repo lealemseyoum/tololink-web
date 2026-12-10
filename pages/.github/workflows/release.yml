@@ -1,0 +1,76 @@
+name: Release
+
+# A tag v1.2.3 releases everything at that version:
+#   - the editor plugin as an installable package: the tag editor-plugin-v1.2.3 holds only the
+#     built package (package.json + dist/), so a host installs it with
+#       npm install github:lealemseyoum/tololink-pages#editor-plugin-v1.2.3
+#     and the same files are attached to the GitHub release as an npm tarball;
+#   - the Docker images (web, renderer) at 1.2.3, built by images.yml from the same tag.
+# The tag must match the version in packages/editor-plugin/package.json.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+
+jobs:
+  plugin:
+    name: Editor plugin
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Tag matches the package version
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          package=$(node -p "require('./packages/editor-plugin/package.json').version")
+          if [ "$version" != "$package" ]; then
+            echo "::error::tag $GITHUB_REF_NAME but packages/editor-plugin/package.json is $package"; exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm --filter @tololink-pages/editor-plugin build
+      - run: pnpm --filter @tololink-pages/editor-plugin pack:release
+
+      - name: Tag the built package (editor-plugin-v${{ env.VERSION }})
+        working-directory: release/editor-plugin
+        run: |
+          git init -q -b release
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "@tololink-pages/editor-plugin $VERSION (built from $GITHUB_SHA)"
+          git tag "editor-plugin-v$VERSION"
+          git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          git push origin "refs/tags/editor-plugin-v$VERSION"
+
+      - name: Pack
+        working-directory: release/editor-plugin
+        run: npm pack --pack-destination ..
+
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cat > release/notes.md <<NOTES
+          Install the editor plugin in a host app:
+
+          \`\`\`
+          npm install "github:${{ github.repository }}#editor-plugin-v$VERSION"
+          \`\`\`
+
+          Docker images: \`ghcr.io/${{ github.repository_owner }}/tololink-pages-web:$VERSION\` and \`ghcr.io/${{ github.repository_owner }}/tololink-pages-renderer:$VERSION\` (built by the Images workflow).
+
+          See docs/embedding.md for the host contract and CHANGELOG.md for what changed.
+          NOTES
+          gh release create "$GITHUB_REF_NAME" release/*.tgz --title "$GITHUB_REF_NAME" --notes-file release/notes.md --verify-tag

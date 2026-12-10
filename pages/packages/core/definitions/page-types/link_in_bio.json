@@ -1,0 +1,13 @@
+{
+  "type_id": "link_in_bio",
+  "name": "Link-in-bio",
+  "description": "A compact page that gathers your links and contact details.",
+  "category": "personal",
+  "icon": "link",
+  "version": 2,
+  "enabled": true,
+  "default_template_id": "bio_classic",
+  "allowed_blocks": ["profile", "heading", "text", "image", "button", "link_list", "contact", "social", "telegram", "whatsapp", "divider", "share"],
+  "required_blocks": ["profile"],
+  "default_layout": { "width": "narrow", "spacing": "normal" }
+}

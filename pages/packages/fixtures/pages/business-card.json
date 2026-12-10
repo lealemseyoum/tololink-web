@@ -1,0 +1,37 @@
+{
+  "doc": {
+    "schema_version": 1,
+    "page_type": { "id": "business_card", "version": 1 },
+    "template": { "id": "card_classic", "version": 1 },
+    "settings": {},
+    "theme": { "appearance": "light", "primary": "#1F3A93", "background": "#F7F8FA", "text": "#1A1A1A", "font": "noto_sans", "button": "filled", "radius": "rounded" },
+    "layout": { "width": "narrow", "spacing": "normal" },
+    "seo": { "title": "Selam Tesfaye, Tolo PLC", "description": "Head of sales", "og_image_asset_id": null, "noindex": false },
+    "blocks": [
+      { "id": "b_profile", "type": "profile", "version": 1, "visible": true, "props": { "name": "Selam Tesfaye", "job_title": "Head of sales", "company": "Tolo PLC", "bio": "Helping shops sell online; Addis Ababa", "avatar_asset_id": "a_photo" }, "responsive": { "wide": { "layout": "side_by_side" } } },
+      { "id": "b_save", "type": "save_contact", "version": 1, "visible": true, "props": { "label": "Save contact" } },
+      { "id": "b_contact", "type": "contact", "version": 1, "visible": true, "props": { "phone": "+251 911 234567", "office_phone": "+251 11 5550000", "email": "selam@tolo.example", "website": "https://tolo.example/", "address": "Bole Road, Addis Ababa" } },
+      { "id": "b_text", "type": "text", "version": 1, "visible": true, "props": { "doc": { "type": "doc", "content": [
+        { "type": "paragraph", "content": [ { "type": "text", "text": "Ask me about " }, { "type": "text", "text": "wholesale", "marks": [ { "type": "bold" } ] }, { "type": "text", "text": " or read the " }, { "type": "text", "text": "catalogue", "marks": [ { "type": "link", "attrs": { "href": "https://tolo.example/catalogue" } } ] }, { "type": "text", "text": "." } ] },
+        { "type": "bulletList", "content": [ { "type": "listItem", "content": [ { "type": "paragraph", "content": [ { "type": "text", "text": "Same-day delivery" } ] } ] } ] }
+      ] } } },
+      { "id": "b_social", "type": "social", "version": 1, "visible": true, "props": { "items": [
+        { "id": "i_linkedin", "network": "linkedin", "url": "https://linkedin.com/in/selam" },
+        { "id": "i_x", "network": "x", "url": "https://x.com/selam" }
+      ] } },
+      { "id": "b_share", "type": "share", "version": 1, "visible": true, "props": { "label": "Share card" } }
+    ]
+  },
+  "context": {
+    "url": "https://tolink.et/p/selam",
+    "links": { "b_contact/website": "https://tolink.et/w1", "b_text/t0": "https://tolink.et/w2", "b_social/i_linkedin": "https://tolink.et/w3", "b_social/i_x": "https://tolink.et/w4" },
+    "assets": { "a_photo": "https://tolink.et/p-assets/ws1/a_photo-480.webp" },
+    "beaconUrl": "https://tolink.et/p/_e",
+    "branding": true
+  },
+  "valid": true,
+  "expect": {
+    "contains": ["Selam Tesfaye", "Head of sales", "tel:+251911234567", "mailto:selam@tolo.example", "https://tolink.et/w1", "https://tolink.et/w2", "https://tolink.et/w3", "contact.vcf", "<strong>wholesale</strong>", "Share card"],
+    "absent": ["https://tolo.example/catalogue", "linkedin.com/in/selam"]
+  }
+}

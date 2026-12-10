@@ -1,0 +1,20 @@
+{
+  "template_id": "card_classic",
+  "page_type_id": "business_card",
+  "name": "Classic card",
+  "description": "Photo, name, title and company, contact details and a prominent Save Contact button.",
+  "version": 1,
+  "enabled": true,
+  "theme": { "appearance": "light", "primary": "#1F3A93", "background": "#F7F8FA", "text": "#1A1A1A", "font": "noto_sans", "button": "filled", "radius": "rounded" },
+  "layout": { "width": "narrow", "spacing": "normal" },
+  "seo": { "title": "Business card", "description": "", "og_image_asset_id": null, "noindex": false },
+  "blocks": [
+    { "id": "b_profile", "type": "profile", "version": 1, "visible": true, "props": { "name": "Your name", "job_title": "Job title", "company": "Company", "bio": "What you do, in one line" } },
+    { "id": "b_save", "type": "save_contact", "version": 1, "visible": true, "props": { "label": "Save contact" } },
+    { "id": "b_contact", "type": "contact", "version": 1, "visible": true, "props": { "phone": "+251 911 000000", "email": "you@example.com", "website": "https://example.com/" } },
+    { "id": "b_social", "type": "social", "version": 1, "visible": true, "props": { "items": [
+      { "id": "i_linkedin", "network": "linkedin", "url": "https://linkedin.com/" }
+    ] } },
+    { "id": "b_share", "type": "share", "version": 1, "visible": true, "props": { "label": "Share card" } }
+  ]
+}

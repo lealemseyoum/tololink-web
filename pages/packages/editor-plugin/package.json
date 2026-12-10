@@ -1,0 +1,59 @@
+{
+  "name": "@tololink-pages/editor-plugin",
+  "version": "0.2.0",
+  "type": "module",
+  "description": "The Pages block editor as a Vue plugin with routes, for a host app that brings Vue, Vue Router and Quasar.",
+  "license": "UNLICENSED",
+  "sideEffects": ["*.css"],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "source": "./src/index.ts",
+      "default": "./dist/index.js"
+    },
+    "./style.css": "./dist/style.css",
+    "./fonts.css": "./dist/fonts.css"
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "vue-tsc --noEmit -p tsconfig.json && vite build && node scripts/build-types.mjs && node scripts/check-dist.mjs",
+    "test": "vitest run",
+    "typecheck": "vue-tsc --noEmit -p tsconfig.json",
+    "pack:release": "node scripts/pack-release.mjs"
+  },
+  "peerDependencies": {
+    "@quasar/extras": "^2.1.0",
+    "quasar": "^2.36.0",
+    "vue": "^3.5.0",
+    "vue-router": "^5.0.0"
+  },
+  "devDependencies": {
+    "@fontsource-variable/noto-sans": "^5.3.1",
+    "@fontsource-variable/noto-sans-ethiopic": "^5.3.1",
+    "@fontsource-variable/noto-serif": "^5.3.1",
+    "@fontsource-variable/noto-serif-ethiopic": "^5.3.1",
+    "@quasar/extras": "^2.1.0",
+    "@quasar/vite-plugin": "^2.0.2",
+    "@tiptap/core": "^3.35.2",
+    "@tiptap/pm": "^3.35.2",
+    "@tiptap/starter-kit": "^3.35.2",
+    "@tiptap/vue-3": "^3.35.2",
+    "@tololink-pages/blocks": "workspace:*",
+    "@tololink-pages/core": "workspace:*",
+    "@tololink-pages/fixtures": "workspace:*",
+    "@vitejs/plugin-vue": "^6.1.1",
+    "@vue/test-utils": "^2.6.0",
+    "happy-dom": "^21.0.4",
+    "quasar": "^2.36.0",
+    "rollup": "^4.53.3",
+    "rollup-plugin-dts": "^6.2.3",
+    "sass-embedded": "^1.109.0",
+    "typescript": "~5.9.3",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2",
+    "vue": "^3.5.47",
+    "vue-draggable-plus": "^0.6.1",
+    "vue-router": "^5.6.1",
+    "vue-tsc": "^3.4.1"
+  }
+}

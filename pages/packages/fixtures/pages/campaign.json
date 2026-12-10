@@ -1,0 +1,36 @@
+{
+  "doc": {
+    "schema_version": 1,
+    "page_type": { "id": "campaign", "version": 1 },
+    "template": { "id": "campaign_launch", "version": 1 },
+    "settings": {},
+    "theme": { "appearance": "dark", "primary": "#5EEAD4", "background": "#0F172A", "text": "#F1F5F9", "font": "noto_sans", "button": "shadow", "radius": "rounded" },
+    "layout": { "width": "wide", "spacing": "relaxed" },
+    "seo": { "title": "Meskel weekend sale", "description": "Thirty percent off every roast, three days only.", "og_image_asset_id": null, "noindex": false },
+    "blocks": [
+      { "id": "b_hero", "type": "hero", "version": 1, "visible": true, "responsive": { "wide": { "layout": "image_end" } }, "style": { "align": "start" }, "props": { "tagline": "Three days only", "headline": "Meskel weekend sale", "text": "Thirty percent off every roast, with free delivery in Addis.", "asset_id": "a_hero", "alt": "Fresh roasted coffee", "cta_label": "Shop the sale", "cta_url": "https://shop.tsehay.example/sale" } },
+      { "id": "b_features", "type": "features", "version": 1, "visible": true, "responsive": { "wide": { "columns": "3" } }, "props": { "items": [
+        { "id": "i_one", "title": "30% off", "text": "On every bag, any size." },
+        { "id": "i_two", "title": "Free delivery", "text": "Anywhere in Addis Ababa." },
+        { "id": "i_three", "title": "Roasted to order", "text": "Shipped the day it's roasted." }
+      ] } },
+      { "id": "b_products", "type": "product_service", "version": 1, "visible": true, "responsive": { "wide": { "columns": "2" } }, "props": { "items": [
+        { "id": "i_bundle", "name": "Sale bundle", "description": "Two bags of your choice.", "price": "1,330", "price_label": "ETB", "cta_label": "Get the bundle", "cta_url": "https://shop.tsehay.example/bundle", "visible": true }
+      ] } },
+      { "id": "b_button", "type": "button", "version": 1, "visible": true, "props": { "label": "See all roasts", "url": "https://shop.tsehay.example/" } },
+      { "id": "b_share", "type": "share", "version": 1, "visible": true, "props": { "label": "Tell a friend" } }
+    ]
+  },
+  "context": {
+    "url": "https://tolink.et/p/meskel-sale",
+    "links": { "b_hero": "https://tolink.et/s1", "b_products/i_bundle": "https://tolink.et/s2", "b_button": "https://tolink.et/s3" },
+    "assets": { "a_hero": { "url": "https://tolink.et/p-assets/ws2/a_hero-1600.webp", "width": 1600, "height": 1200 } },
+    "beaconUrl": "https://tolink.et/p/_e",
+    "branding": false
+  },
+  "valid": true,
+  "expect": {
+    "contains": ["Meskel weekend sale", "Three days only", "tp-hero--wide-image-end", "https://tolink.et/s1", "https://tolink.et/s2", "https://tolink.et/s3", "Free delivery", "fetchpriority=\"high\""],
+    "absent": ["shop.tsehay.example", "Made with ToloLink"]
+  }
+}
