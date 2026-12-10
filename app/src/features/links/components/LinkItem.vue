@@ -1,5 +1,14 @@
 <template>
-  <q-item class="q-py-md" data-test="link-item">
+  <q-item class="q-py-md" data-test="link-item" :active="selected" active-class="bg-blue-1">
+    <q-item-section side top class="q-pr-sm">
+      <q-checkbox
+        :model-value="selected"
+        dense
+        :aria-label="`Select ${link.title || displayUrl(link.short_url)}`"
+        data-test="select-link"
+        @update:model-value="emit('select', link, $event)"
+      />
+    </q-item-section>
     <q-item-section>
       <q-item-label class="text-weight-medium ellipsis">
         <router-link
@@ -55,6 +64,18 @@
 
     <q-item-section side>
       <div class="row items-center no-wrap">
+        <q-btn v-if="canEdit" flat round icon="edit" aria-label="Edit" @click="emit('edit', link)">
+          <q-tooltip>Edit</q-tooltip>
+        </q-btn>
+        <q-btn
+          flat
+          round
+          icon="qr_code_2"
+          aria-label="QR code"
+          :to="{ name: 'qr-codes', query: { link_id: link.id } }"
+        >
+          <q-tooltip>QR code</q-tooltip>
+        </q-btn>
         <q-btn
           flat
           round
@@ -115,8 +136,16 @@ import { displayUrl, formatDate } from '@/shared/format';
 
 import { isExpired } from '../form';
 
-defineProps<{ link: Link; canEdit: boolean; canDelete: boolean }>();
-const emit = defineEmits<{ edit: [Link]; archive: [Link, boolean]; delete: [Link] }>();
+withDefaults(
+  defineProps<{ link: Link; canEdit: boolean; canDelete: boolean; selected?: boolean }>(),
+  { selected: false },
+);
+const emit = defineEmits<{
+  edit: [Link];
+  archive: [Link, boolean];
+  delete: [Link];
+  select: [Link, boolean];
+}>();
 </script>
 
 <style scoped>

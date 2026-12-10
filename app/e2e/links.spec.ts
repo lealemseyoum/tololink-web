@@ -34,7 +34,8 @@ test('an editor creates, edits and archives a link', async ({ page, api }) => {
   await item.getByTestId('link-actions').click();
   await page.getByTestId('archive').click();
   await expect(page.getByTestId('link-item')).toHaveCount(0);
-  await page.getByTestId('show-archived').click();
+  await page.getByTestId('show-filter').click();
+  await page.getByRole('option', { name: 'Show: Archived' }).click();
   await expect(page.getByTestId('link-item')).toContainText('Meskel sale');
 });
 

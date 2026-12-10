@@ -54,8 +54,68 @@
         </q-input>
       </div>
       <div class="col-6 col-sm-3">
-        <q-toggle v-model="archived" label="Archived links" data-test="show-archived" />
+        <q-select
+          v-model="show"
+          outlined
+          dense
+          emit-value
+          map-options
+          :options="[
+            { label: 'Show: Active', value: 'active' },
+            { label: 'Show: Archived', value: 'archived' },
+          ]"
+          aria-label="Which links to show"
+          data-test="show-filter"
+        />
       </div>
+    </div>
+
+    <div class="row items-center q-gutter-sm q-mb-sm bulk-bar" data-test="bulk-bar">
+      <q-checkbox
+        :model-value="allState"
+        dense
+        :disable="!items.length"
+        aria-label="Select all loaded links"
+        data-test="select-all"
+        @update:model-value="selectAll"
+      />
+      <span class="text-body2 text-grey-8" data-test="selected-count"
+        >{{ selected.size }} selected</span
+      >
+      <q-btn
+        flat
+        dense
+        no-caps
+        icon="download"
+        label="Export"
+        :disable="!selected.size"
+        data-test="bulk-export"
+        @click="exportSelected"
+      />
+      <template v-if="can('editor')">
+        <q-btn
+          flat
+          dense
+          no-caps
+          :icon="archived ? 'unarchive' : 'archive'"
+          :label="archived ? 'Restore' : 'Archive'"
+          :disable="!selected.size"
+          :loading="bulkBusy"
+          data-test="bulk-archive"
+          @click="archiveSelected"
+        />
+        <q-btn
+          flat
+          dense
+          no-caps
+          icon="sell"
+          label="Tag"
+          :disable="!selected.size"
+          :loading="bulkBusy"
+          data-test="bulk-tag"
+          @click="tagSelected"
+        />
+      </template>
     </div>
 
     <q-banner v-if="links.isError.value" class="bg-red-1 text-negative" rounded>{{
@@ -76,6 +136,8 @@
           :link="link"
           :can-edit="can('editor')"
           :can-delete="can('admin')"
+          :selected="selected.has(link.id)"
+          @select="toggleSelect"
           @edit="openEdit"
           @archive="toggleArchive"
           @delete="confirmDelete"
@@ -105,14 +167,16 @@
 
 <script setup lang="ts">
 import { useQuasar } from 'quasar';
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 import { errorMessage } from '@/api/errors';
 import type { Link } from '@/api/types';
 import { useCurrentWorkspace } from '@/features/workspaces/queries';
 import { copyText } from '@/shared/clipboard';
+import { saveBlob } from '@/shared/saveBlob';
 
 import LinkFormDialog from '../components/LinkFormDialog.vue';
+import { addTag, linksToCsv } from '../bulk';
 import LinkItem from '../components/LinkItem.vue';
 import { useLinkMutations, useLinks } from '../queries';
 
@@ -122,7 +186,8 @@ const mutations = useLinkMutations();
 
 const search = ref<string | null>('');
 const tag = ref<string | null>('');
-const archived = ref(false);
+const show = ref<'active' | 'archived'>('active');
+const archived = computed(() => show.value === 'archived');
 const links = useLinks(() => ({
   q: search.value ?? '',
   tag: tag.value ?? '',
@@ -135,6 +200,75 @@ const emptyText = computed(() => {
   if (archived.value) return 'No archived links.';
   return can('editor') ? 'No links yet. Create your first one.' : 'No links yet.';
 });
+
+const selected = ref(new Set<number>());
+const selectedLinks = computed(() => items.value.filter((l) => selected.value.has(l.id)));
+watch([search, tag, show], () => (selected.value = new Set()));
+const allState = computed(() => {
+  if (!selected.value.size) return false;
+  return selected.value.size === items.value.length ? true : null;
+});
+
+function toggleSelect(link: Link, on: boolean) {
+  const next = new Set(selected.value);
+  if (on) next.add(link.id);
+  else next.delete(link.id);
+  selected.value = next;
+}
+
+function selectAll(on: boolean | null) {
+  selected.value = on ? new Set(items.value.map((l) => l.id)) : new Set();
+}
+
+function exportSelected() {
+  const csv = linksToCsv(selectedLinks.value);
+  saveBlob(new Blob([csv], { type: 'text/csv;charset=utf-8' }), 'tololink-links.csv');
+}
+
+const bulkBusy = ref(false);
+
+async function eachSelected(action: (link: Link) => Promise<unknown>, done: string) {
+  bulkBusy.value = true;
+  let failed = 0;
+  for (const link of selectedLinks.value) {
+    try {
+      await action(link);
+    } catch {
+      failed++;
+    }
+  }
+  bulkBusy.value = false;
+  selected.value = new Set();
+  $q.notify(
+    failed
+      ? { type: 'negative', message: `${done}, but ${failed} could not be changed.` }
+      : { message: done },
+  );
+}
+
+function archiveSelected() {
+  const archive = !archived.value;
+  const n = selectedLinks.value.length;
+  void eachSelected(
+    (link) => mutations.archive.mutateAsync({ id: link.id, archived: archive }),
+    `${n} ${n === 1 ? 'link' : 'links'} ${archive ? 'archived' : 'restored'}`,
+  );
+}
+
+function tagSelected() {
+  $q.dialog({
+    title: 'Add a tag',
+    message: `Add a tag to ${selectedLinks.value.length} selected links.`,
+    prompt: { model: '', type: 'text', isValid: (v: string) => !!v.trim() && v.length <= 50 },
+    cancel: true,
+    ok: { label: 'Add tag', color: 'primary', unelevated: true, noCaps: true },
+  }).onOk((value: string) => {
+    void eachSelected(async (link) => {
+      const tags = addTag(link.tags, value);
+      if (tags) await mutations.update.mutateAsync({ id: link.id, patch: { tags } });
+    }, `Tag "${value.trim()}" added`);
+  });
+}
 
 const dialogOpen = ref(false);
 const editing = ref<Link | null>(null);
@@ -176,3 +310,9 @@ function confirmDelete(link: Link) {
   });
 }
 </script>
+
+<style scoped>
+.bulk-bar {
+  min-height: 36px;
+}
+</style>
