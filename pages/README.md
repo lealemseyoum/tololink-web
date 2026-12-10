@@ -1,13 +1,14 @@
 # Pages
 
-Part of tololink-web (was the tololink-pages repository up to 0.2.0). The dashboard (`../app`)
-bundles the editor plugin; one version for the dashboard and Pages (`../README.md`).
+A library of the ToloLink dashboard (`../app`), not an app of its own: the dashboard bundles its
+editor plugin, and one small server-side renderer publishes pages. It was the tololink-pages
+repository up to 0.2.0. One version for the dashboard and Pages (`../README.md`).
 
 A host-agnostic page builder engine with two jobs:
 
 1. **The block editor**: a Vue 3 + Quasar plugin (`@tololink-pages/editor-plugin`) that a host app
-   mounts in its own router ([docs/embedding.md](docs/embedding.md)), and a standalone static app
-   around it, served by nginx from `apps/editor/dist/` ([deploy/nginx/editor.conf](deploy/nginx/editor.conf)).
+   mounts in its own router ([docs/embedding.md](docs/embedding.md)): ToloLink's dashboard,
+   which bundles it.
 2. **Static pages**: turning a page document into static files, and the serving layout for them.
 
 Pages owns page types, templates, the block registry and schemas, the page document format
@@ -78,9 +79,8 @@ count (for example through its short links). Pages stores nothing.
 | `packages/fixtures` | Page documents with expectations: the contract tests for Pages and for hosts |
 | `apps/renderer` | The engine: publish/unpublish to static files, Vue SSR, CLI and HTTP adapters |
 | `packages/editor-plugin` | The editor as a Vue plugin with routes (Quasar components): pages list, template picker, setup, Build/Design/Settings tabs ([docs/editor.md](docs/editor.md)). It reads and writes pages only through `PagesHost` and `EditorHost`; built as a library for host apps ([docs/embedding.md](docs/embedding.md)) |
-| `apps/editor` | The standalone editor: a thin app that installs the plugin with the browser-storage host |
-| `deploy/nginx` | Web server configuration for serving a site from the pages volume |
-| `Dockerfile`, `compose.yaml` | Docker images (web, renderer) and local compose; tololink-web's release publishes them |
+| `deploy/nginx` | Host nginx configuration for serving the published pages |
+| `Dockerfile` | The renderer image (`tololink-web-renderer`); tololink-web's release publishes it |
 
 ## Serving
 
@@ -138,11 +138,14 @@ address (or a map link the user gives) instead of embedding a map.
 
 ## Deploy
 
-Two Docker images, `tololink-pages-renderer` (the engine; ToloLink's backend calls its HTTP API)
-and `tololink-pages-web` (nginx: published pages at /p/), are built from this folder's
-`Dockerfile` and pushed to GHCR by tololink-web's release (tag `v<version>`), at the dashboard's
-version. ToloLink's server runs them (`PAGES_VERSION` in its `.env`, compose profile `pages`).
-`docker compose up --build` here runs them locally.
+Only the renderer runs on a server: `tololink-web-renderer`, built from this folder's
+`Dockerfile` and pushed by tololink-web's release (tag `v<version>`) at the dashboard's version.
+ToloLink's backend calls its HTTP API to publish; it writes static files that host nginx serves at
+`tolink.et/p/` with `deploy/nginx/pages-site.conf`, which the image carries with the CSP hash
+filled in. ToloLink's `deploy/prod/deploy.sh --web <version>` deploys it with the dashboard.
+
+Why a server-side renderer: published pages must be rendered on the server from documents it has
+validated (blocks are Vue components, so that needs Node). HTML sent by a browser could be anything.
 
 ## Develop
 
@@ -152,7 +155,6 @@ Node 22 and pnpm 10 (`corepack enable`).
 pnpm install
 pnpm test && pnpm typecheck && pnpm build
 pnpm --filter @tololink-pages/renderer render-fixture business-card ./out   # render a fixture
-pnpm --filter @tololink-pages/editor dev                                    # http://localhost:5173/
 pnpm build && pnpm e2e    # browser tests at phone, tablet and desktop widths (Playwright)
 ```
 

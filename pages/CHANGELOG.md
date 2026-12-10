@@ -9,6 +9,10 @@ tololink-pages releases.
 - Moved into tololink-web (`pages/`, history kept). The dashboard links and bundles the editor
   plugin; no plugin tags or `PAGES_TOKEN`. The images are built and pushed by tololink-web's
   release. This folder's own workflows and its standalone VPS deploy are gone.
+- The standalone editor app (`apps/editor`), its nginx config and browser tests, and the
+  plugin's packaging for other hosts are removed: the dashboard is the only editor. The only
+  image is the renderer, `tololink-web-renderer`; it carries host nginx's /p/ config with the CSP
+  hash filled in. The nginx image (`tololink-pages-web`) and the local compose file are gone.
 
 ## 0.2.0
 

@@ -5,9 +5,9 @@ A host app (ToloLink first) runs Pages in two pieces:
 1. **The editor plugin** (`@tololink-pages/editor-plugin`) inside its own Vue + Quasar
    front end: the pages list, template picker, setup step and editor, as routes of the host's
    router, talking to the host only through `PagesHost` and `EditorHost`.
-2. **The renderer's HTTP API** (`tololink-pages-renderer` image, `serve`) on the host's
+2. **The renderer's HTTP API** (`tololink-web-renderer` image, `serve`) on the host's
    internal network: the host's backend calls it to validate, extract links, publish and
-   unpublish. The `tololink-pages-web` image serves what it writes.
+   unpublish. Host nginx serves what it writes (`deploy/nginx/pages-site.conf`).
 
 The host owns everything else: users, sign-in, workspaces, storage of documents and images,
 slugs, plan limits, short links and analytics (ADR 0001).
@@ -15,9 +15,9 @@ slugs, plan limits, short links and analytics (ADR 0001).
 ## Versions
 
 Pages is released with tololink-web: its tag `v<version>` makes the dashboard image (with the
-editor bundled) and `ghcr.io/lealemseyoum/tololink-pages-renderer:<version>` and
-`tololink-pages-web:<version>`. Every Pages `package.json` carries the dashboard's version (the
-release checks it). Up to 0.2.0 these came from the tololink-pages repository, which also
+editor bundled) and `ghcr.io/lealemseyoum/tololink-web-renderer:<version>`. Every Pages `package.json` carries the dashboard's version (the
+release checks it). Up to 0.2.0 these came from the tololink-pages repository (images
+`tololink-pages-renderer` and `tololink-pages-web`), which also
 published the plugin as a git tag.
 
 ## 1. The editor plugin
@@ -26,8 +26,7 @@ published the plugin as a git tag.
 
 In tololink-web the dashboard links it from this repository
 (`"@tololink-pages/editor-plugin": "file:../pages/packages/editor-plugin"`, built first) and
-dedupes `vue`, `vue-router`, `quasar` and `@quasar/extras` in Vite. Another host would install a
-packed build (`pnpm --filter @tololink-pages/editor-plugin pack:release`).
+dedupes `vue`, `vue-router`, `quasar` and `@quasar/extras` in Vite.
 
 The tag holds only the built package, so npm installs it without building anything. The
 repository is private: the machine running `npm install` needs read access to it (an SSH key
@@ -149,7 +148,7 @@ Run the renderer image with `serve`:
 
 ```yaml
 pages-renderer:
-  image: ghcr.io/lealemseyoum/tololink-pages-renderer:0.2.0
+  image: ghcr.io/lealemseyoum/tololink-web-renderer:<version>
   command: ["serve", "--port", "8090"]
   environment:
     PAGES_ROOT: /srv/pages
@@ -180,7 +179,7 @@ The operations are the engine contract in the [README](../README.md#contract). E
 | 500 | `internal_error`; the renderer logs the cause |
 
 Each request is logged as one line (method, path, status, time). The server is stateless; the
-pages volume is its only state, shared with `tololink-pages-web` (read-only), which serves
+pages volume is its only state, read by host nginx, which serves
 `/p/`. Publishing the same slug again replaces the page atomically; old renders are kept for
 rollback ([delivery.md](delivery.md)).
 
