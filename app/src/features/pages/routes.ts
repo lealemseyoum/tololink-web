@@ -1,20 +1,8 @@
-import type { RouteRecordRaw } from 'vue-router';
-
 /**
- * Children of the dashboard layout. The editor plugin (tololink-pages) will add its own
- * routes here: the template picker under `pages/new` and the full-screen editor under
- * `pages/:id`. Until it ships, both names lead to the pages list.
+ * The Pages screens, from the editor plugin: the list, template picker and setup step render
+ * inside the dashboard layout; the editor is full screen with its own top bar and back arrow.
+ * Route names: `pages-list`, `pages-templates`, `pages-setup`, `pages-edit`.
  */
-export const pagesRoutes: RouteRecordRaw[] = [
-  {
-    path: 'pages',
-    name: 'pages',
-    component: () => import('./pages/PagesPage.vue'),
-    meta: { title: 'Pages' },
-  },
-  {
-    path: 'pages/new',
-    name: 'pages-create',
-    redirect: { name: 'pages' },
-  },
-];
+import { pagesRoutes } from '@tololink-pages/editor-plugin';
+
+export const { inLayout: pagesInLayout, fullScreen: pagesFullScreen } = pagesRoutes();

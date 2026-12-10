@@ -2,9 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { ApiError } from '@/api/errors';
 import { pagesApi } from '@/features/pages/api';
-import type { PagesContext } from '@/features/pages/contract';
 import { createToloLinkPagesHost } from '@/features/pages/host';
-import { canCreatePage, usageLabel } from '@/features/pages/usage';
 
 type Call = { url: string; init: RequestInit };
 
@@ -98,27 +96,17 @@ describe('createToloLinkPagesHost', () => {
   });
 });
 
-describe('usage', () => {
-  const ctx = (over: Partial<PagesContext>): PagesContext => ({
-    used: 1,
-    limit: 1,
-    custom_branding: false,
-    upload_max_bytes: 1,
-    base_url: 'https://tolink.et/p/',
-    can_edit: true,
-    ...over,
-  });
-
-  it('labels usage and the limit', () => {
-    expect(usageLabel(ctx({}))).toBe('1 of 1 page used');
-    expect(usageLabel(ctx({ used: 2, limit: 50 }))).toBe('2 of 50 pages used');
-    expect(usageLabel(ctx({ used: 3, limit: null }))).toBe('3 pages');
-  });
-
-  it('allows a new page only under the limit and for editors', () => {
-    expect(canCreatePage(ctx({}))).toBe(false);
-    expect(canCreatePage(ctx({ used: 0 }))).toBe(true);
-    expect(canCreatePage(ctx({ used: 0, can_edit: false }))).toBe(false);
-    expect(canCreatePage(ctx({ limit: null }))).toBe(true);
+describe('host errors', () => {
+  it('reports failures to onError and still rejects', async () => {
+    const f = fakeFetch({
+      'GET /api/v1/pages': () => json({ error: 'unauthorized', message: 'sign in' }, 401),
+    });
+    const seen: unknown[] = [];
+    const host = createToloLinkPagesHost({
+      api: () => pagesApi('ws1', f.impl),
+      onError: (e) => seen.push(e),
+    });
+    await expect(host.list()).rejects.toBeInstanceOf(ApiError);
+    expect((seen[0] as ApiError).status).toBe(401);
   });
 });

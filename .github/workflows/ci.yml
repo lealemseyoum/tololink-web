@@ -25,6 +25,15 @@ jobs:
           cache: npm
           cache-dependency-path: app/package-lock.json
 
+      # The Pages editor plugin is a git dependency on the private tololink-pages repository.
+      # PAGES_TOKEN: a GitHub token that can read lealemseyoum/tololink-pages (contents: read).
+      - name: Read the private Pages repository over HTTPS with PAGES_TOKEN
+        env:
+          TOKEN: ${{ secrets.PAGES_TOKEN }}
+        run: |
+          test -n "$TOKEN" || { echo "::error::Set the PAGES_TOKEN secret (read access to lealemseyoum/tololink-pages)"; exit 1; }
+          git config --global url."https://x-access-token:${TOKEN}@github.com/".insteadOf "ssh://git@github.com/"
+
       - run: npm ci
 
       - name: Formatting and lint

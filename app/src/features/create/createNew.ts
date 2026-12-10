@@ -14,7 +14,7 @@ export function createRoute(kind: CreateKind): RouteLocationRaw {
   const names: Record<CreateKind, string> = {
     link: 'link-create',
     qr: 'qr-create',
-    page: 'pages-create',
+    page: 'pages-templates',
   };
   return { name: names[kind] };
 }

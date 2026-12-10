@@ -40,6 +40,6 @@ describe('createRoute', () => {
   it('opens the matching create page', () => {
     expect(createRoute('link')).toEqual({ name: 'link-create' });
     expect(createRoute('qr')).toEqual({ name: 'qr-create' });
-    expect(createRoute('page')).toEqual({ name: 'pages-create' });
+    expect(createRoute('page')).toEqual({ name: 'pages-templates' });
   });
 });
