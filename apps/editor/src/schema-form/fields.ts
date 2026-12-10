@@ -17,16 +17,32 @@ export type JsonSchema = {
   format?: string;
   pattern?: string;
   default?: unknown;
+  description?: string;
+  /** Show the field only while each named sibling field has one of the listed values. */
+  "x-show-when"?: Record<string, unknown[]>;
 };
 
-export type Field =
-  | { kind: "text"; key: string; label: string; required: boolean; maxLength?: number; multiline: boolean; inputType: "text" | "url" | "email" | "tel" }
-  | { kind: "colour"; key: string; label: string; required: boolean }
-  | { kind: "select"; key: string; label: string; required: boolean; options: (string | number)[] }
-  | { kind: "toggle"; key: string; label: string; required: boolean }
-  | { kind: "asset"; key: string; label: string; required: boolean }
-  | { kind: "items"; key: string; label: string; required: boolean; item: Field[]; maxItems?: number }
-  | { kind: "unsupported"; key: string; label: string; required: boolean };
+/** Hint text and conditional visibility, from the schema's description and x-show-when. */
+export interface FieldMeta {
+  hint?: string;
+  showWhen?: Record<string, unknown[]>;
+}
+
+export type Field = FieldMeta &
+  (
+    | { kind: "text"; key: string; label: string; required: boolean; maxLength?: number; multiline: boolean; inputType: "text" | "url" | "email" | "tel" }
+    | { kind: "colour"; key: string; label: string; required: boolean }
+    | { kind: "select"; key: string; label: string; required: boolean; options: (string | number)[] }
+    | { kind: "toggle"; key: string; label: string; required: boolean }
+    | { kind: "asset"; key: string; label: string; required: boolean }
+    | { kind: "items"; key: string; label: string; required: boolean; item: Field[]; maxItems?: number }
+    | { kind: "unsupported"; key: string; label: string; required: boolean }
+  );
+
+/** Whether a field applies to the current values of its form (x-show-when). */
+export function isShown(field: Field, values: Record<string, unknown>): boolean {
+  return Object.entries(field.showWhen ?? {}).every(([key, allowed]) => allowed.includes(values[key]));
+}
 
 const LABELS: Record<string, string> = {
   url: "Link",
@@ -47,6 +63,15 @@ const LABELS: Record<string, string> = {
   columns: "Columns",
   layout: "Layout",
   align: "Alignment",
+  whatsapp: "WhatsApp",
+  telegram: "Telegram",
+  action: "Opens",
+  username: "Username",
+  message: "Ready-typed message",
+  start: "Bot start parameter",
+  invite_link: "Invite or channel link",
+  share_url: "Link to share",
+  colour: "Colour",
 };
 
 const OPTION_LABELS: Record<string, string> = {
@@ -68,6 +93,25 @@ const OPTION_LABELS: Record<string, string> = {
   compact: "Compact",
   normal: "Normal",
   relaxed: "Relaxed",
+  whatsapp: "WhatsApp",
+  linkedin: "LinkedIn",
+  youtube: "YouTube",
+  tiktok: "TikTok",
+  brand: "App colour",
+  theme: "Page button style",
+};
+
+/** Option labels that depend on the field ("chat" reads differently for each app). */
+const KEYED_OPTION_LABELS: Record<string, Record<string, string>> = {
+  action: {
+    chat: "A chat with you",
+    channel: "Your channel",
+    group: "Your public group",
+    bot: "Your bot",
+    invite: "A private group or channel (invite link)",
+    catalog: "Your business catalogue",
+    share: "Share a link",
+  },
 };
 
 /** A readable label for an enum value; "16:9" and numbers stay as they are. */
@@ -75,6 +119,8 @@ export function optionLabel(key: string, value: string | number): string {
   // "soft" means a light fill for buttons and slightly rounded corners for radius.
   if (key === "radius" && value === "soft") return "Slightly rounded";
   if (typeof value === "number") return String(value);
+  const keyed = KEYED_OPTION_LABELS[key]?.[value];
+  if (keyed) return keyed;
   return OPTION_LABELS[value] ?? value.charAt(0).toUpperCase() + value.slice(1).replace(/_/g, " ");
 }
 
@@ -91,6 +137,14 @@ function unwrapNullable(schema: JsonSchema): JsonSchema {
 }
 
 export function fieldFor(key: string, raw: JsonSchema, required: boolean): Field {
+  const meta: FieldMeta = {
+    ...(raw.description ? { hint: raw.description } : {}),
+    ...(raw["x-show-when"] ? { showWhen: raw["x-show-when"] } : {}),
+  };
+  return { ...baseField(key, raw, required), ...meta } as Field;
+}
+
+function baseField(key: string, raw: JsonSchema, required: boolean): Field {
   const schema = unwrapNullable(raw);
   const label = labelFor(key);
   const branches = schema.anyOf ?? schema.oneOf;
@@ -105,7 +159,7 @@ export function fieldFor(key: string, raw: JsonSchema, required: boolean): Field
   }
   if (schema.type === "string") {
     if (schema.pattern === "^#[0-9a-fA-F]{6}$") return { kind: "colour", key, label, required };
-    const inputType = schema.format === "email" ? "email" : key === "url" || key === "website" ? "url" : key.includes("phone") ? "tel" : "text";
+    const inputType = schema.format === "email" ? "email" : key === "url" || key === "website" ? "url" : key.includes("phone") || key === "whatsapp" ? "tel" : "text";
     return { kind: "text", key, label, required, inputType, multiline: (schema.maxLength ?? 0) > 120, ...(schema.maxLength ? { maxLength: schema.maxLength } : {}) };
   }
   return { kind: "unsupported", key, label, required };

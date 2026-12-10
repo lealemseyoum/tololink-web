@@ -4,10 +4,10 @@
   "description": "A focused page for a launch, promotion or announcement, built around one call to action.",
   "category": "marketing",
   "icon": "campaign",
-  "version": 1,
+  "version": 2,
   "enabled": true,
   "default_template_id": "campaign_launch",
-  "allowed_blocks": ["hero", "heading", "text", "image", "button", "features", "product_service", "gallery", "link_list", "contact", "location", "social", "divider", "share"],
+  "allowed_blocks": ["hero", "heading", "text", "image", "button", "features", "product_service", "gallery", "link_list", "contact", "location", "social", "telegram", "whatsapp", "divider", "share"],
   "required_blocks": ["hero"],
   "default_layout": { "width": "wide", "spacing": "relaxed" }
 }

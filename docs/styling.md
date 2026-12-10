@@ -51,6 +51,7 @@ naming rules and the checklist for a new block. In short:
   | Layout | `--page-block-spacing` | `layout.spacing`: 0.75, 1 or 1.5rem |
   | Layout | `--page-section-spacing`, `--page-container-padding`, `--page-container-padding-block` | pages.css (padding grows from 768px) |
   | Component | `--page-button-background`, `--page-button-text`, `--page-button-border`, `--page-button-radius` | pages.css, from the global ones and the button style |
+  | Component | `--page-telegram`, `--page-on-telegram`, `--page-whatsapp`, `--page-on-whatsapp` | pages.css, fixed brand colours (not from the theme) for the Telegram and WhatsApp buttons; each pair is AA (4.5:1) |
   | Component | `--page-card-background`, `--page-card-border`, `--page-tint` | pages.css, theme colours mixed |
 
   Section 2 of pages.css gives every variable a default, so the stylesheet works on its own.
@@ -73,7 +74,9 @@ naming rules and the checklist for a new block. In short:
   `.tp-<block>--<variant>`. A "wider screens" setting renders as `.tp-<block>--wide-<value>`
   and only applies inside `@container (min-width: 640px)`. Page-level classes on `.pages-root`:
   `.pages-root--<width>`, `.pages-root--light|dark` and `.pages-root--btn-<button style>`.
-  Shared pieces: `.tp-button`, `.tp-grid`, `.tp-card` (`--outlined`).
+  Shared pieces: `.tp-button` (`--secondary`; `--app` with `.tp-button__icon` for an app's
+  mark, and `--telegram` / `--whatsapp` for its brand colour), `.tp-grid`, `.tp-card`
+  (`--outlined`).
 
 ## Page structure
 
@@ -92,6 +95,7 @@ and `data-block` (the editor preview uses them to select blocks).
 | Gallery | `section` > `ul.tp-grid` > `li` > `figure` |
 | Location | `section` with `address` |
 | Heading | `h2` or `h3` |
+| Button, Telegram button, WhatsApp button | `a.tp-button` (Telegram and WhatsApp add `--app`, and `--telegram` / `--whatsapp` unless the block's colour style is `theme`) |
 
 Card titles are `h3` after a section heading, `h2` otherwise (`headingLevels()` in
 `packages/blocks/src/context.ts`). Alignment settings are classes (`.tp-align--*`), never

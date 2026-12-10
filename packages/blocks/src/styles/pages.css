@@ -36,6 +36,9 @@
  *   --page-block-spacing   space between blocks: 0.75/1/1.5rem     (layout.spacing)
  *   --page-content-width   max width of the column: 480/768/1120px (layout.width)
  *
+ * Fixed (not from the theme): --page-telegram, --page-on-telegram, --page-whatsapp,
+ * --page-on-whatsapp, the apps' brand colours for their buttons (AA-checked pairs).
+ *
  * Defined here from those (section 2): shadows, section spacing, container padding, and the
  * component variables for buttons, cards and links. Style with variables, never fixed colours.
  * Tints mix theme colours, e.g. color-mix(in srgb, var(--page-text) 6%, transparent), so they
@@ -117,6 +120,12 @@
   --page-button-text: var(--page-on-primary);
   --page-button-border: var(--page-primary);
   --page-button-radius: var(--page-border-radius);
+  /* Messaging apps (Telegram and WhatsApp buttons, style colour=brand). Fixed brand colours,
+     not theme colours: each pair meets WCAG AA (4.5:1) for the bold label. */
+  --page-telegram: #1f7ac2;
+  --page-on-telegram: #ffffff;
+  --page-whatsapp: #25d366;
+  --page-on-whatsapp: #0b141a;
   --page-card-background: color-mix(in srgb, var(--page-text) 5%, var(--page-background));
   --page-card-border: color-mix(in srgb, var(--page-text) 15%, transparent);
   --page-tint: color-mix(in srgb, var(--page-text) 6%, transparent);
@@ -169,7 +178,7 @@
    ========================================================================== */
 
 /* Buttons: every call to action (button, link list, hero, products, location, save
-   contact, share). The look follows the page's .pages-root--btn-* class. */
+   contact, share, Telegram, WhatsApp). The look follows the page's .pages-root--btn-* class. */
 .pages-root .tp-button {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   width: 100%;
@@ -199,6 +208,24 @@
   margin-bottom: 4px;
   box-shadow: 0 4px 0 color-mix(in srgb, var(--page-primary) 55%, #000);
 }
+
+/* Telegram and WhatsApp buttons: the app's mark beside the label. With style colour=brand
+   (the default) they are filled in the app's colour whatever the page's button style, so
+   they read as the main call to action; with colour=theme they follow the page's buttons. */
+.pages-root .tp-button--app { flex-direction: row; gap: 0.5rem; }
+.pages-root .tp-button__icon { flex: none; }
+.pages-root .tp-button.tp-button--telegram {
+  --page-button-background: var(--page-telegram);
+  --page-button-text: var(--page-on-telegram);
+  --page-button-border: var(--page-telegram);
+}
+.pages-root .tp-button.tp-button--whatsapp {
+  --page-button-background: var(--page-whatsapp);
+  --page-button-text: var(--page-on-whatsapp);
+  --page-button-border: var(--page-whatsapp);
+}
+.pages-root--btn-shadow .tp-button.tp-button--telegram { box-shadow: 0 4px 0 color-mix(in srgb, var(--page-telegram) 55%, #000); }
+.pages-root--btn-shadow .tp-button.tp-button--whatsapp { box-shadow: 0 4px 0 color-mix(in srgb, var(--page-whatsapp) 55%, #000); }
 
 /* Grids: card lists (products, highlights, gallery). One column on phones; more columns
    follow the width of the page column (section 7), up to the block's "wider screens"
@@ -378,6 +405,8 @@
 }
 .pages-root .tp-button:active { transform: translateY(1px); }
 .pages-root--btn-shadow .tp-button:active { transform: translateY(3px); box-shadow: 0 1px 0 color-mix(in srgb, var(--page-primary) 55%, #000); }
+.pages-root--btn-shadow .tp-button.tp-button--telegram:active { box-shadow: 0 1px 0 color-mix(in srgb, var(--page-telegram) 55%, #000); }
+.pages-root--btn-shadow .tp-button.tp-button--whatsapp:active { box-shadow: 0 1px 0 color-mix(in srgb, var(--page-whatsapp) 55%, #000); }
 
 /* Feedback after the share button copies the link (the page script sets data-copied). */
 .pages-root .tp-button[data-copied]::after { content: "Link copied"; display: block; font-size: 0.75rem; font-weight: 400; }

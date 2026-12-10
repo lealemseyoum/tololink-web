@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { newId } from "@tololink-pages/core";
 import AssetField from "./AssetField.vue";
-import { optionLabel, type Field } from "./fields";
+import { isShown, optionLabel, type Field } from "./fields";
 
 export type Uploader = (file: File) => Promise<{ asset_id: string; url: string }>;
 
@@ -57,11 +57,13 @@ function moveItem(key: string, index: number, delta: number): void {
 
 <template>
   <div class="schema-form column q-gutter-sm">
-    <template v-for="field in fields" :key="field.key">
+    <!-- Fields with x-show-when appear only while they apply (e.g. a bot's start parameter). -->
+    <template v-for="field in fields.filter((f) => isShown(f, modelValue))" :key="field.key">
       <q-input
         v-if="field.kind === 'text'"
         :model-value="(modelValue[field.key] as string | undefined) ?? ''"
         :label="field.label + (field.required ? '' : ' (optional)')"
+        :hint="field.hint"
         :type="field.multiline ? 'textarea' : field.inputType"
         :autogrow="field.multiline"
         :maxlength="field.maxLength"
@@ -97,6 +99,7 @@ function moveItem(key: string, index: number, delta: number): void {
         emit-value
         map-options
         :label="field.label"
+        :hint="field.hint"
         dense
         outlined
         @update:model-value="(v) => set(field.key, v)"

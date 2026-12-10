@@ -6,7 +6,7 @@ import { expect, test } from "@playwright/test";
  * resizes the viewport itself.
  */
 const BASE = "http://localhost:4174/p/";
-const PAGES = ["link-in-bio-basic", "business-card", "products", "campaign", "amharic"];
+const PAGES = ["link-in-bio-basic", "business-card", "products", "campaign", "amharic", "telegram-whatsapp"];
 const VIEWPORTS = [
   { width: 320, height: 640 },
   { width: 375, height: 740 },
