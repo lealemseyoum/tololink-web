@@ -1,23 +1,28 @@
 # Editor
 
-The editor (`apps/editor`) is one Vue 3 + Quasar single-page app. Every step is a route, so
-moving from the pages list to a template, to naming the page, to the editor never reloads the
-page. Its structure borrows what works in Bitly Pages' builder (walkthrough with screenshots:
-https://claude.ai/artifact/MKa1avrVhe9eMrLStqNsX8); how it would sit inside the ToloLink
-dashboard is issue #17 ("App shape").
+The editor is a Vue 3 + Quasar plugin (`packages/editor-plugin`) whose screens are routes of
+the host app's router, so moving from the pages list to a template, to naming the page, to the
+editor never reloads the page. ToloLink mounts it in its dashboard; `apps/editor` is the
+standalone app, a thin shell that mounts it the same way with pages kept in the browser. How to
+embed it: [embedding.md](embedding.md). Its structure borrows what works in Bitly Pages' builder
+(walkthrough with screenshots: https://claude.ai/artifact/MKa1avrVhe9eMrLStqNsX8).
 
 ## Routes
 
+Paths as the standalone app mounts them (a host mounts them under its own parent route; the
+route names are `pages-list`, `pages-templates`, `pages-setup` and `pages-edit`):
+
 | Route | Screen |
 | --- | --- |
-| `/` | Pages: one card per page with a live thumbnail, page type, last edit and publish state (Draft, Published, Unpublished changes); search; delete with a confirmation |
-| `/create?type=<page_type>` | Choose a template: full-screen picker with live previews, filtered by page type, plus "Start from scratch" (a blank page of a type) |
-| `/create/setup?template=<id>` or `?blank=<page_type>` | Name your page, with the template previewed beside the form. The page is created only here |
+| `/pages` | Pages: one card per page with a live thumbnail, address, page type, last edit and publish state (Draft, Published, Unpublished changes); search; the plan's usage; a menu to copy the link, rename (name and address), unpublish and delete |
+| `/pages/new?type=<page_type>` | Choose a template: picker with live previews, filtered by page type, plus "Start from scratch" (a blank page of a type) |
+| `/pages/new/setup?template=<id>` or `?blank=<page_type>` | Name your page and pick its address (suggested from the name, checked with the host), with the template previewed beside the form. The page is created only here |
 | `/pages/<id>/build` | Build tab: the blocks |
 | `/pages/<id>/design` | Design tab: how the whole page looks |
 | `/pages/<id>/settings` | Settings tab: search and sharing (title, description, sharing image) |
 
-`/pages/<id>` and the old `/edit/<id>` redirect to the Build tab. Switching tabs keeps the
+`/pages/<id>` redirects to the Build tab; in the standalone app `/`, and the addresses from
+before 0.2 (`/create`, `/create/setup`, `/edit/<id>`), redirect too. Switching tabs keeps the
 editor mounted (and its undo history).
 
 ## Editor layout
@@ -61,7 +66,8 @@ The browser-storage host keeps a copy of the published document next to the draf
 
 ## What we left out from Bitly
 
-- Slug, short link and QR code at the create step, analytics (Track tab), plan limits: the
-  host's job (issue #17).
+- Short link and QR code at the create step, analytics (Track tab): the host's. The plugin
+  shows the plan's usage and limit from `PagesHost.getContext()`, and an Analytics menu item
+  when the host gives `analyticsRoute`.
 - Per-block schedules: a static page can't hide a block at a time without republishing or
   JavaScript. Possible later as a publish-time filter plus scheduled republish.

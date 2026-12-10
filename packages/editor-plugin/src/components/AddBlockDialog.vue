@@ -15,7 +15,7 @@ const groups = computed(() =>
   BLOCK_CATEGORIES.map((c) => ({ ...c, blocks: available.value.filter((d) => d.category === c.id) })).filter((g) => g.blocks.length),
 );
 
-const TINTS = ["#2346C8", "#0E7C66", "#C2410C", "#9D174D", "#7C3AED", "#B45309"];
+const TINTS = ["var(--ed-primary)", "#0E7C66", "#C2410C", "#9D174D", "#7C3AED", "#B45309"];
 const tint = (i: number) => TINTS[i % TINTS.length];
 
 function add(type: string): void {
@@ -28,7 +28,7 @@ function add(type: string): void {
 
 <template>
   <q-dialog v-model="open">
-    <q-card class="add-dialog">
+    <q-card class="add-dialog tlp-root">
       <q-card-section class="row items-center q-pb-none">
         <h2 class="text-h6 q-my-none col">Add to your page</h2>
         <q-btn v-close-popup flat round dense icon="close" aria-label="Close" />
@@ -55,8 +55,8 @@ function add(type: string): void {
 <style scoped>
 .add-dialog { width: 760px; max-width: 95vw; border-radius: 14px; }
 .add-dialog__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
-.add-option { display: flex; align-items: center; gap: 12px; padding: 12px; text-align: start; border: 1px solid var(--ed-border); border-radius: 10px; background: #fff; font: inherit; color: inherit; cursor: pointer; }
-.add-option:hover { border-color: #2346c8; background: #f6f8ff; }
+.add-option { display: flex; align-items: center; gap: 12px; padding: 12px; text-align: start; border: 1px solid var(--ed-border); border-radius: 10px; background: var(--ed-card); font: inherit; color: inherit; cursor: pointer; }
+.add-option:hover { border-color: var(--ed-primary); background: var(--ed-primary-soft); }
 .add-option__icon { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 8px; }
 .add-option__text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .add-option__name { font-weight: 600; }

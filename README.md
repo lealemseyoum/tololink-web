@@ -2,19 +2,22 @@
 
 A host-agnostic page builder engine with two jobs:
 
-1. **The block editor**: a static Vue 3 app (Vite, Vue Router, Quasar UI) for building pages from blocks,
-   served by nginx from `apps/editor/dist/` ([deploy/nginx/editor.conf](deploy/nginx/editor.conf)).
+1. **The block editor**: a Vue 3 + Quasar plugin (`@tololink-pages/editor-plugin`) that a host app
+   mounts in its own router ([docs/embedding.md](docs/embedding.md)), and a standalone static app
+   around it, served by nginx from `apps/editor/dist/` ([deploy/nginx/editor.conf](deploy/nginx/editor.conf)).
 2. **Static pages**: turning a page document into static files, and the serving layout for them.
 
 Pages owns page types, templates, the block registry and schemas, the page document format
 and its migrations, validation, themes and rendering. It has **no users, sign-in, database,
 plans, quotas or short links**. A host app (ToloLink first) owns those, stores the documents,
-and talks to Pages through the contract below. The transport (HTTP or gRPC) is decided
-later; the engine is plain functions and each transport is a thin adapter.
+and talks to Pages through the contract below. The engine is plain functions; the renderer
+exposes them as a CLI and as an HTTP API for the host's backend (`serve`,
+[docs/embedding.md](docs/embedding.md#2-the-renderer-http-api)).
 
 Design: [plan](https://claude.ai/artifact/8sT2h1V5uUpG9wunK1wCDj), [ADR 0001](docs/adr/0001-architecture.md),
 [styling conventions](docs/styling.md), [rendering and versioning](docs/rendering.md),
-[CSS and asset delivery](docs/delivery.md), [Telegram and WhatsApp links](docs/messaging.md).
+[CSS and asset delivery](docs/delivery.md), [Telegram and WhatsApp links](docs/messaging.md),
+[embedding in a host app](docs/embedding.md), [changelog](CHANGELOG.md).
 
 ## Contract
 
@@ -60,7 +63,8 @@ profile, contact and social blocks.
 count (for example through its short links). Pages stores nothing.
 
 `createEngine(config)` in `apps/renderer` implements the contract; `apps/renderer/src/cli.ts`
-is the first adapter.
+(command line) and `apps/renderer/src/http.ts` (`serve`: `/v1/catalog`, `/v1/validate`,
+`/v1/extract-links`, `/v1/publish`, `/v1/unpublish`) are its adapters.
 
 ## Layout
 
@@ -69,8 +73,9 @@ is the first adapter.
 | `packages/core` | zod schemas (document, blocks, rich text), page types and templates (`definitions/*.json`), `validate`, `migrate`, `extractLinks`, `createFromTemplate`, `createBlank`, vCard 3.0 |
 | `packages/blocks` | One `Render.vue` per block, `PageView`, theme tokens, `styles/pages.css` (mobile first, container queries) |
 | `packages/fixtures` | Page documents with expectations: the contract tests for Pages and for hosts |
-| `apps/renderer` | The engine: publish/unpublish to static files, Vue SSR, CLI adapter |
-| `apps/editor` | The editor app (Vue 3 with Quasar components): pages list, template picker, Build/Design/Settings tabs ([docs/editor.md](docs/editor.md)); it reads and writes pages through the `EditorHost` interface (browser storage for now) |
+| `apps/renderer` | The engine: publish/unpublish to static files, Vue SSR, CLI and HTTP adapters |
+| `packages/editor-plugin` | The editor as a Vue plugin with routes (Quasar components): pages list, template picker, setup, Build/Design/Settings tabs ([docs/editor.md](docs/editor.md)). It reads and writes pages only through `PagesHost` and `EditorHost`; built as a library for host apps ([docs/embedding.md](docs/embedding.md)) |
+| `apps/editor` | The standalone editor: a thin app that installs the plugin with the browser-storage host |
 | `deploy/nginx` | Web server configuration for serving a site from the pages volume |
 | `Dockerfile`, `compose.yaml`, `deploy/vps` | Docker images (web, renderer), local compose, server deploy ([deploy/README.md](deploy/README.md)) |
 

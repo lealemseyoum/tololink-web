@@ -13,9 +13,11 @@ import PagePreview from "./components/PagePreview.vue";
 import PublishBadge from "./components/PublishBadge.vue";
 import SaveStatus from "./components/SaveStatus.vue";
 import SettingsPanel from "./components/SettingsPanel.vue";
-import type { EditorHost, EditorSession } from "./host";
-import { publishState } from "./hosts/local";
-import type { EditorTab } from "./router";
+import { usePages } from "./config";
+import type { EditorHost, EditorSession } from "./contract";
+import { errorMessage, useNotify } from "./notify";
+import type { EditorTab } from "./routes";
+import { publishState } from "./state";
 import { createEditorStore, type EditorStore } from "./store";
 
 /**
@@ -23,9 +25,21 @@ import { createEditorStore, type EditorStore } from "./store";
  * sharing) tabs on the left, each its own route; a live preview on the right. Talks to the
  * page's storage only through `host`.
  */
-const props = defineProps<{ host: EditorHost; tab: EditorTab }>();
+const props = withDefaults(
+  defineProps<{
+    host: EditorHost;
+    tab: EditorTab;
+    /** View only: nothing is saved or published (members without edit rights). */
+    readOnly?: boolean;
+    /** Refuse larger images before uploading them (the host's limit). */
+    uploadMaxBytes?: number | null;
+  }>(),
+  { readOnly: false, uploadMaxBytes: null },
+);
 const $q = useQuasar();
 const router = useRouter();
+const { names } = usePages();
+const notify = useNotify();
 
 const store = shallowRef<EditorStore | null>(null);
 const session = ref<EditorSession | null>(null);
@@ -63,7 +77,7 @@ watch(frame, (el) => {
 const outerWidth = computed(() => width.value + (width.value === PREVIEW_WIDTHS.phone ? 20 : 2));
 const scale = computed(() => (frameWidth.value > 0 ? Math.min(1, frameWidth.value / outerWidth.value) : 1));
 
-const autosave = createAutosave<PageDocument>((doc) => props.host.save(doc), {
+const autosave = createAutosave<PageDocument>((doc) => (props.readOnly ? Promise.resolve() : props.host.save(doc)), {
   onSaved: (doc) => store.value?.markSaved(doc),
 });
 
@@ -82,8 +96,11 @@ async function load(): Promise<void> {
 }
 
 const upload = computed(() =>
-  props.host.upload
+  props.host.upload && !props.readOnly
     ? async (file: File) => {
+        if (props.uploadMaxBytes && file.size > props.uploadMaxBytes) {
+          throw new Error(`Images can be up to ${formatBytes(props.uploadMaxBytes)}; this one is ${formatBytes(file.size)}.`);
+        }
         const result = await props.host.upload!(file);
         assets.value = { ...assets.value, [result.asset_id]: result.url };
         return result;
@@ -131,16 +148,16 @@ async function openBlock(id: string): Promise<void> {
   document.querySelector(`[data-block-card="${CSS.escape(id)}"]`)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
 
-function message(err: unknown): string {
-  return err instanceof Error ? err.message : String(err);
+function formatBytes(n: number): string {
+  return n >= 1_000_000 ? `${(n / 1_000_000).toFixed(n % 1_000_000 ? 1 : 0)} MB` : `${Math.ceil(n / 1000)} KB`;
 }
 
 async function publish(): Promise<void> {
   const s = store.value;
-  if (!s || publishing.value) return;
+  if (!s || publishing.value || props.readOnly) return;
   if (!s.validation.value.ok) {
     showFirstError();
-    $q.notify({ message: `Fix ${s.errors.value.length} problem${s.errors.value.length === 1 ? "" : "s"} before publishing.`, type: "warning" });
+    notify(`Fix ${s.errors.value.length} problem${s.errors.value.length === 1 ? "" : "s"} before publishing.`, "warning");
     return;
   }
   publishing.value = true;
@@ -151,9 +168,9 @@ async function publish(): Promise<void> {
     s.markSaved(doc);
     if (publishedJson.value !== undefined) publishedJson.value = JSON.stringify(doc);
     if (session.value && url) session.value = { ...session.value, page_url: url };
-    $q.notify({ message: "Published", ...(url ? { caption: url } : {}), type: "positive" });
+    notify("Published", "positive", url ?? undefined);
   } catch (err) {
-    $q.notify({ message: `Couldn't publish: ${message(err)}`, type: "negative", timeout: 0, actions: [{ label: "Dismiss", color: "white" }] });
+    notify(`Couldn't publish: ${errorMessage(err)}`, "negative");
   } finally {
     publishing.value = false;
   }
@@ -230,20 +247,20 @@ defineExpose({ reload: load });
 </script>
 
 <template>
-  <div v-if="loadError" class="fullscreen flex flex-center column q-gutter-md q-pa-lg text-center" role="alert">
+  <div v-if="loadError" class="tlp-root fullscreen flex flex-center column q-gutter-md q-pa-lg text-center" role="alert">
     <q-icon name="error_outline" size="48px" color="negative" />
     <div class="text-h6">This page couldn't be opened.</div>
     <div class="ed-muted">{{ loadError }}</div>
     <div class="row q-gutter-sm">
       <q-btn outline no-caps label="Try again" @click="load" />
-      <q-btn flat no-caps label="All pages" :to="{ name: 'pages' }" />
+      <q-btn flat no-caps label="All pages" :to="{ name: names.list }" />
     </div>
   </div>
-  <div v-else-if="!store" class="fullscreen flex flex-center" role="status" aria-label="Loading the page"><q-spinner size="48px" color="primary" /></div>
-  <q-layout v-else view="hHh lpR fFf">
-    <q-header bordered class="bg-white text-dark">
+  <div v-else-if="!store" class="tlp-root fullscreen flex flex-center" role="status" aria-label="Loading the page"><q-spinner size="48px" color="primary" /></div>
+  <q-layout v-else view="hHh lpR fFf" class="tlp-root tlp-editor">
+    <q-header bordered class="tlp-editor__header">
       <q-toolbar class="editor-bar">
-        <q-btn flat round dense icon="arrow_back" aria-label="All pages" :to="{ name: 'pages' }" />
+        <q-btn flat round dense icon="arrow_back" aria-label="All pages" :to="{ name: names.list }" />
         <div class="editor-bar__title">
           <span class="ellipsis text-weight-bold">{{ store.doc.value.seo.title || "Untitled page" }}</span>
           <PublishBadge v-if="state" :state="state" class="gt-xs" />
@@ -264,7 +281,9 @@ defineExpose({ reload: load });
           :aria-label="`${store.errors.value.length} problems to fix; show the first`"
           @click="showFirstError"
         />
+        <span v-if="readOnly" class="view-only">View only</span>
         <q-btn
+          v-else
           unelevated
           no-caps
           :color="state === 'published' ? 'grey-4' : 'positive'"
@@ -327,8 +346,8 @@ defineExpose({ reload: load });
     </q-page-container>
 
     <q-dialog v-model="previewOpen" maximized transition-show="slide-up" transition-hide="slide-down">
-      <q-card class="column no-wrap bg-grey-2">
-        <q-toolbar class="bg-white">
+      <q-card class="tlp-root column no-wrap preview-dialog">
+        <q-toolbar class="preview-dialog__bar">
           <q-toolbar-title class="text-subtitle1">Draft preview</q-toolbar-title>
           <q-btn v-close-popup flat no-caps icon="close" label="Close preview" />
         </q-toolbar>
@@ -344,7 +363,12 @@ defineExpose({ reload: load });
 </template>
 
 <style scoped>
+.tlp-editor { background: var(--ed-canvas); color: var(--ed-text); }
+.tlp-editor__header { background: var(--ed-card); color: var(--ed-text); }
 .editor-bar { gap: 6px; min-height: 60px; }
+.view-only { padding: 4px 10px; border-radius: 999px; background: var(--ed-primary-soft); font-size: 0.8rem; font-weight: 600; }
+.preview-dialog { background: var(--ed-canvas); }
+.preview-dialog__bar { background: var(--ed-card); }
 .editor-bar__title { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 0 1 auto; }
 /* Blocks column: 380 to 600 px; the preview takes the rest and scales a wide page to fit. */
 .editor { display: grid; grid-template-columns: minmax(380px, 600px) minmax(400px, 1fr); gap: 32px; max-width: 1600px; margin: 0 auto; padding: 16px clamp(12px, 3vw, 32px) 96px; align-items: start; }
@@ -357,7 +381,7 @@ defineExpose({ reload: load });
 .editor__frame { height: calc(100vh - 170px); width: 100%; display: flex; justify-content: center; overflow: hidden; }
 .editor__scaled { flex: none; }
 .editor__scaled :deep(.page-preview) { height: 100%; }
-.editor__frame--phone :deep(.page-preview) { border: 10px solid #1d2433; border-radius: 34px; box-shadow: 0 12px 40px rgba(20, 30, 60, 0.18); }
+.editor__frame--phone :deep(.page-preview) { border: 10px solid var(--ed-phone-frame); border-radius: 34px; box-shadow: 0 12px 40px rgba(20, 30, 60, 0.18); }
 @media (max-width: 1023px) {
   .editor { grid-template-columns: minmax(0, 1fr); }
 }
