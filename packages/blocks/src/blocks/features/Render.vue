@@ -18,7 +18,7 @@ const align = computed(() => props.block.style?.["align"] ?? "center");
   <section class="tp-features-section" aria-label="Highlights">
     <ul class="tp-grid tp-features" :class="[`tp-grid--wide-${columns}`, `tp-align--${align}`]">
       <li v-for="item in block.props.items" :key="item.id">
-        <article class="tp-feature">
+        <article class="tp-feature tp-card tp-card--outlined">
           <component :is="`h${level}`" class="tp-feature__title">{{ item.title }}</component>
           <p v-if="item.text" class="tp-feature__text">{{ item.text }}</p>
         </article>

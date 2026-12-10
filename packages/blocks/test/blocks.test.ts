@@ -1,7 +1,7 @@
-import { BREAKPOINTS, WIDE_CONTAINER } from "@tololink-pages/core";
+import { BREAKPOINTS, THEME_PRESETS, WIDE_CONTAINER } from "@tololink-pages/core";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { assetUrl, fontFaceCss, imageAttrs, linkHref, MissingLinkError, onColour, themeVars, type BlockEnv } from "../src";
+import { assetUrl, contrast, fontFaceCss, imageAttrs, linkHref, MissingLinkError, mix, onColour, themeVars, type BlockEnv } from "../src";
 
 const css = readFileSync(new URL("../src/styles/pages.css", import.meta.url), "utf8");
 
@@ -27,10 +27,47 @@ describe("theme", () => {
       { appearance: "light", primary: "red;}", background: "#FFFFFF", text: "#000000", font: "system", button: "shadow", radius: "soft" } as never,
       { width: "wide", spacing: "relaxed" },
     );
-    expect(vars["--tp-primary"]).toBe("#0e7c66");
-    expect(vars["--tp-radius"]).toBe("6px");
-    expect(vars["--tp-width"]).toBe("1120px");
-    expect(vars["--tp-font"]).not.toContain("TP Sans");
+    expect(vars["--page-primary"]).toBe("#0e7c66");
+    expect(vars["--page-border-radius"]).toBe("6px");
+    expect(vars["--page-content-width"]).toBe("1120px");
+    expect(vars["--page-block-spacing"]).toBe("1.5rem");
+    expect(vars["--page-font-family"]).not.toContain("TP Sans");
+  });
+
+  it("emits only known variables with plain values", () => {
+    const vars = themeVars(
+      { appearance: "dark", primary: "#5EEAD4", background: "#0F172A", text: "#F1F5F9", font: "noto_serif", button: "filled", radius: "pill" },
+      { width: "narrow", spacing: "compact" },
+    );
+    expect(Object.keys(vars).sort()).toEqual(
+      [
+        "--page-background", "--page-block-spacing", "--page-border-radius", "--page-content-width", "--page-font-family",
+        "--page-link-color", "--page-muted", "--page-on-primary", "--page-primary", "--page-text",
+      ],
+    );
+    for (const value of Object.values(vars)) expect(value).not.toMatch(/[;{}<>]/);
+    expect(vars["--page-primary"]).toBe("#5eead4");
+    expect(vars["--page-on-primary"]).toBe("#000000");
+  });
+
+  it("keeps text, links and muted text readable (WCAG AA)", () => {
+    const presets = THEME_PRESETS.map((p) => themeVars({ ...p, font: "system", button: "filled", radius: "soft" } as never, { width: "narrow", spacing: "normal" }));
+    for (const v of presets) {
+      for (const key of ["--page-text", "--page-muted", "--page-link-color"]) {
+        expect(contrast(v[key]!, v["--page-background"]!), key).toBeGreaterThanOrEqual(4.5);
+      }
+      expect(contrast(v["--page-on-primary"]!, v["--page-primary"]!)).toBeGreaterThanOrEqual(3);
+    }
+    // Light grey text on white is replaced; a pale brand colour stops being the link colour.
+    const pale = themeVars(
+      { appearance: "light", primary: "#FDE68A", background: "#FFFFFF", text: "#CCCCCC", font: "system", button: "filled", radius: "soft" },
+      { width: "narrow", spacing: "normal" },
+    );
+    expect(pale["--page-text"]).toBe("#000000");
+    expect(pale["--page-link-color"]).toBe("#000000");
+    expect(contrast(pale["--page-muted"]!, "#ffffff")).toBeGreaterThanOrEqual(4.5);
+    expect(contrast("#000000", "#ffffff")).toBeCloseTo(21, 5);
+    expect(mix("#000000", "#ffffff", 0.5)).toBe("#808080");
   });
 
   it("writes @font-face rules with Ethiopic ranges", () => {
@@ -95,5 +132,35 @@ describe("URLs in blocks", () => {
     const attrs = imageAttrs(env({ assets }), "mixed", 480)!;
     expect(attrs.src).toBe("https://cdn.example/a.webp");
     expect(attrs.srcset).toBeUndefined();
+  });
+});
+
+describe("stylesheet scope", () => {
+  const rules = css
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/@(media|container)[^{]*\{/g, "")
+    .split("}")
+    .map((r) => r.split("{")[0]!.trim())
+    .filter(Boolean);
+
+  it("scopes every selector under .pages-root (or the published page's body class)", () => {
+    for (const rule of rules) {
+      for (const selector of rule.split(/,(?![^(]*\))/).map((s) => s.trim())) {
+        expect(selector, selector).toMatch(/^(\.pages-root|\.pages-body\b)/);
+      }
+    }
+  });
+
+  it("uses no !important and no id selectors", () => {
+    expect(css).not.toContain("!important");
+    for (const rule of rules) expect(rule).not.toMatch(/#[a-z]/i);
+  });
+
+  it("declares a default for every variable themeVars() sets", () => {
+    const vars = themeVars(
+      { appearance: "light", primary: "#0E7C66", background: "#FFFFFF", text: "#1A1A1A", font: "system", button: "filled", radius: "soft" },
+      { width: "narrow", spacing: "normal" },
+    );
+    for (const key of Object.keys(vars)) expect(css).toContain(`${key}:`);
   });
 });

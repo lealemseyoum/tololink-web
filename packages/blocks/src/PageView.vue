@@ -31,14 +31,15 @@ const style = computed(() => themeVars(props.doc.theme, props.doc.layout));
 </script>
 
 <template>
+  <!-- .pages-root scopes every page style; the theme's custom properties are its only inline style. -->
   <div
-    class="tp-page"
-    :class="[`tp-page--${doc.layout.width}`, `tp-page--${doc.theme.appearance}`, `tp-btn--${doc.theme.button}`]"
+    class="pages-root"
+    :class="[`pages-root--${doc.layout.width}`, `pages-root--${doc.theme.appearance}`, `pages-root--btn-${doc.theme.button}`]"
     :style="style"
   >
     <!-- Each block's own root element is the page-level element (header, nav, section, ...):
          class tp-block and data-block fall through onto it, so there's no wrapper. -->
-    <main class="tp-page__column">
+    <main class="pages-root__main">
       <component :is="component ?? UnknownBlock" v-for="{ block, component } in blocks" :key="block.id" :block="block" class="tp-block" :data-block="block.id" />
     </main>
     <footer v-if="context.branding" class="tp-branding">

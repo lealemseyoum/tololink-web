@@ -57,7 +57,7 @@ describe("PageView", () => {
 
   it("drops invalid theme colours", async () => {
     const html = await render(fixtures["empty"]!, "publish");
-    expect(html).toContain("--tp-primary:#0e7c66");
+    expect(html).toContain("--page-primary:#0e7c66");
     expect(html).not.toContain("not-a-colour");
   });
 
@@ -78,7 +78,7 @@ describe("semantic HTML", () => {
       expect(tagsOf(html, "h1")).toBeLessThanOrEqual(1);
       const levels = [...html.matchAll(/<h([1-6])[\s>]/g)].map((m) => Number(m[1]));
       levels.forEach((level, i) => expect(level - (i ? Math.max(...levels.slice(0, i)) : 1), `${name}: ${levels}`).toBeLessThanOrEqual(1));
-      // The theme's custom properties on .tp-page are the only style attribute.
+      // The theme's custom properties on .pages-root are the only style attribute.
       expect(html.match(/ style="/g)?.length).toBe(1);
       expect(html).not.toContain('<section class="tp-block"');
       // Every block root is identifiable.
@@ -97,7 +97,7 @@ describe("semantic HTML", () => {
     expect(card).toMatch(/<nav class="tp-social-nav tp-block" aria-label="Social profiles"/);
     expect(card).toMatch(/<section class="tp-text tp-block"/);
     const shop = await render(fixtures["products"]!, "publish");
-    expect(shop).toMatch(/<section class="tp-products-section tp-block"[^>]*><ul class="[^"]*tp-products">(<!--\[-->)?<li><article class="tp-product">/);
+    expect(shop).toMatch(/<section class="tp-products-section tp-block"[^>]*><ul class="[^"]*tp-products">(<!--\[-->)?<li><article class="tp-product tp-card">/);
     const campaign = await render(fixtures["campaign"]!, "publish");
     expect(campaign).toMatch(/<header class="tp-hero[^"]*"[^>]*><div class="tp-hero__text">(<p[^>]*>[^<]*<\/p>)?<h1 /);
   });
