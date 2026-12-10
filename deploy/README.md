@@ -206,7 +206,8 @@ pulls the images, restarts what changed, waits for nginx's health check and chec
 **Roll back:** `deploy/vps/deploy.sh <previous version>`.
 
 **Republish after a renderer change:** pages keep the HTML of the release that rendered
-them. The host republishes from its stored documents when it wants the new rendering.
+them, and the stylesheet they link stays on the volume. The host republishes from its stored
+documents when it wants the new rendering ([docs/rendering.md](../docs/rendering.md)).
 
 ## Using the renderer on the server
 

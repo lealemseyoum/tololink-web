@@ -13,7 +13,8 @@ and talks to Pages through the contract below. The transport (HTTP or gRPC) is d
 later; the engine is plain functions and each transport is a thin adapter.
 
 Design: [plan](https://claude.ai/artifact/8sT2h1V5uUpG9wunK1wCDj), [ADR 0001](docs/adr/0001-architecture.md),
-[styling conventions](docs/styling.md).
+[styling conventions](docs/styling.md), [rendering and versioning](docs/rendering.md),
+[CSS and asset delivery](docs/delivery.md).
 
 ## Contract
 
