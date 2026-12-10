@@ -6,7 +6,7 @@ Two parts of this repository have styles, and they never share them:
 |---|---|---|
 | Where | `packages/blocks/src/styles/pages.css` | `apps/editor` |
 | How | One hand-written CSS file, no framework, no build step | [Quasar](https://quasar.dev/) (Vue 3 components, Material icons) |
-| Reaches a published page | Yes, inlined into every page | No |
+| Reaches a published page | Yes, as one shared, cached stylesheet | No |
 
 The editor is built with Quasar (`quasar`, `@quasar/extras`, `@quasar/vite-plugin`; set up in
 `apps/editor/src/main.ts` and `vite.config.ts`). Use Quasar components for editor screens,
@@ -20,10 +20,10 @@ page styles can't leak into the editor.
 The file's header comment is the reference: the variable list, the breakpoint table, the
 naming rules and the checklist for a new block. In short:
 
-- **Delivery.** The renderer (`apps/renderer/src/html.ts`) strips comments and inlines the
-  file in a `<style>` element on every published page (the CSP allows inline styles, not
-  external ones). The editor injects the same file into the preview. Comment freely: comments
-  don't reach published pages.
+- **Delivery.** The renderer strips comments, minifies the file and publishes it once as a
+  shared, content-hashed `pages.<hash>.css` that every page links; standalone exports inline
+  it instead ([delivery.md](delivery.md)). The editor injects the same file into the preview.
+  Comment freely: comments don't reach published pages.
 - **Scope.** Every selector starts with `.pages-root` (the published `<body>` uses
   `.pages-body`), so page styles can't reach another application and don't rely on one.
   A test fails on any unscoped selector, `!important` or id selector.

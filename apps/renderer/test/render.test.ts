@@ -5,7 +5,7 @@ import { join } from "node:path";
 import type { PageDocument, RenderContext } from "@tololink-pages/blocks";
 import { fixtures } from "@tololink-pages/fixtures";
 import { describe, expect, it } from "vitest";
-import { createEngine, KEEP_RENDERS, liveLink, PAGE_SCRIPT_CSP_HASH, PublishError, renderPageHtml, stripCssComments, type PublishInput } from "../src";
+import { createEngine, KEEP_RENDERS, liveLink, minifyCss, sharedStylesheet, PAGE_SCRIPT_CSP_HASH, PublishError, renderPageHtml, stripCssComments, type PublishInput } from "../src";
 
 const meta = { pageId: "pg_1", version: 1 };
 
@@ -202,9 +202,46 @@ describe("release 1 serving details", () => {
     expect(fonts).toHaveLength(6);
     expect(fonts.every((f) => /\.[0-9a-f]{10}\.woff2$/.test(f))).toBe(true);
     const html = await readFile(join(liveLink(root, "tolink", "selam"), "index.html"), "utf8");
+    const latin = fonts.find((f) => f.startsWith("noto-sans-latin-wght"))!;
+    expect(html).toContain(`<link rel="preload" href="https://tolink.et/p/_assets/fonts/${latin}"`);
+    // @font-face rules live in the shared stylesheet, with URLs relative to it.
+    const [sheet] = (await readdir(join(root, "assets"))).filter((f) => f.endsWith(".css"));
+    const css = await readFile(join(root, "assets", sheet!), "utf8");
     const ethiopic = fonts.find((f) => f.startsWith("noto-sans-ethiopic-ethiopic"))!;
-    expect(html).toContain(`https://tolink.et/p/_assets/fonts/${ethiopic}`);
-    expect(html).toContain('rel="preload"');
+    expect(css).toContain(`url("fonts/${ethiopic}")`);
+    expect(css).toContain('font-family:"TP Serif"');
+  });
+
+  it("links one shared, content-hashed stylesheet instead of inlining CSS", async () => {
+    const { root, engine } = await engineFor();
+    await engine.publish(input(1));
+    await engine.publish(input(2, { slug: "other", page_id: "pg_2" }));
+    const sheets = (await readdir(join(root, "assets"))).filter((f) => f.endsWith(".css"));
+    expect(sheets).toHaveLength(1);
+    expect(sheets[0]).toMatch(/^pages\.[0-9a-f]{10}\.css$/);
+    for (const slug of ["selam", "other"]) {
+      const html = await readFile(join(liveLink(root, "tolink", slug), "index.html"), "utf8");
+      expect(html.match(/<link rel="stylesheet"[^>]*>/g)).toEqual([`<link rel="stylesheet" href="https://tolink.et/p/_assets/${sheets[0]}">`]);
+      expect(html).not.toContain("@font-face");
+      expect(html).not.toMatch(/<style>[^<]*\.pages-root/);
+    }
+  });
+
+  it("inlines the CSS for standalone pages", async () => {
+    const { root, engine } = await engineFor();
+    await engine.publish(input(1, { options: { standalone: true } }));
+    const html = await readFile(join(liveLink(root, "tolink", "selam"), "index.html"), "utf8");
+    expect(html).not.toContain('rel="stylesheet"');
+    expect(html).toContain("@font-face");
+    expect(html.match(/<style>/g)).toHaveLength(2);
+  });
+
+  it("names the stylesheet by its content and minifies it safely", () => {
+    const manifest = { "noto-sans-latin-wght-normal.woff2": "fonts/noto-sans-latin-wght-normal.abc.woff2" };
+    expect(sharedStylesheet(manifest)).toBe(sharedStylesheet(manifest));
+    expect(sharedStylesheet(manifest)).toContain('url("fonts/noto-sans-latin-wght-normal.abc.woff2")');
+    expect(minifyCss("/* doc */\n.pages-root :is(a, b) {\n  margin: 0 auto;\n  color: red;\n}\n@media (min-width: 768px) {\n  .x { y: z; }\n}"))
+      .toBe(".pages-root :is(a, b){margin: 0 auto;color: red}@media (min-width: 768px){.x{y: z}}");
   });
 
   it("leaves fonts out for the system font", async () => {

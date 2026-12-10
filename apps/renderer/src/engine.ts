@@ -57,6 +57,11 @@ export interface PublishInput {
     require_links?: boolean;
     /** Embedded in contact.vcf for business cards. */
     vcard_photo?: VCardPhoto;
+    /**
+     * Inline the stylesheet instead of linking the shared one, so index.html works as a
+     * single file (exports). Fonts still load from assets_url.
+     */
+    standalone?: boolean;
   };
 }
 
@@ -93,6 +98,7 @@ const PublishExtras = z.object({
       branding: z.boolean().optional(),
       beacon_url: HttpUrl.nullable().optional(),
       require_links: z.boolean().optional(),
+      standalone: z.boolean().optional(),
       vcard_photo: z
         .object({ type: z.enum(["JPEG", "PNG"]), base64: z.string().max(1_000_000).regex(/^[A-Za-z0-9+/=]*$/) })
         .optional(),
@@ -181,6 +187,7 @@ export function createEngine(config: EngineConfig): Engine {
             version: input.version,
             assetsUrl: target.assets_url ?? `${target.base_url}_assets/`,
             assetManifest: manifest,
+            standalone: extras.options?.standalone ?? false,
             ...(vcard ? { vcardFileName: vcardFileName(doc) } : {}),
           },
         );
