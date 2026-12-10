@@ -4,6 +4,12 @@ import css from "@tololink-pages/blocks/styles/pages.css?raw";
 import { createSSRApp, h } from "vue";
 import { renderToString } from "vue/server-renderer";
 
+/** Drops comments and blank lines from pages.css: its comments are documentation, not page weight. */
+export function stripCssComments(source: string): string {
+  return source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\n\s*\n/g, "\n").trim();
+}
+const PAGE_CSS = stripCssComments(css);
+
 /**
  * The only script on a published page. It opens the share sheet for [data-share] buttons
  * (copying the address where Web Share isn't available), and, when the host gave a beacon
@@ -74,7 +80,7 @@ export async function renderPageHtml(doc: PageDocument, context: RenderContext, 
     latinFont ? `<link rel="preload" href="${escapeHtml(fontUrl(latinFont.file))}" as="font" type="font/woff2" crossorigin>` : "",
     structuredData(doc, context),
     fonts ? `<style>${fonts}</style>` : "",
-    `<style>${css}</style>`,
+    `<style>${PAGE_CSS}</style>`,
   ]
     .filter(Boolean)
     .join("\n");
