@@ -18,6 +18,10 @@ jobs:
         working-directory: app
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The checkout token only reaches this repository and would override PAGES_TOKEN
+          # when npm fetches the private Pages plugin, so don't keep it in git config.
+          persist-credentials: false
 
       - uses: actions/setup-node@v4
         with:
