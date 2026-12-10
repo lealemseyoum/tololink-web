@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { isHttpUrl } from "@tololink-pages/core";
 import { assetUrl, fontFaceCss, fontFamilyFor, FONT_FILES, imageAttrs, PageView, type PageDocument, type RenderContext } from "@tololink-pages/blocks";
 import css from "@tololink-pages/blocks/styles/pages.css?raw";
 import { createSSRApp, h } from "vue";
@@ -84,8 +85,9 @@ export async function renderPageHtml(doc: PageDocument, context: RenderContext, 
   ]
     .filter(Boolean)
     .join("\n");
-  const beacon = context.beaconUrl ? ` data-beacon="${escapeHtml(context.beaconUrl)}"` : "";
-  const needsScript = Boolean(context.beaconUrl) || body.includes("data-share");
+  const beaconUrl = isHttpUrl(context.beaconUrl) ? context.beaconUrl : null;
+  const beacon = beaconUrl ? ` data-beacon="${escapeHtml(beaconUrl)}"` : "";
+  const needsScript = Boolean(beaconUrl) || body.includes("data-share");
   const script = needsScript ? `<script>${PAGE_SCRIPT}</script>` : "";
   return (
     `<!doctype html>\n<html lang="${escapeHtml(pageLanguage(doc))}">\n<head>\n${head}\n</head>\n` +
@@ -122,7 +124,11 @@ export function structuredData(doc: PageDocument, context: RenderContext): strin
   const socialBlock = find("social");
   const sameAs = ((social?.["items"] as { id?: unknown; url?: unknown; visible?: unknown }[] | undefined) ?? [])
     .filter((i) => i.visible !== false && typeof i.url === "string")
-    .map((i) => context.links[`${socialBlock!.id}/${String(i.id)}`] ?? (i.url as string));
+    .map((i) => {
+      const replaced = context.links[`${socialBlock!.id}/${String(i.id)}`];
+      return isHttpUrl(replaced) ? replaced : (i.url as string);
+    })
+    .filter(isHttpUrl);
   if (sameAs.length) person["sameAs"] = sameAs;
   const data = { "@context": "https://schema.org", "@type": "ProfilePage", url: context.url, mainEntity: person };
   // "<" escaped so the text can never close the element.

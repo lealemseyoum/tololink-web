@@ -38,6 +38,13 @@ ToloLink will replace every link with a short link; another host may pass nothin
 images get `srcset`, `sizes` and `width`/`height` (no layout shift) and the sharing image gets
 `og:image:width`/`height`.
 
+**Untrusted input.** `publish` treats the host's `links`, `assets` and `options` like the
+document: every URL in them (link replacements, image URLs and variants, `beacon_url`) must be
+an absolute `http(s)` URL, and asset ids must be valid ids. Anything else fails with
+`invalid_input` and the path of each bad field, before anything is rendered. The block
+components check URLs again, so even a direct render never puts `javascript:`, `data:` or
+another scheme into an `href` or `src`.
+
 **Search and sharing.** Every page has a title, description, canonical URL, Open Graph and
 Twitter tags, `lang="am"` for Amharic titles, and schema.org `ProfilePage` data built from the
 profile, contact and social blocks.

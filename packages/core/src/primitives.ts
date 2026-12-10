@@ -5,6 +5,22 @@ export const Id = z.string().regex(/^[a-z][a-z0-9_]{1,39}$/, "lowercase letters,
 
 const SAFE_PROTOCOLS = new Set(["http:", "https:"]);
 
+/**
+ * True for an absolute http(s) URL. Everything a page puts in href or src goes through this
+ * (or WebUrl), so javascript:, data:, vbscript: and relative tricks never reach a page.
+ */
+export function isHttpUrl(value: unknown): value is string {
+  if (typeof value !== "string" || value.length > 2048) return false;
+  try {
+    return SAFE_PROTOCOLS.has(new URL(value).protocol);
+  } catch {
+    return false;
+  }
+}
+
+/** A URL the host gives at publish time (short links, image URLs, beacon): absolute http(s). */
+export const HttpUrl = z.string().trim().max(2048).refine(isHttpUrl, "must be an http(s) address");
+
 /** Outbound web links: absolute http(s) only, so a page can never carry javascript: or data: URLs. */
 export const WebUrl = z
   .string()
@@ -40,12 +56,12 @@ export const AssetId = z.string().regex(/^[A-Za-z0-9_-]{1,64}$/);
  * shift).
  */
 export const AssetRef = z.union([
-  z.string().url(),
+  HttpUrl,
   z.object({
-    url: z.string().url(),
+    url: HttpUrl,
     width: z.number().int().positive().optional(),
     height: z.number().int().positive().optional(),
-    variants: z.array(z.object({ url: z.string().url(), width: z.number().int().positive() })).max(10).optional(),
+    variants: z.array(z.object({ url: HttpUrl, width: z.number().int().positive() })).max(10).optional(),
   }),
 ]);
 export type AssetRef = z.infer<typeof AssetRef>;

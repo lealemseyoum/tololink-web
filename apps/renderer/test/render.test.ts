@@ -126,6 +126,41 @@ describe("engine.publish", () => {
     await expect(engine.publish(input(1, { slug: "../etc" }))).rejects.toMatchObject({ code: "invalid_document" });
   });
 
+  it("refuses host inputs with unsafe URLs, naming the field", async () => {
+    const { engine } = await engineFor();
+    const cases: Partial<PublishInput>[] = [
+      { links: { b_links: "javascript:alert(1)" } },
+      { assets: { a_avatar: "data:image/svg+xml,<svg onload=alert(1)>" } },
+      { assets: { a_avatar: { url: "https://cdn.example/a.webp", variants: [{ url: "vbscript:x", width: 10 }] } } },
+      { options: { beacon_url: "javascript:alert(1)" } },
+      { assets: { "../x": "https://cdn.example/a.webp" } },
+    ];
+    for (const overrides of cases) {
+      const err = await engine.publish(input(1, overrides)).catch((e) => e);
+      expect(err, JSON.stringify(overrides)).toBeInstanceOf(PublishError);
+      expect(err.code).toBe("invalid_input");
+      expect(err.errors[0].path.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("escapes hostile text from the document everywhere it appears", async () => {
+    const { root, engine } = await engineFor();
+    const payload = `"><script>alert(1)</script><img src=x onerror=alert(1)>`;
+    const doc = structuredClone(fixtures["business-card"]!.doc) as PageDocument;
+    doc.seo.title = payload.slice(0, 70);
+    doc.seo.description = payload;
+    for (const block of doc.blocks) {
+      if (block.type === "profile") Object.assign(block.props, { name: payload, bio: payload, job_title: payload.slice(0, 60) });
+    }
+    await engine.publish(input(1, { document: doc }));
+    const html = await readFile(join(liveLink(root, "tolink", "selam"), "index.html"), "utf8");
+    expect(html).not.toContain("<script>alert(1)");
+    expect(html).not.toContain("<img src=x");
+    expect(html).toContain("&lt;script&gt;alert(1)&lt;/script&gt;");
+    // The only <script> elements are the page script and structured data.
+    expect(html.match(/<script[^>]*>/g)).toEqual(['<script type="application/ld+json">', "<script>"]);
+  });
+
   it("unpublishes by removing the live link", async () => {
     const { root, engine } = await engineFor();
     await engine.publish(input(1));
