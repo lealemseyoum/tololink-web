@@ -2,7 +2,7 @@
 #
 # Two images from one build:
 #   docker build --target web      -t tololink-pages-web .       nginx: the editor at /, published pages at /p/
-#   docker build --target renderer -t tololink-pages-renderer .  Node: the engine CLI that publishes pages
+#   docker build --target renderer -t tololink-pages-renderer .  Node: the engine (CLI, or `serve` for the HTTP API)
 # Both mount the same pages volume at /srv/pages. See deploy/README.md.
 
 ARG NODE_VERSION=22
@@ -18,6 +18,7 @@ COPY pnpm-lock.yaml pnpm-workspace.yaml package.json .nvmrc ./
 COPY packages/core/package.json packages/core/
 COPY packages/blocks/package.json packages/blocks/
 COPY packages/fixtures/package.json packages/fixtures/
+COPY packages/editor-plugin/package.json packages/editor-plugin/
 COPY apps/editor/package.json apps/editor/
 COPY apps/renderer/package.json apps/renderer/
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store pnpm install --frozen-lockfile
@@ -30,7 +31,7 @@ RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
     pnpm --filter @tololink-pages/renderer deploy --prod --legacy /renderer \
  && rm -rf /renderer/dist && cp -r apps/renderer/dist /renderer/dist
 
-# ---- renderer: the engine CLI (node dist/cli.js <command>) ---------------------------------
+# ---- renderer: the engine (node dist/cli.js <command>; `serve` runs the HTTP API on 8090) --
 FROM node:${NODE_VERSION}-bookworm-slim AS renderer
 ARG PAGES_VERSION=dev
 ENV NODE_ENV=production \
@@ -42,10 +43,12 @@ COPY --from=build /renderer /app
 RUN mkdir -p /srv/pages && chown node:node /srv/pages
 USER node
 VOLUME /srv/pages
+# Only used by `serve`; keep it on an internal network (see docs/embedding.md).
+EXPOSE 8090
 ENTRYPOINT ["node", "/app/dist/cli.js"]
 CMD ["catalog"]
 LABEL org.opencontainers.image.title="tololink-pages-renderer" \
-      org.opencontainers.image.description="ToloLink Pages render worker: publishes page documents as static files."
+      org.opencontainers.image.description="ToloLink Pages renderer: publishes page documents as static files (CLI, or an HTTP API with serve)."
 
 # ---- web: nginx serving the editor and the published pages ---------------------------------
 FROM nginx:${NGINX_VERSION}-alpine AS web

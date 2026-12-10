@@ -5,7 +5,7 @@ Pages ships as two Docker images, built by GitHub Actions and stored in GHCR:
 | Image | What it is |
 |---|---|
 | `ghcr.io/lealemseyoum/tololink-pages-web` | nginx: the editor at `/`, published pages at `/p/<slug>`, fonts at `/p/_assets/` |
-| `ghcr.io/lealemseyoum/tololink-pages-renderer` | Node: the engine CLI (`publish`, `unpublish`, `validate`, ...) that writes pages to the volume |
+| `ghcr.io/lealemseyoum/tololink-pages-renderer` | Node: the engine CLI (`publish`, `unpublish`, `validate`, ...) that writes pages to the volume, or with `serve` the HTTP API a host's backend calls ([embedding.md](../docs/embedding.md#2-the-renderer-http-api)) |
 
 Both use the `pages` volume, mounted at `/srv/pages` (read-only in `web`). On the server,
 Caddy sits in front and handles HTTPS with Let's Encrypt certificates that renew themselves.
@@ -274,7 +274,8 @@ documents when it wants the new rendering ([docs/rendering.md](../docs/rendering
 
 ## Using the renderer on the server
 
-The renderer is a command-line tool, not a server; each command is one short container:
+Here the renderer runs as a command-line tool; each command is one short container (a host
+such as ToloLink runs it as a service with `serve` instead):
 
 ```sh
 cd /opt/tololink-pages

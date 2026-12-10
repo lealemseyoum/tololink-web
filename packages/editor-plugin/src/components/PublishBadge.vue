@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import type { PublishState } from "../hosts/local";
+import type { PageState } from "../contract";
 
-defineProps<{ state: PublishState }>();
+defineProps<{ state: PageState }>();
 </script>
 
 <template>

@@ -7,6 +7,8 @@
  *   node dist/cli.js links < document.json
  *   node dist/cli.js publish < publish-input.json
  *   node dist/cli.js unpublish <site> <slug>
+ *   node dist/cli.js serve [--port 8090] [--host 0.0.0.0]
+ *                                              the HTTP API (src/http.ts) for a host's backend
  *   node dist/cli.js fixture <name> [root]     render a fixture into a local volume
  *   node dist/cli.js fixture <name|all> <root> <site>
  *                                              publish fixtures (all: every valid one) to a site
@@ -14,9 +16,11 @@
  *
  * Config: PAGES_ROOT (default ./out), PAGES_RENDER_BUILD (default dev),
  * PAGES_SITES as JSON, default {"local":{"base_url":"http://localhost:8080/p/"}}.
+ * serve also reads PAGES_API_TOKEN (optional bearer token) and PORT / HOST.
  */
 import { fixtures } from "@tololink-pages/fixtures";
 import { createEngine, PublishError } from "./engine";
+import { createHttpServer } from "./http";
 
 async function stdinJson(): Promise<unknown> {
   const chunks: Buffer[] = [];
@@ -55,6 +59,25 @@ try {
       await engine.unpublish({ site: args[0] ?? "", slug: args[1] ?? "" });
       print({ ok: true });
       break;
+    case "serve": {
+      const flag = (name: string) => {
+        const i = args.indexOf(`--${name}`);
+        return i >= 0 ? args[i + 1] : undefined;
+      };
+      const port = Number(flag("port") ?? process.env["PORT"] ?? 8090);
+      const host = flag("host") ?? process.env["HOST"] ?? "0.0.0.0";
+      const build = process.env["PAGES_RENDER_BUILD"] ?? "dev";
+      const server = createHttpServer(engine, {
+        token: process.env["PAGES_API_TOKEN"] || null,
+        build,
+        log: (line) => console.log(line),
+      });
+      server.listen(port, host, () => console.log(`tololink-pages renderer ${build} listening on http://${host}:${port} (sites: ${Object.keys(sites).join(", ")})`));
+      const stop = () => server.close(() => process.exit(0));
+      process.on("SIGTERM", stop);
+      process.on("SIGINT", stop);
+      break;
+    }
     case "fixture": {
       const [name = "link-in-bio-basic", root = "./out", site] = args;
       const names = name === "all" ? Object.keys(fixtures).filter((n) => fixtures[n]!.valid) : [name];
@@ -85,7 +108,7 @@ try {
       break;
     }
     default:
-      console.error("commands: catalog | template <id> | validate | links | publish | unpublish <site> <slug> | fixture <name|all> [root] [site]");
+      console.error("commands: catalog | template <id> | validate | links | publish | unpublish <site> <slug> | serve [--port n] [--host h] | fixture <name|all> [root] [site]");
       process.exit(2);
   }
 } catch (err) {

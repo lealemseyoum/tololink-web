@@ -4,6 +4,7 @@ import {
   buildVCard,
   HttpUrl,
   createFromTemplate,
+  isValidSlug,
   extractLinks,
   getCatalog,
   migrate,
@@ -87,8 +88,6 @@ export class PublishError extends Error {
   }
 }
 
-const SLUG = /^[a-z0-9](?:[a-z0-9_-]{1,62}[a-z0-9])$/;
-
 /**
  * Everything the host passes besides the document. It is untrusted like the document: every
  * URL must be absolute http(s), so javascript:, data: and the like are refused before
@@ -168,7 +167,7 @@ export function createEngine(config: EngineConfig): Engine {
 
     async publish(input) {
       const target = site(input.site);
-      if (!SLUG.test(input.slug)) throw new PublishError("invalid_document", `invalid slug ${input.slug}`);
+      if (!isValidSlug(input.slug)) throw new PublishError("invalid_document", `invalid slug ${input.slug}`);
       const doc = checked(input.document);
       const extras = checkedExtras(input);
       const url = target.base_url + input.slug;

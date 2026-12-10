@@ -8,9 +8,9 @@ async function newPage(page: Page, template: Template = "Classic", name = "My pa
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   await page.getByRole("link", { name: "Create your first page" }).click();
-  await expect(page).toHaveURL(/\/create$/);
+  await expect(page).toHaveURL(/\/pages\/new$/);
   await page.getByRole("button", { name: new RegExp(`^Use the ${template} template`) }).click();
-  await expect(page).toHaveURL(/\/create\/setup\?template=/);
+  await expect(page).toHaveURL(/\/pages\/new\/setup\?template=/);
   await page.getByLabel("Page name").fill(name);
   await page.getByRole("button", { name: "Create page" }).click();
   await expect(page).toHaveURL(/\/pages\/[a-z0-9]+\/build$/);
@@ -54,19 +54,19 @@ test("creates a page from a template, edits it, autosaves and keeps it after a r
 });
 
 test("starts a blank page from scratch", async ({ page }) => {
-  await page.goto("http://localhost:4173/create?type=business_card");
+  await page.goto("http://localhost:4173/pages/new?type=business_card");
   await page.getByRole("button", { name: "Start from scratch" }).click();
-  await expect(page).toHaveURL(/\/create\/setup\?blank=business_card$/);
+  await expect(page).toHaveURL(/\/pages\/new\/setup\?blank=business_card$/);
   await page.getByLabel("Page name").fill("Blank card");
   await page.getByRole("button", { name: "Create page" }).click();
   await expect(page.locator("[data-block-card] .block-card__type")).toHaveText(["Profile", "Contact", "Save contact"]);
 });
 
 test("asks for a page name before creating it", async ({ page }) => {
-  await page.goto("http://localhost:4173/create/setup?template=bio_classic");
+  await page.goto("http://localhost:4173/pages/new/setup?template=bio_classic");
   await page.getByRole("button", { name: "Create page" }).click();
   await expect(page.getByText("Give your page a name.")).toBeVisible();
-  await expect(page).toHaveURL(/\/create\/setup/);
+  await expect(page).toHaveURL(/\/pages\/new\/setup/);
 });
 
 test("adds a block from the Add dialog and opens it", async ({ page }) => {
@@ -148,12 +148,47 @@ test("old editor links still work", async ({ page }) => {
   const id = /\/pages\/([a-z0-9]+)\//.exec(page.url())![1]!;
   await page.goto(`http://localhost:4173/edit/${id}`);
   await expect(page).toHaveURL(new RegExp(`/pages/${id}/build$`));
+  await page.goto("http://localhost:4173/create?type=campaign");
+  await expect(page).toHaveURL(/\/pages\/new\?type=campaign$/);
+  await page.goto("http://localhost:4173/");
+  await expect(page).toHaveURL(/\/pages$/);
+});
+
+test("suggests an address from the name and refuses one that is taken", async ({ page }) => {
+  await newPage(page, "Classic", "Abebe's links");
+  await page.getByRole("link", { name: "All pages" }).click();
+  await expect(page.getByText(/\/p\/abebes-links$/)).toBeVisible();
+  await expect(page.getByText("1 page", { exact: true })).toBeVisible();
+
+  await page.goto("http://localhost:4173/pages/new/setup?template=bio_night");
+  await page.getByLabel("Page name").fill("Abebe's links");
+  await expect(page.getByLabel("Page address")).toHaveValue("abebes-links");
+  await expect(page.getByText("Another page has this address.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Create page" })).toBeDisabled();
+  await page.getByLabel("Page address").fill("abebe-night");
+  await expect(page.getByText("This address is free.")).toBeVisible();
+  await page.getByRole("button", { name: "Create page" }).click();
+  await expect(page).toHaveURL(/\/pages\/[a-z0-9]+\/build$/);
+});
+
+test("renames a page and changes its address from the pages list", async ({ page }) => {
+  await newPage(page, "Classic", "First name");
+  await page.getByRole("link", { name: "All pages" }).click();
+  await page.getByRole("button", { name: "More actions for First name" }).click();
+  await page.getByRole("menuitem", { name: "Rename" }).or(page.getByText("Rename", { exact: true })).first().click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Page name").fill("Second name");
+  await dialog.getByLabel("Page address").fill("second");
+  await expect(dialog.getByText("This address is free.")).toBeVisible();
+  await dialog.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByRole("link", { name: "Second name", exact: true })).toBeVisible();
+  await expect(page.getByText(/\/p\/second$/)).toBeVisible();
 });
 
 test("screenshot", async ({ page }, info) => {
   await newPage(page, "Café menu", "Selam Café");
   await page.screenshot({ path: info.outputPath(`editor-${info.project.name}.png`) });
-  await page.goto("http://localhost:4173/create");
+  await page.goto("http://localhost:4173/pages/new");
   await page.screenshot({ path: info.outputPath(`templates-${info.project.name}.png`) });
 });
 

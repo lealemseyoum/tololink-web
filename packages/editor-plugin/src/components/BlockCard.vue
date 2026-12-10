@@ -49,7 +49,7 @@ function toggleOpen(): void {
       </span>
       <q-btn flat dense no-caps color="primary" :icon="open ? 'expand_less' : 'edit'" :label="open ? 'Close' : 'Edit'" :aria-expanded="open" :aria-label="`${open ? 'Close' : 'Edit'} ${name}`" @click="toggleOpen" />
       <q-btn flat round dense icon="more_horiz" :aria-label="`More actions for ${name}`">
-        <q-menu anchor="bottom right" self="top right">
+        <q-menu anchor="bottom right" self="top right" class="tlp-root">
           <q-list style="min-width: 200px">
             <q-item v-close-popup clickable :disable="index === 0" @click="store.moveBlock(index, index - 1)">
               <q-item-section avatar><q-icon name="arrow_upward" /></q-item-section><q-item-section>Move up</q-item-section>
@@ -100,7 +100,7 @@ function toggleOpen(): void {
 
 <style scoped>
 .block-card { padding: 12px 16px; transition: border-color 0.15s ease, box-shadow 0.15s ease; }
-.block-card--open { border-color: #2346c8; box-shadow: 0 0 0 1px #2346c8; }
+.block-card--open { border-color: var(--ed-primary); box-shadow: 0 0 0 1px var(--ed-primary); }
 .block-card--problem:not(.block-card--open) { border-color: #e0a3a3; }
 .block-card--hidden .block-card__summary { opacity: 0.55; }
 .block-card__head { display: flex; align-items: center; gap: 4px; min-height: 32px; }

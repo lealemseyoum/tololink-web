@@ -140,7 +140,7 @@ function buttonStyle(kind: Theme["button"]): Record<string, string> {
 .presets { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 12px; }
 .preset { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 4px; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; border-radius: 10px; }
 .preset__swatch { width: 44px; height: 44px; border-radius: 50%; border: 1px solid #d5d9e3; }
-.preset--active .preset__swatch { box-shadow: 0 0 0 3px #fff, 0 0 0 5px #2346c8; }
+.preset--active .preset__swatch { box-shadow: 0 0 0 3px var(--ed-card), 0 0 0 5px var(--ed-primary); }
 .preset__name { font-size: 0.75rem; color: var(--ed-muted); }
 .font-sample { font-size: 1.4rem; }
 .corner { width: 36px; height: 26px; border: 2px solid; border-right: 0; border-bottom: 0; }

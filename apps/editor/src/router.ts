@@ -1,23 +1,23 @@
+import { pagesRoutes } from "@tololink-pages/editor-plugin";
 import { createRouter, createWebHistory } from "vue-router";
+import StandaloneLayout from "./StandaloneLayout.vue";
 
 /**
- * Every step is a route of one app, so moving between them never reloads the page:
- * pages list, template picker, the "name your page" step, then the editor, whose tabs
- * (build, design, settings) are routes too and can be linked to directly.
+ * The plugin's routes mounted the way a host app mounts them: the list, template picker and
+ * setup step inside the app's layout, the editor full screen. Pages live under /pages.
  */
-export const EDITOR_TABS = ["build", "design", "settings"] as const;
-export type EditorTab = (typeof EDITOR_TABS)[number];
+const { inLayout, fullScreen } = pagesRoutes();
 
 export const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
-    { path: "/", name: "pages", component: () => import("./views/PagesView.vue") },
-    { path: "/create", name: "templates", component: () => import("./views/TemplatesView.vue") },
-    { path: "/create/setup", name: "setup", component: () => import("./views/SetupView.vue") },
-    { path: "/pages/:pageId", redirect: (to) => ({ name: "edit", params: { pageId: to.params["pageId"], tab: "build" } }) },
-    { path: `/pages/:pageId/:tab(${EDITOR_TABS.join("|")})`, name: "edit", component: () => import("./views/EditView.vue"), props: true },
-    // Links from before the tabs were routes.
-    { path: "/edit/:pageId", redirect: (to) => ({ name: "edit", params: { pageId: to.params["pageId"], tab: "build" } }) },
-    { path: "/:rest(.*)*", redirect: { name: "pages" } },
+    { path: "/", redirect: { name: "pages-list" } },
+    { path: "/", component: StandaloneLayout, children: inLayout },
+    { path: "/", children: fullScreen },
+    // Addresses from before 0.2.
+    { path: "/create", redirect: (to) => ({ name: "pages-templates", query: to.query }) },
+    { path: "/create/setup", redirect: (to) => ({ name: "pages-setup", query: to.query }) },
+    { path: "/edit/:pageId", redirect: (to) => ({ name: "pages-edit", params: { pageId: String(to.params["pageId"]), tab: "build" } }) },
+    { path: "/:rest(.*)*", redirect: { name: "pages-list" } },
   ],
 });

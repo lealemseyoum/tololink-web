@@ -4,10 +4,12 @@ import { createFromTemplate, getCatalog } from "@tololink-pages/core";
 import { computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import PageThumbnail from "../components/PageThumbnail.vue";
+import { usePages } from "../config";
 
 /** Step 1 of creating a page: pick a template (or start from scratch), filtered by page type. */
 const route = useRoute();
 const router = useRouter();
+const { names } = usePages();
 const catalog = getCatalog();
 
 const type = computed(() => {
@@ -19,26 +21,26 @@ const shown = computed(() => catalog.templates.filter((t) => !type.value || t.pa
 const previews = Object.fromEntries(catalog.templates.map((t) => [t.template_id, createFromTemplate(t.template_id) as unknown as PageDocument]));
 
 function filter(id: string | null): void {
-  void router.replace({ name: "templates", query: id ? { type: id } : {} });
+  void router.replace({ name: names.templates, query: id ? { type: id } : {} });
 }
 
 function useTemplate(id: string): void {
-  void router.push({ name: "setup", query: { template: id } });
+  void router.push({ name: names.setup, query: { template: id } });
 }
 
 function scratch(pageType: string): void {
-  void router.push({ name: "setup", query: { blank: pageType } });
+  void router.push({ name: names.setup, query: { blank: pageType } });
 }
 </script>
 
 <template>
-  <div class="picker">
+  <div class="tlp-root picker">
     <header class="picker__header">
       <div>
         <h1 class="ed-page-title">Choose a template</h1>
         <p class="ed-muted q-mt-sm q-mb-none">You can change the content, colours and layout later.</p>
       </div>
-      <q-btn flat round icon="close" aria-label="Close and go back to your pages" :to="{ name: 'pages' }" />
+      <q-btn flat round icon="close" aria-label="Close and go back to your pages" :to="{ name: names.list }" />
     </header>
 
     <div class="picker__body">
@@ -81,16 +83,16 @@ function scratch(pageType: string): void {
 </template>
 
 <style scoped>
-.picker { min-height: 100vh; background: #fff; padding: 24px clamp(16px, 4vw, 40px); }
+.picker { min-height: inherit; background: var(--ed-card); color: var(--ed-text); padding: 24px clamp(16px, 4vw, 40px); }
 .picker__header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 24px; }
 .picker__body { display: grid; grid-template-columns: 220px 1fr; gap: 32px; align-items: start; }
 .picker__filters { position: sticky; top: 24px; }
 .filters :deep(.q-item) { border-radius: 8px; }
-.filters :deep(.filters__active) { background: #e8edfc; color: #2346c8; font-weight: 600; }
+.filters :deep(.filters__active) { background: var(--ed-primary-soft); color: var(--ed-primary); font-weight: 600; }
 .picker__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 24px; }
-.template__card { position: relative; display: block; padding: 0; border: 1px solid var(--ed-border); border-radius: 16px; background: #fff; cursor: pointer; overflow: hidden; transition: box-shadow 0.15s ease, transform 0.15s ease; }
+.template__card { position: relative; display: block; padding: 0; border: 1px solid var(--ed-border); border-radius: 16px; background: var(--ed-card); cursor: pointer; overflow: hidden; transition: box-shadow 0.15s ease, transform 0.15s ease; }
 .template__card:hover { box-shadow: 0 8px 24px rgba(20, 30, 60, 0.14); transform: translateY(-2px); }
-.template__use { position: absolute; left: 12px; right: 12px; bottom: 12px; padding: 10px; border-radius: 8px; background: #2346c8; color: #fff; font-weight: 600; opacity: 0; transition: opacity 0.15s ease; }
+.template__use { position: absolute; left: 12px; right: 12px; bottom: 12px; padding: 10px; border-radius: 8px; background: var(--ed-primary); color: #fff; font-weight: 600; opacity: 0; transition: opacity 0.15s ease; }
 .template__card:hover .template__use, .template__card:focus-visible .template__use { opacity: 1; }
 @media (hover: none) { .template__use { opacity: 1; } }
 @media (max-width: 719px) {
