@@ -235,3 +235,32 @@ describe("release 2 blocks", () => {
     expect(!result.ok && result.errors.map((e) => e.message)).toContain("This page needs a hero block");
   });
 });
+
+describe("URL safety", () => {
+  it("accepts only absolute http(s) URLs", async () => {
+    const { isHttpUrl, AssetRef, HttpUrl } = await import("../src");
+    for (const ok of ["https://tolink.et/k3x9a", "http://example.com/a?b=c#d", "HTTPS://EXAMPLE.COM/"]) expect(isHttpUrl(ok)).toBe(true);
+    for (const bad of [
+      "javascript:alert(1)",
+      "JaVaScRiPt:alert(1)",
+      " javascript:alert(1)",
+      "java\tscript:alert(1)",
+      "data:text/html,<script>alert(1)</script>",
+      "vbscript:msgbox(1)",
+      "file:///etc/passwd",
+      "//evil.example/x",
+      "/relative",
+      "not a url",
+      "",
+      null,
+      42,
+      `https://example.com/${"a".repeat(2100)}`,
+    ]) {
+      expect(isHttpUrl(bad), String(bad)).toBe(false);
+    }
+    expect(HttpUrl.safeParse("javascript:alert(1)").success).toBe(false);
+    expect(AssetRef.safeParse("javascript:alert(1)").success).toBe(false);
+    expect(AssetRef.safeParse({ url: "https://cdn.example/a.webp", variants: [{ url: "data:image/png;base64,AA", width: 10 }] }).success).toBe(false);
+    expect(AssetRef.safeParse({ url: "https://cdn.example/a.webp", width: 800, height: 600 }).success).toBe(true);
+  });
+});

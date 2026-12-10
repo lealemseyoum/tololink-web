@@ -1,3 +1,4 @@
+import { isHttpUrl } from "@tololink-pages/core";
 import { inject, type InjectionKey } from "vue";
 import type { RenderContext } from "./types";
 
@@ -24,23 +25,24 @@ export class MissingLinkError extends Error {
   }
 }
 
-const WEB_URL = /^https?:\/\//i;
-
 /**
  * The href of an outbound link: the host's replacement for `key` when there is one (a short
  * link, say), otherwise the original URL, which core's validate() has already restricted to
- * http(s). With requireLinks, a missing replacement fails the publish.
+ * http(s). With requireLinks, a missing replacement fails the publish. Both are checked
+ * again here, so nothing but an http(s) URL ever becomes an href.
  */
 export function linkHref(env: BlockEnv, key: string, url: string): string | undefined {
   const replaced = env.links[key];
-  if (replaced) return replaced;
+  if (isHttpUrl(replaced)) return replaced;
   if (env.requireLinks && env.mode === "publish") throw new MissingLinkError(key);
-  return WEB_URL.test(url) ? url : undefined;
+  return isHttpUrl(url) ? url : undefined;
 }
 
+/** The asset's URL, only when it is http(s). */
 export function assetUrl(env: Pick<BlockEnv, "assets">, assetId: string | null | undefined): string | undefined {
   const ref = assetId ? env.assets[assetId] : undefined;
-  return typeof ref === "string" ? ref : ref?.url;
+  const url = typeof ref === "string" ? ref : ref?.url;
+  return isHttpUrl(url) ? url : undefined;
 }
 
 export interface ImageAttrs {
@@ -57,14 +59,15 @@ export interface ImageAttrs {
  */
 export function imageAttrs(env: BlockEnv, assetId: string | null | undefined, displayWidth: number): ImageAttrs | undefined {
   const ref = assetId ? env.assets[assetId] : undefined;
-  if (!ref) return undefined;
-  if (typeof ref === "string") return { src: ref };
-  const attrs: ImageAttrs = { src: ref.url };
+  const src = assetUrl(env, assetId);
+  if (!ref || !src) return undefined;
+  if (typeof ref === "string") return { src };
+  const attrs: ImageAttrs = { src };
   if (ref.width && ref.height) {
     attrs.width = ref.width;
     attrs.height = ref.height;
   }
-  const candidates = [...(ref.variants ?? []), ...(ref.width ? [{ url: ref.url, width: ref.width }] : [])].sort((a, b) => a.width - b.width);
+  const candidates = [...(ref.variants ?? []).filter((v) => isHttpUrl(v.url)), ...(ref.width ? [{ url: src, width: ref.width }] : [])].sort((a, b) => a.width - b.width);
   if (candidates.length > 1) {
     attrs.srcset = candidates.map((c) => `${c.url} ${c.width}w`).join(", ");
     attrs.sizes = `(min-width: ${displayWidth}px) ${displayWidth}px, 100vw`;

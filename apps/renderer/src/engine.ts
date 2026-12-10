@@ -1,5 +1,8 @@
 import {
+  AssetId,
+  AssetRef,
   buildVCard,
+  HttpUrl,
   createFromTemplate,
   extractLinks,
   getCatalog,
@@ -7,7 +10,6 @@ import {
   MigrationError,
   validate,
   vcardFileName,
-  type AssetRef,
   type Catalog,
   type PageDocument,
   type PageLink,
@@ -16,6 +18,7 @@ import {
   type VCardPhoto,
 } from "@tololink-pages/core";
 import { MissingLinkError } from "@tololink-pages/blocks";
+import { z } from "zod";
 import { publishFiles, unpublishFiles } from "./files";
 import { installAssets, type AssetManifest } from "./assets";
 import { renderPageHtml } from "./html";
@@ -63,7 +66,7 @@ export interface PublishResult {
   files: string[];
 }
 
-export type PublishErrorCode = "unknown_site" | "invalid_document" | "missing_link";
+export type PublishErrorCode = "unknown_site" | "invalid_document" | "invalid_input" | "missing_link";
 
 export class PublishError extends Error {
   constructor(
@@ -76,6 +79,36 @@ export class PublishError extends Error {
 }
 
 const SLUG = /^[a-z0-9](?:[a-z0-9_-]{1,62}[a-z0-9])$/;
+
+/**
+ * Everything the host passes besides the document. It is untrusted like the document: every
+ * URL must be absolute http(s), so javascript:, data: and the like are refused before
+ * rendering, not just filtered out of the page.
+ */
+const PublishExtras = z.object({
+  links: z.record(z.string().max(200), HttpUrl).optional(),
+  assets: z.record(AssetId, AssetRef).optional(),
+  options: z
+    .object({
+      branding: z.boolean().optional(),
+      beacon_url: HttpUrl.nullable().optional(),
+      require_links: z.boolean().optional(),
+      vcard_photo: z
+        .object({ type: z.enum(["JPEG", "PNG"]), base64: z.string().max(1_000_000).regex(/^[A-Za-z0-9+/=]*$/) })
+        .optional(),
+    })
+    .optional(),
+});
+
+function checkedExtras(input: PublishInput): z.infer<typeof PublishExtras> {
+  const parsed = PublishExtras.safeParse({ links: input.links, assets: input.assets, options: input.options });
+  if (parsed.success) return parsed.data;
+  const errors = parsed.error.issues.map((issue) => ({
+    path: issue.path.map((p) => (typeof p === "symbol" ? String(p) : p)),
+    message: issue.message,
+  }));
+  throw new PublishError("invalid_input", "the publish input is not valid", errors);
+}
 
 /**
  * The whole contract as plain functions. Transports (CLI now; HTTP or gRPC later) call these
@@ -127,8 +160,9 @@ export function createEngine(config: EngineConfig): Engine {
       const target = site(input.site);
       if (!SLUG.test(input.slug)) throw new PublishError("invalid_document", `invalid slug ${input.slug}`);
       const doc = checked(input.document);
+      const extras = checkedExtras(input);
       const url = target.base_url + input.slug;
-      const vcard = buildVCard(doc, input.options?.vcard_photo);
+      const vcard = buildVCard(doc, extras.options?.vcard_photo);
       const manifest = await ensureAssets();
       let html: string;
       try {
@@ -136,11 +170,11 @@ export function createEngine(config: EngineConfig): Engine {
           doc,
           {
             url,
-            links: input.links ?? {},
-            assets: input.assets ?? {},
-            beaconUrl: input.options?.beacon_url ?? null,
-            branding: input.options?.branding ?? true,
-            requireLinks: input.options?.require_links ?? false,
+            links: extras.links ?? {},
+            assets: extras.assets ?? {},
+            beaconUrl: extras.options?.beacon_url ?? null,
+            branding: extras.options?.branding ?? true,
+            requireLinks: extras.options?.require_links ?? false,
           },
           {
             pageId: input.page_id,
