@@ -18,61 +18,6 @@ importers:
         specifier: ~5.9.3
         version: 5.9.3
 
-  apps/editor:
-    dependencies:
-      '@fontsource-variable/noto-sans':
-        specifier: ^5.3.1
-        version: 5.3.1
-      '@fontsource-variable/noto-sans-ethiopic':
-        specifier: ^5.3.1
-        version: 5.3.1
-      '@fontsource-variable/noto-serif':
-        specifier: ^5.3.1
-        version: 5.3.1
-      '@fontsource-variable/noto-serif-ethiopic':
-        specifier: ^5.3.1
-        version: 5.3.1
-      '@quasar/extras':
-        specifier: ^2.1.0
-        version: 2.1.0
-      '@tololink-pages/blocks':
-        specifier: workspace:*
-        version: link:../../packages/blocks
-      '@tololink-pages/editor-plugin':
-        specifier: workspace:*
-        version: link:../../packages/editor-plugin
-      quasar:
-        specifier: ^2.36.0
-        version: 2.36.0
-      vue:
-        specifier: ^3.5.47
-        version: 3.5.47(typescript@5.9.3)
-      vue-router:
-        specifier: ^5.6.1
-        version: 5.6.1(@vue/compiler-sfc@3.5.47)(rolldown@1.4.0)(rollup@4.70.2)(vite@8.4.2(@types/node@22.20.7)(sass-embedded@1.109.0)(sass@1.109.0))(vue@3.5.47(typescript@5.9.3))
-    devDependencies:
-      '@quasar/vite-plugin':
-        specifier: ^2.0.2
-        version: 2.0.2(@vitejs/plugin-vue@6.1.1(vite@8.4.2(@types/node@22.20.7)(sass-embedded@1.109.0)(sass@1.109.0))(vue@3.5.47(typescript@5.9.3)))(quasar@2.36.0)(vite@8.4.2(@types/node@22.20.7)(sass-embedded@1.109.0)(sass@1.109.0))(vue@3.5.47(typescript@5.9.3))
-      '@vitejs/plugin-vue':
-        specifier: ^6.1.1
-        version: 6.1.1(vite@8.4.2(@types/node@22.20.7)(sass-embedded@1.109.0)(sass@1.109.0))(vue@3.5.47(typescript@5.9.3))
-      sass-embedded:
-        specifier: ^1.109.0
-        version: 1.109.0
-      typescript:
-        specifier: ~5.9.3
-        version: 5.9.3
-      vite:
-        specifier: ^8.4.2
-        version: 8.4.2(@types/node@22.20.7)(sass-embedded@1.109.0)(sass@1.109.0)
-      vitest:
-        specifier: ^5.1.2
-        version: 5.1.2(@types/node@22.20.7)(happy-dom@21.0.4)(vite@8.4.2(@types/node@22.20.7)(sass-embedded@1.109.0)(sass@1.109.0))
-      vue-tsc:
-        specifier: ^3.4.1
-        version: 3.4.1(typescript@5.9.3)
-
   apps/renderer:
     dependencies:
       '@fontsource-variable/noto-sans':

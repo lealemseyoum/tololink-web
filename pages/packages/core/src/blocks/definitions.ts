@@ -326,7 +326,7 @@ export const location = defineBlock({
   links: (props, id) => [{ key: id, url: props.map_url ?? mapSearchUrl(props.address) }],
 });
 
-/** Shows an editor field only for some values of another field (see apps/editor schema-form). */
+/** Shows an editor field only for some values of another field (see the editor plugin's BlockForm.vue). */
 const showFor = (actions: readonly string[], description: string) => ({ description, "x-show-when": { action: actions } });
 
 /** Brand colours (WhatsApp green, Telegram blue) or the page's own button style. */

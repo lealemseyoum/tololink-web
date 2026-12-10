@@ -6,7 +6,7 @@ Frontends of ToloLink.
 | ------- | ---------------------------------------------- | ---------------- |
 | `app/`  | The dashboard (links, QR codes, analytics)     | app.tololink.com |
 | `site/` | Homepage: hero link/QR form, product, pricing, FAQ | tololink.com     |
-| `pages/` | Pages: block editor (in the dashboard under `/pages`), block library, renderer | app.tololink.com/pages, tolink.et/p/ |
+| `pages/` | Library used by `app/`: Pages block editor (bundled into the dashboard at `/pages`), blocks, page format, renderer | (part of the app) |
 
 `site/` is plain HTML, CSS and one small script (`site.js`) with no build step. Its hero form sends the
 URL to the dashboard (`app.tololink.com/?url=...&type=link|qr`), which opens Home with it filled in
@@ -17,8 +17,8 @@ after sign-in. It needs the tololink.com nginx CSP to allow `script-src 'self'` 
 commit's second parent, at their old paths). It is a pnpm workspace (Node 22): the dashboard links
 its editor plugin (`app/package.json`: `file:../pages/packages/editor-plugin`) and bundles it, so
 the editor ships inside the dashboard. Build the plugin before installing the app:
-`cd pages && pnpm install && pnpm --filter @tololink-pages/editor-plugin build`. Its renderer runs
-on the server as its own image (below). See [pages/README.md](pages/README.md).
+`cd pages && pnpm install && pnpm --filter @tololink-pages/editor-plugin build`. There is no
+standalone editor app. Pages' one server-side piece, the renderer that publishes pages, is its own small image (below). See [pages/README.md](pages/README.md).
 
 The backend is [tololink](https://github.com/lealemseyoum/tololink) (FastAPI). The dashboard is
 served from the same origin as its API (`/api/v1`), so it signs in with authkit's session cookie.
@@ -46,7 +46,9 @@ Proprietary. See [LICENSE](LICENSE).
 
 ## Releasing and deploying the dashboard
 
-Set the version in `app/package.json`, commit on `main`, then tag and push:
+Set the version in `app/package.json` and in every Pages `package.json` (`pages/package.json`,
+`pages/packages/*/`, `pages/apps/*/`; the release checks they match), commit on `main`, then tag
+and push:
 
 ```bash
 git tag -a v0.1.0 -m "tololink-web 0.1.0" && git push origin main v0.1.0
@@ -54,8 +56,9 @@ git tag -a v0.1.0 -m "tololink-web 0.1.0" && git push origin main v0.1.0
 
 `.github/workflows/release.yml` runs the whole CI, builds `app/dist/spa` and pushes it to
 `ghcr.io/lealemseyoum/tololink-web:<version>` as a files-only image (`deploy/Dockerfile`;
-nothing runs it). Deploy it from the tololink repository with
-`deploy/prod/deploy.sh --web <version>`: host nginx serves the files on
+nothing runs it), and pushes Pages' renderer as `ghcr.io/lealemseyoum/tololink-web-renderer:<version>`.
+Deploy both from the tololink repository with `deploy/prod/deploy.sh --web <version>`: host
+nginx serves the dashboard files on
 app.tololink.com and proxies `/api/` to the backend on the same origin
 (tololink `docs/deployment/production.md`).
 

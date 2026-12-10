@@ -4,7 +4,7 @@
  *
  * Plain, hand-written CSS with no framework and no build step. Published pages get it with
  * comments stripped (apps/renderer/src/html.ts); the editor injects it into the preview's
- * shadow root (apps/editor/src/components/PagePreview.vue). Editor UI styles (Quasar) never
+ * shadow root (packages/editor-plugin/src/components/PagePreview.vue). Editor UI styles (Quasar) never
  * reach a page. Conventions in full: docs/styling.md.
  *
  * Scope

@@ -4,7 +4,7 @@ import { publishState } from "../state";
 
 /**
  * A PagesHost that keeps pages and images in the browser (localStorage). It makes the editor
- * usable on its own (apps/editor) and in development and tests; a host app such as ToloLink
+ * usable in development and tests; a host app such as ToloLink
  * supplies its own PagesHost on its API. Each page keeps a draft and, once published, a copy of
  * what was published. Nothing is rendered: "publish" only records the published copy.
  */

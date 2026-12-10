@@ -1,5 +1,0 @@
-{
-  "extends": "../../tsconfig.base.json",
-  "compilerOptions": { "types": ["vite/client"], "lib": ["ES2022", "DOM", "DOM.Iterable"], "customConditions": ["source"] },
-  "include": ["src/**/*.ts", "src/**/*.vue", "../../packages/blocks/src/env.d.ts", "../../packages/editor-plugin/src/env.d.ts"]
-}

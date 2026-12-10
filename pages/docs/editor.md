@@ -2,14 +2,13 @@
 
 The editor is a Vue 3 + Quasar plugin (`packages/editor-plugin`) whose screens are routes of
 the host app's router, so moving from the pages list to a template, to naming the page, to the
-editor never reloads the page. ToloLink mounts it in its dashboard; `apps/editor` is the
-standalone app, a thin shell that mounts it the same way with pages kept in the browser. How to
-embed it: [embedding.md](embedding.md). Its structure borrows what works in Bitly Pages' builder
+editor never reloads the page. ToloLink's dashboard (`../app`) mounts it under `/pages`; there
+is no standalone app. How it is mounted: [embedding.md](embedding.md). Its structure borrows what works in Bitly Pages' builder
 (walkthrough with screenshots: https://claude.ai/artifact/MKa1avrVhe9eMrLStqNsX8).
 
 ## Routes
 
-Paths as the standalone app mounts them (a host mounts them under its own parent route; the
+Paths as the dashboard mounts them (under its own parent route; the
 route names are `pages-list`, `pages-templates`, `pages-setup` and `pages-edit`):
 
 | Route | Screen |
@@ -21,8 +20,7 @@ route names are `pages-list`, `pages-templates`, `pages-setup` and `pages-edit`)
 | `/pages/<id>/design` | Design tab: how the whole page looks |
 | `/pages/<id>/settings` | Settings tab: search and sharing (title, description, sharing image) |
 
-`/pages/<id>` redirects to the Build tab; in the standalone app `/`, and the addresses from
-before 0.2 (`/create`, `/create/setup`, `/edit/<id>`), redirect too. Switching tabs keeps the
+`/pages/<id>` redirects to the Build tab. Switching tabs keeps the
 editor mounted (and its undo history).
 
 ## Editor layout

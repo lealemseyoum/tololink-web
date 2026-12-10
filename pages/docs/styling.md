@@ -9,7 +9,7 @@ Two parts of this repository have styles, and they never share them:
 | Reaches a published page | Yes, as one shared, cached stylesheet | No |
 
 The editor is built with Quasar (`quasar`, `@quasar/extras`, `@quasar/vite-plugin`). The host app
-installs Quasar and sets its brand (the standalone app does it in `apps/editor/src/main.ts`);
+installs Quasar and sets its brand (the dashboard does it in `app/quasar.config.ts`);
 the plugin's own CSS (`packages/editor-plugin/src/styles/editor.css`) is scoped under
 `.tlp-root` and takes its colours from the host ([embedding.md](embedding.md#styles-and-theme)). Use Quasar components for editor screens,
 panels and forms. Page styles stay framework-free so published pages are small and have no

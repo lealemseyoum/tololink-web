@@ -60,23 +60,25 @@ jobs:
             pages/test-results/
           retention-days: 7
 
-  pages-images:
-    name: Pages image (${{ matrix.target }})
+  pages-renderer-image:
+    name: Pages renderer image (tololink-web-renderer)
     runs-on: ubuntu-24.04
-    strategy:
-      fail-fast: false
-      matrix:
-        target: [web, renderer]
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3
       - uses: docker/build-push-action@v6
         with:
           context: pages
-          target: ${{ matrix.target }}
           push: false
-          cache-from: type=gha,scope=pages-${{ matrix.target }}
-          cache-to: type=gha,mode=max,scope=pages-${{ matrix.target }}
+          load: true
+          tags: tololink-web-renderer:ci
+          cache-from: type=gha,scope=pages-renderer
+          cache-to: type=gha,mode=max,scope=pages-renderer
+      - name: The renderer runs, and its nginx config has the CSP hash filled in
+        run: |
+          docker run --rm tololink-web-renderer:ci catalog > /dev/null
+          docker run --rm --entrypoint sh tololink-web-renderer:ci -c \
+            "grep -q \"script-src 'sha256-\" /app/nginx/pages-site.conf && ! grep -q @SCRIPT_HASH@ /app/nginx/pages-site.conf"
 
   app:
     name: Dashboard (app/)

@@ -18,8 +18,7 @@
   "scripts": {
     "build": "vue-tsc --noEmit -p tsconfig.json && vite build && node scripts/build-types.mjs && node scripts/check-dist.mjs",
     "test": "vitest run",
-    "typecheck": "vue-tsc --noEmit -p tsconfig.json",
-    "pack:release": "node scripts/pack-release.mjs"
+    "typecheck": "vue-tsc --noEmit -p tsconfig.json"
   },
   "peerDependencies": {
     "@quasar/extras": "^2.1.0",

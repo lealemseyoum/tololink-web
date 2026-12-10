@@ -3,11 +3,10 @@
 #   - checks the tag against app/package.json and every Pages package.json (pages/: one version),
 #   - runs the full CI (lint, types, unit tests, build, end-to-end tests),
 #   - builds app/dist/spa and pushes it as a files-only image, tags x.y.z and x.y,
-#   - pushes Pages' server images at the same version: ghcr.io/lealemseyoum/tololink-pages-renderer
-#     (the renderer's HTTP API the backend publishes through) and tololink-pages-web (nginx: /p/),
+#   - pushes Pages' renderer at the same version: ghcr.io/lealemseyoum/tololink-web-renderer (the
+#     HTTP API the backend publishes through; it also carries host nginx's /p/ config),
 #   - creates the GitHub Release.
-# Deploy it from the tololink repository: deploy/prod/deploy.sh --web <x.y.z>, and set
-# PAGES_VERSION=<x.y.z> in /srv/tololink/.env for the Pages containers.
+# Deploy both from the tololink repository: deploy/prod/deploy.sh --web <x.y.z>.
 name: Release
 
 on:
@@ -98,17 +97,13 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
 
-  pages-images:
-    name: Pages image (${{ matrix.target }})
+  renderer-image:
+    name: Pages renderer image
     needs: [version, ci]
     runs-on: ubuntu-24.04
     permissions:
       contents: read
       packages: write
-    strategy:
-      fail-fast: false
-      matrix:
-        target: [web, renderer]
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3
@@ -120,14 +115,13 @@ jobs:
       - id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ghcr.io/${{ github.repository_owner }}/tololink-pages-${{ matrix.target }}
+          images: ghcr.io/${{ github.repository_owner }}/tololink-web-renderer
           tags: |
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
       - uses: docker/build-push-action@v6
         with:
           context: pages
-          target: ${{ matrix.target }}
           build-args: |
             PAGES_VERSION=${{ needs.version.outputs.version }}
           push: true
@@ -136,7 +130,7 @@ jobs:
 
   release:
     name: GitHub Release
-    needs: [version, image, pages-images]
+    needs: [version, image, renderer-image]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -147,5 +141,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           v="${{ needs.version.outputs.version }}"
-          printf 'Image: `docker pull %s:%s`\n\nPages images: `tololink-pages-renderer:%s`, `tololink-pages-web:%s`\n\nDeploy (tololink repository): `deploy/prod/deploy.sh --web %s`, and `PAGES_VERSION=%s` in /srv/tololink/.env\n' "$IMAGE_NAME" "$v" "$v" "$v" "$v" "$v" > notes.md
+          printf 'Images: `%s:%s` (dashboard files), `%s-renderer:%s` (Pages renderer)\n\nDeploy (tololink repository): `deploy/prod/deploy.sh --web %s`\n' "$IMAGE_NAME" "$v" "$IMAGE_NAME" "$v" "$v" > notes.md
           gh release create "$GITHUB_REF_NAME" --title "tololink-web $v" --notes-file notes.md --generate-notes --verify-tag
