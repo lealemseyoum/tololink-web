@@ -192,6 +192,7 @@ export function createEngine(config: EngineConfig): Engine {
             assetsUrl: target.assets_url ?? `${target.base_url}_assets/`,
             assetManifest: manifest,
             standalone: extras.options?.standalone ?? false,
+            build: config.build,
             ...(target.name ? { siteName: target.name } : {}),
             ...(target.favicon_url ? { faviconUrl: target.favicon_url } : {}),
             ...(vcard ? { vcardFileName: vcardFileName(doc) } : {}),

@@ -51,6 +51,14 @@ describe("renderPageHtml", () => {
     expect(css).toContain(".pages-root__main {");
   });
 
+  it("renders identical input to identical bytes", async () => {
+    for (const fx of Object.values(fixtures)) {
+      const a = await renderPageHtml(fx.doc as PageDocument, fx.context as RenderContext, meta);
+      const b = await renderPageHtml(structuredClone(fx.doc) as PageDocument, structuredClone(fx.context) as RenderContext, meta);
+      expect(a).toBe(b);
+    }
+  });
+
   it("drops Vue's hydration markers from published HTML", async () => {
     for (const fx of Object.values(fixtures)) {
       const html = await renderPageHtml(fx.doc as PageDocument, fx.context as RenderContext, meta);
@@ -95,6 +103,7 @@ describe("engine.publish", () => {
     expect(await readlink(live)).toBe(`../../pages/pg_1/${last}-b1`);
     const html = await readFile(join(live, "index.html"), "utf8");
     expect(html).toContain(`data-version="${last}"`);
+    expect(html).toContain('<meta name="generator" content="ToloLink Pages b1; schema 1">');
     expect(html).toContain('download="Selam Tesfaye.vcf"');
     expect(await readFile(join(live, "contact.vcf"), "utf8")).toContain("FN:Selam Tesfaye");
     expect((await readdir(join(root, "pages", "pg_1"))).sort()).toEqual([3, 4, 5].map((v) => `${v}-b1`));

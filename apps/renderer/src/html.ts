@@ -49,6 +49,8 @@ export interface PageMeta {
   assetManifest?: Record<string, string>;
   /** Inline the CSS even when a shared stylesheet exists: for a page saved or sent as one file. */
   standalone?: boolean;
+  /** The renderer build, recorded in the page so anyone can tell which release rendered it. */
+  build?: string;
   /** og:site_name, e.g. "ToloLink". */
   siteName?: string;
   /** The site's icon (absolute http(s) URL); pages without one get no icon link. */
@@ -79,6 +81,7 @@ export async function renderPageHtml(doc: PageDocument, context: RenderContext, 
     '<meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
     `<title>${escapeHtml(seo.title)}</title>`,
+    meta.build ? `<meta name="generator" content="ToloLink Pages ${escapeHtml(meta.build)}; schema ${doc.schema_version}">` : "",
     seo.description ? `<meta name="description" content="${escapeHtml(seo.description)}">` : "",
     `<link rel="canonical" href="${escapeHtml(context.url)}">`,
     `<meta name="robots" content="${seo.noindex ? "noindex, nofollow" : "index, follow, max-image-preview:large"}">`,
