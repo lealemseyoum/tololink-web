@@ -193,6 +193,66 @@ server {
 Either way `deploy.sh` works unchanged; with B, its final `https://<domain>/healthz` check
 goes through ToloLink's nginx.
 
+## Test over WireGuard (no domain, no TLS)
+
+To look at the editor and some pages on the VPS before any domain or ToloLink integration,
+run a separate copy that listens only on the server's WireGuard address. It uses its own
+compose project (`tololink-pages-test`), folder and volume, publishes nothing on 80/443 and
+leaves ToloLink alone. The laptop deploys it over normal SSH; the browser reaches it through
+the tunnel.
+
+```
+laptop ──ssh──> VPS: docker compose (web on <wg ip>:8090, renderer for the sample pages)
+laptop ──wg tunnel──> http://<wg ip>:8090/
+```
+
+**Once, on the server** (skip what is already there): Docker with the compose plugin and a
+GHCR login, as in steps 2 and 3 above (`curl -fsSL https://get.docker.com | sh`, then
+`docker login ghcr.io` with a `read:packages` token). The SSH user must be able to run
+`docker` (root, or in the `docker` group). No firewall change is needed: the port is bound
+to the WireGuard address only.
+
+**Once, on the laptop:**
+
+```sh
+cp deploy/vps/deploy.env.example deploy/vps/deploy.env
+# DEPLOY_HOST=<the VPS's public IP or SSH alias>  DEPLOY_USER=<your SSH user>
+```
+
+**Deploy (and redeploy after each merge to `main`):**
+
+```sh
+deploy/vps/deploy-wg-test.sh              # latest build of main; or a release: ... 0.3.0
+```
+
+The script finds the server's WireGuard IPv4 address by itself (`ip -4 addr show type
+wireguard`), checks that port 8090 is free, starts nginx on `<wg ip>:8090`, publishes the
+sample pages and prints the URLs:
+
+| What | URL |
+|---|---|
+| Editor | `http://<wg ip>:8090/` |
+| Link-in-bio | `http://<wg ip>:8090/p/link-in-bio-basic` |
+| Business card | `http://<wg ip>:8090/p/business-card` |
+| Products | `http://<wg ip>:8090/p/products` |
+| Campaign | `http://<wg ip>:8090/p/campaign` |
+| Amharic | `http://<wg ip>:8090/p/amharic` |
+
+Options: `PAGES_PORT=8095 deploy/vps/deploy-wg-test.sh` if 8090 is taken, `WG_IP=10.0.0.1`
+if the server has several WireGuard interfaces (the first is used, and the address is kept
+in `~/tololink-pages-test/.env` for later runs). To find the address yourself:
+`ssh <server> ip -4 addr show type wireguard`, or `wg show` and the `Address` in
+`/etc/wireguard/wg0.conf`.
+
+The sample pages use the fixtures in `packages/fixtures` and send no analytics beacons. Their
+images point at tolink.et and may not load; the layout, fonts and styles are served by this
+copy. If the tunnel is down, nothing answers; that is expected.
+
+**After a VPS reboot:** Docker binds the port only if the WireGuard interface is up when the
+container starts. If the page stops answering after a reboot, run the script again.
+
+**Remove it:** `deploy/vps/deploy-wg-test.sh down` (stops it and deletes its pages volume).
+
 ## Each release
 
 ```sh
