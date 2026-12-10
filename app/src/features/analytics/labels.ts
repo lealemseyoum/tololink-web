@@ -1,0 +1,17 @@
+/** Display labels of breakdown rows, shared by the Analytics and link details pages. */
+import { countryName, type BreakdownRow } from './rows';
+
+export function referrerLabel(row: BreakdownRow): string {
+  return row.value === null ? 'Direct or unknown' : String(row.value);
+}
+
+export function deviceLabel(row: BreakdownRow): string {
+  const v = row.value === null ? 'Unknown' : String(row.value);
+  return v.charAt(0).toUpperCase() + v.slice(1);
+}
+
+export function placeLabel(row: BreakdownRow): string {
+  const name = row.value === null ? 'Unknown' : String(row.value);
+  const parts = [name, row.region, row.country ? countryName(row.country) : null].filter(Boolean);
+  return [...new Set(parts)].join(', ');
+}

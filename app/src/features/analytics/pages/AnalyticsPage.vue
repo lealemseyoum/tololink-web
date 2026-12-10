@@ -195,6 +195,7 @@ import {
   type ReportFilters,
 } from '../filters';
 import { useReport } from '../queries';
+import { deviceLabel, placeLabel, referrerLabel } from '../labels';
 import { countryName, languageName, rows, trend, type BreakdownRow } from '../rows';
 
 const route = useRoute();
@@ -258,21 +259,6 @@ const UTM_SECTIONS = [
 function linkRowLabel(row: BreakdownRow): string {
   if (row.deleted) return `Deleted link #${String(row.value)}`;
   return row.title || (row.short_url ? displayUrl(row.short_url) : `Link #${String(row.value)}`);
-}
-
-function referrerLabel(row: BreakdownRow): string {
-  return row.value === null ? 'Direct or unknown' : String(row.value);
-}
-
-function deviceLabel(row: BreakdownRow): string {
-  const v = row.value === null ? 'Unknown' : String(row.value);
-  return v.charAt(0).toUpperCase() + v.slice(1);
-}
-
-function placeLabel(row: BreakdownRow): string {
-  const name = row.value === null ? 'Unknown' : String(row.value);
-  const parts = [name, row.region, row.country ? countryName(row.country) : null].filter(Boolean);
-  return [...new Set(parts)].join(', ');
 }
 
 function scopeToLink(row: BreakdownRow) {

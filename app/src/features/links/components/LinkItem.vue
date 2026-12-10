@@ -2,7 +2,12 @@
   <q-item class="q-py-md" data-test="link-item">
     <q-item-section>
       <q-item-label class="text-weight-medium ellipsis">
-        {{ link.title || displayUrl(link.destination) }}
+        <router-link
+          :to="{ name: 'link-details', params: { id: link.id } }"
+          class="text-grey-10 link-title"
+          data-test="link-details"
+          >{{ link.title || displayUrl(link.destination) }}</router-link
+        >
       </q-item-label>
       <q-item-label>
         <a
@@ -55,7 +60,7 @@
           round
           icon="insights"
           aria-label="Analytics"
-          :to="{ name: 'analytics', query: { link_id: link.id } }"
+          :to="{ name: 'link-details', params: { id: link.id } }"
         >
           <q-tooltip>Analytics</q-tooltip>
         </q-btn>
@@ -113,3 +118,12 @@ import { isExpired } from '../form';
 defineProps<{ link: Link; canEdit: boolean; canDelete: boolean }>();
 const emit = defineEmits<{ edit: [Link]; archive: [Link, boolean]; delete: [Link] }>();
 </script>
+
+<style scoped>
+.link-title {
+  text-decoration: none;
+}
+.link-title:hover {
+  text-decoration: underline;
+}
+</style>

@@ -43,8 +43,7 @@
 <script setup lang="ts">
 import type { Link } from '@/api/types';
 import { copyText } from '@/shared/clipboard';
-
-import { displayUrl } from './home';
+import { displayUrl } from '@/shared/format';
 
 defineProps<{ links: Link[]; isLoading: boolean }>();
 </script>

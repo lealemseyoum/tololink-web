@@ -116,8 +116,7 @@ import { useQrMutations } from '@/features/qr/queries';
 import { useCurrentWorkspace } from '@/features/workspaces/queries';
 import { useWorkspaceStore } from '@/features/workspaces/store';
 import { copyText } from '@/shared/clipboard';
-
-import { displayUrl } from './home';
+import { displayUrl } from '@/shared/format';
 
 const props = defineProps<{
   domain?: string | null;
