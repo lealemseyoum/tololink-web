@@ -8,4 +8,10 @@ export const linkRoutes: RouteRecordRaw[] = [
     component: () => import('./pages/LinksPage.vue'),
     meta: { title: 'Links' },
   },
+  {
+    path: 'links/import',
+    name: 'links-import',
+    component: () => import('./pages/ImportLinksPage.vue'),
+    meta: { title: 'Import links' },
+  },
 ];
