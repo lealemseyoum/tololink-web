@@ -6,11 +6,19 @@ Frontends of ToloLink.
 | ------- | ---------------------------------------------- | ---------------- |
 | `app/`  | The dashboard (links, QR codes, analytics)     | app.tololink.com |
 | `site/` | Homepage: hero link/QR form, product, pricing, FAQ | tololink.com     |
+| `pages/` | Pages: block editor (in the dashboard under `/pages`), block library, renderer | app.tololink.com/pages, tolink.et/p/ |
 
 `site/` is plain HTML, CSS and one small script (`site.js`) with no build step. Its hero form sends the
 URL to the dashboard (`app.tololink.com/?url=...&type=link|qr`), which opens Home with it filled in
 after sign-in. It needs the tololink.com nginx CSP to allow `script-src 'self'` and
 `form-action https://app.tololink.com` (tololink `deploy/nginx/sites/tololink.com.conf`).
+
+`pages/` was the tololink-pages repository (history kept: the old commits are under the merge
+commit's second parent, at their old paths). It is a pnpm workspace (Node 22): the dashboard links
+its editor plugin (`app/package.json`: `file:../pages/packages/editor-plugin`) and bundles it, so
+the editor ships inside the dashboard. Build the plugin before installing the app:
+`cd pages && pnpm install && pnpm --filter @tololink-pages/editor-plugin build`. Its renderer runs
+on the server as its own image (below). See [pages/README.md](pages/README.md).
 
 The backend is [tololink](https://github.com/lealemseyoum/tololink) (FastAPI). The dashboard is
 served from the same origin as its API (`/api/v1`), so it signs in with authkit's session cookie.

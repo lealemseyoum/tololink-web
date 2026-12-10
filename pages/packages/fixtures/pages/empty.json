@@ -1,0 +1,49 @@
+{
+  "doc": {
+    "schema_version": 1,
+    "page_type": {
+      "id": "link_in_bio",
+      "version": 1
+    },
+    "template": null,
+    "settings": {},
+    "theme": {
+      "appearance": "light",
+      "primary": "not-a-colour;}body{display:none",
+      "background": "#FFFFFF",
+      "text": "#1A1A1A",
+      "font": "noto_sans",
+      "button": "filled",
+      "radius": "rounded"
+    },
+    "layout": {
+      "width": "wide",
+      "spacing": "normal"
+    },
+    "seo": {
+      "title": "<script>alert(1)</script>",
+      "description": "",
+      "og_image_asset_id": null,
+      "noindex": false
+    },
+    "blocks": []
+  },
+  "context": {
+    "url": "https://tolink.et/p/empty",
+    "links": {},
+    "assets": {},
+    "beaconUrl": "https://tolink.et/p/_e",
+    "branding": true
+  },
+  "expect": {
+    "contains": [
+      "--page-primary:#0e7c66",
+      "&lt;script&gt;alert(1)&lt;/script&gt;"
+    ],
+    "absent": [
+      "not-a-colour",
+      "<script>alert(1)"
+    ]
+  },
+  "valid": false
+}

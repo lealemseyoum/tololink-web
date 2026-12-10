@@ -1,0 +1,11 @@
+{
+  "name": "@tololink-pages/fixtures",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Page documents shared as the contract between tololink (pytest), the blocks (Vitest) and the render worker (Playwright).",
+  "exports": {
+    ".": "./index.ts",
+    "./pages/*": "./pages/*"
+  }
+}

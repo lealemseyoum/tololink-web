@@ -1,0 +1,215 @@
+{
+  "doc": {
+    "schema_version": 1,
+    "page_type": {
+      "id": "link_in_bio",
+      "version": 2
+    },
+    "template": null,
+    "settings": {},
+    "theme": {
+      "appearance": "light",
+      "primary": "#7A4E2D",
+      "background": "#FFFDF8",
+      "text": "#1A1A1A",
+      "font": "noto_sans",
+      "button": "outline",
+      "radius": "rounded"
+    },
+    "layout": {
+      "width": "narrow",
+      "spacing": "normal"
+    },
+    "seo": {
+      "title": "Meron Homes, Addis Ababa",
+      "description": "Apartments and houses for rent and sale in Bole, CMC and Ayat. Chat with us on Telegram or WhatsApp.",
+      "og_image_asset_id": null,
+      "noindex": false
+    },
+    "blocks": [
+      {
+        "id": "b_prof",
+        "type": "profile",
+        "version": 1,
+        "visible": true,
+        "props": {
+          "name": "Meron Homes",
+          "bio": "Apartments and houses in Bole, CMC and Ayat. የቤት ኪራይ እና ሽያጭ።"
+        }
+      },
+      {
+        "id": "b_tg_channel",
+        "type": "telegram",
+        "version": 1,
+        "visible": true,
+        "props": {
+          "action": "channel",
+          "label": "New listings every day on Telegram",
+          "username": "@meron_homes"
+        }
+      },
+      {
+        "id": "b_wa_chat",
+        "type": "whatsapp",
+        "version": 1,
+        "visible": true,
+        "props": {
+          "action": "chat",
+          "label": "Chat on WhatsApp",
+          "phone": "0911 234567",
+          "message": "Hi Meron Homes, I'm interested in the 3-bedroom in Bole"
+        }
+      },
+      {
+        "id": "b_tg_chat",
+        "type": "telegram",
+        "version": 1,
+        "visible": true,
+        "props": {
+          "action": "chat",
+          "label": "Message us on Telegram",
+          "username": "meron_agent",
+          "message": "ሰላም! I'd like to visit a property"
+        }
+      },
+      {
+        "id": "b_tg_bot",
+        "type": "telegram",
+        "version": 1,
+        "visible": true,
+        "props": {
+          "action": "bot",
+          "label": "Book a viewing with our bot",
+          "username": "MeronHomesBot",
+          "start": "site_viewing"
+        },
+        "style": {
+          "colour": "theme"
+        }
+      },
+      {
+        "id": "b_tg_group",
+        "type": "telegram",
+        "version": 1,
+        "visible": true,
+        "props": {
+          "action": "invite",
+          "label": "Join the buyers' group",
+          "invite_link": "t.me/joinchat/AbCdEf123456"
+        },
+        "style": {
+          "colour": "theme"
+        }
+      },
+      {
+        "id": "b_wa_channel",
+        "type": "whatsapp",
+        "version": 1,
+        "visible": true,
+        "props": {
+          "action": "channel",
+          "label": "Follow our WhatsApp channel",
+          "invite_link": "https://whatsapp.com/channel/0029VaMeronHomes01"
+        },
+        "style": {
+          "colour": "theme"
+        }
+      },
+      {
+        "id": "b_contact",
+        "type": "contact",
+        "version": 1,
+        "visible": true,
+        "props": {
+          "phone": "+251 911 234567",
+          "whatsapp": "+251 911 234567",
+          "telegram": "@meron_agent",
+          "address": "Bole Medhanialem, Addis Ababa"
+        }
+      },
+      {
+        "id": "b_social",
+        "type": "social",
+        "version": 1,
+        "visible": true,
+        "props": {
+          "items": [
+            {
+              "id": "i_telegram",
+              "network": "telegram",
+              "url": "https://t.me/meron_homes"
+            },
+            {
+              "id": "i_whatsapp",
+              "network": "whatsapp",
+              "url": "https://wa.me/251911234567"
+            },
+            {
+              "id": "i_facebook",
+              "network": "facebook",
+              "url": "https://facebook.com/meronhomes"
+            }
+          ]
+        }
+      },
+      {
+        "id": "b_tg_share",
+        "type": "telegram",
+        "version": 1,
+        "visible": true,
+        "props": {
+          "action": "share",
+          "label": "Share this page on Telegram",
+          "message": "Homes for rent in Addis"
+        },
+        "style": {
+          "colour": "theme"
+        }
+      },
+      {
+        "id": "b_hidden",
+        "type": "whatsapp",
+        "version": 1,
+        "visible": false,
+        "props": {
+          "action": "catalog",
+          "label": "Our catalogue",
+          "phone": "+251911234567"
+        }
+      }
+    ]
+  },
+  "context": {
+    "url": "https://tolink.et/p/meron",
+    "links": {
+      "b_tg_channel": "https://tolink.et/m1",
+      "b_wa_chat": "https://tolink.et/m2"
+    },
+    "assets": {},
+    "beaconUrl": "https://tolink.et/p/_e",
+    "branding": true
+  },
+  "valid": true,
+  "expect": {
+    "contains": [
+      "https://tolink.et/m1",
+      "https://tolink.et/m2",
+      "https://t.me/meron_agent?text=%E1%88%B0%E1%88%8B%E1%88%9D!%20I&#39;d%20like%20to%20visit%20a%20property",
+      "https://t.me/MeronHomesBot?start=site_viewing",
+      "https://t.me/+AbCdEf123456",
+      "https://whatsapp.com/channel/0029VaMeronHomes01",
+      "https://wa.me/251911234567",
+      "https://t.me/meron_homes",
+      "https://t.me/share/url?url=https%3A%2F%2Ftolink.et%2Fp%2Fmeron&amp;text=Homes%20for%20rent%20in%20Addis",
+      "tp-button tp-button--app tp-button--telegram",
+      "tp-button tp-button--app tp-button--whatsapp",
+      "Join the buyers&#39;"
+    ],
+    "absent": [
+      "tg://",
+      "whatsapp://",
+      "wa.me/c/",
+      "Our catalogue"
+    ]
+  }
+}

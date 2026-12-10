@@ -1,0 +1,22 @@
+{
+  "template_id": "shop_cafe",
+  "page_type_id": "products_services",
+  "name": "Café menu",
+  "description": "A welcome banner, your menu with prices, opening hours and a WhatsApp order button.",
+  "version": 1,
+  "enabled": true,
+  "theme": { "appearance": "light", "primary": "#B45309", "background": "#FEFCE8", "text": "#1F2937", "font": "noto_serif", "button": "filled", "radius": "soft" },
+  "layout": { "width": "medium", "spacing": "normal" },
+  "seo": { "title": "Our menu", "description": "", "og_image_asset_id": null, "noindex": false },
+  "blocks": [
+    { "id": "b_hero", "type": "hero", "version": 1, "visible": true, "props": { "tagline": "Open daily", "headline": "Your café name", "text": "Fresh buna, pastries and breakfast in the heart of the city.", "alt": "" } },
+    { "id": "b_menu", "type": "product_service", "version": 1, "visible": true, "responsive": { "wide": { "columns": "2" } }, "props": { "items": [
+      { "id": "i_buna", "name": "Buna (coffee)", "description": "Traditional coffee, roasted here.", "price": "60", "price_label": "ETB", "category": "Drinks", "visible": true },
+      { "id": "i_macchiato", "name": "Macchiato", "price": "70", "price_label": "ETB", "category": "Drinks", "visible": true },
+      { "id": "i_firfir", "name": "Firfir", "description": "Breakfast favourite, served until 11.", "price": "180", "price_label": "ETB", "category": "Food", "visible": true },
+      { "id": "i_cake", "name": "Cake of the day", "price": "120", "price_label": "ETB", "category": "Food", "visible": true }
+    ] } },
+    { "id": "b_whatsapp", "type": "whatsapp", "version": 1, "visible": true, "props": { "action": "chat", "label": "Order on WhatsApp", "phone": "+251 911 000000", "message": "Hello! I'd like to order:" } },
+    { "id": "b_location", "type": "location", "version": 1, "visible": true, "props": { "title": "Find us", "address": "Piassa, Addis Ababa", "hours": "Every day, 6:30 to 21:00", "link_label": "Open in maps" } }
+  ]
+}

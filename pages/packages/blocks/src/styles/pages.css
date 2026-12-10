@@ -1,0 +1,417 @@
+/*
+ * pages.css: the one stylesheet for published pages and the editor preview
+ * ==========================================================================
+ *
+ * Plain, hand-written CSS with no framework and no build step. Published pages get it with
+ * comments stripped (apps/renderer/src/html.ts); the editor injects it into the preview's
+ * shadow root (apps/editor/src/components/PagePreview.vue). Editor UI styles (Quasar) never
+ * reach a page. Conventions in full: docs/styling.md.
+ *
+ * Scope
+ * -----
+ * Every rule starts with .pages-root (or is the body rule for published pages, .pages-body),
+ * so nothing here can style another application, and nothing here depends on one.
+ *
+ * Page structure (PageView.vue)
+ * -----------------------------
+ *   div.pages-root                      theme variables; --narrow|--medium|--wide,
+ *                                       --light|--dark, --btn-filled|-outline|-soft|-shadow
+ *     main.pages-root__main             the page column and the query container
+ *       <one element per block>         its semantic root (header, nav, section, address, ...),
+ *                                       with .tp-block and data-block
+ *     footer.tp-branding                "Made with ToloLink", when the host turns it on
+ *
+ * Variables
+ * ---------
+ * Set from the document by themeVars() in ../theme.ts (validated, contrast-checked):
+ *
+ *   --page-primary         brand colour: buttons, accents          (theme.primary)
+ *   --page-on-primary      black or white on the primary colour    (computed)
+ *   --page-background      page background                         (theme.background)
+ *   --page-text            body text                               (theme.text, AA on background)
+ *   --page-muted           secondary text                          (text mixed into background, AA)
+ *   --page-link-color      links and accent text                   (primary if AA, else text)
+ *   --page-border-radius   corners: 0, 6px, 12px or 999px          (theme.radius)
+ *   --page-font-family     font stack                              (theme.font)
+ *   --page-block-spacing   space between blocks: 0.75/1/1.5rem     (layout.spacing)
+ *   --page-content-width   max width of the column: 480/768/1120px (layout.width)
+ *
+ * Fixed (not from the theme): --page-telegram, --page-on-telegram, --page-whatsapp,
+ * --page-on-whatsapp, the apps' brand colours for their buttons (AA-checked pairs).
+ *
+ * Defined here from those (section 2): shadows, section spacing, container padding, and the
+ * component variables for buttons, cards and links. Style with variables, never fixed colours.
+ * Tints mix theme colours, e.g. color-mix(in srgb, var(--page-text) 6%, transparent), so they
+ * work on light and dark themes.
+ *
+ * Responsive approach: mobile first, two kinds of query
+ * -----------------------------------------------------
+ * Base rules target a 320-360 px phone; wider layouts are added with min-width queries only.
+ *
+ *   @media (min-width: …)      the page frame only (container padding), by viewport width.
+ *   @container (min-width: …)  everything inside a block, by the width of the page column.
+ *
+ * Blocks respond to the space they get, not to the window, so a block looks the same in the
+ * editor preview as on the published page, and a narrow link-in-bio column stays a phone
+ * layout on a desktop screen. Query widths are tokens from packages/core/src/tokens.ts (CSS
+ * can't read variables in queries; packages/blocks/test/blocks.test.ts checks the numbers):
+ *
+ *   480   BREAKPOINTS.sm   grids: two columns (@container)
+ *   640   WIDE_CONTAINER   block "wider screens" settings switch on (@container)
+ *   768   BREAKPOINTS.md   grids: three columns (@container); roomier page padding (@media)
+ *   1024  BREAKPOINTS.lg   not used yet
+ *   1280  BREAKPOINTS.xl   not used yet
+ *
+ * Class names
+ * -----------
+ * BEM. The page frame is .pages-root and .pages-root__*; blocks use a tp- prefix:
+ * .tp-<block> on the block's root, .tp-<block>__<part> inside it, .tp-<block>--<variant> for
+ * a setting. A "wider screens" setting renders as .tp-<block>--wide-<value> and only takes
+ * effect inside @container (min-width: 640px). Shared pieces: .tp-button, .tp-grid, .tp-card,
+ * .tp-align--start|center.
+ *
+ * Sections
+ * --------
+ * 1. Reset and base · 2. Design tokens · 3. Page container and layout · 4. Typography ·
+ * 5. Shared components · 6. Blocks · 7. Responsive rules · 8. Accessibility and interaction
+ */
+
+
+/* ==========================================================================
+   1. Reset and base
+   ========================================================================== */
+
+.pages-body { margin: 0; }
+.pages-root, .pages-root *, .pages-root *::before, .pages-root *::after { box-sizing: border-box; }
+.pages-root img { display: block; max-width: 100%; height: auto; }
+.pages-root :is(h1, h2, h3, p, ul, ol, figure, address) { margin: 0; }
+.pages-root :is(ul, ol) { padding: 0; }
+.pages-root address { font-style: normal; }
+.pages-root button { font: inherit; }
+
+
+/* ==========================================================================
+   2. Design tokens
+   Defaults for every variable themeVars() sets (so the stylesheet works on its own), then the
+   layout and component variables derived from them.
+   ========================================================================== */
+
+.pages-root {
+  /* Global (overridden by the page's theme) */
+  --page-primary: #0e7c66;
+  --page-on-primary: #ffffff;
+  --page-background: #ffffff;
+  --page-text: #1a1a1a;
+  --page-muted: #535353;
+  --page-link-color: var(--page-primary);
+  --page-border-radius: 12px;
+  --page-font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Ethiopic", "Nyala", sans-serif;
+  --page-shadow: 0 1px 3px color-mix(in srgb, var(--page-text) 14%, transparent);
+
+  /* Layout */
+  --page-content-width: 480px;
+  --page-block-spacing: 1rem;
+  --page-section-spacing: 2rem;
+  --page-container-padding: 1rem;
+  --page-container-padding-block: 1.5rem;
+
+  /* Components */
+  --page-button-background: var(--page-primary);
+  --page-button-text: var(--page-on-primary);
+  --page-button-border: var(--page-primary);
+  --page-button-radius: var(--page-border-radius);
+  /* Messaging apps (Telegram and WhatsApp buttons, style colour=brand). Fixed brand colours,
+     not theme colours: each pair meets WCAG AA (4.5:1) for the bold label. */
+  --page-telegram: #1f7ac2;
+  --page-on-telegram: #ffffff;
+  --page-whatsapp: #25d366;
+  --page-on-whatsapp: #0b141a;
+  --page-card-background: color-mix(in srgb, var(--page-text) 5%, var(--page-background));
+  --page-card-border: color-mix(in srgb, var(--page-text) 15%, transparent);
+  --page-tint: color-mix(in srgb, var(--page-text) 6%, transparent);
+}
+
+
+/* ==========================================================================
+   3. Page container and layout
+   .pages-root__main is the page column and the container every @container query measures.
+   ========================================================================== */
+
+.pages-root {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--page-background);
+  color: var(--page-text);
+  padding: var(--page-container-padding-block) var(--page-container-padding) calc(var(--page-container-padding-block) + 0.5rem);
+}
+.pages-root--dark { color-scheme: dark; }
+.pages-root__main {
+  container-type: inline-size;
+  max-width: var(--page-content-width);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--page-block-spacing);
+}
+
+
+/* ==========================================================================
+   4. Typography
+   ========================================================================== */
+
+.pages-root {
+  font-family: var(--page-font-family);
+  font-size: 1rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere; /* long URLs and words never widen the page */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+.pages-root :is(h1, h2, h3) { line-height: 1.2; }
+.pages-root a { color: var(--page-link-color); }
+.pages-root .tp-align--start { text-align: start; }
+.pages-root .tp-align--center { text-align: center; }
+
+
+/* ==========================================================================
+   5. Shared components
+   ========================================================================== */
+
+/* Buttons: every call to action (button, link list, hero, products, location, save
+   contact, share, Telegram, WhatsApp). The look follows the page's .pages-root--btn-* class. */
+.pages-root .tp-button {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  width: 100%;
+  min-height: 48px; /* touch target */
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--page-button-border);
+  border-radius: var(--page-button-radius);
+  background: var(--page-button-background);
+  color: var(--page-button-text);
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.1s ease, filter 0.1s ease;
+}
+.pages-root .tp-button--secondary,
+.pages-root--btn-outline .tp-button {
+  --page-button-background: transparent;
+  --page-button-text: var(--page-link-color);
+}
+.pages-root--btn-soft .tp-button {
+  --page-button-background: color-mix(in srgb, var(--page-primary) 15%, transparent);
+  --page-button-text: var(--page-text);
+  --page-button-border: transparent;
+}
+.pages-root--btn-shadow .tp-button {
+  margin-bottom: 4px;
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--page-primary) 55%, #000);
+}
+
+/* Telegram and WhatsApp buttons: the app's mark beside the label. With style colour=brand
+   (the default) they are filled in the app's colour whatever the page's button style, so
+   they read as the main call to action; with colour=theme they follow the page's buttons. */
+.pages-root .tp-button--app { flex-direction: row; gap: 0.5rem; }
+.pages-root .tp-button__icon { flex: none; }
+.pages-root .tp-button.tp-button--telegram {
+  --page-button-background: var(--page-telegram);
+  --page-button-text: var(--page-on-telegram);
+  --page-button-border: var(--page-telegram);
+}
+.pages-root .tp-button.tp-button--whatsapp {
+  --page-button-background: var(--page-whatsapp);
+  --page-button-text: var(--page-on-whatsapp);
+  --page-button-border: var(--page-whatsapp);
+}
+.pages-root--btn-shadow .tp-button.tp-button--telegram { box-shadow: 0 4px 0 color-mix(in srgb, var(--page-telegram) 55%, #000); }
+.pages-root--btn-shadow .tp-button.tp-button--whatsapp { box-shadow: 0 4px 0 color-mix(in srgb, var(--page-whatsapp) 55%, #000); }
+
+/* Grids: card lists (products, highlights, gallery). One column on phones; more columns
+   follow the width of the page column (section 7), up to the block's "wider screens"
+   setting: .tp-grid--wide-2 | --wide-3 (gallery also --wide-4). */
+.pages-root .tp-grid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+/* Cards are <article>s inside the grid's <li>s; they fill the row height. */
+.pages-root .tp-grid > li { display: flex; flex-direction: column; }
+.pages-root .tp-grid > li > * { flex: 1; }
+
+/* Cards: products and highlights. */
+.pages-root .tp-card { border-radius: var(--page-border-radius); background: var(--page-card-background); }
+.pages-root .tp-card--outlined { background: transparent; border: 1px solid var(--page-card-border); }
+
+/* Section titles inside blocks (location). */
+.pages-root .tp-heading { font-size: 1.25rem; }
+
+
+/* ==========================================================================
+   6. Blocks
+   Phone layout of each block, in the order of the block library. Wider layouts are in
+   section 7.
+   ========================================================================== */
+
+/* Profile: avatar, name, role and bio, centred. */
+.pages-root .tp-profile { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; text-align: center; }
+.pages-root .tp-profile__avatar { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; }
+.pages-root .tp-profile__name { font-size: 1.5rem; }
+.pages-root .tp-profile__role { font-weight: 600; color: var(--page-muted); }
+.pages-root .tp-profile__bio { color: var(--page-muted); }
+
+/* Hero: text, then image. */
+.pages-root .tp-hero { display: grid; gap: 1.25rem; align-items: center; }
+.pages-root .tp-hero__text { display: flex; flex-direction: column; gap: 0.75rem; }
+.pages-root .tp-align--center .tp-hero__text { align-items: center; }
+.pages-root .tp-align--start .tp-hero__text { align-items: flex-start; }
+.pages-root .tp-hero__tagline { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--page-link-color); }
+.pages-root .tp-hero__headline { font-size: clamp(1.75rem, 1.2rem + 2.5vw, 2rem); }
+.pages-root .tp-hero__body { max-width: 40rem; font-size: 1.05rem; color: var(--page-muted); }
+.pages-root .tp-hero__cta { width: auto; min-width: 12rem; }
+.pages-root .tp-hero__image { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--page-border-radius); }
+
+/* Heading block: margin above separates it from the previous section. */
+.pages-root .tp-block.tp-heading { margin-top: 0.5rem; }
+
+/* Text: rich text paragraphs, lists and links. */
+.pages-root .tp-text :is(p, ul, ol) { margin-bottom: 0.5rem; }
+.pages-root .tp-text :is(ul, ol) { padding-inline-start: 1.25rem; }
+
+/* Image: shape from .tp-image--1x1 | --4x3 | --16x9 (none = natural). */
+.pages-root .tp-image img { width: 100%; object-fit: cover; border-radius: var(--page-border-radius); }
+.pages-root .tp-image--1x1 img { aspect-ratio: 1 / 1; }
+.pages-root .tp-image--4x3 img { aspect-ratio: 4 / 3; }
+.pages-root .tp-image--16x9 img { aspect-ratio: 16 / 9; }
+
+/* Link list: a stack of buttons, each with an optional description line. */
+.pages-root .tp-links { list-style: none; display: flex; flex-direction: column; gap: 0.75rem; }
+.pages-root .tp-links__description { font-size: 0.875rem; font-weight: 400; opacity: 0.9; }
+
+/* Products and services: cards with the button at the bottom, so buttons line up. */
+.pages-root .tp-product { display: flex; flex-direction: column; overflow: hidden; }
+.pages-root .tp-product__image { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.pages-root .tp-product__body { display: flex; flex: 1; flex-direction: column; gap: 0.4rem; padding: 1rem; }
+.pages-root .tp-product__category { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--page-link-color); }
+.pages-root .tp-product__name { font-size: 1.1rem; }
+.pages-root .tp-product__description { color: var(--page-muted); }
+.pages-root .tp-product__price { font-size: 1.05rem; font-weight: 700; }
+.pages-root .tp-product__cta { margin-top: auto; }
+.pages-root .tp-product__body > :nth-last-child(2) { margin-bottom: 0.5rem; } /* gap above the button */
+
+/* Highlights (the "features" block): outlined cards. */
+.pages-root .tp-feature { padding: 1rem; }
+.pages-root .tp-feature__title { margin-bottom: 0.25rem; font-size: 1.1rem; color: var(--page-link-color); }
+.pages-root .tp-feature__text { color: var(--page-muted); }
+
+/* Gallery: two columns even on phones. Tile shape: square, or .tp-gallery--4x3 | --16x9.
+   A tile without an image yet (preview only) shows a tinted placeholder. */
+.pages-root .tp-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+.pages-root .tp-gallery__item img,
+.pages-root .tp-gallery__placeholder { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: var(--page-border-radius); }
+.pages-root .tp-gallery--4x3 :is(img, .tp-gallery__placeholder) { aspect-ratio: 4 / 3; }
+.pages-root .tp-gallery--16x9 :is(img, .tp-gallery__placeholder) { aspect-ratio: 16 / 9; }
+.pages-root .tp-gallery__placeholder { background: color-mix(in srgb, var(--page-text) 12%, transparent); }
+.pages-root .tp-gallery__item figcaption { margin-top: 0.25rem; font-size: 0.85rem; color: var(--page-muted); }
+
+/* Contact: phone, email, website and address rows; rows with a link are 48 px tall. */
+.pages-root .tp-contact { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; }
+.pages-root .tp-contact a,
+.pages-root .tp-contact__item {
+  display: flex; flex-direction: column; justify-content: center;
+  min-height: 48px;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--page-border-radius);
+  background: var(--page-tint);
+  color: inherit;
+  text-decoration: none;
+}
+.pages-root .tp-contact__label { font-size: 0.75rem; color: var(--page-muted); }
+
+/* Location: address, opening hours and a map-search button (no embedded map). */
+.pages-root .tp-location { display: flex; flex-direction: column; gap: 0.5rem; }
+.pages-root .tp-location__hours { color: var(--page-muted); }
+
+/* Social links: a wrapping row of pills. */
+.pages-root .tp-social { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+.pages-root .tp-social__link {
+  display: inline-flex; align-items: center;
+  min-height: 44px;
+  padding: 0 0.9rem;
+  border: 1px solid var(--page-card-border);
+  border-radius: 999px;
+  color: inherit;
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+
+/* Divider and spacer. */
+.pages-root .tp-divider { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--page-card-border); }
+.pages-root .tp-spacer { height: 1rem; }
+
+/* Editor placeholder (preview only): a block type this build doesn't know. */
+.pages-root .tp-unknown { padding: 0.75rem; border: 1px dashed currentColor; border-radius: 8px; font-size: 0.875rem; opacity: 0.7; }
+
+/* Branding footer. */
+.pages-root .tp-branding { max-width: var(--page-content-width); margin: var(--page-section-spacing) auto 0; font-size: 0.8rem; text-align: center; color: var(--page-muted); }
+.pages-root .tp-branding a { color: inherit; }
+
+
+/* ==========================================================================
+   7. Responsive rules
+   @media for the page frame only; @container (the page column) for blocks.
+   ========================================================================== */
+
+@media (min-width: 768px) {
+  .pages-root { --page-container-padding: 2rem; --page-container-padding-block: 3rem; }
+}
+
+@container (min-width: 480px) {
+  .pages-root .tp-grid--wide-2,
+  .pages-root .tp-grid--wide-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pages-root .tp-gallery.tp-grid--wide-3,
+  .pages-root .tp-gallery.tp-grid--wide-4 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@container (min-width: 640px) {
+  .pages-root .tp-profile__name { font-size: 2rem; }
+  .pages-root .tp-profile--wide-side-by-side { flex-direction: row; text-align: start; }
+  .pages-root .tp-hero__headline { font-size: 2.75rem; }
+  .pages-root .tp-hero--with-image:is(.tp-hero--wide-image-start, .tp-hero--wide-image-end) { grid-template-columns: 1fr 1fr; gap: 2rem; }
+  .pages-root .tp-hero--with-image.tp-hero--wide-image-start .tp-hero__image { order: -1; }
+  .pages-root .tp-heading { font-size: 1.5rem; }
+  .pages-root .tp-image--wide-auto img { aspect-ratio: auto; }
+  .pages-root .tp-image--wide-1x1 img { aspect-ratio: 1 / 1; }
+  .pages-root .tp-image--wide-4x3 img { aspect-ratio: 4 / 3; }
+  .pages-root .tp-image--wide-16x9 img { aspect-ratio: 16 / 9; }
+}
+
+@container (min-width: 768px) {
+  .pages-root .tp-grid--wide-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pages-root .tp-gallery.tp-grid--wide-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+
+/* ==========================================================================
+   8. Accessibility and interaction states
+   ========================================================================== */
+
+/* Keyboard focus for every link and button on a page. */
+.pages-root :is(a, button):focus-visible { outline: 3px solid var(--page-text); outline-offset: 2px; }
+
+@media (hover: hover) {
+  .pages-root :is(.tp-button, .tp-contact a, .tp-social__link):hover { filter: brightness(1.06); }
+}
+.pages-root .tp-button:active { transform: translateY(1px); }
+.pages-root--btn-shadow .tp-button:active { transform: translateY(3px); box-shadow: 0 1px 0 color-mix(in srgb, var(--page-primary) 55%, #000); }
+.pages-root--btn-shadow .tp-button.tp-button--telegram:active { box-shadow: 0 1px 0 color-mix(in srgb, var(--page-telegram) 55%, #000); }
+.pages-root--btn-shadow .tp-button.tp-button--whatsapp:active { box-shadow: 0 1px 0 color-mix(in srgb, var(--page-whatsapp) 55%, #000); }
+
+/* Feedback after the share button copies the link (the page script sets data-copied). */
+.pages-root .tp-button[data-copied]::after { content: "Link copied"; display: block; font-size: 0.75rem; font-weight: 400; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pages-root .tp-button { transition: none; }
+  .pages-root .tp-button:active { transform: none; }
+}

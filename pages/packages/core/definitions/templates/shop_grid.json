@@ -1,0 +1,25 @@
+{
+  "template_id": "shop_grid",
+  "page_type_id": "products_services",
+  "name": "Shop grid",
+  "description": "Your business on top, products in a grid, then how to reach you.",
+  "version": 1,
+  "enabled": true,
+  "theme": { "appearance": "light", "primary": "#C2410C", "background": "#FFF7ED", "text": "#1C1917", "font": "noto_sans", "button": "filled", "radius": "rounded" },
+  "layout": { "width": "medium", "spacing": "normal" },
+  "seo": { "title": "Our products", "description": "", "og_image_asset_id": null, "noindex": false },
+  "blocks": [
+    { "id": "b_profile", "type": "profile", "version": 1, "visible": true, "props": { "name": "Your business", "bio": "What you sell and where" } },
+    { "id": "b_products", "type": "product_service", "version": 1, "visible": true, "responsive": { "wide": { "columns": "2" } }, "props": { "items": [
+      { "id": "i_one", "name": "First product", "description": "What it is and who it's for.", "price": "500", "price_label": "ETB", "category": "Popular", "cta_label": "Order", "cta_url": "https://example.com/", "visible": true },
+      { "id": "i_two", "name": "Second product", "description": "A short, useful description.", "price": "750", "price_label": "ETB", "cta_label": "Order", "cta_url": "https://example.com/", "visible": true },
+      { "id": "i_three", "name": "A service", "description": "What you do and how to book it.", "price_label": "From ETB 1,000", "visible": true }
+    ] } },
+    { "id": "b_contact", "type": "contact", "version": 1, "visible": true, "props": { "phone": "+251 911 000000", "email": "shop@example.com" } },
+    { "id": "b_location", "type": "location", "version": 1, "visible": true, "props": { "title": "Visit us", "address": "Bole Road, Addis Ababa", "hours": "Mon to Sat, 9:00 to 18:00", "link_label": "Open in maps" } },
+    { "id": "b_social", "type": "social", "version": 1, "visible": true, "props": { "items": [
+      { "id": "i_instagram", "network": "instagram", "url": "https://instagram.com/" }
+    ] } },
+    { "id": "b_share", "type": "share", "version": 1, "visible": true, "props": { "label": "Share this page" } }
+  ]
+}

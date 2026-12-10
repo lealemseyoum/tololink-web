@@ -1,0 +1,22 @@
+{
+  "template_id": "bio_classic",
+  "page_type_id": "link_in_bio",
+  "name": "Classic",
+  "description": "Photo and name on top, then your links.",
+  "version": 1,
+  "enabled": true,
+  "theme": { "appearance": "light", "primary": "#0E7C66", "background": "#FFFFFF", "text": "#1A1A1A", "font": "noto_sans", "button": "filled", "radius": "rounded" },
+  "layout": { "width": "narrow", "spacing": "normal" },
+  "seo": { "title": "My links", "description": "", "og_image_asset_id": null, "noindex": false },
+  "blocks": [
+    { "id": "b_profile", "type": "profile", "version": 1, "visible": true, "props": { "name": "Your name", "bio": "A line about you" } },
+    { "id": "b_links", "type": "link_list", "version": 1, "visible": true, "props": { "items": [
+      { "id": "i_one", "label": "My website", "url": "https://example.com/", "visible": true },
+      { "id": "i_two", "label": "My latest post", "url": "https://example.com/blog", "visible": true }
+    ] } },
+    { "id": "b_social", "type": "social", "version": 1, "visible": true, "props": { "items": [
+      { "id": "i_instagram", "network": "instagram", "url": "https://instagram.com/" }
+    ] } },
+    { "id": "b_share", "type": "share", "version": 1, "visible": true, "props": { "label": "Share this page" } }
+  ]
+}

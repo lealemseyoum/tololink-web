@@ -1,0 +1,56 @@
+{
+  "doc": {
+    "schema_version": 1,
+    "page_type": { "id": "products_services", "version": 1 },
+    "template": { "id": "shop_grid", "version": 1 },
+    "settings": {},
+    "theme": { "appearance": "light", "primary": "#C2410C", "background": "#FFF7ED", "text": "#1C1917", "font": "noto_sans", "button": "filled", "radius": "rounded" },
+    "layout": { "width": "medium", "spacing": "normal" },
+    "seo": { "title": "Tsehay Coffee", "description": "Fresh roasted Ethiopian coffee, delivered in Addis.", "og_image_asset_id": "a_beans", "noindex": false },
+    "blocks": [
+      { "id": "b_profile", "type": "profile", "version": 1, "visible": true, "props": { "name": "Tsehay Coffee", "bio": "Roasted every morning in Bole", "avatar_asset_id": "a_logo" } },
+      { "id": "b_products", "type": "product_service", "version": 1, "visible": true, "responsive": { "wide": { "columns": "3" } }, "props": { "items": [
+        { "id": "i_yirga", "name": "Yirgacheffe, 500 g", "description": "Floral and bright, light roast.", "asset_id": "a_beans", "price": "950", "price_label": "ETB", "category": "Best seller", "cta_label": "Order", "cta_url": "https://shop.tsehay.example/order?item=yirga", "visible": true },
+        { "id": "i_sidamo", "name": "Sidamo, 500 g", "description": "Chocolate and citrus, medium roast.", "price": "900", "price_label": "ETB", "cta_label": "Order", "cta_url": "https://shop.tsehay.example/order?item=sidamo", "visible": true },
+        { "id": "i_old", "name": "Discontinued blend", "description": "No longer sold.", "visible": false },
+        { "id": "i_cater", "name": "Office coffee service", "description": "Weekly delivery and a grinder on loan.", "price_label": "Ask for a quote", "visible": true }
+      ] } },
+      { "id": "b_gallery", "type": "gallery", "version": 1, "visible": true, "responsive": { "wide": { "columns": "4" } }, "props": { "aspect": "1:1", "items": [
+        { "id": "i_g1", "asset_id": "a_beans", "alt": "Coffee beans", "caption": "Our beans" },
+        { "id": "i_g2", "asset_id": null, "alt": "" }
+      ] } },
+      { "id": "b_location", "type": "location", "version": 1, "visible": true, "props": { "title": "Visit the roastery", "address": "Bole Road, Addis Ababa", "hours": "Every day, 7:00 to 19:00", "link_label": "Open in maps" } },
+      { "id": "b_contact", "type": "contact", "version": 1, "visible": true, "props": { "phone": "+251 911 223344" } }
+    ]
+  },
+  "context": {
+    "url": "https://tolink.et/p/tsehay",
+    "links": {
+      "b_products/i_yirga": "https://tolink.et/c0f1",
+      "b_products/i_sidamo": "https://tolink.et/c0f2",
+      "b_location": "https://tolink.et/c0f3"
+    },
+    "assets": {
+      "a_logo": "https://tolink.et/p-assets/ws2/a_logo-240.webp",
+      "a_beans": { "url": "https://tolink.et/p-assets/ws2/a_beans-1200.webp", "width": 1200, "height": 900, "variants": [{ "url": "https://tolink.et/p-assets/ws2/a_beans-480.webp", "width": 480 }] }
+    },
+    "beaconUrl": "https://tolink.et/p/_e",
+    "branding": true
+  },
+  "valid": true,
+  "expect": {
+    "contains": [
+      "Yirgacheffe, 500 g",
+      "950 ETB",
+      "Best seller",
+      "Ask for a quote",
+      "https://tolink.et/c0f1",
+      "https://tolink.et/c0f2",
+      "https://tolink.et/c0f3",
+      "tp-grid--wide-3",
+      "a_beans-480.webp 480w",
+      "Every day, 7:00 to 19:00"
+    ],
+    "absent": ["Discontinued blend", "shop.tsehay.example", "google.com/maps", "tp-gallery__placeholder"]
+  }
+}
