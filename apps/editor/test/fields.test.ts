@@ -1,6 +1,6 @@
 import { getCatalog } from "@tololink-pages/core";
 import { describe, expect, it } from "vitest";
-import { fieldsFor, type JsonSchema } from "../src/schema-form/fields";
+import { fieldsFor, isShown, optionLabel, type JsonSchema } from "../src/schema-form/fields";
 
 const schemaOf = (type: string) => getCatalog().blocks.find((b) => b.type === type)!.schema as JsonSchema;
 
@@ -31,5 +31,20 @@ describe("schema-driven fields", () => {
     const theme = fieldsFor(getCatalog().page_schemas.theme as JsonSchema);
     expect(theme.find((f) => f.key === "primary")).toMatchObject({ kind: "colour" });
     expect(theme.find((f) => f.key === "font")).toMatchObject({ kind: "select", options: ["noto_sans", "noto_serif", "system"] });
+  });
+
+  it("shows Telegram and WhatsApp fields only for the actions they apply to", () => {
+    const telegram = fieldsFor(schemaOf("telegram"));
+    const shown = (action: string) => telegram.filter((f) => isShown(f, { action })).map((f) => f.key);
+    expect(shown("chat")).toEqual(["action", "label", "username", "phone", "message"]);
+    expect(shown("bot")).toEqual(["action", "label", "username", "start"]);
+    expect(shown("invite")).toEqual(["action", "label", "invite_link"]);
+    expect(shown("share")).toEqual(["action", "label", "message", "share_url"]);
+    expect(telegram.find((f) => f.key === "username")).toMatchObject({ label: "Username", hint: expect.stringContaining("@abebe_shop") });
+    expect(optionLabel("action", "invite")).toBe("A private group or channel (invite link)");
+    const whatsapp = fieldsFor(schemaOf("whatsapp"));
+    expect(whatsapp.find((f) => f.key === "phone")).toMatchObject({ inputType: "tel" });
+    expect(whatsapp.filter((f) => isShown(f, { action: "catalog" })).map((f) => f.key)).toEqual(["action", "label", "phone"]);
+    expect(fieldsFor(schemaOf("contact")).find((f) => f.key === "whatsapp")).toMatchObject({ label: "WhatsApp", inputType: "tel" });
   });
 });

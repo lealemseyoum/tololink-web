@@ -14,6 +14,8 @@ const NAMES: Record<string, string> = {
   youtube: "YouTube",
   tiktok: "TikTok",
   x: "X",
+  telegram: "Telegram",
+  whatsapp: "WhatsApp",
 };
 
 const props = defineProps<{ block: Block<SocialProps> }>();

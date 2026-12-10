@@ -9,3 +9,4 @@ export * from "./template";
 export * from "./validate";
 export * from "./vcard";
 export * from "./tokens";
+export * from "./messaging";

@@ -1,4 +1,5 @@
 import type { PageDocument } from "./document";
+import { internationalNumber, telegramUsername } from "./messaging";
 
 interface ProfileProps {
   name: string;
@@ -12,6 +13,8 @@ interface ContactProps {
   email?: string;
   website?: string;
   address?: string;
+  whatsapp?: string;
+  telegram?: string;
 }
 interface SocialProps {
   items: { network: string; url: string }[];
@@ -77,6 +80,10 @@ export function buildVCard(doc: PageDocument, photo?: VCardPhoto): string | null
   if (contact.email) lines.push(`EMAIL;TYPE=INTERNET:${esc(contact.email)}`);
   if (contact.website) lines.push(`URL:${contact.website}`);
   if (contact.address) lines.push(`ADR;TYPE=WORK:;;${esc(contact.address)};;;;`);
+  const whatsapp = contact.whatsapp ? internationalNumber(contact.whatsapp) : null;
+  if (whatsapp) lines.push(`X-SOCIALPROFILE;TYPE=whatsapp:https://wa.me/${whatsapp}`);
+  const telegram = contact.telegram ? telegramUsername(contact.telegram) : null;
+  if (telegram) lines.push(`X-SOCIALPROFILE;TYPE=telegram:https://t.me/${telegram}`);
   for (const s of socials) lines.push(`X-SOCIALPROFILE;TYPE=${s.network}:${s.url}`);
   if (profile.bio) lines.push(`NOTE:${esc(profile.bio)}`);
   if (photo) lines.push(`PHOTO;ENCODING=b;TYPE=${photo.type}:${photo.base64}`);

@@ -110,3 +110,30 @@ describe("semantic HTML", () => {
     expect(headingLevels([block("l", "location", { title: "Visit" }), block("c", "features")])).toEqual({ c: 3 });
   });
 });
+
+describe("Telegram and WhatsApp buttons", () => {
+  it("fill with the app's colour unless the block asks for the page's button style", async () => {
+    const html = await render(fixtures["telegram-whatsapp"]!, "publish");
+    expect(html).toMatch(/<a class="tp-button tp-button--app tp-button--telegram tp-block" href="https:\/\/tolink.et\/m1" rel="noopener" data-block="b_tg_channel"><svg class="tp-button__icon"[^>]*aria-hidden="true"/);
+    expect(html).toMatch(/<a class="tp-button tp-button--app tp-block" href="https:\/\/t.me\/MeronHomesBot\?start=site_viewing"/);
+    expect(html).not.toMatch(/href="(tg|whatsapp):/);
+  });
+
+  it("need every link from the host with requireLinks, except a share of the page itself", async () => {
+    const fx = structuredClone(fixtures["telegram-whatsapp"]!);
+    fx.context.requireLinks = true;
+    await expect(render(fx, "publish")).rejects.toBeInstanceOf(MissingLinkError);
+    fx.doc.blocks = fx.doc.blocks.filter((b) => b.id === "b_prof" || b.id === "b_tg_share");
+    const html = await render(fx, "publish");
+    expect(html).toContain('href="https://t.me/share/url?url=https%3A%2F%2Ftolink.et%2Fp%2Fmeron&amp;text=Homes%20for%20rent%20in%20Addis"');
+    expect(html).toContain('data-track="share" data-key="b_tg_share"');
+  });
+
+  it("render nothing when the fields don't make a link (a document that skipped validation)", async () => {
+    const fx = structuredClone(fixtures["telegram-whatsapp"]!);
+    fx.doc.blocks = [{ id: "b_bad", type: "telegram", version: 1, visible: true, props: { action: "chat", label: "x", username: "javascript:alert(1)" } }];
+    const html = await render(fx, "publish");
+    expect(html).not.toContain("javascript");
+    expect(html).not.toContain("tp-button");
+  });
+});

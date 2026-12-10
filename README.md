@@ -14,7 +14,7 @@ later; the engine is plain functions and each transport is a thin adapter.
 
 Design: [plan](https://claude.ai/artifact/8sT2h1V5uUpG9wunK1wCDj), [ADR 0001](docs/adr/0001-architecture.md),
 [styling conventions](docs/styling.md), [rendering and versioning](docs/rendering.md),
-[CSS and asset delivery](docs/delivery.md).
+[CSS and asset delivery](docs/delivery.md), [Telegram and WhatsApp links](docs/messaging.md).
 
 ## Contract
 
@@ -111,7 +111,7 @@ The volume is a cache: the host can republish everything from its stored documen
 | Campaign landing page (`campaign`) | Launch | hero | Wide; multi-column sections |
 
 Blocks: profile, hero, heading, text, image, button, link list, products and services,
-highlights, gallery, contact, location, social links, divider, save contact, share. Blocks
+highlights, gallery, contact, location, social links, Telegram button, WhatsApp button, divider, save contact, share. Blocks
 are mobile first. Each block's "wider screens" settings (columns, hero image beside the text,
 profile side by side, image shape) apply when its column is wide enough, using container
 queries, so the editor preview and the published page match. Product and highlight grids use

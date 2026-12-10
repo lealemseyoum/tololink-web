@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 const BASE = "http://localhost:4174/p/";
-const SLUGS = ["link-in-bio-basic", "business-card", "amharic", "products", "campaign"];
+const SLUGS = ["link-in-bio-basic", "business-card", "amharic", "products", "campaign", "telegram-whatsapp"];
 
 for (const slug of SLUGS) {
   test(`published ${slug} fits the screen and runs under the CSP`, async ({ page }, info) => {
@@ -74,4 +74,14 @@ test("the campaign hero puts its image beside the text on wider screens", async 
   const image = await page.locator(".tp-hero__image").boundingBox();
   if (info.project.name === "phone") expect(image!.y).toBeGreaterThan(text!.y + text!.height - 1);
   else expect(image!.x).toBeGreaterThan(text!.x + text!.width - 1);
+});
+
+test("Telegram and WhatsApp buttons use the apps' colours on an outline-button page", async ({ page }) => {
+  await page.goto(BASE + "telegram-whatsapp");
+  const bg = (block: string) => page.locator(`[data-block="${block}"]`).evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(await bg("b_tg_channel")).toBe("rgb(31, 122, 194)");
+  expect(await bg("b_wa_chat")).toBe("rgb(37, 211, 102)");
+  expect(await bg("b_tg_bot")).toBe("rgba(0, 0, 0, 0)"); // colour=theme follows the page's outline buttons
+  await expect(page.locator('[data-block="b_wa_chat"]')).toHaveAttribute("href", "https://tolink.et/m2");
+  await expect(page.locator('[data-block="b_tg_chat"]')).toHaveAttribute("href", /^https:\/\/t\.me\/meron_agent\?text=/);
 });

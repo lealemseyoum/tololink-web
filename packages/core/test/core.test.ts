@@ -37,7 +37,7 @@ describe("catalog", () => {
     expect(catalog.page_types.map((t) => t.type_id)).toEqual(["link_in_bio", "business_card", "products_services", "campaign"]);
     expect(catalog.templates.map((t) => t.template_id)).toEqual(["bio_classic", "card_classic", "shop_grid", "campaign_launch"]);
     expect(catalog.blocks.map((b) => b.type)).toEqual([
-      "button", "contact", "divider", "features", "gallery", "heading", "hero", "image", "link_list", "location", "product_service", "profile", "save_contact", "share", "social", "text",
+      "button", "contact", "divider", "features", "gallery", "heading", "hero", "image", "link_list", "location", "product_service", "profile", "save_contact", "share", "social", "telegram", "text", "whatsapp",
     ]);
     const button = catalog.blocks.find((b) => b.type === "button")!;
     expect(button.schema).toMatchObject({ type: "object", required: ["label", "url"] });

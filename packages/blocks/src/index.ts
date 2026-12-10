@@ -14,7 +14,9 @@ import HeroRender from "./blocks/hero/Render.vue";
 import LocationRender from "./blocks/location/Render.vue";
 import ProductServiceRender from "./blocks/product_service/Render.vue";
 import SocialRender from "./blocks/social/Render.vue";
+import TelegramRender from "./blocks/telegram/Render.vue";
 import TextRender from "./blocks/text/Render.vue";
+import WhatsAppRender from "./blocks/whatsapp/Render.vue";
 
 // One line per block type. Schemas, defaults and versions are in @tololink-pages/core.
 registerBlock("profile", { render: ProfileRender });
@@ -33,6 +35,8 @@ registerBlock("product_service", { render: ProductServiceRender });
 registerBlock("gallery", { render: GalleryRender });
 registerBlock("features", { render: FeaturesRender });
 registerBlock("location", { render: LocationRender });
+registerBlock("telegram", { render: TelegramRender });
+registerBlock("whatsapp", { render: WhatsAppRender });
 
 export { default as PageView } from "./PageView.vue";
 export { assetUrl, headingLevel, headingLevels, imageAttrs, linkHref, MissingLinkError, telHref, type BlockEnv, type HeadingLevel, type ImageAttrs, type RenderMode } from "./context";
