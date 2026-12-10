@@ -6,9 +6,10 @@ import type { Block } from "../../types";
 
 const props = defineProps<{ block: Block<{ doc: RichText }> }>();
 const env = useBlockEnv();
+const align = props.block.style?.["align"];
 
 // Allow-list renderer: only these node and mark types exist, and text is always escaped by Vue.
-function render(): VNode {
+function render(): VNode[] {
   let linkIndex = 0;
   const text = (node: TextNode): VNode | string => {
     let out: VNode | string = node.text;
@@ -29,10 +30,12 @@ function render(): VNode {
       ? paragraph(node)
       : h(node.type === "bulletList" ? "ul" : "ol", node.content.map((item) => h("li", item.content.map(paragraph)))),
   );
-  return h("div", { class: "tp-text", style: { textAlign: props.block.style?.["align"] } }, children);
+  return children;
 }
 </script>
 
 <template>
-  <component :is="render" />
+  <section class="tp-text" :class="align ? `tp-align--${align}` : ''">
+    <component :is="render" />
+  </section>
 </template>

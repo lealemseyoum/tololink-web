@@ -4,10 +4,50 @@ import type { RenderContext } from "./types";
 
 export type RenderMode = "publish" | "preview";
 
+export type HeadingLevel = 1 | 2 | 3;
+
 export interface BlockEnv extends RenderContext {
   mode: RenderMode;
   /** Maximum width of the page column in px, for `sizes` on images. */
   pageWidth: number;
+  /** Heading level each block's own title uses, keyed by block id (see headingLevels). */
+  headingLevels: Record<string, HeadingLevel>;
+}
+
+/** The heading level a block's title (or its cards' titles) should use. */
+export function headingLevel(env: BlockEnv, blockId: string, fallback: HeadingLevel = 2): HeadingLevel {
+  return env.headingLevels[blockId] ?? fallback;
+}
+
+/**
+ * One h1 per page and no skipped levels. The first profile or hero is the page's h1; a later
+ * one is an h2. Card titles (products, highlights) are h3 under an earlier section heading,
+ * otherwise h2. A heading block keeps the level its author chose.
+ */
+export function headingLevels(blocks: readonly { id: string; type: string; props: Record<string, unknown> }[]): Record<string, HeadingLevel> {
+  const levels: Record<string, HeadingLevel> = {};
+  let hasH1 = false;
+  let hasSection = false;
+  for (const block of blocks) {
+    switch (block.type) {
+      case "profile":
+      case "hero":
+        levels[block.id] = hasH1 ? 2 : 1;
+        hasH1 = true;
+        break;
+      case "heading":
+        hasSection = true;
+        break;
+      case "location":
+        if (block.props["title"]) hasSection = true;
+        break;
+      case "product_service":
+      case "features":
+        levels[block.id] = hasSection ? 3 : 2;
+        break;
+    }
+  }
+  return levels;
 }
 
 export const blockEnvKey: InjectionKey<BlockEnv> = Symbol("tololink-pages.blockEnv");

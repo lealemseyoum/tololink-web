@@ -32,6 +32,10 @@
  *   .tp-page--light | --dark                        appearance (dark sets color-scheme)
  *   .tp-btn--filled | --outline | --soft | --shadow  button style for every .tp-button
  *
+ * Page structure (PageView.vue): div.tp-page > main.tp-page__column > one element per block
+ * (its own semantic root: header, nav, section, address, ...; it also gets .tp-block and
+ * data-block), then footer.tp-branding after main.
+ *
  * Responsive approach: mobile first, two kinds of query
  * -----------------------------------------------------
  * Base rules target a 360 px phone; wider layouts are added with min-width queries only.
@@ -93,7 +97,7 @@ img { max-width: 100%; height: auto; }
 
 /* ==========================================================================
    Page frame
-   .tp-page carries the theme variables; .tp-page__column is the query container.
+   .tp-page carries the theme variables; .tp-page__column (the <main>) is the query container.
    ========================================================================== */
 
 .tp-page {
@@ -185,6 +189,9 @@ button.tp-button { width: 100%; font: inherit; font-weight: 600; cursor: pointer
    ========================================================================== */
 
 .tp-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: 1fr; }
+/* Cards are <article>s inside the grid's <li>s; they fill the row height. */
+.tp-grid > li { display: flex; flex-direction: column; }
+.tp-grid > li > article { flex: 1; }
 @container (min-width: 480px) {
   .tp-grid--wide-2, .tp-grid--wide-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -338,6 +345,7 @@ button.tp-button { width: 100%; font: inherit; font-weight: 600; cursor: pointer
    Phone, email, website and address rows; rows with a link are tappable (48 px).
    ========================================================================== */
 
+.tp-contact-card { font-style: normal; }
 .tp-contact { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
 .tp-contact a, .tp-contact__item {
   display: flex; flex-direction: column; min-height: 48px; justify-content: center;
@@ -393,5 +401,5 @@ button.tp-button { width: 100%; font: inherit; font-weight: 600; cursor: pointer
    "Made with ToloLink", when the host turns branding on.
    ========================================================================== */
 
-.tp-branding { margin-top: 2rem; text-align: center; font-size: 0.8rem; opacity: 0.7; }
+.tp-branding { max-width: var(--tp-width); margin: 2rem auto 0; text-align: center; font-size: 0.8rem; opacity: 0.7; }
 .tp-branding a { color: inherit; }

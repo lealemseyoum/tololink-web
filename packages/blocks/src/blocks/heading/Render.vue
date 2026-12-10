@@ -10,7 +10,7 @@ defineProps<{ block: Block<HeadingProps> }>();
 </script>
 
 <template>
-  <component :is="block.props.level === 3 ? 'h3' : 'h2'" class="tp-heading" :style="{ textAlign: block.style?.['align'] }">
+  <component :is="block.props.level === 3 ? 'h3' : 'h2'" class="tp-heading" :class="block.style?.['align'] ? `tp-align--${block.style['align']}` : ''">
     {{ block.props.text }}
   </component>
 </template>

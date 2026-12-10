@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { imageAttrs, linkHref, useBlockEnv } from "../../context";
+import { headingLevel, imageAttrs, linkHref, useBlockEnv } from "../../context";
 import type { Block } from "../../types";
 
 export interface ProductItem {
@@ -18,6 +18,7 @@ export interface ProductItem {
 
 const props = defineProps<{ block: Block<{ items: ProductItem[] }> }>();
 const env = useBlockEnv();
+const level = computed(() => headingLevel(env, props.block.id, 3));
 const columns = computed(() => String(props.block.responsive?.wide?.["columns"] ?? "2"));
 // Images are shown at most half the page wide once there are two columns.
 const imageWidth = computed(() => (columns.value === "1" ? env.pageWidth : Math.ceil(env.pageWidth / 2)));
@@ -34,16 +35,20 @@ const items = computed(() =>
 </script>
 
 <template>
-  <ul class="tp-grid tp-products" :class="`tp-grid--wide-${columns}`">
-    <li v-for="item in items" :key="item.id" class="tp-product">
-      <img v-if="item.img" class="tp-product__image" v-bind="item.img" :alt="item.name" loading="lazy" decoding="async" />
-      <div class="tp-product__body">
-        <p v-if="item.category" class="tp-product__category">{{ item.category }}</p>
-        <h3 class="tp-product__name">{{ item.name }}</h3>
-        <p v-if="item.description" class="tp-product__description">{{ item.description }}</p>
-        <p v-if="item.priceText" class="tp-product__price">{{ item.priceText }}</p>
-        <a v-if="item.href" class="tp-button tp-product__cta" :href="item.href" rel="noopener">{{ item.cta_label || "Learn more" }}</a>
-      </div>
-    </li>
-  </ul>
+  <section class="tp-products-section" aria-label="Products and services">
+    <ul class="tp-grid tp-products" :class="`tp-grid--wide-${columns}`">
+      <li v-for="item in items" :key="item.id">
+        <article class="tp-product">
+          <img v-if="item.img" class="tp-product__image" v-bind="item.img" :alt="item.name" loading="lazy" decoding="async" />
+          <div class="tp-product__body">
+            <p v-if="item.category" class="tp-product__category">{{ item.category }}</p>
+            <component :is="`h${level}`" class="tp-product__name">{{ item.name }}</component>
+            <p v-if="item.description" class="tp-product__description">{{ item.description }}</p>
+            <p v-if="item.priceText" class="tp-product__price">{{ item.priceText }}</p>
+            <a v-if="item.href" class="tp-button tp-product__cta" :href="item.href" rel="noopener">{{ item.cta_label || "Learn more" }}</a>
+          </div>
+        </article>
+      </li>
+    </ul>
+  </section>
 </template>

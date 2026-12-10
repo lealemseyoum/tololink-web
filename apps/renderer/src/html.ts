@@ -49,12 +49,13 @@ export interface PageMeta {
 /** Renders a whole published page: head (SEO, Open Graph), inlined CSS, blocks, beacon. */
 export async function renderPageHtml(doc: PageDocument, context: RenderContext, meta: PageMeta): Promise<string> {
   const app = createSSRApp({ render: () => h(PageView, { doc, context, mode: "publish" }) });
-  let body = await renderToString(app);
+  // Vue's fragment and v-if markers only matter for hydration, which published pages never do.
+  let body = (await renderToString(app)).replace(/<!--(?:\[|\]|)-->/g, "");
   if (meta.vcardFileName) {
     body = body.replace(/(href="[^"]*\/contact\.vcf") download(?=[ >])/, `$1 download="${escapeHtml(meta.vcardFileName)}"`);
   }
   const seo = doc.seo;
-  const og = seo.og_image_asset_id ? imageAttrs({ ...context, mode: "publish", pageWidth: 1200 }, seo.og_image_asset_id, 1200) : undefined;
+  const og = seo.og_image_asset_id ? imageAttrs({ ...context, mode: "publish", pageWidth: 1200, headingLevels: {} }, seo.og_image_asset_id, 1200) : undefined;
   const family = fontFamilyFor(doc.theme.font);
   const fontUrl = (file: string) => (meta.assetsUrl ?? "/_assets/") + (meta.assetManifest?.[file] ?? `fonts/${file}`);
   const fonts = family ? fontFaceCss([family], fontUrl) : "";

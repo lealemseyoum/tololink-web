@@ -74,6 +74,7 @@ describe("URLs in blocks", () => {
     branding: false,
     mode: "publish",
     pageWidth: 480,
+    headingLevels: {},
     ...overrides,
   });
 

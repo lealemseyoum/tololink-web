@@ -58,10 +58,33 @@ naming rules and the checklist for a new block. In short:
   and only applies inside `@container (min-width: 640px)`. Page-level classes on `.tp-page`:
   `.tp-page--<width>`, `.tp-page--light|dark` and `.tp-btn--<button style>`.
 
+## Page structure
+
+`PageView.vue` renders `div.tp-page` (theme variables) > `main.tp-page__column` (the query
+container) > one element per block, then `footer.tp-branding` after `main`. There is no
+wrapper per block: each block's root element is its semantic element, and gets `.tp-block`
+and `data-block` (the editor preview uses them to select blocks).
+
+| Block | Root element |
+|---|---|
+| Profile, hero | `header` (title is the page's `h1` when it is the first of them, else `h2`) |
+| Text | `section` |
+| Link list, social links | `nav` with an `aria-label` |
+| Products and services, highlights | `section` > `ul.tp-grid` > `li` > `article` |
+| Contact | `address` |
+| Gallery | `section` > `ul.tp-grid` > `li` > `figure` |
+| Location | `section` with `address` |
+| Heading | `h2` or `h3` |
+
+Card titles are `h3` after a section heading, `h2` otherwise (`headingLevels()` in
+`packages/blocks/src/context.ts`). Alignment settings are classes (`.tp-align--*`), never
+`style` attributes: the theme variables on `.tp-page` are the only inline style on a page.
+
 ## Styling a new block
 
-1. Give the root element of the block's `Render.vue` the class `.tp-<block>`, and its parts
-   `.tp-<block>__<part>`.
+1. Make the root element of the block's `Render.vue` the semantic element it stands for (one
+   root, so `.tp-block` and `data-block` fall through to it), with the class `.tp-<block>`, and
+   its parts `.tp-<block>__<part>`. Take heading levels from `headingLevel()`.
 2. Add a section to `pages.css` with the same header style as the others.
 3. Write the phone layout first, with `--tp-*` variables for colour, radius, font and gaps.
 4. Reuse `.tp-button` for actions and `.tp-grid` for card grids.

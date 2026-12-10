@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createSSRApp, h } from "vue";
 import { renderToString } from "vue/server-renderer";
-import { MissingLinkError, PageView, registeredBlockTypes, type RenderMode } from "../src";
+import { headingLevels, MissingLinkError, PageView, registeredBlockTypes, type RenderMode } from "../src";
 import { fixtures, type Fixture } from "./fixtures";
 import { getCatalog } from "@tololink-pages/core";
 
@@ -64,5 +64,49 @@ describe("PageView", () => {
   it("renders Amharic text unchanged", async () => {
     const html = await render(fixtures["amharic"]!, "publish");
     expect(html).toContain("ምርጥ የኢትዮጵያ ቡና");
+  });
+});
+
+describe("semantic HTML", () => {
+  const all = Object.entries(fixtures);
+  const tagsOf = (html: string, tag: string) => html.match(new RegExp(`<${tag}[\\s>]`, "g"))?.length ?? 0;
+
+  for (const [name, fx] of all) {
+    it(`${name}: one main, at most one h1, no skipped heading levels, no inline block styles`, async () => {
+      const html = await render(fx, "publish");
+      expect(tagsOf(html, "main")).toBe(1);
+      expect(tagsOf(html, "h1")).toBeLessThanOrEqual(1);
+      const levels = [...html.matchAll(/<h([1-6])[\s>]/g)].map((m) => Number(m[1]));
+      levels.forEach((level, i) => expect(level - (i ? Math.max(...levels.slice(0, i)) : 1), `${name}: ${levels}`).toBeLessThanOrEqual(1));
+      // The theme's custom properties on .tp-page are the only style attribute.
+      expect(html.match(/ style="/g)?.length).toBe(1);
+      expect(html).not.toContain('<section class="tp-block"');
+      // Every block root is identifiable.
+      const visible = fx.doc.blocks.filter((b) => b.visible).length;
+      expect(html.match(/ data-block="/g)?.length ?? 0).toBeLessThanOrEqual(visible);
+    });
+  }
+
+  it("uses the element each block stands for", async () => {
+    const bio = await render(fixtures["link-in-bio-basic"]!, "publish");
+    expect(bio).toMatch(/<header class="tp-profile[^"]*tp-block" data-block="b_prof"><img[^>]*><div class="tp-profile__text"><h1 /);
+    expect(bio).toMatch(/<nav class="tp-links-nav tp-block" aria-label="Links" data-block="b_links"><ul class="tp-links">/);
+    expect(bio).toMatch(/<\/main><footer class="tp-branding">/);
+    const card = await render(fixtures["business-card"]!, "publish");
+    expect(card).toMatch(/<address class="tp-contact-card tp-block"[^>]*><ul class="tp-contact">/);
+    expect(card).toMatch(/<nav class="tp-social-nav tp-block" aria-label="Social profiles"/);
+    expect(card).toMatch(/<section class="tp-text tp-block"/);
+    const shop = await render(fixtures["products"]!, "publish");
+    expect(shop).toMatch(/<section class="tp-products-section tp-block"[^>]*><ul class="[^"]*tp-products">(<!--\[-->)?<li><article class="tp-product">/);
+    const campaign = await render(fixtures["campaign"]!, "publish");
+    expect(campaign).toMatch(/<header class="tp-hero[^"]*"[^>]*><div class="tp-hero__text">(<p[^>]*>[^<]*<\/p>)?<h1 /);
+  });
+
+  it("gives a second profile or hero h2, and card titles h3 only under a section heading", () => {
+    const block = (id: string, type: string, props: Record<string, unknown> = {}) => ({ id, type, props });
+    expect(headingLevels([block("a", "hero"), block("b", "profile"), block("c", "product_service")])).toEqual({ a: 1, b: 2, c: 2 });
+    expect(headingLevels([block("a", "profile"), block("h", "heading"), block("c", "features")])).toEqual({ a: 1, c: 3 });
+    expect(headingLevels([block("l", "location", { title: "" }), block("c", "features")])).toEqual({ c: 2 });
+    expect(headingLevels([block("l", "location", { title: "Visit" }), block("c", "features")])).toEqual({ c: 3 });
   });
 });
