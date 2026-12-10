@@ -21,13 +21,15 @@ const items = computed(() =>
 </script>
 
 <template>
-  <ul v-if="items.length" class="tp-grid tp-gallery" :class="[`tp-grid--wide-${columns}`, `tp-gallery--${block.props.aspect.replace(':', 'x')}`]">
-    <li v-for="item in items" :key="item.id">
-      <figure class="tp-gallery__item">
-        <img v-if="item.img" v-bind="item.img" :alt="item.alt" loading="lazy" decoding="async" />
-        <div v-else class="tp-gallery__placeholder" aria-hidden="true" />
-        <figcaption v-if="item.caption">{{ item.caption }}</figcaption>
-      </figure>
-    </li>
-  </ul>
+  <section v-if="items.length" class="tp-gallery-section" aria-label="Gallery">
+    <ul class="tp-grid tp-gallery" :class="[`tp-grid--wide-${columns}`, `tp-gallery--${block.props.aspect.replace(':', 'x')}`]">
+      <li v-for="item in items" :key="item.id">
+        <figure class="tp-gallery__item">
+          <img v-if="item.img" v-bind="item.img" :alt="item.alt" loading="lazy" decoding="async" />
+          <div v-else class="tp-gallery__placeholder" aria-hidden="true" />
+          <figcaption v-if="item.caption">{{ item.caption }}</figcaption>
+        </figure>
+      </li>
+    </ul>
+  </section>
 </template>

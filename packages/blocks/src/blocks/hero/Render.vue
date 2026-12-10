@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { imageAttrs, linkHref, useBlockEnv } from "../../context";
+import { headingLevel, imageAttrs, linkHref, useBlockEnv } from "../../context";
 import type { Block } from "../../types";
 
 export interface HeroProps {
@@ -18,6 +18,7 @@ const env = useBlockEnv();
 const img = computed(() => imageAttrs(env, props.block.props.asset_id, env.pageWidth));
 const href = computed(() => (props.block.props.cta_url ? linkHref(env, props.block.id, props.block.props.cta_url) : undefined));
 const layout = computed(() => String(props.block.responsive?.wide?.["layout"] ?? "stacked").replace("_", "-"));
+const level = computed(() => headingLevel(env, props.block.id, 1));
 const align = computed(() => props.block.style?.["align"] ?? "center");
 </script>
 
@@ -25,7 +26,7 @@ const align = computed(() => props.block.style?.["align"] ?? "center");
   <header class="tp-hero" :class="[`tp-hero--wide-${layout}`, `tp-align--${align}`, img ? 'tp-hero--with-image' : '']">
     <div class="tp-hero__text">
       <p v-if="block.props.tagline" class="tp-hero__tagline">{{ block.props.tagline }}</p>
-      <h1 class="tp-hero__headline">{{ block.props.headline }}</h1>
+      <component :is="`h${level}`" class="tp-hero__headline">{{ block.props.headline }}</component>
       <p v-if="block.props.text" class="tp-hero__body">{{ block.props.text }}</p>
       <a v-if="href && block.props.cta_label" class="tp-button tp-hero__cta" :href="href" rel="noopener">{{ block.props.cta_label }}</a>
     </div>

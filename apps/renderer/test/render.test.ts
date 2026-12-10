@@ -51,6 +51,13 @@ describe("renderPageHtml", () => {
     expect(css).toContain(".tp-page__column {");
   });
 
+  it("drops Vue's hydration markers from published HTML", async () => {
+    for (const fx of Object.values(fixtures)) {
+      const html = await renderPageHtml(fx.doc as PageDocument, fx.context as RenderContext, meta);
+      expect(html).not.toMatch(/<!--(\[|\]|)-->/);
+    }
+  });
+
   it("exposes a stable CSP hash for the web server", () => {
     expect(PAGE_SCRIPT_CSP_HASH).toMatch(/^'sha256-[A-Za-z0-9+/]+=*'$/);
   });

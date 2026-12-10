@@ -25,12 +25,14 @@ const items = computed(() =>
 </script>
 
 <template>
-  <ul class="tp-links">
-    <li v-for="item in items" :key="item.id">
-      <a class="tp-button tp-links__item" :href="item.href" rel="noopener">
-        <span class="tp-links__label">{{ item.label }}</span>
-        <span v-if="item.description" class="tp-links__description">{{ item.description }}</span>
-      </a>
-    </li>
-  </ul>
+  <nav class="tp-links-nav" aria-label="Links">
+    <ul class="tp-links">
+      <li v-for="item in items" :key="item.id">
+        <a class="tp-button tp-links__item" :href="item.href" rel="noopener">
+          <span class="tp-links__label">{{ item.label }}</span>
+          <span v-if="item.description" class="tp-links__description">{{ item.description }}</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
 </template>

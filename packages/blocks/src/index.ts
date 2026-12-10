@@ -35,7 +35,7 @@ registerBlock("features", { render: FeaturesRender });
 registerBlock("location", { render: LocationRender });
 
 export { default as PageView } from "./PageView.vue";
-export { assetUrl, imageAttrs, linkHref, MissingLinkError, telHref, type BlockEnv, type ImageAttrs, type RenderMode } from "./context";
+export { assetUrl, headingLevel, headingLevels, imageAttrs, linkHref, MissingLinkError, telHref, type BlockEnv, type HeadingLevel, type ImageAttrs, type RenderMode } from "./context";
 export { FONT_FILES, FONT_STACKS, fontFaceCss, fontFamilyFor, type FontFamily, type FontFile } from "./fonts";
 export { registerBlock, registeredBlockTypes, resolveBlock, type BlockComponents } from "./registry";
 export { onColour, PAGE_WIDTHS, themeVars } from "./theme";

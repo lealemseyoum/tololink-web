@@ -24,9 +24,11 @@ const items = computed(() =>
 </script>
 
 <template>
-  <ul class="tp-social">
-    <li v-for="item in items" :key="item.id">
-      <a class="tp-social__link" :class="`tp-social__link--${item.network}`" :href="item.href" rel="noopener">{{ item.name }}</a>
-    </li>
-  </ul>
+  <nav class="tp-social-nav" aria-label="Social profiles">
+    <ul class="tp-social">
+      <li v-for="item in items" :key="item.id">
+        <a class="tp-social__link" :class="`tp-social__link--${item.network}`" :href="item.href" rel="noopener">{{ item.name }}</a>
+      </li>
+    </ul>
+  </nav>
 </template>
