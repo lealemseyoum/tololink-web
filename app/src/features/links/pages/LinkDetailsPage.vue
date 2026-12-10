@@ -94,7 +94,7 @@
                   icon="add"
                   label="Create QR code"
                   data-test="details-create-qr"
-                  :to="{ name: 'qr-codes', query: { link_id: data.id, create: '1' } }"
+                  :to="{ name: 'qr-create', query: { link_id: data.id } }"
                 />
               </q-card-section>
               <q-card-section v-if="qr" class="column items-center q-gutter-sm">

@@ -14,6 +14,9 @@ test('an editor creates, edits and archives a link', async ({ page, api }) => {
   await page.getByLabel('Title (optional)').fill('የመስቀል ቅናሽ');
   await page.getByLabel('Custom back-half (optional)').fill('meskel');
   await page.getByTestId('save').click();
+  await expect(page).toHaveURL(/\/links\/1$/);
+  await expect(page.getByTestId('details-short-url')).toHaveText('tolink.et/meskel');
+  await page.getByRole('link', { name: 'Back to links' }).click();
 
   const item = page.getByTestId('link-item');
   await expect(item).toHaveCount(1);

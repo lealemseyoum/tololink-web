@@ -36,8 +36,8 @@ describe('shortcutKind', () => {
 });
 
 describe('createRoute', () => {
-  it('opens the create form on the right list page', () => {
-    expect(createRoute('link')).toEqual({ name: 'links', query: { create: '1' } });
-    expect(createRoute('qr')).toEqual({ name: 'qr-codes', query: { create: '1' } });
+  it('opens the matching create page', () => {
+    expect(createRoute('link')).toEqual({ name: 'link-create' });
+    expect(createRoute('qr')).toEqual({ name: 'qr-create' });
   });
 });

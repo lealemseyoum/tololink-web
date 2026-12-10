@@ -31,6 +31,7 @@ test('a Wi-Fi code warns about low contrast', async ({ page, api }) => {
   await page.getByTestId('create-qr').click();
   await page.getByRole('button', { name: 'Wi-Fi' }).click();
   await page.getByLabel('Network name (SSID)').fill('Cafe Guests');
+  await page.getByTestId('qr-next').click();
   await page.getByTestId('dark').fill('#aaaaaa');
   await expect(page.getByTestId('contrast-warning')).toBeVisible();
   await page.getByTestId('dark').fill('#000000');
@@ -48,8 +49,8 @@ test('a link’s QR code page offers to create one for that link', async ({ page
   const link = api.addLink({ title: 'Menu' });
   await page.goto(`/qr-codes?link_id=${link.id as number}`);
   await expect(page.getByTestId('empty')).toContainText('This link has no QR code yet');
-  await page.getByRole('button', { name: 'Create one' }).click();
-  await expect(page.getByRole('dialog')).toContainText('Menu (tolink.et/');
+  await page.getByRole('link', { name: 'Create one' }).click();
+  await expect(page.getByRole('main')).toContainText('Menu (tolink.et/');
   await page.getByTestId('save').click();
   await expect(page.getByTestId('qr-card')).toHaveCount(1);
   expect(api.qrCodes[0]).toMatchObject({ link_id: link.id });
