@@ -209,7 +209,9 @@ laptop ──wg tunnel──> http://<wg ip>:8090/
 **Once, on the server** (skip what is already there): Docker with the compose plugin and a
 GHCR login, as in steps 2 and 3 above (`curl -fsSL https://get.docker.com | sh`, then
 `docker login ghcr.io` with a `read:packages` token). The SSH user must be able to run
-`docker` (root, or in the `docker` group). No firewall change is needed: the port is bound
+`docker`: root, in the `docker` group, or with sudo. For sudo, deploy with `DEPLOY_SUDO=1`
+(the script asks for your sudo password) and log in to GHCR as root:
+`ssh -t <server> sudo docker login ghcr.io -u lealemseyoum`. No firewall change is needed: the port is bound
 to the WireGuard address only.
 
 **Once, on the laptop:**
@@ -223,6 +225,7 @@ cp deploy/vps/deploy.env.example deploy/vps/deploy.env
 
 ```sh
 deploy/vps/deploy-wg-test.sh              # latest build of main; or a release: ... 0.3.0
+DEPLOY_SUDO=1 deploy/vps/deploy-wg-test.sh  # if docker needs sudo on the server
 ```
 
 The script finds the server's WireGuard IPv4 address by itself (`ip -4 addr show type
