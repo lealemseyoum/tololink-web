@@ -1,14 +1,100 @@
 /*
- * Styles for published pages and the editor preview (one stylesheet, inlined by the render worker).
- * Mobile first: base rules target a 360 px phone. Breakpoints come from @tololink-pages/core
- * tokens.ts (BREAKPOINTS sm 480, md 768, lg 1024, xl 1280; WIDE_CONTAINER 640). CSS can't read
- * variables in queries, so the numbers are repeated here and a test keeps them in step.
- * The page frame responds to the viewport (@media); blocks respond to the width of their column
- * (@container), so they look the same in the editor preview and on the published page.
+ * pages.css: the one stylesheet for published pages and the editor preview
+ * ==========================================================================
+ *
+ * Plain, hand-written CSS with no framework and no build step. The renderer inlines it into
+ * every published page (apps/renderer/src/html.ts strips these comments first, so they cost
+ * nothing on the wire), and the editor injects it into the preview's shadow root
+ * (apps/editor/src/components/PagePreview.vue). Editor UI styles (Quasar) never reach a page.
+ * Conventions in full: docs/styling.md.
+ *
+ * Theme variables
+ * ---------------
+ * Set as inline custom properties on .tp-page by themeVars() in ../theme.ts, from the page
+ * document's theme and layout. Values are validated there, so a document can't inject CSS.
+ * Always style colours, corners, fonts and spacing through these, never with fixed values.
+ *
+ *   --tp-primary     brand colour: buttons, links, accents        (theme.primary)
+ *   --tp-on-primary  black or white, whichever reads on primary   (computed from primary)
+ *   --tp-bg          page background                              (theme.background)
+ *   --tp-text        body text; also the base for subtle tints    (theme.text)
+ *   --tp-radius      corner radius: 0, 6px, 12px or 999px         (theme.radius)
+ *   --tp-font        font stack                                   (theme.font)
+ *   --tp-gap         space between blocks: 0.75, 1 or 1.5rem      (layout.spacing)
+ *   --tp-width       max width of the page column: 480/768/1120px (layout.width)
+ *
+ * Tints and borders mix the theme colours instead of adding new ones, for example
+ * color-mix(in srgb, var(--tp-text) 6%, transparent), so they work on light and dark themes.
+ *
+ * Page modifier classes (on .tp-page, set by PageView.vue)
+ * ---------------------------------------------------------
+ *   .tp-page--narrow | --medium | --wide            layout width
+ *   .tp-page--light | --dark                        appearance (dark sets color-scheme)
+ *   .tp-btn--filled | --outline | --soft | --shadow  button style for every .tp-button
+ *
+ * Responsive approach: mobile first, two kinds of query
+ * -----------------------------------------------------
+ * Base rules target a 360 px phone; wider layouts are added with min-width queries only.
+ *
+ *   @media (min-width: …)      the page frame only (outer padding), by viewport width.
+ *   @container (min-width: …)  everything inside a block, by the width of the page column.
+ *
+ * .tp-page__column is the container (container-type: inline-size). Blocks respond to the
+ * space they get, not to the window, so a block looks the same in the editor preview (a
+ * shadow root at 375/768/1280 px) as on the published page, and a narrow link-in-bio column
+ * stays a phone layout on a desktop screen.
+ *
+ * Query widths are design tokens from packages/core/src/tokens.ts. CSS can't read custom
+ * properties in a query, so the numbers are repeated here; packages/blocks/test/blocks.test.ts
+ * fails if a query uses any other number. Allowed values:
+ *
+ *   640   WIDE_CONTAINER   block "wider screens" settings switch on (@container)
+ *   480   BREAKPOINTS.sm   grids: two columns (@container)
+ *   768   BREAKPOINTS.md   grids: three columns (@container); roomier page padding (@media)
+ *   1024  BREAKPOINTS.lg   not used yet
+ *   1280  BREAKPOINTS.xl   not used yet
+ *
+ * To change a breakpoint, change tokens.ts and every matching query here together.
+ *
+ * Class names
+ * -----------
+ * BEM with a tp- prefix: .tp-<block> on the block's root, .tp-<block>__<part> inside it,
+ * .tp-<block>--<variant> for a setting. A block's "wider screens" setting renders as
+ * .tp-<block>--wide-<value> and only takes effect inside @container (min-width: 640px).
+ * Shared pieces: .tp-button, .tp-grid, .tp-align--start|center.
+ *
+ * Styling a new block
+ * -------------------
+ * 1. Give the root element of its Render.vue the class .tp-<block>; name parts .tp-<block>__*.
+ * 2. Add a section below, in the order the sections already follow, headed with the block name.
+ * 3. Write the phone layout first, using only --tp-* variables for colour, radius, font, gap.
+ * 4. Reuse .tp-button for actions and .tp-grid for card grids instead of new copies.
+ * 5. Put wider layouts in @container (min-width: 640px) (or 480/768 for grid columns),
+ *    keyed on .tp-<block>--wide-<value> when the user can choose them. No @media in blocks.
+ * 6. Keep touch targets at least 44 px (48 px for primary buttons) and give links a
+ *    :focus-visible outline (see Buttons).
+ * 7. Run pnpm test (breakpoint check) and pnpm e2e (375/768/1280 px screenshots).
+ *
+ * Sections: Reset · Page frame · Shared: buttons · Shared: alignment · Shared: grids ·
+ * Profile · Hero · Heading · Text · Image · Link list · Products and services · Highlights ·
+ * Gallery · Contact · Location · Social links · Divider and spacer · Editor placeholder ·
+ * Branding footer
  */
+
+
+/* ==========================================================================
+   Reset
+   ========================================================================== */
+
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; }
 img { max-width: 100%; height: auto; }
+
+
+/* ==========================================================================
+   Page frame
+   .tp-page carries the theme variables; .tp-page__column is the query container.
+   ========================================================================== */
 
 .tp-page {
   min-height: 100vh;
@@ -17,30 +103,30 @@ img { max-width: 100%; height: auto; }
   font-family: var(--tp-font);
   line-height: 1.5;
   padding: 1.5rem 1rem 2rem;
-  overflow-wrap: anywhere;
+  overflow-wrap: anywhere; /* long URLs and words never widen the page */
 }
 .tp-page__column {
-  container-type: inline-size;
+  container-type: inline-size; /* every @container query below measures this column */
   max-width: var(--tp-width);
   margin: 0 auto;
   display: flex;
   flex-direction: column;
   gap: var(--tp-gap);
 }
+.tp-page--dark { color-scheme: dark; }
 
-/* Profile */
-.tp-profile { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.75rem; }
-.tp-profile__avatar { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; }
-.tp-profile__name { font-size: 1.5rem; margin: 0; }
-.tp-profile__bio { margin: 0; opacity: 0.85; }
-@container (min-width: 640px) {
-  .tp-profile--wide-side-by-side { flex-direction: row; text-align: start; }
+/* Wider viewports: more room around the page. The only @media width query; blocks use @container. */
+@media (min-width: 768px) {
+  .tp-page { padding: 3rem 2rem 4rem; }
 }
 
-/* Heading */
-.tp-heading { margin: 0.5rem 0 0; font-size: 1.25rem; }
 
-/* Buttons and link list */
+/* ==========================================================================
+   Shared: buttons
+   .tp-button is every call to action (button, link list, hero, products, save contact,
+   share). Its look follows the page's .tp-btn--* class.
+   ========================================================================== */
+
 .tp-button {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   min-height: 48px; /* touch target */
@@ -58,89 +144,78 @@ img { max-width: 100%; height: auto; }
   .tp-button:hover, .tp-contact a:hover, .tp-social__link:hover { filter: brightness(1.06); }
 }
 .tp-button:active { transform: translateY(1px); }
+
+/* Button styles from theme.button; "filled" is the base rule above. */
 .tp-btn--shadow .tp-button { box-shadow: 0 4px 0 color-mix(in srgb, var(--tp-primary) 55%, #000); margin-bottom: 4px; }
 .tp-btn--shadow .tp-button:active { transform: translateY(3px); box-shadow: 0 1px 0 color-mix(in srgb, var(--tp-primary) 55%, #000); }
 .tp-btn--outline .tp-button { background: transparent; color: var(--tp-primary); }
 .tp-btn--soft .tp-button { background: color-mix(in srgb, var(--tp-primary) 15%, transparent); color: var(--tp-text); border-color: transparent; }
+
+/* Keyboard focus for every interactive element on a page. Add new link selectors here. */
 .tp-button:focus-visible, .tp-contact a:focus-visible, .tp-social__link:focus-visible, .tp-text a:focus-visible, .tp-image a:focus-visible, .tp-branding a:focus-visible {
   outline: 3px solid var(--tp-text); outline-offset: 2px;
 }
+
+/* Feedback after the share button copies the link (the page script sets data-copied). */
 .tp-button[data-copied]::after { content: "Link copied"; display: block; font-size: 0.75rem; font-weight: 400; }
-.tp-links { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.75rem; }
-.tp-links__description { font-weight: 400; font-size: 0.875rem; opacity: 0.9; }
 
-/* Divider */
-.tp-divider { border: 0; border-top: 1px solid currentColor; opacity: 0.2; width: 100%; }
-.tp-spacer { height: 1rem; }
+/* <button> elements (save contact, share) need the browser defaults undone. */
+button.tp-button { width: 100%; font: inherit; font-weight: 600; cursor: pointer; }
+.tp-button--secondary { background: transparent; color: var(--tp-primary); }
 
-/* Editor-only placeholder */
-.tp-unknown { padding: 0.75rem; border: 1px dashed currentColor; border-radius: 8px; font-size: 0.875rem; opacity: 0.7; }
-
-.tp-branding { margin-top: 2rem; text-align: center; font-size: 0.8rem; opacity: 0.7; }
-.tp-branding a { color: inherit; }
-
-.tp-page--dark { color-scheme: dark; }
-
-/* Wider screens: more room around the page and a larger name. */
-@media (min-width: 768px) {
-  .tp-page { padding: 3rem 2rem 4rem; }
-}
-@container (min-width: 640px) {
-  .tp-profile__name { font-size: 2rem; }
-  .tp-heading { font-size: 1.5rem; }
-}
 @media (prefers-reduced-motion: reduce) {
   .tp-button { transition: none; }
 }
 
-/* Profile role line */
-.tp-profile__role { margin: 0; font-weight: 600; opacity: 0.85; }
 
-/* Text */
-.tp-text p { margin: 0 0 0.5rem; }
-.tp-text ul, .tp-text ol { margin: 0 0 0.5rem; padding-inline-start: 1.25rem; }
-.tp-text a { color: var(--tp-primary); }
+/* ==========================================================================
+   Shared: alignment
+   From a block's style.align setting.
+   ========================================================================== */
 
-/* Image */
-.tp-image { margin: 0; }
-.tp-image img { display: block; width: 100%; border-radius: var(--tp-radius); object-fit: cover; }
-.tp-image--1x1 img { aspect-ratio: 1 / 1; }
-.tp-image--4x3 img { aspect-ratio: 4 / 3; }
-.tp-image--16x9 img { aspect-ratio: 16 / 9; }
-@container (min-width: 640px) {
-  .tp-image--wide-auto img { aspect-ratio: auto; }
-  .tp-image--wide-1x1 img { aspect-ratio: 1 / 1; }
-  .tp-image--wide-4x3 img { aspect-ratio: 4 / 3; }
-  .tp-image--wide-16x9 img { aspect-ratio: 16 / 9; }
-}
-
-/* Contact */
-.tp-contact { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
-.tp-contact a, .tp-contact__item {
-  display: flex; flex-direction: column; min-height: 48px; justify-content: center;
-  padding: 0.5rem 0.75rem; border-radius: var(--tp-radius);
-  background: color-mix(in srgb, var(--tp-text) 6%, transparent);
-  color: inherit; text-decoration: none;
-}
-.tp-contact__label { font-size: 0.75rem; opacity: 0.7; }
-
-/* Social */
-.tp-social { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
-.tp-social__link {
-  display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.9rem;
-  border-radius: 999px; border: 1px solid color-mix(in srgb, var(--tp-text) 25%, transparent);
-  color: inherit; text-decoration: none; font-size: 0.9rem;
-}
-
-/* Action buttons */
-button.tp-button { width: 100%; font: inherit; font-weight: 600; cursor: pointer; }
-.tp-button--secondary { background: transparent; color: var(--tp-primary); }
-
-/* Alignment presets */
 .tp-align--start { text-align: start; }
 .tp-align--center { text-align: center; }
 
-/* Hero: text then image on phones; side by side on wider columns when the block asks. */
+
+/* ==========================================================================
+   Shared: grids
+   Card lists (products, highlights, gallery). One column on phones; columns follow the
+   width of the page column, up to what the block's "wider screens" setting asks for:
+   .tp-grid--wide-2 | --wide-3 (gallery also --wide-4, see Gallery).
+   ========================================================================== */
+
+.tp-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: 1fr; }
+@container (min-width: 480px) {
+  .tp-grid--wide-2, .tp-grid--wide-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (min-width: 768px) {
+  .tp-grid--wide-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+
+/* ==========================================================================
+   Profile
+   Avatar, name, role and bio, centred. Wider: optional side by side
+   (.tp-profile--wide-side-by-side) and a larger name.
+   ========================================================================== */
+
+.tp-profile { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.75rem; }
+.tp-profile__avatar { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; }
+.tp-profile__name { font-size: 1.5rem; margin: 0; }
+.tp-profile__bio { margin: 0; opacity: 0.85; }
+.tp-profile__role { margin: 0; font-weight: 600; opacity: 0.85; }
+@container (min-width: 640px) {
+  .tp-profile--wide-side-by-side { flex-direction: row; text-align: start; }
+  .tp-profile__name { font-size: 2rem; }
+}
+
+
+/* ==========================================================================
+   Hero
+   Text then image on phones. Wider: larger headline and, when the block has an image and
+   asks for it, image beside the text (.tp-hero--wide-image-start | --wide-image-end).
+   ========================================================================== */
+
 .tp-hero { display: grid; gap: 1.25rem; align-items: center; }
 .tp-hero__text { display: flex; flex-direction: column; gap: 0.75rem; }
 .tp-align--center .tp-hero__text { align-items: center; }
@@ -156,16 +231,60 @@ button.tp-button { width: 100%; font: inherit; font-weight: 600; cursor: pointer
   .tp-hero--with-image.tp-hero--wide-image-start .tp-hero__image { order: -1; }
 }
 
-/* Grids (products, highlights, gallery): columns follow the space the block gets. */
-.tp-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: 1fr; }
-@container (min-width: 480px) {
-  .tp-grid--wide-2, .tp-grid--wide-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@container (min-width: 768px) {
-  .tp-grid--wide-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+/* ==========================================================================
+   Heading
+   ========================================================================== */
+
+.tp-heading { margin: 0.5rem 0 0; font-size: 1.25rem; }
+@container (min-width: 640px) {
+  .tp-heading { font-size: 1.5rem; }
 }
 
-/* Products and services */
+
+/* ==========================================================================
+   Text
+   Rich text: paragraphs, lists and links.
+   ========================================================================== */
+
+.tp-text p { margin: 0 0 0.5rem; }
+.tp-text ul, .tp-text ol { margin: 0 0 0.5rem; padding-inline-start: 1.25rem; }
+.tp-text a { color: var(--tp-primary); }
+
+
+/* ==========================================================================
+   Image
+   Shape from .tp-image--1x1 | --4x3 | --16x9 (none = natural). Wider: a different
+   shape from .tp-image--wide-auto | --wide-1x1 | --wide-4x3 | --wide-16x9.
+   ========================================================================== */
+
+.tp-image { margin: 0; }
+.tp-image img { display: block; width: 100%; border-radius: var(--tp-radius); object-fit: cover; }
+.tp-image--1x1 img { aspect-ratio: 1 / 1; }
+.tp-image--4x3 img { aspect-ratio: 4 / 3; }
+.tp-image--16x9 img { aspect-ratio: 16 / 9; }
+@container (min-width: 640px) {
+  .tp-image--wide-auto img { aspect-ratio: auto; }
+  .tp-image--wide-1x1 img { aspect-ratio: 1 / 1; }
+  .tp-image--wide-4x3 img { aspect-ratio: 4 / 3; }
+  .tp-image--wide-16x9 img { aspect-ratio: 16 / 9; }
+}
+
+
+/* ==========================================================================
+   Link list
+   A stack of .tp-button links, each with an optional description line.
+   ========================================================================== */
+
+.tp-links { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.75rem; }
+.tp-links__description { font-weight: 400; font-size: 0.875rem; opacity: 0.9; }
+
+
+/* ==========================================================================
+   Products and services
+   Cards inside a .tp-grid. The button sits at the bottom so buttons line up across a row.
+   ========================================================================== */
+
 .tp-product {
   display: flex; flex-direction: column; overflow: hidden;
   border-radius: var(--tp-radius);
@@ -178,15 +297,27 @@ button.tp-button { width: 100%; font: inherit; font-weight: 600; cursor: pointer
 .tp-product__description { margin: 0; opacity: 0.85; }
 .tp-product__price { margin: 0; font-weight: 700; font-size: 1.05rem; }
 .tp-product__cta { margin-top: auto; }
-/* Keeps a gap above the button, which sits at the bottom so buttons line up across a row. */
+/* Keeps a gap above the button. */
 .tp-product__body > :nth-last-child(2) { margin-bottom: 0.5rem; }
 
-/* Highlights */
+
+/* ==========================================================================
+   Highlights (the "features" block)
+   Bordered cards inside a .tp-grid.
+   ========================================================================== */
+
 .tp-feature { padding: 1rem; border-radius: var(--tp-radius); border: 1px solid color-mix(in srgb, var(--tp-text) 15%, transparent); }
 .tp-feature__title { margin: 0 0 0.25rem; font-size: 1.1rem; color: var(--tp-primary); }
 .tp-feature__text { margin: 0; opacity: 0.85; }
 
-/* Gallery: two columns even on phones. */
+
+/* ==========================================================================
+   Gallery
+   A .tp-grid that starts at two columns even on phones and goes up to three
+   (.tp-grid--wide-3) or four (.tp-grid--wide-4). Tile shape: square by default,
+   .tp-gallery--4x3 | --16x9. A tile with no image yet shows a tinted placeholder.
+   ========================================================================== */
+
 .tp-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
 @container (min-width: 480px) {
   .tp-gallery.tp-grid--wide-3, .tp-gallery.tp-grid--wide-4 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -201,7 +332,66 @@ button.tp-button { width: 100%; font: inherit; font-weight: 600; cursor: pointer
 .tp-gallery__placeholder { background: color-mix(in srgb, var(--tp-text) 12%, transparent); }
 .tp-gallery__item figcaption { font-size: 0.85rem; opacity: 0.8; margin-top: 0.25rem; }
 
-/* Location */
+
+/* ==========================================================================
+   Contact
+   Phone, email, website and address rows; rows with a link are tappable (48 px).
+   ========================================================================== */
+
+.tp-contact { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.tp-contact a, .tp-contact__item {
+  display: flex; flex-direction: column; min-height: 48px; justify-content: center;
+  padding: 0.5rem 0.75rem; border-radius: var(--tp-radius);
+  background: color-mix(in srgb, var(--tp-text) 6%, transparent);
+  color: inherit; text-decoration: none;
+}
+.tp-contact__label { font-size: 0.75rem; opacity: 0.7; }
+
+
+/* ==========================================================================
+   Location
+   Address, opening hours and a map-search .tp-button (no embedded map).
+   ========================================================================== */
+
 .tp-location { display: flex; flex-direction: column; gap: 0.5rem; }
 .tp-location__address { font-style: normal; }
 .tp-location__hours { margin: 0; opacity: 0.8; }
+
+
+/* ==========================================================================
+   Social links
+   Wrapping row of pill links.
+   ========================================================================== */
+
+.tp-social { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+.tp-social__link {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.9rem;
+  border-radius: 999px; border: 1px solid color-mix(in srgb, var(--tp-text) 25%, transparent);
+  color: inherit; text-decoration: none; font-size: 0.9rem;
+}
+
+
+/* ==========================================================================
+   Divider and spacer
+   ========================================================================== */
+
+.tp-divider { border: 0; border-top: 1px solid currentColor; opacity: 0.2; width: 100%; }
+.tp-spacer { height: 1rem; }
+
+
+/* ==========================================================================
+   Editor placeholder
+   Preview only: stands in for a block type this build doesn't know. Published pages
+   skip unknown blocks.
+   ========================================================================== */
+
+.tp-unknown { padding: 0.75rem; border: 1px dashed currentColor; border-radius: 8px; font-size: 0.875rem; opacity: 0.7; }
+
+
+/* ==========================================================================
+   Branding footer
+   "Made with ToloLink", when the host turns branding on.
+   ========================================================================== */
+
+.tp-branding { margin-top: 2rem; text-align: center; font-size: 0.8rem; opacity: 0.7; }
+.tp-branding a { color: inherit; }

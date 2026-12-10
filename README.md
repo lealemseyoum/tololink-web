@@ -2,7 +2,7 @@
 
 A host-agnostic page builder engine with two jobs:
 
-1. **The block editor**: a static Vue 3 app (Vite, Vue Router) for building pages from blocks,
+1. **The block editor**: a static Vue 3 app (Vite, Vue Router, Quasar UI) for building pages from blocks,
    served by nginx from `apps/editor/dist/` ([deploy/nginx/editor.conf](deploy/nginx/editor.conf)).
 2. **Static pages**: turning a page document into static files, and the serving layout for them.
 
@@ -12,7 +12,8 @@ plans, quotas or short links**. A host app (ToloLink first) owns those, stores t
 and talks to Pages through the contract below. The transport (HTTP or gRPC) is decided
 later; the engine is plain functions and each transport is a thin adapter.
 
-Design: [plan](https://claude.ai/artifact/8sT2h1V5uUpG9wunK1wCDj), [ADR 0001](docs/adr/0001-architecture.md).
+Design: [plan](https://claude.ai/artifact/8sT2h1V5uUpG9wunK1wCDj), [ADR 0001](docs/adr/0001-architecture.md),
+[styling conventions](docs/styling.md).
 
 ## Contract
 
@@ -57,7 +58,7 @@ is the first adapter.
 | `packages/blocks` | One `Render.vue` per block, `PageView`, theme tokens, `styles/pages.css` (mobile first, container queries) |
 | `packages/fixtures` | Page documents with expectations: the contract tests for Pages and for hosts |
 | `apps/renderer` | The engine: publish/unpublish to static files, Vue SSR, CLI adapter |
-| `apps/editor` | The editor app; it reads and writes pages through the `EditorHost` interface (browser storage for now) |
+| `apps/editor` | The editor app (Vue 3 with Quasar components); it reads and writes pages through the `EditorHost` interface (browser storage for now) |
 | `deploy/nginx` | Web server configuration for serving a site from the pages volume |
 | `Dockerfile`, `compose.yaml`, `deploy/vps` | Docker images (web, renderer), local compose, server deploy ([deploy/README.md](deploy/README.md)) |
 
@@ -102,7 +103,7 @@ address (or a map link the user gives) instead of embedding a map.
 |---|---|
 | A template | One JSON file in `packages/core/definitions/templates/` and one import in `catalog.ts` |
 | A page type from existing blocks | One page-type JSON file and one template |
-| A block | `defineBlock` in `packages/core/src/blocks/definitions.ts`, `Render.vue` in `packages/blocks`, one `registerBlock` line, a fixture |
+| A block | `defineBlock` in `packages/core/src/blocks/definitions.ts`, `Render.vue` in `packages/blocks`, a section in `pages.css` ([styling](docs/styling.md#styling-a-new-block)), one `registerBlock` line, a fixture |
 | A block version | Bump `version`, add a `migrations` entry |
 
 ## Deploy

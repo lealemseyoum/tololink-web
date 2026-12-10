@@ -1,10 +1,11 @@
+import { readFileSync } from "node:fs";
 import { mkdtemp, readFile, readdir, readlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { PageDocument, RenderContext } from "@tololink-pages/blocks";
 import { fixtures } from "@tololink-pages/fixtures";
 import { describe, expect, it } from "vitest";
-import { createEngine, KEEP_RENDERS, liveLink, PAGE_SCRIPT_CSP_HASH, PublishError, renderPageHtml, type PublishInput } from "../src";
+import { createEngine, KEEP_RENDERS, liveLink, PAGE_SCRIPT_CSP_HASH, PublishError, renderPageHtml, stripCssComments, type PublishInput } from "../src";
 
 const meta = { pageId: "pg_1", version: 1 };
 
@@ -39,6 +40,15 @@ describe("renderPageHtml", () => {
     const fx = fixtures["amharic"]!;
     const html = await renderPageHtml(fx.doc as PageDocument, fx.context as RenderContext, meta);
     expect(html).toContain('<html lang="am">');
+  });
+
+  it("inlines the page stylesheet without its comments", () => {
+    // Vitest stubs CSS imports, so read the file directly.
+    const source = readFileSync(new URL("../../../packages/blocks/src/styles/pages.css", import.meta.url), "utf8");
+    const css = stripCssComments(source);
+    expect(source).toContain("/*");
+    expect(css).not.toContain("/*");
+    expect(css).toContain(".tp-page__column {");
   });
 
   it("exposes a stable CSP hash for the web server", () => {
