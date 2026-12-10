@@ -31,7 +31,7 @@ for (const file of await readdir(fixturesDir)) {
   });
 }
 
-const CSP = `default-src 'none'; script-src ${PAGE_SCRIPT_CSP_HASH}; style-src 'unsafe-inline'; img-src 'self' https: data:; font-src 'self'; connect-src 'self' https:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`;
+const CSP = `default-src 'none'; script-src ${PAGE_SCRIPT_CSP_HASH}; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; font-src 'self'; connect-src 'self' https:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`;
 const beacons = [];
 
 const svg = (id) =>
@@ -55,6 +55,8 @@ createServer(async (req, res) => {
     if (m) return send(200, "image/svg+xml", svg(m[1]));
     m = url.pathname.match(/^\/p\/_assets\/(fonts\/[a-z0-9.-]+\.woff2)$/);
     if (m) return send(200, "font/woff2", await readFile(join(root, "assets", m[1])), { "Cache-Control": "public, max-age=31536000, immutable" });
+    m = url.pathname.match(/^\/p\/_assets\/(pages\.[0-9a-f]{10}\.css)$/);
+    if (m) return send(200, "text/css; charset=utf-8", await readFile(join(root, "assets", m[1])), { "Cache-Control": "public, max-age=31536000, immutable" });
     m = url.pathname.match(/^\/p\/([a-z0-9][a-z0-9_-]{1,62}[a-z0-9])\/?$/);
     if (m) return send(200, "text/html; charset=utf-8", await readFile(join(root, "sites", "test", m[1], "index.html")), { "Content-Security-Policy": CSP });
     m = url.pathname.match(/^\/p\/([a-z0-9][a-z0-9_-]{1,62}[a-z0-9])\/contact\.vcf$/);

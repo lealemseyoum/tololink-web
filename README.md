@@ -45,6 +45,10 @@ an absolute `http(s)` URL, and asset ids must be valid ids. Anything else fails 
 components check URLs again, so even a direct render never puts `javascript:`, `data:` or
 another scheme into an `href` or `src`.
 
+**Stylesheet.** Pages link one shared, content-hashed stylesheet under the site's
+`assets_url`; `options.standalone: true` inlines it instead, for a page used as a single file.
+See [docs/delivery.md](docs/delivery.md) for caching and what updates do to live pages.
+
 **Search and sharing.** Every page has a title, description, canonical URL, Open Graph and
 Twitter tags, `lang="am"` for Amharic titles, and schema.org `ProfilePage` data built from the
 profile, contact and social blocks.

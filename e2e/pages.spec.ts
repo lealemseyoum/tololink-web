@@ -8,8 +8,20 @@ for (const slug of SLUGS) {
     const problems: string[] = [];
     page.on("console", (m) => m.type() === "error" && problems.push(m.text()));
     page.on("pageerror", (e) => problems.push(String(e)));
+    const requests: string[] = [];
+    page.on("request", (r) => requests.push(r.url()));
     const response = await page.goto(BASE + slug);
     expect(response?.status()).toBe(200);
+    // One shared stylesheet, applied; no framework or editor code; at most the one inline script.
+    const sheets = requests.filter((u) => u.endsWith(".css"));
+    expect(sheets).toHaveLength(1);
+    expect(sheets[0]).toMatch(/\/p\/_assets\/pages\.[0-9a-f]{10}\.css$/);
+    expect(await page.locator(".pages-root").evaluate((el) => getComputedStyle(el).display)).toBe("block");
+    expect(await page.locator(".pages-root__main").evaluate((el) => getComputedStyle(el).display)).toBe("flex");
+    expect(requests.filter((u) => /\.m?js(\?|$)/.test(u))).toEqual([]);
+    expect(await page.locator("script[src]").count()).toBe(0);
+    const html = await response!.text();
+    expect(html).not.toMatch(/vue|quasar|pinia|__VUE/i);
     await page.evaluate(() => document.fonts.ready);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     // Tap targets are at least 44 px tall.

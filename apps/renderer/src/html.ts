@@ -9,7 +9,7 @@ import { renderToString } from "vue/server-renderer";
 export function stripCssComments(source: string): string {
   return source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\n\s*\n/g, "\n").trim();
 }
-const PAGE_CSS = stripCssComments(css);
+export const PAGE_CSS = stripCssComments(css);
 
 /**
  * The only script on a published page. It opens the share sheet for [data-share] buttons
@@ -42,8 +42,13 @@ export interface PageMeta {
   vcardFileName?: string;
   /** Public URL of the shared assets directory (fonts), ending in "/". */
   assetsUrl?: string;
-  /** Published names of the shared files (installAssets); without it, fonts use their plain names. */
+  /**
+   * Published names of the shared files (installAssets). With a stylesheet in it, the page
+   * links the shared, cached pages.<hash>.css; without one, the CSS is inlined.
+   */
   assetManifest?: Record<string, string>;
+  /** Inline the CSS even when a shared stylesheet exists: for a page saved or sent as one file. */
+  standalone?: boolean;
 }
 
 /** Renders a whole published page: head (SEO, Open Graph), inlined CSS, blocks, beacon. */
@@ -58,7 +63,9 @@ export async function renderPageHtml(doc: PageDocument, context: RenderContext, 
   const og = seo.og_image_asset_id ? imageAttrs({ ...context, mode: "publish", pageWidth: 1200, headingLevels: {} }, seo.og_image_asset_id, 1200) : undefined;
   const family = fontFamilyFor(doc.theme.font);
   const fontUrl = (file: string) => (meta.assetsUrl ?? "/_assets/") + (meta.assetManifest?.[file] ?? `fonts/${file}`);
-  const fonts = family ? fontFaceCss([family], fontUrl) : "";
+  const assetsUrl = meta.assetsUrl ?? "/_assets/";
+  const sharedCss = meta.standalone ? undefined : meta.assetManifest?.["pages.css"];
+  const fonts = family && !sharedCss ? fontFaceCss([family], fontUrl) : "";
   const latinFont = family ? FONT_FILES.find((f) => f.family === family) : undefined;
   const head = [
     '<meta charset="utf-8">',
@@ -81,8 +88,9 @@ export async function renderPageHtml(doc: PageDocument, context: RenderContext, 
     `<meta name="theme-color" content="${escapeHtml(doc.theme.background)}">`,
     latinFont ? `<link rel="preload" href="${escapeHtml(fontUrl(latinFont.file))}" as="font" type="font/woff2" crossorigin>` : "",
     structuredData(doc, context),
+    sharedCss ? `<link rel="stylesheet" href="${escapeHtml(assetsUrl + sharedCss)}">` : "",
     fonts ? `<style>${fonts}</style>` : "",
-    `<style>${PAGE_CSS}</style>`,
+    sharedCss ? "" : `<style>${PAGE_CSS}</style>`,
   ]
     .filter(Boolean)
     .join("\n");
