@@ -23,6 +23,8 @@ export const Seo = z.object({
   description: z.string().trim().max(200),
   og_image_asset_id: AssetId.nullable(),
   noindex: z.boolean(),
+  /** Language of the page's text; "auto" (or absent) guesses Amharic or English from the title. */
+  language: z.enum(["auto", "en", "am"]).optional(),
 });
 
 const SettingValue = z.union([z.string().max(40), z.number(), z.boolean()]);

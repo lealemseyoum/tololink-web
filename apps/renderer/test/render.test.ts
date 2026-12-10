@@ -5,7 +5,7 @@ import { join } from "node:path";
 import type { PageDocument, RenderContext } from "@tololink-pages/blocks";
 import { fixtures } from "@tololink-pages/fixtures";
 import { describe, expect, it } from "vitest";
-import { createEngine, KEEP_RENDERS, liveLink, minifyCss, sharedStylesheet, PAGE_SCRIPT_CSP_HASH, PublishError, renderPageHtml, stripCssComments, type PublishInput } from "../src";
+import { createEngine, KEEP_RENDERS, liveLink, minifyCss, pageLanguage, sharedStylesheet, PAGE_SCRIPT_CSP_HASH, PublishError, renderPageHtml, stripCssComments, type PublishInput } from "../src";
 
 const meta = { pageId: "pg_1", version: 1 };
 
@@ -33,7 +33,7 @@ describe("renderPageHtml", () => {
     const html = await renderPageHtml(fx.doc as PageDocument, fx.context as RenderContext, meta);
     // Only the structured-data block, which browsers don't run.
     expect(html.match(/<script[^>]*>/g) ?? []).toEqual(['<script type="application/ld+json">']);
-    expect(html).toContain('<meta name="robots" content="noindex">');
+    expect(html).toContain('<meta name="robots" content="noindex, nofollow">');
   });
 
   it("marks Amharic pages", async () => {
@@ -275,5 +275,94 @@ describe("release 1 serving details", () => {
     expect(html).toContain('<meta property="og:image:width" content="1200">');
     expect(html).toContain('srcset="https://img.test/og-600.jpg 600w, https://img.test/og.jpg 1200w"');
     expect(html).toContain('width="1200" height="630"');
+  });
+});
+
+describe("metadata", () => {
+  const head = async (name: string, change?: (doc: PageDocument) => void, extra: Partial<Parameters<typeof renderPageHtml>[2]> = {}) => {
+    const fx = fixtures[name]!;
+    const doc = structuredClone(fx.doc) as PageDocument;
+    change?.(doc);
+    const html = await renderPageHtml(doc, fx.context as RenderContext, { ...meta, ...extra });
+    return html.slice(0, html.indexOf("</head>"));
+  };
+
+  it("types pages by page type", async () => {
+    expect(await head("link-in-bio-basic")).toContain('<meta property="og:type" content="profile">');
+    expect(await head("business-card")).toContain('<meta property="og:type" content="profile">');
+    expect(await head("products")).toContain('<meta property="og:type" content="website">');
+    expect(await head("campaign")).toContain('<meta property="og:type" content="website">');
+  });
+
+  it("has each tag once and leaves X to the Open Graph tags", async () => {
+    for (const name of ["link-in-bio-basic", "business-card", "products", "campaign"]) {
+      const h = await head(name);
+      const tags = [...h.matchAll(/<meta (?:name|property)="([^"]+)"/g)].map((m) => m[1]);
+      expect(new Set(tags).size, name).toBe(tags.length);
+      expect(tags.filter((t) => t!.startsWith("twitter:"))).toEqual(["twitter:card"]);
+      for (const t of ["og:title", "og:url", "og:locale", "robots"]) expect(tags).toContain(t);
+      expect(h.match(/<title>/g)).toHaveLength(1);
+      expect(h.match(/rel="canonical"/g)).toHaveLength(1);
+    }
+  });
+
+  it("adds site name and icon from the site config, and checks the icon URL", async () => {
+    const h = await head("link-in-bio-basic", undefined, { siteName: 'Tolo "Link"', faviconUrl: "https://tolink.et/favicon.png" });
+    expect(h).toContain('<meta property="og:site_name" content="Tolo &quot;Link&quot;">');
+    expect(h).toContain('<link rel="icon" href="https://tolink.et/favicon.png">');
+    expect(await head("link-in-bio-basic", undefined, { faviconUrl: "javascript:alert(1)" })).not.toContain('rel="icon"');
+  });
+
+  it("controls indexing explicitly", async () => {
+    expect(await head("link-in-bio-basic")).toContain('<meta name="robots" content="index, follow, max-image-preview:large">');
+    expect(await head("link-in-bio-basic", (d) => (d.seo.noindex = true))).toContain('<meta name="robots" content="noindex, nofollow">');
+  });
+
+  it("uses the chosen language, else guesses from the title", () => {
+    const doc = structuredClone(fixtures["amharic"]!.doc) as PageDocument;
+    expect(pageLanguage(doc)).toBe("am");
+    doc.seo.language = "en";
+    expect(pageLanguage(doc)).toBe("en");
+    doc.seo.title = "Abebe";
+    doc.seo.language = "am";
+    expect(pageLanguage(doc)).toBe("am");
+    doc.seo.language = "auto";
+    expect(pageLanguage(doc)).toBe("en");
+  });
+
+  it("describes the sharing image", async () => {
+    const h = await head("link-in-bio-basic", (d) => (d.seo.og_image_asset_id = "a_avatar"));
+    expect(h).toContain('<meta property="og:image" content=');
+    expect(h).toContain('<meta property="og:image:alt" content="Abebe Kebede">');
+    expect(h).toContain('<meta name="twitter:card" content="summary_large_image">');
+  });
+});
+
+describe("image loading", () => {
+  const imgs = async (name: string) => {
+    const fx = fixtures[name]!;
+    const html = await renderPageHtml(fx.doc as PageDocument, fx.context as RenderContext, meta);
+    return [...html.matchAll(/<img [^>]*>/g)].map((m) => m[0]);
+  };
+
+  it("loads the likely largest image first and everything else lazily", async () => {
+    const campaign = await imgs("campaign");
+    expect(campaign[0]).toContain('class="tp-hero__image"');
+    expect(campaign[0]).toContain('loading="eager"');
+    expect(campaign[0]).toContain('fetchpriority="high"');
+    const products = (await imgs("products")).filter((i) => !i.includes("tp-profile__avatar"));
+    expect(products[0]).toContain('fetchpriority="high"');
+    for (const img of products.slice(1)) {
+      expect(img).toContain('loading="lazy"');
+      expect(img).not.toContain("fetchpriority");
+    }
+  });
+
+  it("gives every image alt text", async () => {
+    for (const name of ["link-in-bio-basic", "business-card", "products", "campaign"]) {
+      for (const img of await imgs(name)) {
+        expect(img, img).toMatch(/ alt="/);
+      }
+    }
   });
 });

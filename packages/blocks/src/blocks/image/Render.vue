@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { imageAttrs, linkHref, useBlockEnv } from "../../context";
+import { imageAttrs, imageLoading, linkHref, useBlockEnv } from "../../context";
 import type { Block } from "../../types";
 
 interface ImageProps {
@@ -19,7 +19,7 @@ const wideAspect = computed(() => props.block.responsive?.wide?.["aspect"]);
 
 <template>
   <figure v-if="img" class="tp-image" :class="[`tp-image--${block.props.aspect.replace(':', 'x')}`, wideAspect ? `tp-image--wide-${String(wideAspect).replace(':', 'x')}` : '']">
-    <a v-if="href" :href="href" rel="noopener"><img v-bind="img" :alt="block.props.alt" loading="lazy" decoding="async" /></a>
-    <img v-else v-bind="img" :alt="block.props.alt" loading="lazy" decoding="async" />
+    <a v-if="href" :href="href" rel="noopener"><img v-bind="{ ...img, ...imageLoading(env, block.id) }" :alt="block.props.alt" decoding="async" /></a>
+    <img v-else v-bind="{ ...img, ...imageLoading(env, block.id) }" :alt="block.props.alt" decoding="async" />
   </figure>
 </template>

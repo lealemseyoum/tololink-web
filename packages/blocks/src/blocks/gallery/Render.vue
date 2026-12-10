@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { imageAttrs, useBlockEnv } from "../../context";
+import { imageAttrs, imageLoading, useBlockEnv } from "../../context";
 import type { Block } from "../../types";
 
 export interface GalleryProps {
@@ -18,14 +18,15 @@ const items = computed(() =>
     .map((item) => ({ ...item, img: imageAttrs(env, item.asset_id, width.value) }))
     .filter((item) => item.img || env.mode === "preview"),
 );
+const firstImage = computed(() => items.value.findIndex((item) => item.img));
 </script>
 
 <template>
   <section v-if="items.length" class="tp-gallery-section" aria-label="Gallery">
     <ul class="tp-grid tp-gallery" :class="[`tp-grid--wide-${columns}`, `tp-gallery--${block.props.aspect.replace(':', 'x')}`]">
-      <li v-for="item in items" :key="item.id">
+      <li v-for="(item, index) in items" :key="item.id">
         <figure class="tp-gallery__item">
-          <img v-if="item.img" v-bind="item.img" :alt="item.alt" loading="lazy" decoding="async" />
+          <img v-if="item.img" v-bind="{ ...item.img, ...imageLoading(env, block.id, index === firstImage) }" :alt="item.alt" decoding="async" />
           <div v-else class="tp-gallery__placeholder" aria-hidden="true" />
           <figcaption v-if="item.caption">{{ item.caption }}</figcaption>
         </figure>

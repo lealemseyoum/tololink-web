@@ -78,6 +78,7 @@ is the first adapter.
 ```
 <root>/pages/<page_id>/<version>-<build>/index.html (+ contact.vcf)   immutable, last 3 kept
 <root>/sites/<site>/<slug> -> ../../pages/<page_id>/<version>-<build>   swapped atomically
+<root>/assets/pages.<hash>.css                                         shared stylesheet, cached for good
 <root>/assets/fonts/<name>.<hash>.woff2                                 shared fonts, cached for good
 ```
 
@@ -87,7 +88,16 @@ publish. A site's `assets_url` (default `base_url + "_assets/"`) is where `<root
 served. Themes can also pick the device font, which loads nothing.
 
 Sites are configured when Pages is deployed (`PAGES_SITES`, e.g.
-`{"tolink":{"base_url":"https://tolink.et/p/"}}`); `deploy/nginx/pages-site.conf` serves one.
+`{"tolink":{"base_url":"https://tolink.et/p/","name":"ToloLink","favicon_url":"https://tolink.et/favicon.png"}}`;
+`name` becomes `og:site_name` and `favicon_url` the pages' icon, both optional);
+`deploy/nginx/pages-site.conf` serves one.
+
+**Metadata.** Every page gets title, description, canonical URL, Open Graph (type `profile` for
+link-in-bio and business cards, `website` otherwise; image with size and alt text), the X card
+type (X reads the Open Graph tags for the rest), `robots` (`noindex, nofollow` when
+`seo.noindex`), `lang` from `seo.language` (`auto` guesses Amharic or English from the title),
+and schema.org data for profile pages. The first image among the first three blocks loads
+eagerly with high priority; every other image is lazy.
 The volume is a cache: the host can republish everything from its stored documents.
 
 ## Page types and blocks
