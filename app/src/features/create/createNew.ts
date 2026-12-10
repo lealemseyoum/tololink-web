@@ -1,16 +1,22 @@
 import type { RouteLocationRaw } from 'vue-router';
 
-export type CreateKind = 'link' | 'qr';
+export type CreateKind = 'link' | 'qr' | 'page';
 
 /** What "Create new" offers, with the one-key shortcut that opens each. */
 export const CREATE_CHOICES: { kind: CreateKind; label: string; icon: string; key: string }[] = [
   { kind: 'link', label: 'Short link', icon: 'link', key: 'l' },
   { kind: 'qr', label: 'QR code', icon: 'qr_code_2', key: 'q' },
+  { kind: 'page', label: 'Page', icon: 'web', key: 'p' },
 ];
 
 /** Where each choice opens its create form. */
 export function createRoute(kind: CreateKind): RouteLocationRaw {
-  return { name: kind === 'link' ? 'link-create' : 'qr-create' };
+  const names: Record<CreateKind, string> = {
+    link: 'link-create',
+    qr: 'qr-create',
+    page: 'pages-templates',
+  };
+  return { name: names[kind] };
 }
 
 /**

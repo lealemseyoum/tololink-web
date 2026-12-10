@@ -16,6 +16,7 @@ export const LIMIT_LABELS: Record<string, string> = {
   'qr.dynamic.max': 'Dynamic QR codes',
   'members.max': 'Team members',
   'analytics.history_days': 'Analytics history (days)',
+  'pages.max': 'Pages',
 };
 
 /** Human labels for the backend's capability keys. */
@@ -24,4 +25,5 @@ export const CAPABILITY_LABELS: Record<string, string> = {
   'export.csv': 'CSV export',
   api_keys: 'API keys',
   'qr.logo': 'Logos on QR codes',
+  'pages.custom_branding': 'Pages without "Made with ToloLink"',
 };

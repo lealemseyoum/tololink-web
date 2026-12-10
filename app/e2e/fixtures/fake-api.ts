@@ -26,6 +26,7 @@ const SVG =
 export class FakeApi {
   links: Json[] = [];
   qrCodes: Json[] = [];
+  pages: Json[] = [];
   private nextLinkId = 1;
   /** Query strings of every analytics request, in order. */
   reportQueries: { report: string; params: URLSearchParams }[] = [];
@@ -544,6 +545,90 @@ export class FakeApi {
     return null;
   }
 
+  /** Answers `/pages` routes like ToloLink's pages module; `null` for other routes. */
+  private handlePages(
+    route: Route,
+    method: string,
+    path: string,
+    url: URL,
+    body: () => Json,
+  ): Promise<void> | null {
+    if (!path.startsWith('/pages')) return null;
+    const now = () => new Date().toISOString();
+    const summary = (p: Json) => ({ ...p, url: `https://tolink.et/p/${p.slug as string}` });
+    if (method === 'GET' && path === '/pages/context') {
+      return this.json(route, 200, {
+        used: this.pages.length,
+        limit: this.limits['pages.max'] ?? 1,
+        custom_branding: false,
+        upload_max_bytes: 5242880,
+        base_url: 'https://tolink.et/p/',
+        can_edit: true,
+      });
+    }
+    if (method === 'GET' && path === '/pages/slug-available') {
+      const slug = (url.searchParams.get('slug') ?? '').toLowerCase();
+      const taken = this.pages.some((p) => p.slug === slug);
+      return this.json(
+        route,
+        200,
+        taken ? { slug, available: false, reason: 'slug_taken' } : { slug, available: true },
+      );
+    }
+    if (method === 'GET' && path === '/pages')
+      return this.json(route, 200, this.pages.map(summary));
+    if (method === 'POST' && path === '/pages') {
+      const b = body();
+      const page: Json = {
+        id: `p${this.pages.length + 1}`,
+        title: b.title,
+        slug: b.slug,
+        page_type: ((b.document as Json).page_type as Json | undefined)?.id ?? '',
+        state: 'draft',
+        document: b.document,
+        published_document: null,
+        version: 0,
+        published_at: null,
+        updated_at: now(),
+      };
+      this.pages.push(page);
+      return this.json(route, 201, summary(page));
+    }
+    const m = /^\/pages\/([\w-]+)(\/(session|draft|publish|unpublish|assets))?$/.exec(path);
+    const page = m ? this.pages.find((p) => p.id === m[1]) : undefined;
+    if (!m || !page) return this.json(route, 404, { error: 'not_found', message: 'no such page' });
+    const action = m[3];
+    if (method === 'GET' && action === 'session') {
+      return this.json(route, 200, {
+        document: page.document,
+        assets: {},
+        page_url: page.published_document ? `https://tolink.et/p/${page.slug as string}` : null,
+        branding: true,
+        published_document: page.published_document,
+      });
+    }
+    if (method === 'PUT' && action === 'draft') {
+      page.document = body().document;
+      page.state = page.published_document ? 'changed' : 'draft';
+      page.updated_at = now();
+      return this.json(route, 200, summary(page));
+    }
+    if (method === 'POST' && action === 'publish') {
+      page.published_document = page.document;
+      page.state = 'published';
+      page.version = (page.version as number) + 1;
+      return this.json(route, 200, {
+        url: `https://tolink.et/p/${page.slug as string}`,
+        page: summary(page),
+      });
+    }
+    if (method === 'DELETE' && !action) {
+      this.pages = this.pages.filter((p) => p !== page);
+      return route.fulfill({ status: 204 });
+    }
+    return null;
+  }
+
   /** Answers links and QR code routes; `null` when the route is not one of them. */
   private handleLinksAndQr(route: Route, method: string, path: string): Promise<void> | null {
     const req = route.request();
@@ -552,6 +637,9 @@ export class FakeApi {
     let m: RegExpMatchArray | null;
 
     if (method === 'GET' && path === '/utm-templates') return this.json(route, 200, []);
+
+    const pages = this.handlePages(route, method, path, url, body);
+    if (pages) return pages;
 
     if ((m = /^\/analytics\/(\w+)$/.exec(path)) && method === 'GET') {
       this.reportQueries.push({ report: m[1]!, params: url.searchParams });

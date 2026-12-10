@@ -125,6 +125,7 @@ const nav: { to: string; label: string; icon: string; exact?: boolean }[] = [
   { to: 'home', label: 'Home', icon: 'home', exact: true },
   { to: 'links', label: 'Links', icon: 'link' },
   { to: 'qr-codes', label: 'QR Codes', icon: 'qr_code_2' },
+  { to: 'pages-list', label: 'Pages', icon: 'web' },
   { to: 'analytics', label: 'Analytics', icon: 'insights' },
   { to: 'campaigns', label: 'Campaigns', icon: 'campaign' },
   { to: 'settings', label: 'Settings', icon: 'settings' },

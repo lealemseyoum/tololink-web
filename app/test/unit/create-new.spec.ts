@@ -13,9 +13,10 @@ describe('shortcutKind', () => {
     document.body.innerHTML = '';
   });
 
-  it('maps L to a link and Q to a QR code, in either case', () => {
+  it('maps L to a link, Q to a QR code and P to a page, in either case', () => {
     expect(shortcutKind(press('l'))).toBe('link');
     expect(shortcutKind(press('Q'))).toBe('qr');
+    expect(shortcutKind(press('p'))).toBe('page');
     expect(shortcutKind(press('x'))).toBeNull();
   });
 
@@ -39,5 +40,6 @@ describe('createRoute', () => {
   it('opens the matching create page', () => {
     expect(createRoute('link')).toEqual({ name: 'link-create' });
     expect(createRoute('qr')).toEqual({ name: 'qr-create' });
+    expect(createRoute('page')).toEqual({ name: 'pages-templates' });
   });
 });

@@ -42,6 +42,7 @@ jobs:
     name: CI
     needs: version
     uses: ./.github/workflows/ci.yml
+    secrets: inherit
 
   image:
     name: tololink-web image
