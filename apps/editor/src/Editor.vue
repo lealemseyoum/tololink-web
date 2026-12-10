@@ -2,29 +2,41 @@
 import type { PageDocument, RenderContext } from "@tololink-pages/blocks";
 import { migrate, PREVIEW_WIDTHS } from "@tololink-pages/core";
 import { useQuasar } from "quasar";
-import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from "vue";
+import { VueDraggable } from "vue-draggable-plus";
+import { useRouter } from "vue-router";
 import { createAutosave } from "./autosave";
-import BlockLibrary from "./components/BlockLibrary.vue";
-import BlockList from "./components/BlockList.vue";
+import AddBlockDialog from "./components/AddBlockDialog.vue";
+import BlockCard from "./components/BlockCard.vue";
+import DesignPanel from "./components/DesignPanel.vue";
 import PagePreview from "./components/PagePreview.vue";
-import PageSettings from "./components/PageSettings.vue";
-import PropertiesPanel from "./components/PropertiesPanel.vue";
+import PublishBadge from "./components/PublishBadge.vue";
 import SaveStatus from "./components/SaveStatus.vue";
+import SettingsPanel from "./components/SettingsPanel.vue";
 import type { EditorHost, EditorSession } from "./host";
+import { publishState } from "./hosts/local";
+import type { EditorTab } from "./router";
 import { createEditorStore, type EditorStore } from "./store";
 
-const props = defineProps<{ host: EditorHost }>();
+/**
+ * The page editor: Build (blocks), Design (the whole page's look) and Settings (search and
+ * sharing) tabs on the left, each its own route; a live preview on the right. Talks to the
+ * page's storage only through `host`.
+ */
+const props = defineProps<{ host: EditorHost; tab: EditorTab }>();
 const $q = useQuasar();
+const router = useRouter();
 
 const store = shallowRef<EditorStore | null>(null);
 const session = ref<EditorSession | null>(null);
 const assets = ref<Record<string, string>>({});
 const loadError = ref<string | null>(null);
 const publishing = ref(false);
-const tab = ref<"blocks" | "page">("blocks");
-const leftOpen = ref(false);
-const rightOpen = ref(false);
+const adding = ref(false);
+const previewOpen = ref(false);
 const announcement = ref("");
+/** JSON of the last published document; null: never published; undefined: the host doesn't say. */
+const publishedJson = ref<string | null | undefined>(undefined);
 
 const sizes = [
   { value: PREVIEW_WIDTHS.phone, icon: "smartphone", label: "Phone" },
@@ -44,6 +56,7 @@ async function load(): Promise<void> {
     const next = createEditorStore(migrate(s.document) as unknown as PageDocument);
     session.value = s;
     assets.value = { ...s.assets };
+    publishedJson.value = s.published_document === undefined ? undefined : s.published_document === null ? null : JSON.stringify(migrate(s.published_document));
     store.value = next;
   } catch (err) {
     loadError.value = err instanceof Error ? err.message : String(err);
@@ -68,6 +81,12 @@ const context = computed<RenderContext>(() => ({
   branding: session.value?.branding ?? false,
 }));
 
+const state = computed(() => {
+  if (publishedJson.value === undefined || !store.value) return null;
+  return publishState(store.value.doc.value, publishedJson.value === null ? null : JSON.parse(publishedJson.value));
+});
+const publishLabel = computed(() => (state.value === "changed" ? "Publish changes" : state.value === "published" ? "Published" : "Publish"));
+
 watch(
   () => store.value?.doc.value,
   (doc, previous) => {
@@ -78,13 +97,21 @@ watch(
   },
 );
 
-// On a narrow screen the properties drawer opens when a block is selected.
-watch(
-  () => store.value?.selectedId.value,
-  (id) => {
-    if (id && !$q.screen.gt.sm) rightOpen.value = true;
-  },
-);
+function goTab(tab: EditorTab): void {
+  if (tab !== props.tab) void router.replace({ params: { tab } });
+}
+
+/** Opens a block's card in the Build tab and brings it into view. */
+async function openBlock(id: string): Promise<void> {
+  const s = store.value;
+  if (!s) return;
+  s.selectedId.value = id;
+  previewOpen.value = false;
+  goTab("build");
+  await nextTick();
+  await nextTick();
+  document.querySelector(`[data-block-card="${CSS.escape(id)}"]`)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
 
 function message(err: unknown): string {
   return err instanceof Error ? err.message : String(err);
@@ -104,6 +131,7 @@ async function publish(): Promise<void> {
     const doc = s.doc.value;
     const { url } = await props.host.publish(doc);
     s.markSaved(doc);
+    if (publishedJson.value !== undefined) publishedJson.value = JSON.stringify(doc);
     if (session.value && url) session.value = { ...session.value, page_url: url };
     $q.notify({ message: "Published", ...(url ? { caption: url } : {}), type: "positive" });
   } catch (err) {
@@ -113,19 +141,14 @@ async function publish(): Promise<void> {
   }
 }
 
-/** Selects the first block with a problem, or opens page settings for a page-level one. */
+/** Opens the first block with a problem, or the tab with a page-level one. */
 function showFirstError(): void {
   const s = store.value;
   const first = s?.errors.value[0];
   if (!s || !first) return;
-  if (first.block_id) {
-    s.selectedId.value = first.block_id;
-    tab.value = "blocks";
-    if (!$q.screen.gt.sm) rightOpen.value = true;
-  } else if (["theme", "layout", "seo"].includes(String(first.path[0]))) {
-    tab.value = "page";
-    leftOpen.value = true;
-  }
+  if (first.block_id) void openBlock(first.block_id);
+  else if (first.path[0] === "seo") goTab("settings");
+  else if (["theme", "layout"].includes(String(first.path[0]))) goTab("design");
 }
 
 function announce(text: string): void {
@@ -147,7 +170,7 @@ function onKey(event: KeyboardEvent): void {
     if (event.key.toLowerCase() === "y" || event.shiftKey) s.redo();
     else s.undo();
   } else if (event.altKey && !inField && (event.key === "ArrowUp" || event.key === "ArrowDown")) {
-    // Move the selected block, the keyboard alternative to dragging.
+    // Move the open block, the keyboard alternative to dragging.
     const index = s.doc.value.blocks.findIndex((b) => b.id === s.selectedId.value);
     if (index < 0) return;
     event.preventDefault();
@@ -164,6 +187,13 @@ function onBeforeUnload(event: BeforeUnloadEvent): void {
     event.preventDefault();
   }
 }
+
+// VueDraggable wants a list it may reorder; the store applies the move as one undoable edit.
+const blocks = computed(() => (store.value ? [...store.value.doc.value.blocks] : []));
+function onDrag(event: { oldIndex?: number; newIndex?: number }): void {
+  if (event.oldIndex !== undefined && event.newIndex !== undefined) store.value?.moveBlock(event.oldIndex, event.newIndex);
+}
+const pageErrors = computed(() => store.value?.errors.value.filter((e) => !e.block_id) ?? []);
 
 onMounted(() => {
   void load();
@@ -184,33 +214,26 @@ defineExpose({ reload: load });
   <div v-if="loadError" class="fullscreen flex flex-center column q-gutter-md q-pa-lg text-center" role="alert">
     <q-icon name="error_outline" size="48px" color="negative" />
     <div class="text-h6">This page couldn't be opened.</div>
-    <div class="text-grey-8">{{ loadError }}</div>
+    <div class="ed-muted">{{ loadError }}</div>
     <div class="row q-gutter-sm">
       <q-btn outline no-caps label="Try again" @click="load" />
       <q-btn flat no-caps label="All pages" :to="{ name: 'pages' }" />
     </div>
   </div>
-  <div v-else-if="!store" class="fullscreen flex flex-center" role="status" aria-label="Loading the page"><q-spinner size="48px" /></div>
-  <q-layout v-else view="hHh LpR fFf">
+  <div v-else-if="!store" class="fullscreen flex flex-center" role="status" aria-label="Loading the page"><q-spinner size="48px" color="primary" /></div>
+  <q-layout v-else view="hHh lpR fFf">
     <q-header bordered class="bg-white text-dark">
-      <q-toolbar class="q-gutter-x-xs">
+      <q-toolbar class="editor-bar">
         <q-btn flat round dense icon="arrow_back" aria-label="All pages" :to="{ name: 'pages' }" />
-        <q-btn flat round dense icon="view_list" class="lt-md" aria-label="Blocks and page settings" @click="leftOpen = !leftOpen" />
-        <q-space class="xs" />
-        <q-toolbar-title class="text-subtitle1 ellipsis gt-xs">
-          {{ store.doc.value.seo.title || "Untitled page" }}
-          <a v-if="session?.page_url" :href="session.page_url" target="_blank" rel="noopener" class="text-caption q-ml-sm gt-sm">{{ session.page_url }}</a>
-        </q-toolbar-title>
+        <div class="editor-bar__title">
+          <span class="ellipsis text-weight-bold">{{ store.doc.value.seo.title || "Untitled page" }}</span>
+          <PublishBadge v-if="state" :state="state" class="gt-xs" />
+          <a v-if="session?.page_url" :href="session.page_url" target="_blank" rel="noopener" class="text-caption gt-sm ellipsis">{{ session.page_url }}</a>
+        </div>
+        <q-space />
         <SaveStatus :state="autosave.state.value" :error="autosave.error.value" :saved-at="autosave.lastSavedAt.value" @retry="autosave.retry()" />
         <q-btn flat round dense icon="undo" aria-label="Undo (Ctrl+Z)" :disable="!store.canUndo.value" @click="store.undo()" />
         <q-btn flat round dense icon="redo" aria-label="Redo (Ctrl+Shift+Z)" :disable="!store.canRedo.value" @click="store.redo()" />
-        <q-btn-toggle
-          v-model="width"
-          flat
-          dense
-          class="gt-xs"
-          :options="sizes.map((s) => ({ value: s.value, icon: s.icon, attrs: { 'aria-label': `${s.label} preview` } }))"
-        />
         <q-btn
           v-if="store.errors.value.length"
           flat
@@ -218,69 +241,94 @@ defineExpose({ reload: load });
           no-caps
           color="negative"
           icon="error"
-          :label="`${store.errors.value.length} to fix`"
+          :label="$q.screen.gt.xs ? `${store.errors.value.length} to fix` : String(store.errors.value.length)"
           :aria-label="`${store.errors.value.length} problems to fix; show the first`"
           @click="showFirstError"
         />
-        <q-btn unelevated no-caps color="primary" label="Publish" :loading="publishing" @click="publish" />
-        <q-btn flat round dense icon="tune" class="lt-md" aria-label="Block properties" @click="rightOpen = !rightOpen" />
+        <q-btn
+          unelevated
+          no-caps
+          :color="state === 'published' ? 'grey-4' : 'positive'"
+          :text-color="state === 'published' ? 'grey-9' : 'white'"
+          :label="publishLabel"
+          :loading="publishing"
+          @click="publish"
+        />
       </q-toolbar>
     </q-header>
 
-    <q-drawer v-model="leftOpen" side="left" show-if-above bordered :width="340" :breakpoint="1023">
-      <nav aria-label="Page structure">
-        <div class="lt-md row justify-end q-px-sm q-pt-sm">
-          <q-btn flat no-caps icon="close" label="Close" @click="leftOpen = false" />
-        </div>
-        <q-tabs v-model="tab" dense align="justify" no-caps>
-          <q-tab name="blocks" label="Blocks" />
-          <q-tab name="page" label="Page" />
-        </q-tabs>
-        <q-separator />
-        <template v-if="tab === 'blocks'">
-          <div class="q-pa-sm"><BlockLibrary :store="store" /></div>
-          <div v-if="!store.doc.value.blocks.length" class="q-pa-md text-grey-8">
-            This page has no blocks yet. Use <b>Add block</b> to start with a profile or a link.
-          </div>
-          <BlockList v-else :store="store" />
-          <div class="q-px-md q-pb-md text-caption text-grey-7">Tip: select a block and press Alt+↑ or Alt+↓ to move it.</div>
-          <q-banner v-for="(e, i) in store.errors.value.filter((e) => !e.block_id)" :key="i" dense class="bg-red-1 text-negative q-ma-sm" role="alert">{{ e.message }}</q-banner>
-        </template>
-        <PageSettings v-else :store="store" :assets="assets" :upload="upload" />
-      </nav>
-    </q-drawer>
-
-    <q-drawer v-model="rightOpen" side="right" show-if-above bordered :width="360" :breakpoint="1023">
-      <section aria-label="Block properties">
-        <div class="lt-md row justify-end q-px-sm q-pt-sm">
-          <q-btn flat no-caps icon="close" label="Done" @click="rightOpen = false" />
-        </div>
-        <PropertiesPanel :store="store" :assets="assets" :upload="upload" />
-      </section>
-    </q-drawer>
-
     <q-page-container>
-      <q-page class="row justify-center q-pa-md bg-grey-2 editor-canvas">
-        <div v-if="!store.doc.value.blocks.some((b) => b.visible)" class="self-center text-center text-grey-8 q-pa-lg">
-          <q-icon name="web" size="48px" />
-          <div class="text-subtitle1 q-mt-sm">Nothing to show yet</div>
-          <div>Add a block, or show a hidden one, to see your page here.</div>
+      <q-page class="editor">
+        <div class="editor__main">
+          <q-tabs :model-value="tab" no-caps align="left" active-color="primary" indicator-color="primary" class="editor__tabs" @update:model-value="goTab">
+            <q-tab name="build" label="Build" />
+            <q-tab name="design" label="Design" />
+            <q-tab name="settings" label="Settings" />
+          </q-tabs>
+
+          <section v-if="tab === 'build'" aria-label="Blocks" class="q-mt-md">
+            <div class="row items-center q-mb-md">
+              <q-btn unelevated no-caps color="primary" icon="add" label="Add" class="q-px-md" @click="adding = true" />
+              <q-space />
+              <span class="text-caption ed-muted gt-xs">Drag <q-icon name="drag_indicator" /> or press Alt+↑ / Alt+↓ to reorder</span>
+            </div>
+            <q-banner v-for="(e, i) in pageErrors" :key="i" dense rounded class="bg-red-1 text-negative q-mb-sm" role="alert">{{ e.message }}</q-banner>
+            <div v-if="!blocks.length" class="ed-card q-pa-lg text-center ed-muted">This page has no blocks yet. Use <b>Add</b> to start.</div>
+            <VueDraggable v-else :model-value="blocks" handle=".block-card__handle" :animation="150" class="block-cards" @update="onDrag">
+              <BlockCard v-for="(block, i) in blocks" :key="block.id" :store="store" :block="block" :index="i" :count="blocks.length" :assets="assets" :upload="upload" />
+            </VueDraggable>
+          </section>
+          <DesignPanel v-else-if="tab === 'design'" :store="store" :assets="assets" :upload="upload" class="q-mt-md" />
+          <SettingsPanel v-else :store="store" :assets="assets" :upload="upload" class="q-mt-md" />
         </div>
-        <PagePreview
-          v-else
-          :doc="store.doc.value"
-          :context="context"
-          :width="width"
-          :selected-id="store.selectedId.value"
-          @select="(id) => (store!.selectedId.value = id)"
-        />
+
+        <aside class="editor__preview gt-sm" aria-label="Preview">
+          <div class="editor__preview-bar">
+            <span class="draft-label">Draft preview</span>
+            <q-btn-toggle v-model="width" flat dense :options="sizes.map((s) => ({ value: s.value, icon: s.icon, attrs: { 'aria-label': `${s.label} preview` } }))" />
+          </div>
+          <div class="editor__frame" :class="{ 'editor__frame--phone': width === PREVIEW_WIDTHS.phone }">
+            <PagePreview :doc="store.doc.value" :context="context" :width="width" :selected-id="store.selectedId.value" @select="openBlock" />
+          </div>
+          <div class="text-caption ed-muted text-center q-mt-sm">Hidden blocks aren't shown. Click a block to edit it.</div>
+        </aside>
       </q-page>
+
+      <q-page-sticky position="bottom-right" :offset="[16, 16]" class="lt-md">
+        <q-btn fab no-caps color="primary" icon="visibility" label="Preview" @click="previewOpen = true" />
+      </q-page-sticky>
     </q-page-container>
+
+    <q-dialog v-model="previewOpen" maximized transition-show="slide-up" transition-hide="slide-down">
+      <q-card class="column no-wrap bg-grey-2">
+        <q-toolbar class="bg-white">
+          <q-toolbar-title class="text-subtitle1">Draft preview</q-toolbar-title>
+          <q-btn v-close-popup flat no-caps icon="close" label="Close preview" />
+        </q-toolbar>
+        <div class="col q-pa-sm row justify-center" style="min-height: 0">
+          <PagePreview :doc="store.doc.value" :context="context" :width="PREVIEW_WIDTHS.phone" :selected-id="null" @select="openBlock" />
+        </div>
+      </q-card>
+    </q-dialog>
+
+    <AddBlockDialog v-model="adding" :store="store" @added="openBlock" />
     <div class="sr-only" aria-live="polite">{{ announcement }}</div>
   </q-layout>
 </template>
 
 <style scoped>
-.editor-canvas { height: calc(100vh - 50px); }
-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.editor-bar { gap: 6px; min-height: 60px; }
+.editor-bar__title { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 0 1 auto; }
+.editor { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 32px; max-width: 1280px; margin: 0 auto; padding: 16px clamp(12px, 3vw, 32px) 96px; align-items: start; }
+.editor__main { min-width: 0; max-width: 680px; width: 100%; justify-self: center; }
+.editor__tabs { border-bottom: 1px solid var(--ed-border); }
+.block-cards { display: flex; flex-direction: column; gap: 12px; }
+.editor__preview { position: sticky; top: 76px; display: flex; flex-direction: column; align-items: center; }
+.editor__preview-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; margin-bottom: 8px; }
+.draft-label { padding: 2px 10px; border-radius: 999px; background: #fdf0c4; color: #6b4b00; font-size: 0.75rem; font-weight: 600; }
+.editor__frame { height: calc(100vh - 170px); max-width: calc(100vw - 760px); min-width: 320px; display: flex; justify-content: center; }
+.editor__frame--phone :deep(.page-preview) { border: 10px solid #1d2433; border-radius: 34px; box-shadow: 0 12px 40px rgba(20, 30, 60, 0.18); }
+@media (max-width: 1023px) {
+  .editor { grid-template-columns: 1fr; }
+}
 </style>

@@ -26,6 +26,12 @@ export interface EditorSession {
   page_url: string | null;
   /** Show the "Made with ToloLink" footer in the preview. */
   branding: boolean;
+  /**
+   * The document as last published (any schema version), or null if the page was never
+   * published. The editor compares it with the draft to show "Unpublished changes". Omit it
+   * when the host doesn't track it; the editor then shows no publish state.
+   */
+  published_document?: unknown;
 }
 
 export interface PublishOutcome {

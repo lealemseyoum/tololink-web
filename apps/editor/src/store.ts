@@ -111,10 +111,13 @@ export function createEditorStore(initial: PageDocument) {
     });
   }
 
+  /** Applies an edit to a block. Its first edit also clears the template's "sample content" mark. */
   function updateBlock(id: string, patch: Partial<Pick<Block, "props" | "style" | "responsive">>): void {
     edit((d) => {
       const block = d.blocks.find((b) => b.id === id);
-      if (block) Object.assign(block, structuredClone(patch));
+      if (!block) return;
+      Object.assign(block, structuredClone(patch));
+      delete block.sample;
     });
   }
 
