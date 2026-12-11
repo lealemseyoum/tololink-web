@@ -1,6 +1,6 @@
 {
   "name": "@tololink-pages/editor-plugin",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "type": "module",
   "description": "The Pages block editor as a Vue plugin with routes, for a host app that brings Vue, Vue Router and Quasar.",
   "license": "UNLICENSED",
