@@ -35,8 +35,11 @@ test('create, edit and publish a page without leaving the dashboard', async ({ p
   await expect.poll(() => api.pages[0]!.state).toBe('published');
   expect(api.pages[0]!.version).toBe(1);
 
-  // Back to the list: the plan's one page is used, so it offers the plan page.
-  await page.goto('/pages');
+  // Publishing goes back to the list, with a toast that links to the live page.
+  await expect(page).toHaveURL(/\/pages$/);
+  await expect(page.getByText('Your page is live')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Open' })).toBeVisible();
+  // The plan's one page is used, so it offers the plan page.
   await expect(page.getByText('1 of 1 page used')).toBeVisible();
   await expect(page.getByText('Abebe Shop')).toBeVisible();
 });

@@ -168,7 +168,9 @@ async function publish(): Promise<void> {
     s.markSaved(doc);
     if (publishedJson.value !== undefined) publishedJson.value = JSON.stringify(doc);
     if (session.value && url) session.value = { ...session.value, page_url: url };
-    notify("Published", "positive", url ?? undefined);
+    // Done with this page: back to the list, where the toast links to the live page.
+    notify("Your page is live", "positive", url ?? undefined, url ?? undefined);
+    void router.push({ name: names.list });
   } catch (err) {
     notify(`Couldn't publish: ${errorMessage(err)}`, "negative");
   } finally {
