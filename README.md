@@ -67,7 +67,7 @@ app.tololink.com and proxies `/api/` to the backend on the same origin
 `site/` has no build and no image. Copy it to the VPS over WireGuard:
 
 ```bash
-TOLOLINK_SSH_HOST=tololink-vps deploy/site.sh
+deploy/site.sh
 ```
 
 It puts the files in `/var/www/tololink-site` (one sudo prompt), where host nginx serves

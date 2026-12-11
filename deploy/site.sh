@@ -5,9 +5,9 @@
 #   deploy/site.sh
 #
 # TOLOLINK_SSH_HOST: the SSH host (an ~/.ssh/config alias reaching the VPS over WireGuard),
-# default "tololink-vps". Your sudo password is asked once on the server.
+# default "strato". Your sudo password is asked once on the server.
 set -euo pipefail
-HOST="${TOLOLINK_SSH_HOST:-tololink-vps}"
+HOST="${TOLOLINK_SSH_HOST:-strato}"
 cd "$(dirname "$0")/.."
 
 staging="tololink-site-$$"
