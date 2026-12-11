@@ -139,9 +139,9 @@ describe('page analytics in the pages list', () => {
       views: () => Promise.reject(new Error('down')),
     });
     await expect(host.list()).resolves.toEqual([{ id: 'p1' }, { id: 'p2' }]);
-    expect(createToloLinkPagesHost({ api: () => pagesApi('ws1', f.impl) }).analyticsRoute).toBe(
-      undefined,
-    );
+    expect(
+      'analyticsRoute' in createToloLinkPagesHost({ api: () => pagesApi('ws1', f.impl) }),
+    ).toBe(false);
   });
 });
 
