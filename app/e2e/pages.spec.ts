@@ -51,3 +51,44 @@ test('the P shortcut opens the template picker', async ({ page, api }) => {
   await page.keyboard.press('p');
   await expect(page.getByText('Choose a template')).toBeVisible();
 });
+
+test("a page's menu opens its analytics, and the list shows its views", async ({ page, api }) => {
+  api.addWorkspace('Acme', ['viewer']);
+  api.pages.push({
+    id: 'p1',
+    title: 'Abebe Shop',
+    slug: 'abebe-shop',
+    page_type: 'link_in_bio',
+    state: 'published',
+    version: 1,
+    document: { schema_version: 1, page_type: { id: 'link_in_bio', version: 1 }, blocks: [] },
+    published_document: {},
+    updated_at: new Date().toISOString(),
+  });
+  await page.goto('/pages');
+  await expect(page.getByText('42 views')).toBeVisible();
+
+  await page.getByRole('button', { name: 'More actions for Abebe Shop' }).click();
+  await page
+    .getByRole('menuitem', { name: 'Analytics' })
+    .or(page.getByText('Analytics', { exact: true }).last())
+    .click();
+  await expect(page).toHaveURL(/\/analytics\/pages\/p1$/);
+  await expect(page.getByTestId('page-title')).toHaveText('Abebe Shop');
+  await expect(page.getByTestId('kpi-views').getByTestId('kpi-value')).toHaveText('120');
+  await expect(page.getByTestId('kpi-ctr').getByTestId('kpi-value')).toHaveText('40%');
+  await expect(page.getByTestId('kpi-views').getByTestId('kpi-change')).toContainText('+20%');
+  await expect(page.getByTestId('breakdown-page-links')).toContainText('shop.et/menu');
+  await expect(page.getByTestId('breakdown-page-referrers')).toContainText('www.instagram.com');
+  await expect(page.getByTestId('breakdown-page-taps')).toContainText('Share');
+
+  await page.getByTestId('page-period').getByRole('button', { name: '7 days' }).click();
+  await expect
+    .poll(() =>
+      api.reportQueries
+        .filter((q) => q.report === 'page')
+        .at(-1)
+        ?.params.get('period'),
+    )
+    .toBe('7d');
+});

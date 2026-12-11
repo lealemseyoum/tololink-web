@@ -622,11 +622,78 @@ export class FakeApi {
         page: summary(page),
       });
     }
+    if (method === 'GET' && !action) return this.json(route, 200, summary(page));
     if (method === 'DELETE' && !action) {
       this.pages = this.pages.filter((p) => p !== page);
       return route.fulfill({ status: 204 });
     }
     return null;
+  }
+
+  /** A page's report: three days of views and clicks, two links, referrers, places, taps. */
+  private pageReport(pageId: string): Json {
+    const day = (d: number, views: number, clicks: number) => ({
+      start: `2026-12-0${d}T00:00:00+03:00`,
+      views,
+      unique_visitors: views - 1,
+      clicks,
+    });
+    const views = (value: string | null, n: number, extra: Json = {}) => ({
+      value,
+      views: n,
+      unique_visitors: n - 1,
+      ...extra,
+    });
+    return {
+      page_id: pageId,
+      period: {
+        start: '2026-11-04',
+        end: '2026-12-03',
+        days: 30,
+        time_zone: 'Africa/Addis_Ababa',
+        truncated: false,
+      },
+      filters: { period: '30d' },
+      totals: {
+        views: 120,
+        unique_visitors: 90,
+        clicks: 48,
+        ctr: 40,
+        actions: { phone: 6, email: 0, share: 9, save_contact: 3 },
+      },
+      previous: { views: 100, unique_visitors: 80, clicks: 40, ctr: 40, actions: {} },
+      change: { views: 20, unique_visitors: 12.5, clicks: 20 },
+      sections: {
+        trend: [day(1, 30, 10), day(2, 40, 18), day(3, 50, 20)],
+        links: [
+          {
+            value: 1,
+            url: 'https://shop.et/menu',
+            short_url: 'https://tolink.et/a1',
+            clicks: 30,
+            unique_visitors: 25,
+          },
+          {
+            value: 2,
+            url: 'https://t.me/abebe',
+            short_url: 'https://tolink.et/a2',
+            clicks: 18,
+            unique_visitors: 15,
+          },
+        ],
+        referrers: [views('www.instagram.com', 70), views('t.me', 30), views(null, 20)],
+        countries: [views('ET', 110), views('US', 10)],
+        cities: [views('Addis Ababa', 100, { country: 'ET', region: 'Addis Ababa' })],
+        device_types: [views('mobile', 105), views('desktop', 15)],
+        operating_systems: [],
+        browsers: [],
+        utm_sources: [views('instagram', 60)],
+      },
+      meta: {
+        interval: 'day',
+        attribution: 'IP geolocation by DB-IP (https://db-ip.com), CC BY 4.0',
+      },
+    };
   }
 
   /** Answers links and QR code routes; `null` when the route is not one of them. */
@@ -641,6 +708,19 @@ export class FakeApi {
     const pages = this.handlePages(route, method, path, url, body);
     if (pages) return pages;
 
+    if (path === '/analytics/pages' && method === 'GET') {
+      return this.json(
+        route,
+        200,
+        url.searchParams
+          .getAll('ids')
+          .map((id) => ({ page_id: id, views: 42, unique_visitors: 30 })),
+      );
+    }
+    if ((m = /^\/analytics\/pages\/([\w-]+)$/.exec(path)) && method === 'GET') {
+      this.reportQueries.push({ report: 'page', params: url.searchParams });
+      return this.json(route, 200, this.pageReport(m[1]!));
+    }
     if ((m = /^\/analytics\/(\w+)$/.exec(path)) && method === 'GET') {
       this.reportQueries.push({ report: m[1]!, params: url.searchParams });
       return this.json(route, 200, this.report(m[1]!, url.searchParams));

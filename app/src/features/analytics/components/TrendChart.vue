@@ -1,7 +1,7 @@
 <template>
   <div>
     <div class="row items-center q-mb-sm">
-      <div class="text-subtitle1">Engagements over time</div>
+      <div class="text-subtitle1">{{ title }}</div>
       <q-space />
       <!-- Series identity: a legend, not colour alone. -->
       <div class="row items-center q-gutter-md text-caption text-grey-9 q-mr-md">
@@ -27,23 +27,23 @@
       :option="option"
       :loading="loading"
       autoresize
-      aria-label="Clicks and QR scans over time"
+      :aria-label="`${series.map((s) => s.label).join(' and ')} over time`"
     />
     <q-expansion-item dense label="Show as table" header-class="text-caption text-grey-8 q-px-none">
       <q-markup-table flat dense separator="horizontal" data-test="trend-table">
         <thead>
           <tr>
             <th class="text-left">Period</th>
-            <th class="text-right">Clicks</th>
-            <th class="text-right">Scans</th>
+            <th v-for="s in series" :key="s.key" class="text-right">{{ s.label }}</th>
             <th class="text-right">Unique visitors</th>
           </tr>
         </thead>
         <tbody>
           <tr v-for="p in points" :key="p.start">
             <td>{{ bucketLabel(p.start, interval) }}</td>
-            <td class="text-right">{{ formatCount(p.clicks) }}</td>
-            <td class="text-right">{{ formatCount(p.scans) }}</td>
+            <td v-for="s in series" :key="s.key" class="text-right">
+              {{ formatCount(value(p, s.key)) }}
+            </td>
             <td class="text-right">{{ formatCount(p.unique_visitors) }}</td>
           </tr>
         </tbody>
@@ -61,11 +61,20 @@ import { computed } from 'vue';
 import VChart from 'vue-echarts';
 
 import type { Interval } from '../filters';
-import { bucketLabel, formatCount, type TrendPoint } from '../rows';
+import { bucketLabel, ENGAGEMENT_SERIES, formatCount, type TrendSeries } from '../rows';
 
 use([LineChart, GridComponent, TooltipComponent, CanvasRenderer]);
 
-const props = defineProps<{ points: TrendPoint[]; loading: boolean }>();
+/** A bucket: its local start and a number per series (plus unique visitors for the table). */
+type Point = { start: string; unique_visitors: number };
+
+/** A series' number in a point (0 when missing). */
+const value = (p: Point, key: string) => Number((p as Record<string, unknown>)[key] ?? 0);
+
+const props = withDefaults(
+  defineProps<{ points: Point[]; loading: boolean; series?: TrendSeries[]; title?: string }>(),
+  { series: () => ENGAGEMENT_SERIES, title: 'Engagements over time' },
+);
 const interval = defineModel<Interval>('interval', { required: true });
 
 const intervalOptions = [
@@ -73,12 +82,6 @@ const intervalOptions = [
   { label: 'Day', value: 'day' },
   { label: 'Week', value: 'week' },
   { label: 'Month', value: 'month' },
-];
-
-// Categorical slots 1 and 2 of the validated reference palette (blue, orange).
-const series = [
-  { key: 'clicks' as const, label: 'Clicks', color: '#2a78d6' },
-  { key: 'scans' as const, label: 'QR scans', color: '#eb6834' },
 ];
 
 const option = computed(() => ({
@@ -102,10 +105,10 @@ const option = computed(() => ({
     splitLine: { lineStyle: { color: '#ecebe7' } },
     axisLabel: { color: '#52514e' },
   },
-  series: series.map((s) => ({
+  series: props.series.map((s) => ({
     name: s.label,
     type: 'line',
-    data: props.points.map((p) => p[s.key]),
+    data: props.points.map((p) => value(p, s.key)),
     showSymbol: props.points.length <= 31,
     symbolSize: 8,
     lineStyle: { width: 2, color: s.color },

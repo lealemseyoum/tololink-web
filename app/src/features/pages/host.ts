@@ -15,6 +15,10 @@ export interface HostOptions {
   upgrade?: (reason: string) => void;
   /** Every failed call, before the editor sees it (the app signs out on 401 here). */
   onError?: (err: unknown) => void;
+  /** All-time views by page id, shown on the pages list; a failure just hides the counts. */
+  views?: (ids: string[]) => Promise<Record<string, number>>;
+  /** The route of a page's analytics (adds "Analytics" to each page's menu). */
+  analyticsRoute?: PagesHost['analyticsRoute'];
 }
 
 function guarded<T>(onError: HostOptions['onError'], call: () => Promise<T>): Promise<T> {
@@ -55,7 +59,13 @@ export function createToloLinkPagesHost(options: HostOptions): PagesHost {
   const { api, onError } = options;
   return {
     getContext: () => guarded(onError, () => api().context()),
-    list: () => guarded(onError, () => api().list()),
+    list: () =>
+      guarded(onError, async () => {
+        const pages = await api().list();
+        if (!options.views || !pages.length) return pages;
+        const views = await options.views(pages.map((p) => p.id)).catch(() => null);
+        return views ? pages.map((p) => ({ ...p, views: views[p.id] ?? 0 })) : pages;
+      }),
     create: (input) => guarded(onError, () => api().create(input)),
     rename: (id, changes) => guarded(onError, () => api().update(id, changes)),
     remove: (id) => guarded(onError, () => api().remove(id)),
@@ -63,5 +73,6 @@ export function createToloLinkPagesHost(options: HostOptions): PagesHost {
     unpublish: (id) => guarded(onError, () => api().unpublish(id)),
     editorHost: (id) => editorHostFor(options, id),
     ...(options.upgrade ? { upgrade: options.upgrade } : {}),
+    ...(options.analyticsRoute ? { analyticsRoute: options.analyticsRoute } : {}),
   };
 }

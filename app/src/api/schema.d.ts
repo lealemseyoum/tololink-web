@@ -1769,6 +1769,46 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/analytics/pages': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Page Views
+     * @description All views of each page (bots excluded), for the pages list; other workspaces' pages show 0.
+     */
+    get: operations['page_views_api_v1_analytics_pages_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/analytics/pages/{page_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Page Report
+     * @description A page: views, unique visitors, link clicks, click-through rate, taps, trend, links and view breakdowns.
+     */
+    get: operations['page_report_api_v1_analytics_pages__page_id__get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -3215,6 +3255,80 @@ export interface components {
        * Format: password
        */
       password: string;
+    };
+    /**
+     * PageReportOut
+     * @description A page's report. Sections:
+     *
+     *     * ``trend``: ``{"start", "views", "unique_visitors", "clicks"}`` per bucket, zeros included;
+     *     * ``links``: every short link of the page, ``{"value": <link id>, "url", "short_url", "clicks",
+     *       "unique_visitors"}``, most clicked first;
+     *     * views by ``referrers`` (``value`` ``null`` = direct or hidden), ``countries``, ``cities`` (with
+     *       ``country`` and ``region``), ``device_types``, ``operating_systems``, ``browsers`` and
+     *       ``utm_sources`` (from the page address): ``{"value", "views", "unique_visitors"}``.
+     */
+    PageReportOut: {
+      /** Page Id */
+      page_id: string;
+      period: components['schemas']['PeriodOut'];
+      /** Filters */
+      filters: {
+        [key: string]: unknown;
+      };
+      totals: components['schemas']['PageTotalsOut'];
+      /** @description The period of equal length just before. */
+      previous?: components['schemas']['PageTotalsOut'] | null;
+      /**
+       * Change
+       * @description Change in percent (null: was 0).
+       */
+      change?: {
+        [key: string]: number | null;
+      } | null;
+      /** Sections */
+      sections?: {
+        [key: string]: {
+          [key: string]: unknown;
+        }[];
+      };
+      /** Meta */
+      meta?: {
+        [key: string]: unknown;
+      };
+    };
+    /**
+     * PageTotalsOut
+     * @description A page's numbers over the period.
+     *
+     *     ``views`` counts page loads that ran the page's script (bots and link previews rarely do);
+     *     ``clicks`` counts clicks and scans of the page's short links; ``ctr`` is clicks per view in
+     *     percent (``null`` without views); ``actions`` counts taps on phone, email, share and save-contact.
+     */
+    PageTotalsOut: {
+      /** Views */
+      views: number;
+      /** Unique Visitors */
+      unique_visitors: number;
+      /** Clicks */
+      clicks: number;
+      /** Ctr */
+      ctr: number | null;
+      /** Actions */
+      actions: {
+        [key: string]: number;
+      };
+    };
+    /**
+     * PageViewsOut
+     * @description All views of a page (bots excluded), for the pages list.
+     */
+    PageViewsOut: {
+      /** Page Id */
+      page_id: string;
+      /** Views */
+      views: number;
+      /** Unique Visitors */
+      unique_visitors: number;
     };
   };
   responses: never;
@@ -6622,6 +6736,86 @@ export interface operations {
         content: {
           'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': unknown;
           'text/csv': unknown;
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  page_views_api_v1_analytics_pages_get: {
+    parameters: {
+      query: {
+        /** @description Page ids */
+        ids: string[];
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PageViewsOut'][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  page_report_api_v1_analytics_pages__page_id__get: {
+    parameters: {
+      query?: {
+        interval?: 'hour' | 'day' | 'week' | 'month';
+        /** @description Rows per breakdown */
+        limit?: number;
+        /** @description Local days ending today, or custom */
+        period?: 'today' | '7d' | '30d' | '90d' | 'custom';
+        /** @description custom: first day (local) */
+        start?: string | null;
+        /** @description custom: last day (local), included */
+        end?: string | null;
+        /** @description IANA time zone; default: the workspace's */
+        tz?: string | null;
+        /** @description ISO 3166-1 alpha-2 */
+        country?: string | null;
+        device_type?: ('mobile' | 'desktop' | 'tablet' | 'other') | null;
+        /** @description Count crawlers too */
+        include_bots?: boolean;
+      };
+      header?: never;
+      path: {
+        page_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PageReportOut'];
         };
       };
       /** @description Validation Error */

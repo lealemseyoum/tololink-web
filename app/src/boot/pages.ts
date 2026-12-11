@@ -1,6 +1,7 @@
 /**
  * Installs the Pages editor (tololink-pages) with ToloLink as its host: pages and images go
- * through ToloLink's API in the current workspace, and "upgrade" opens ToloLink's plan page.
+ * through ToloLink's API in the current workspace, "upgrade" opens ToloLink's plan page, and
+ * each page's menu links to its analytics (views shown on the list come from analytics too).
  */
 import { defineBoot } from '#q-app';
 import { TololinkPages } from '@tololink-pages/editor-plugin';
@@ -10,6 +11,7 @@ import '@tololink-pages/editor-plugin/fonts.css';
 import { ApiError } from '@/api/errors';
 import { queryClient } from '@/api/queryClient';
 import { meKey } from '@/features/auth/queries';
+import { fetchPageViews } from '@/features/pages/analytics';
 import { pagesApi } from '@/features/pages/api';
 import { createToloLinkPagesHost } from '@/features/pages/host';
 import { useWorkspaceStore } from '@/features/workspaces/store';
@@ -22,6 +24,11 @@ export default defineBoot(({ app, router }) => {
       return pagesApi(ws);
     },
     upgrade: () => void router.push({ name: 'settings-plan' }),
+    views: (ids) => {
+      const ws = useWorkspaceStore().currentId;
+      return ws ? fetchPageViews(ws, ids) : Promise.resolve({});
+    },
+    analyticsRoute: (id) => ({ name: 'page-analytics', params: { id } }),
     onError: (err) => {
       // Same rule as the query boot file: a 401 here means the session ended.
       if (!(err instanceof ApiError) || err.status !== 401) return;

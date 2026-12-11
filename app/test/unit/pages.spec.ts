@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { ApiError } from '@/api/errors';
+import type { PageReport } from '@/api/types';
+import { formatRate, pageRows, pageTrend, tapRows } from '@/features/pages/analytics';
 import { pagesApi } from '@/features/pages/api';
 import { createToloLinkPagesHost } from '@/features/pages/host';
 
@@ -108,5 +110,82 @@ describe('host errors', () => {
     });
     await expect(host.list()).rejects.toBeInstanceOf(ApiError);
     expect((seen[0] as ApiError).status).toBe(401);
+  });
+});
+
+describe('page analytics in the pages list', () => {
+  const list = () => fakeFetch({ 'GET /api/v1/pages': () => json([{ id: 'p1' }, { id: 'p2' }]) });
+
+  it('adds each page views and the analytics route', async () => {
+    const f = list();
+    const views = vi.fn(() => Promise.resolve({ p1: 12 }));
+    const host = createToloLinkPagesHost({
+      api: () => pagesApi('ws1', f.impl),
+      views,
+      analyticsRoute: (id) => ({ name: 'page-analytics', params: { id } }),
+    });
+    await expect(host.list()).resolves.toEqual([
+      { id: 'p1', views: 12 },
+      { id: 'p2', views: 0 },
+    ]);
+    expect(views).toHaveBeenCalledWith(['p1', 'p2']);
+    expect(host.analyticsRoute?.('p1')).toEqual({ name: 'page-analytics', params: { id: 'p1' } });
+  });
+
+  it('still lists pages when views fail, without counts', async () => {
+    const f = list();
+    const host = createToloLinkPagesHost({
+      api: () => pagesApi('ws1', f.impl),
+      views: () => Promise.reject(new Error('down')),
+    });
+    await expect(host.list()).resolves.toEqual([{ id: 'p1' }, { id: 'p2' }]);
+    expect(
+      'analyticsRoute' in createToloLinkPagesHost({ api: () => pagesApi('ws1', f.impl) }),
+    ).toBe(false);
+  });
+});
+
+describe('page report helpers', () => {
+  const report = {
+    totals: {
+      views: 10,
+      unique_visitors: 7,
+      clicks: 4,
+      ctr: 40,
+      actions: { phone: 2, email: 0, share: 5, save_contact: 1 },
+    },
+    sections: {
+      referrers: [{ value: 't.me', views: 6, unique_visitors: 4 }],
+      cities: [{ value: 'Adama', views: 2, unique_visitors: 2, country: 'ET', region: 'Oromia' }],
+      trend: [{ start: '2026-12-10T00:00:00+03:00', views: 3, unique_visitors: 2, clicks: 1 }],
+    },
+  } as unknown as PageReport;
+
+  it('gives view breakdowns the shared cards shape', () => {
+    expect(pageRows(report, 'referrers')).toEqual([
+      {
+        value: 't.me',
+        total: 6,
+        clicks: 0,
+        scans: 0,
+        unique_visitors: 4,
+        country: null,
+        region: null,
+      },
+    ]);
+    expect(pageRows(report, 'cities')[0]).toMatchObject({ total: 2, region: 'Oromia' });
+    expect(pageRows(undefined, 'referrers')).toEqual([]);
+    expect(pageTrend(report)[0]).toMatchObject({ views: 3, clicks: 1 });
+  });
+
+  it('lists taps most first, without zeros, and formats the rate', () => {
+    expect(tapRows(report).map((r) => [r.value, r.total])).toEqual([
+      ['Share', 5],
+      ['Phone', 2],
+      ['Save contact', 1],
+    ]);
+    expect(formatRate(40)).toBe('40%');
+    expect(formatRate(12.345)).toBe('12.3%');
+    expect(formatRate(null)).toBe('–');
   });
 });

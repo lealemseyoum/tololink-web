@@ -58,6 +58,7 @@ export async function pagesRequest<T>(
 export interface PagesApi {
   context(): Promise<PagesContext>;
   list(): Promise<PageSummary[]>;
+  get(id: string): Promise<PageSummary>;
   create(input: NewPageInput): Promise<PageSummary>;
   update(id: string, changes: { title?: string; slug?: string }): Promise<PageSummary>;
   remove(id: string): Promise<void>;
@@ -77,6 +78,7 @@ export function pagesApi(ws: string, fetchImpl: typeof fetch = fetch): PagesApi 
   return {
     context: () => call('/context'),
     list: () => call('', { query: { limit: '200' } }),
+    get: (pageId) => call(id(pageId)),
     create: (input) => call('', { method: 'POST', json: input }),
     update: (pageId, changes) => call(id(pageId), { method: 'PATCH', json: changes }),
     remove: (pageId) => call(id(pageId), { method: 'DELETE' }),

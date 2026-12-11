@@ -6057,6 +6057,265 @@
           }
         }
       }
+    },
+    "/api/v1/analytics/pages": {
+      "get": {
+        "tags": [
+          "analytics"
+        ],
+        "summary": "Page Views",
+        "description": "All views of each page (bots excluded), for the pages list; other workspaces' pages show 0.",
+        "operationId": "page_views_api_v1_analytics_pages_get",
+        "parameters": [
+          {
+            "name": "ids",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "minItems": 1,
+              "maxItems": 200,
+              "description": "Page ids",
+              "title": "Ids"
+            },
+            "description": "Page ids"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PageViewsOut"
+                  },
+                  "title": "Response Page Views Api V1 Analytics Pages Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/pages/{page_id}": {
+      "get": {
+        "tags": [
+          "analytics"
+        ],
+        "summary": "Page Report",
+        "description": "A page: views, unique visitors, link clicks, click-through rate, taps, trend, links and view breakdowns.",
+        "operationId": "page_report_api_v1_analytics_pages__page_id__get",
+        "parameters": [
+          {
+            "name": "page_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Page Id"
+            }
+          },
+          {
+            "name": "interval",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "hour",
+                "day",
+                "week",
+                "month"
+              ],
+              "type": "string",
+              "default": "day",
+              "title": "Interval"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 250,
+              "minimum": 1,
+              "description": "Rows per breakdown",
+              "default": 10,
+              "title": "Limit"
+            },
+            "description": "Rows per breakdown"
+          },
+          {
+            "name": "period",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "today",
+                "7d",
+                "30d",
+                "90d",
+                "custom"
+              ],
+              "type": "string",
+              "description": "Local days ending today, or custom",
+              "default": "30d",
+              "title": "Period"
+            },
+            "description": "Local days ending today, or custom"
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "custom: first day (local)",
+              "title": "Start"
+            },
+            "description": "custom: first day (local)"
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "custom: last day (local), included",
+              "title": "End"
+            },
+            "description": "custom: last day (local), included"
+          },
+          {
+            "name": "tz",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "IANA time zone; default: the workspace's",
+              "title": "Tz"
+            },
+            "description": "IANA time zone; default: the workspace's"
+          },
+          {
+            "name": "country",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 2
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "ISO 3166-1 alpha-2",
+              "title": "Country"
+            },
+            "description": "ISO 3166-1 alpha-2"
+          },
+          {
+            "name": "device_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "mobile",
+                    "desktop",
+                    "tablet",
+                    "other"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Device Type"
+            }
+          },
+          {
+            "name": "include_bots",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Count crawlers too",
+              "default": false,
+              "title": "Include Bots"
+            },
+            "description": "Count crawlers too"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageReportOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -9450,6 +9709,151 @@
         ],
         "title": "TokenIn",
         "description": "Password grant body for ``POST /token``.\n\nAttributes:\n    email: Account email.\n    password: Account password."
+      },
+      "PageReportOut": {
+        "properties": {
+          "page_id": {
+            "type": "string",
+            "title": "Page Id"
+          },
+          "period": {
+            "$ref": "#/components/schemas/PeriodOut"
+          },
+          "filters": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Filters"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/PageTotalsOut"
+          },
+          "previous": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PageTotalsOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The period of equal length just before."
+          },
+          "change": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Change",
+            "description": "Change in percent (null: was 0)."
+          },
+          "sections": {
+            "additionalProperties": {
+              "items": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Sections"
+          },
+          "meta": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "page_id",
+          "period",
+          "filters",
+          "totals"
+        ],
+        "title": "PageReportOut",
+        "description": "A page's report. Sections:\n\n* ``trend``: ``{\"start\", \"views\", \"unique_visitors\", \"clicks\"}`` per bucket, zeros included;\n* ``links``: every short link of the page, ``{\"value\": <link id>, \"url\", \"short_url\", \"clicks\",\n  \"unique_visitors\"}``, most clicked first;\n* views by ``referrers`` (``value`` ``null`` = direct or hidden), ``countries``, ``cities`` (with\n  ``country`` and ``region``), ``device_types``, ``operating_systems``, ``browsers`` and\n  ``utm_sources`` (from the page address): ``{\"value\", \"views\", \"unique_visitors\"}``."
+      },
+      "PageTotalsOut": {
+        "properties": {
+          "views": {
+            "type": "integer",
+            "title": "Views"
+          },
+          "unique_visitors": {
+            "type": "integer",
+            "title": "Unique Visitors"
+          },
+          "clicks": {
+            "type": "integer",
+            "title": "Clicks"
+          },
+          "ctr": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ctr"
+          },
+          "actions": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Actions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "views",
+          "unique_visitors",
+          "clicks",
+          "ctr",
+          "actions"
+        ],
+        "title": "PageTotalsOut",
+        "description": "A page's numbers over the period.\n\n``views`` counts page loads that ran the page's script (bots and link previews rarely do);\n``clicks`` counts clicks and scans of the page's short links; ``ctr`` is clicks per view in\npercent (``null`` without views); ``actions`` counts taps on phone, email, share and save-contact."
+      },
+      "PageViewsOut": {
+        "properties": {
+          "page_id": {
+            "type": "string",
+            "title": "Page Id"
+          },
+          "views": {
+            "type": "integer",
+            "title": "Views"
+          },
+          "unique_visitors": {
+            "type": "integer",
+            "title": "Unique Visitors"
+          }
+        },
+        "type": "object",
+        "required": [
+          "page_id",
+          "views",
+          "unique_visitors"
+        ],
+        "title": "PageViewsOut",
+        "description": "All views of a page (bots excluded), for the pages list."
       }
     }
   }

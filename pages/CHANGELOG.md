@@ -4,6 +4,13 @@ Pages is released with tololink-web since the move: its tag `v<version>` makes t
 (editor bundled) and the renderer and web images at that version. Entries up to 0.2.0 are
 tololink-pages releases.
 
+## Unreleased
+
+- Beacons also send `ref` (the page's `document.referrer`), so the host can show where
+  visitors came from. The page script changed, so its CSP hash did: hosts re-render published
+  pages after upgrading (ToloLink's release does it).
+- The pages list shows a page's views when the host gives `PageSummary.views`.
+
 ## 0.5.0 - 2026-12-10
 
 - Moved into tololink-web (`pages/`, history kept). The dashboard links and bundles the editor
