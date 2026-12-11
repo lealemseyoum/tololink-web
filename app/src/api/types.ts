@@ -30,3 +30,6 @@ export type PendingInvitation = S['InvitationOut'];
 export type OrgApiKey = S['OrgApiKeyOut'];
 export type ApiKeyIn = S['ApiKeyIn'];
 export type WorkspaceRole = S['Role'];
+export type PageReport = S['PageReportOut'];
+export type PageTotals = S['PageTotalsOut'];
+export type PageViews = S['PageViewsOut'];

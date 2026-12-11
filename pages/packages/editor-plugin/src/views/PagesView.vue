@@ -59,8 +59,14 @@ function edited(iso: string | null): string {
   return iso ? new Date(iso).toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" }) : "";
 }
 
+const counts = new Intl.NumberFormat();
+function viewsLabel(n: number): string {
+  return `${counts.format(n)} ${n === 1 ? "view" : "views"}`;
+}
+
+/** A page the host sent back after a change; it keeps the view count the list showed. */
 function replace(page: PageSummary): void {
-  pages.value = (pages.value ?? []).map((p) => (p.id === page.id ? page : p));
+  pages.value = (pages.value ?? []).map((p) => (p.id === page.id ? { ...page, views: page.views ?? p.views } : p));
 }
 
 function upgrade(): void {
@@ -151,7 +157,7 @@ function remove(page: PageSummary): void {
               <a v-if="p.state !== 'draft'" :href="p.url" target="_blank" rel="noopener" class="page-card__url">{{ p.url }}</a>
               <span v-else>{{ p.url }}</span>
             </div>
-            <div class="ed-muted text-caption">{{ typeName(p.page_type) }}<template v-if="p.updated_at"> · edited {{ edited(p.updated_at) }}</template></div>
+            <div class="ed-muted text-caption">{{ typeName(p.page_type) }}<template v-if="p.updated_at"> · edited {{ edited(p.updated_at) }}</template><template v-if="typeof p.views === 'number'"> · <span class="page-card__views">{{ viewsLabel(p.views) }}</span></template></div>
             <div class="q-mt-sm"><PublishBadge :state="p.state" /></div>
           </div>
           <div class="page-card__actions">

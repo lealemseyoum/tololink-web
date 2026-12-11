@@ -15,12 +15,13 @@ export const PAGE_CSS = stripCssComments(css);
  * The only script on a published page. It opens the share sheet for [data-share] buttons
  * (copying the address where Web Share isn't available), and, when the host gave a beacon
  * URL, sends a view beacon on load and an action beacon for [data-track] elements (phone,
- * email, share, save contact). Outbound links need no script. The text never changes, so
+ * email, share, save contact), with document.referrer so the host can tell where visitors came
+ * from. Outbound links need no script. The text never changes, so
  * its CSP hash is fixed.
  */
 export const PAGE_SCRIPT =
   "(()=>{const d=document.body.dataset,b=d.beacon,s=(a,k)=>{if(b&&navigator.sendBeacon)" +
-  "navigator.sendBeacon(b,JSON.stringify({page_id:d.page,version:Number(d.version),action:a,key:k||null}))};" +
+  "navigator.sendBeacon(b,JSON.stringify({page_id:d.page,version:Number(d.version),action:a,key:k||null,ref:document.referrer}))};" +
   's("view");document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-track]");' +
   "if(!t)return;s(t.dataset.track,t.dataset.key);if(t.hasAttribute(\"data-share\")){const u=location.href.split(\"#\")[0];" +
   "if(navigator.share)navigator.share({title:document.title,url:u}).catch(()=>{});" +

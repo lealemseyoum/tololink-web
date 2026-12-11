@@ -85,6 +85,8 @@ export interface PageSummary {
   updated_at: string | null;
   /** Image URLs by asset id, for the thumbnail. Optional: without it images show as placeholders. */
   assets?: Record<string, string>;
+  /** All-time views, when the host counts them; shown on the page's card. Omit to hide. */
+  views?: number | null;
 }
 
 export interface PagesContext {

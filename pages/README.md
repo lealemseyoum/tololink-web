@@ -62,8 +62,8 @@ Twitter tags, `lang="am"` for Amharic titles, and schema.org `ProfilePage` data 
 profile, contact and social blocks.
 
 **Events.** If `options.beacon_url` is set, published pages send beacons there:
-`{"page_id", "version", "action", "key"}` with action `view`, `phone`, `email`, `share` or
-`save_contact` (`navigator.sendBeacon`, JSON body). Outbound link clicks are the host's to
+`{"page_id", "version", "action", "key", "ref"}` with action `view`, `phone`, `email`, `share` or
+`save_contact` and `ref` the page's `document.referrer` (`navigator.sendBeacon`, JSON body). Outbound link clicks are the host's to
 count (for example through its short links). Pages stores nothing.
 
 `createEngine(config)` in `apps/renderer` implements the contract; `apps/renderer/src/cli.ts`

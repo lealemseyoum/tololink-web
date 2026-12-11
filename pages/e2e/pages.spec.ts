@@ -50,6 +50,9 @@ test("sends view and action beacons, and the share button works", async ({ page,
   await expect
     .poll(async () => ((await (await request.get("http://localhost:4174/__beacons")).json()) as { page_id: string; action: string }[]).filter((b) => b.page_id === "pg_business_card").map((b) => b.action))
     .toEqual(expect.arrayContaining(["view", "share"]));
+  // Each beacon says where the visitor came from (empty when they opened the page directly).
+  const sent = (await (await request.get("http://localhost:4174/__beacons")).json()) as { page_id: string; ref?: unknown }[];
+  expect(sent.filter((b) => b.page_id === "pg_business_card").every((b) => typeof b.ref === "string")).toBe(true);
 });
 
 test("business card offers the vCard", async ({ page, request }) => {

@@ -23,6 +23,19 @@ export interface TrendPoint extends Counts {
   start: string;
 }
 
+/** One line of a trend chart: a numeric field of every point. */
+export interface TrendSeries {
+  key: string;
+  label: string;
+  color: string;
+}
+
+// Categorical slots 1 and 2 of the validated reference palette (blue, orange).
+export const ENGAGEMENT_SERIES: TrendSeries[] = [
+  { key: 'clicks', label: 'Clicks', color: '#2a78d6' },
+  { key: 'scans', label: 'QR scans', color: '#eb6834' },
+];
+
 export function rows(report: Report | undefined, section: string): BreakdownRow[] {
   return (report?.sections?.[section] as BreakdownRow[] | undefined) ?? [];
 }
