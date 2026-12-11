@@ -1,5 +1,6 @@
 /**
- * A page's analytics (`/analytics/pages/...`): its report, and views for the pages list.
+ * Page analytics (`/analytics/pages...`): a page's report, every page together (the Pages tab of
+ * Analytics), and views for the pages list.
  *
  * Page breakdowns count views, not engagements; `pageRows` gives them the shape the shared
  * analytics cards draw (`total` = views), so the page screen reuses those cards as they are.
@@ -9,9 +10,14 @@ import { computed, type MaybeRefOrGetter, toValue } from 'vue';
 
 import { api, inWorkspace, unwrap } from '@/api/client';
 import type { PageReport } from '@/api/types';
-import type { Interval } from '@/features/analytics/filters';
-import { viewerTimeZone } from '@/features/analytics/filters';
-import type { BreakdownRow, TrendSeries } from '@/features/analytics/rows';
+import type { Interval, ReportFilters } from '@/features/analytics/filters';
+import { toApiQuery, viewerTimeZone } from '@/features/analytics/filters';
+import {
+  formatChange,
+  formatCount,
+  type BreakdownRow,
+  type TrendSeries,
+} from '@/features/analytics/rows';
 import { useWorkspaceStore, wsKey } from '@/features/workspaces/store';
 
 export type PagePeriod = 'today' | '7d' | '30d' | '90d';
@@ -36,6 +42,107 @@ export async function fetchPageReport(
       },
     }),
   );
+}
+
+/**
+ * Every page of the workspace together. Pages have no links, tags, campaigns or channels of their
+ * own, so only the period, country, device type and bots filters apply.
+ */
+export async function fetchPagesSummary(
+  ws: string,
+  filters: ReportFilters,
+  interval: Interval,
+  tz: string,
+): Promise<PageReport> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { channel, link_id, tag, campaign_id, ...query } = toApiQuery(filters, tz);
+  return unwrap(
+    api.GET('/api/v1/analytics/pages-summary', {
+      ...inWorkspace(ws),
+      params: { query: { ...query, interval, limit: 50 } },
+    }),
+  );
+}
+
+/** True when a filter that pages ignore (link, tag, campaign, channel) is set. */
+export function hasLinkFilters(f: ReportFilters): boolean {
+  return !!(f.linkId || f.tag || f.campaignId || f.channel);
+}
+
+export function usePagesSummary(
+  filters: MaybeRefOrGetter<ReportFilters>,
+  interval: MaybeRefOrGetter<Interval>,
+  enabled: MaybeRefOrGetter<boolean> = true,
+) {
+  const store = useWorkspaceStore();
+  const tz = viewerTimeZone();
+  return useQuery({
+    queryKey: computed(() => [
+      ...wsKey(store.currentId, 'analytics', 'pages-summary'),
+      toApiQuery(
+        { ...toValue(filters), linkId: null, tag: null, campaignId: null, channel: null },
+        tz,
+      ),
+      toValue(interval),
+    ]),
+    queryFn: () => fetchPagesSummary(store.currentId!, toValue(filters), toValue(interval), tz),
+    enabled: computed(() => !!store.currentId && toValue(enabled)),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export interface TopPageRow {
+  value: string;
+  title: string;
+  url: string;
+  views: number;
+  unique_visitors: number;
+  clicks: number;
+}
+
+/** The most viewed pages, in the shared cards' shape (`total` is views, `value` the page id). */
+export function topPages(report: PageReport | undefined): BreakdownRow[] {
+  const found = (report?.sections?.pages ?? []) as unknown as TopPageRow[];
+  return found.map((p) => ({
+    value: p.value,
+    title: p.title,
+    total: p.views,
+    clicks: p.clicks,
+    scans: 0,
+    unique_visitors: p.unique_visitors,
+  }));
+}
+
+export interface PageTile {
+  key: string;
+  label: string;
+  value: string;
+  change: string;
+  up: boolean;
+}
+
+/** Views, unique visitors, link clicks and click-through rate, with the change where known. */
+export function pageTiles(report: PageReport | undefined): PageTile[] {
+  const t = report?.totals;
+  const change = report?.change ?? {};
+  const tile = (key: string, label: string, value: string, pct?: number | null): PageTile => ({
+    key,
+    label,
+    value,
+    change: formatChange(pct),
+    up: (pct ?? 0) >= 0,
+  });
+  return [
+    tile('views', 'Views', formatCount(t?.views ?? 0), change.views),
+    tile(
+      'unique_visitors',
+      'Unique visitors',
+      formatCount(t?.unique_visitors ?? 0),
+      change.unique_visitors,
+    ),
+    tile('clicks', 'Link clicks', formatCount(t?.clicks ?? 0), change.clicks),
+    tile('ctr', 'Click-through rate', formatRate(t?.ctr)),
+  ];
 }
 
 /** All-time views of each page (bots excluded), by page id. */

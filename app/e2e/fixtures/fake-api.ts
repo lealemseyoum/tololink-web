@@ -631,7 +631,7 @@ export class FakeApi {
   }
 
   /** A page's report: three days of views and clicks, two links, referrers, places, taps. */
-  private pageReport(pageId: string): Json {
+  private pageReport(pageId: string | null) {
     const day = (d: number, views: number, clicks: number) => ({
       start: `2026-12-0${d}T00:00:00+03:00`,
       views,
@@ -716,6 +716,38 @@ export class FakeApi {
           .getAll('ids')
           .map((id) => ({ page_id: id, views: 42, unique_visitors: 30 })),
       );
+    }
+    if (path === '/analytics/pages-summary' && method === 'GET') {
+      this.reportQueries.push({ report: 'pages-summary', params: url.searchParams });
+      const report = this.pageReport(null);
+      return this.json(route, 200, {
+        ...report,
+        sections: {
+          trend: report.sections.trend,
+          pages: [
+            {
+              value: 'p1',
+              title: 'Abebe',
+              url: 'https://tolink.et/p/abebe',
+              views: 100,
+              unique_visitors: 80,
+              clicks: 40,
+            },
+            {
+              value: 'p2',
+              title: 'Shop',
+              url: 'https://tolink.et/p/shop',
+              views: 20,
+              unique_visitors: 10,
+              clicks: 8,
+            },
+          ],
+          referrers: report.sections.referrers,
+          countries: report.sections.countries,
+          device_types: report.sections.device_types,
+        },
+        meta: { ...report.meta, pages: 3 },
+      });
     }
     if ((m = /^\/analytics\/pages\/([\w-]+)$/.exec(path)) && method === 'GET') {
       this.reportQueries.push({ report: 'page', params: url.searchParams });

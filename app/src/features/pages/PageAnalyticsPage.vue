@@ -65,23 +65,7 @@
           This page isn't published yet. Views are counted once it's live.
         </q-banner>
 
-        <div class="row q-col-gutter-md q-mb-md">
-          <div v-for="t in tiles" :key="t.key" class="col-6 col-md-3">
-            <q-card flat bordered class="full-height" :data-test="`kpi-${t.key}`">
-              <q-card-section>
-                <div class="text-caption text-grey-8">{{ t.label }}</div>
-                <q-skeleton v-if="!data" type="text" width="50%" class="text-h4" />
-                <div v-else class="text-h4 text-weight-medium" data-test="kpi-value">
-                  {{ t.value }}
-                </div>
-                <div v-if="t.change" class="text-caption text-grey-8" data-test="kpi-change">
-                  <q-icon :name="t.up ? 'arrow_upward' : 'arrow_downward'" />
-                  {{ t.change }} vs previous {{ data?.period.days }} days
-                </div>
-              </q-card-section>
-            </q-card>
-          </div>
-        </div>
+        <PageKpiTiles :report="data" class="q-mb-md" />
 
         <q-card flat bordered class="q-mb-md">
           <q-card-section>
@@ -179,17 +163,11 @@ import BreakdownCard from '@/features/analytics/components/BreakdownCard.vue';
 import TrendChart from '@/features/analytics/components/TrendChart.vue';
 import { defaultInterval, DEFAULT_FILTERS, type Interval } from '@/features/analytics/filters';
 import { deviceLabel, placeLabel, referrerLabel } from '@/features/analytics/labels';
-import {
-  countryName,
-  formatChange,
-  formatCount,
-  type BreakdownRow,
-} from '@/features/analytics/rows';
+import { countryName, type BreakdownRow } from '@/features/analytics/rows';
 import { useWorkspaceStore, wsKey } from '@/features/workspaces/store';
 import { displayUrl } from '@/shared/format';
 
 import {
-  formatRate,
   PAGE_SERIES,
   pageLinks,
   pageRows,
@@ -199,6 +177,7 @@ import {
   type PagePeriod,
 } from './analytics';
 import { pagesApi } from './api';
+import PageKpiTiles from './PageKpiTiles.vue';
 
 const PERIOD_OPTIONS = [
   { label: '7 days', value: '7d' },
@@ -222,29 +201,6 @@ watch(period, (p) => (interval.value = defaultInterval({ ...DEFAULT_FILTERS, per
 
 const report = usePageReport(id, () => ({ period: period.value, interval: interval.value }));
 const data = computed(() => report.data.value);
-
-const tiles = computed(() => {
-  const t = data.value?.totals;
-  const change = data.value?.change ?? {};
-  const tile = (key: string, label: string, value: string, pct?: number | null) => ({
-    key,
-    label,
-    value,
-    change: formatChange(pct),
-    up: (pct ?? 0) >= 0,
-  });
-  return [
-    tile('views', 'Views', formatCount(t?.views ?? 0), change.views),
-    tile(
-      'unique_visitors',
-      'Unique visitors',
-      formatCount(t?.unique_visitors ?? 0),
-      change.unique_visitors,
-    ),
-    tile('clicks', 'Link clicks', formatCount(t?.clicks ?? 0), change.clicks),
-    tile('ctr', 'Click-through rate', formatRate(t?.ctr)),
-  ];
-});
 
 const linkRows = computed<BreakdownRow[]>(() =>
   pageLinks(data.value).map((l) => ({

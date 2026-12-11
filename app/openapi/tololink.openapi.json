@@ -6316,6 +6316,200 @@
           }
         }
       }
+    },
+    "/api/v1/analytics/pages-summary": {
+      "get": {
+        "tags": [
+          "analytics"
+        ],
+        "summary": "Pages Summary",
+        "description": "Every page together: views, unique visitors, link clicks, click-through rate, taps, trend, top pages\nand views by referrer, country and device type.",
+        "operationId": "pages_summary_api_v1_analytics_pages_summary_get",
+        "parameters": [
+          {
+            "name": "interval",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "hour",
+                "day",
+                "week",
+                "month"
+              ],
+              "type": "string",
+              "default": "day",
+              "title": "Interval"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 250,
+              "minimum": 1,
+              "description": "Rows per breakdown",
+              "default": 10,
+              "title": "Limit"
+            },
+            "description": "Rows per breakdown"
+          },
+          {
+            "name": "period",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "today",
+                "7d",
+                "30d",
+                "90d",
+                "custom"
+              ],
+              "type": "string",
+              "description": "Local days ending today, or custom",
+              "default": "30d",
+              "title": "Period"
+            },
+            "description": "Local days ending today, or custom"
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "custom: first day (local)",
+              "title": "Start"
+            },
+            "description": "custom: first day (local)"
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "custom: last day (local), included",
+              "title": "End"
+            },
+            "description": "custom: last day (local), included"
+          },
+          {
+            "name": "tz",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "IANA time zone; default: the workspace's",
+              "title": "Tz"
+            },
+            "description": "IANA time zone; default: the workspace's"
+          },
+          {
+            "name": "country",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 2
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "ISO 3166-1 alpha-2",
+              "title": "Country"
+            },
+            "description": "ISO 3166-1 alpha-2"
+          },
+          {
+            "name": "device_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "mobile",
+                    "desktop",
+                    "tablet",
+                    "other"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Device Type"
+            }
+          },
+          {
+            "name": "include_bots",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Count crawlers too",
+              "default": false,
+              "title": "Include Bots"
+            },
+            "description": "Count crawlers too"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageReportOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -9713,8 +9907,16 @@
       "PageReportOut": {
         "properties": {
           "page_id": {
-            "type": "string",
-            "title": "Page Id"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page Id",
+            "description": "null for the workspace's pages report"
           },
           "period": {
             "$ref": "#/components/schemas/PeriodOut"
@@ -9785,7 +9987,7 @@
           "totals"
         ],
         "title": "PageReportOut",
-        "description": "A page's report. Sections:\n\n* ``trend``: ``{\"start\", \"views\", \"unique_visitors\", \"clicks\"}`` per bucket, zeros included;\n* ``links``: every short link of the page, ``{\"value\": <link id>, \"url\", \"short_url\", \"clicks\",\n  \"unique_visitors\"}``, most clicked first;\n* views by ``referrers`` (``value`` ``null`` = direct or hidden), ``countries``, ``cities`` (with\n  ``country`` and ``region``), ``device_types``, ``operating_systems``, ``browsers`` and\n  ``utm_sources`` (from the page address): ``{\"value\", \"views\", \"unique_visitors\"}``."
+        "description": "A page's report. Sections:\n\n* ``trend``: ``{\"start\", \"views\", \"unique_visitors\", \"clicks\"}`` per bucket, zeros included;\n* ``links``: every short link of the page, ``{\"value\": <link id>, \"url\", \"short_url\", \"clicks\",\n  \"unique_visitors\"}``, most clicked first;\n* views by ``referrers`` (``value`` ``null`` = direct or hidden), ``countries``, ``cities`` (with\n  ``country`` and ``region``), ``device_types``, ``operating_systems``, ``browsers`` and\n  ``utm_sources`` (from the page address): ``{\"value\", \"views\", \"unique_visitors\"}``.\n\nThe workspace's pages report (``/analytics/pages-summary``) has ``trend``, ``pages`` (``{\"value\":\n<page id>, \"title\", \"url\", \"views\", \"unique_visitors\", \"clicks\"}``, pages with views or clicks only,\nmost viewed first), ``referrers``, ``countries`` and ``device_types``; ``meta.pages`` counts all pages."
       },
       "PageTotalsOut": {
         "properties": {

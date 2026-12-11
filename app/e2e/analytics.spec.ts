@@ -50,3 +50,25 @@ test('an export is prepared and downloaded', async ({ page }) => {
   await page.getByTestId('export-report-xlsx').click();
   expect((await download).suggestedFilename()).toBe('tololink-report.xlsx');
 });
+
+test('the pages tab shows every page together and links to each page', async ({ page, api }) => {
+  await page.goto('/analytics?tab=pages&link_id=1');
+
+  const summary = page.getByTestId('pages-summary');
+  await expect(summary.getByTestId('kpi-views').getByTestId('kpi-value')).toHaveText('120');
+  await expect(summary.getByTestId('kpi-ctr').getByTestId('kpi-value')).toHaveText('40%');
+  await expect(page.getByTestId('pages-ignored')).toBeVisible();
+  await expect(page.getByTestId('breakdown-pages-referrers')).toContainText('www.instagram.com');
+  const top = page.getByTestId('breakdown-top-pages');
+  await expect(top.getByRole('link', { name: 'Abebe' })).toHaveAttribute(
+    'href',
+    /\/analytics\/pages\/p1$/,
+  );
+  await expect(top).toContainText('Shop');
+
+  // Pages have no links, so the link filter isn't sent; the period is.
+  const sent = api.reportQueries.find((q) => q.report === 'pages-summary')!.params;
+  expect(sent.get('link_id')).toBeNull();
+  expect(sent.get('period')).toBe('30d');
+  expect(sent.get('interval')).toBe('day');
+});
