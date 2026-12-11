@@ -36,6 +36,7 @@
       <q-tab name="geography" label="Locations" />
       <q-tab name="devices" label="Devices" />
       <q-tab name="utm" label="UTM" />
+      <q-tab name="pages" label="Pages" />
     </q-tabs>
 
     <div v-if="tab === 'traffic'" class="row q-col-gutter-md">
@@ -159,6 +160,8 @@
       </div>
     </div>
 
+    <PagesSummary v-else-if="tab === 'pages'" :filters="filters" />
+
     <div v-else class="row q-col-gutter-md">
       <div v-for="s in UTM_SECTIONS" :key="s.key" class="col-12 col-md-6">
         <BreakdownCard
@@ -180,6 +183,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { errorMessage } from '@/api/errors';
 import { useEntitlements } from '@/features/billing/queries';
 import { useLink } from '@/features/links/queries';
+import PagesSummary from '@/features/pages/PagesSummary.vue';
 import { displayUrl } from '@/shared/format';
 
 import BreakdownCard from '../components/BreakdownCard.vue';
@@ -209,8 +213,8 @@ const filters = computed<ReportFilters>({
     }),
 });
 
-type Tab = 'traffic' | 'geography' | 'devices' | 'utm';
-const TABS: Tab[] = ['traffic', 'geography', 'devices', 'utm'];
+type Tab = 'traffic' | 'geography' | 'devices' | 'utm' | 'pages';
+const TABS: Tab[] = ['traffic', 'geography', 'devices', 'utm', 'pages'];
 const tab = computed<Tab>({
   get: () => (TABS.includes(route.query.tab as Tab) ? (route.query.tab as Tab) : 'traffic'),
   set: (t) =>

@@ -2,7 +2,16 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { ApiError } from '@/api/errors';
 import type { PageReport } from '@/api/types';
-import { formatRate, pageRows, pageTrend, tapRows } from '@/features/pages/analytics';
+import { DEFAULT_FILTERS } from '@/features/analytics/filters';
+import {
+  formatRate,
+  hasLinkFilters,
+  pageRows,
+  pageTiles,
+  pageTrend,
+  tapRows,
+  topPages,
+} from '@/features/pages/analytics';
 import { pagesApi } from '@/features/pages/api';
 import { createToloLinkPagesHost } from '@/features/pages/host';
 
@@ -187,5 +196,46 @@ describe('page report helpers', () => {
     expect(formatRate(40)).toBe('40%');
     expect(formatRate(12.345)).toBe('12.3%');
     expect(formatRate(null)).toBe('–');
+  });
+});
+
+describe('pages summary helpers', () => {
+  const report = {
+    period: { days: 30 },
+    totals: { views: 1200, unique_visitors: 900, clicks: 300, ctr: 25, actions: {} },
+    change: { views: 20, unique_visitors: -5, clicks: null },
+    sections: {
+      pages: [
+        {
+          value: 'p1',
+          title: 'Abebe',
+          url: 'https://tolink.et/p/abebe',
+          views: 9,
+          unique_visitors: 7,
+          clicks: 3,
+        },
+      ],
+    },
+  } as unknown as PageReport;
+
+  it('lists top pages in the shared cards shape', () => {
+    expect(topPages(report)).toEqual([
+      { value: 'p1', title: 'Abebe', total: 9, clicks: 3, scans: 0, unique_visitors: 7 },
+    ]);
+    expect(topPages(undefined)).toEqual([]);
+  });
+
+  it('makes the KPI tiles with their change', () => {
+    const tiles = Object.fromEntries(pageTiles(report).map((t) => [t.key, t]));
+    expect(tiles.views).toMatchObject({ value: '1,200', change: '+20%', up: true });
+    expect(tiles.unique_visitors).toMatchObject({ change: '-5%', up: false });
+    expect(tiles.clicks!.change).toBe('');
+    expect(tiles.ctr!.value).toBe('25%');
+  });
+
+  it('knows which filters pages ignore', () => {
+    expect(hasLinkFilters(DEFAULT_FILTERS)).toBe(false);
+    expect(hasLinkFilters({ ...DEFAULT_FILTERS, tag: 'promo' })).toBe(true);
+    expect(hasLinkFilters({ ...DEFAULT_FILTERS, country: 'ET' })).toBe(false);
   });
 });
