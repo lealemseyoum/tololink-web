@@ -1539,6 +1539,71 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/campaigns/{campaign_id}/qr-codes': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Campaign Qr Codes
+     * @description The campaign's QR codes: a dynamic QR code is in the campaign of its short link. Add or remove
+     *     one through its link (``link_id``); static QR codes aren't tracked, so they can't join.
+     */
+    get: operations['campaign_qr_codes_api_v1_campaigns__campaign_id__qr_codes_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/campaigns/{campaign_id}/pages': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Campaign Pages
+     * @description The campaign's pages, most recently added first.
+     */
+    get: operations['campaign_pages_api_v1_campaigns__campaign_id__pages_get'];
+    put?: never;
+    /**
+     * Add Campaign Pages
+     * @description Add pages (moving them out of any other campaign).
+     */
+    post: operations['add_campaign_pages_api_v1_campaigns__campaign_id__pages_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/campaigns/{campaign_id}/pages/{page_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Remove Campaign Page
+     * @description Take a page out of the campaign; the page stays.
+     */
+    delete: operations['remove_campaign_page_api_v1_campaigns__campaign_id__pages__page_id__delete'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/analytics/overview': {
     parameters: {
       query?: never;
@@ -2000,12 +2065,53 @@ export interface components {
       ends_on: string | null;
       /** Link Count */
       link_count: number;
+      /** Page Count */
+      page_count: number;
       /** Created By */
       created_by: string | null;
       /** Created At */
       created_at: string | null;
       /** Updated At */
       updated_at: string | null;
+    };
+    /**
+     * CampaignPageOut
+     * @description A page of a campaign (the Pages API has the whole page).
+     */
+    CampaignPageOut: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Title */
+      title: string;
+      /** Slug */
+      slug: string;
+      /** Page Type */
+      page_type: string;
+      /**
+       * State
+       * @description draft, published, or changed (published with unpublished changes)
+       */
+      state: string;
+      /**
+       * Url
+       * @description Public address (live only when published)
+       */
+      url: string;
+      /** Published At */
+      published_at: string | null;
+      /** Updated At */
+      updated_at: string | null;
+    };
+    /**
+     * CampaignPagesIn
+     * @description Pages to put in the campaign (moved from any other campaign).
+     */
+    CampaignPagesIn: {
+      /** Page Ids */
+      page_ids: string[];
     };
     /**
      * CampaignPatch
@@ -2912,6 +3018,8 @@ export interface components {
      *     * breakdowns: ``{"value": ..., "clicks", "scans", "total", "unique_visitors"}``; ``value`` ``null`` means
      *       unknown or not set (for referrers: direct or hidden). Link rows add ``short_url`` and ``title`` (or
      *       ``deleted``); region and city rows add ``country`` (and ``region``).
+     *     * campaign ``pages``: ``{"value": <page id>, "title", "url", "published", "views", "unique_visitors", "clicks"}``;
+     *       ``meta.pages`` has their ``count``, ``views``, ``unique_visitors``, ``actions``, ``clicks`` and ``ctr``.
      *     * trends (``trend``): ``{"start": <local time with offset>, "clicks", ...}``, one per bucket, zeros included.
      */
     ReportOut: {
@@ -6213,6 +6321,133 @@ export interface operations {
       path: {
         campaign_id: string;
         link_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  campaign_qr_codes_api_v1_campaigns__campaign_id__qr_codes_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        campaign_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['QrOut'][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  campaign_pages_api_v1_campaigns__campaign_id__pages_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        campaign_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CampaignPageOut'][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  add_campaign_pages_api_v1_campaigns__campaign_id__pages_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        campaign_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CampaignPagesIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CampaignOut'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  remove_campaign_page_api_v1_campaigns__campaign_id__pages__page_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        campaign_id: string;
+        page_id: string;
       };
       cookie?: never;
     };

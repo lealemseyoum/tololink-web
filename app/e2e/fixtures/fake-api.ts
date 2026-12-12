@@ -27,6 +27,10 @@ export class FakeApi {
   links: Json[] = [];
   qrCodes: Json[] = [];
   pages: Json[] = [];
+  campaigns: Json[] = [];
+  /** Campaign id of each link and page in one. */
+  linkCampaign = new Map<number, string>();
+  pageCampaign = new Map<string, string>();
   private nextLinkId = 1;
   /** Query strings of every analytics request, in order. */
   reportQueries: { report: string; params: URLSearchParams }[] = [];
@@ -155,6 +159,176 @@ export class FakeApi {
     qr.dynamic = qr.type === 'url';
     this.qrCodes.unshift(qr);
     return qr;
+  }
+
+  addCampaign(fields: Json = {}): Json {
+    const c = {
+      id: crypto.randomUUID(),
+      name: 'Campaign',
+      description: null,
+      starts_on: null,
+      ends_on: null,
+      created_by: 'u1',
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+      ...fields,
+    };
+    this.campaigns.unshift(c);
+    return c;
+  }
+
+  private campaignOut(c: Json): Json {
+    const count = (m: Map<unknown, string>) => [...m.values()].filter((v) => v === c.id).length;
+    return { ...c, link_count: count(this.linkCampaign), page_count: count(this.pageCampaign) };
+  }
+
+  /** Answers `/campaigns` routes and the campaign report; `null` for other routes. */
+  private handleCampaigns(
+    route: Route,
+    method: string,
+    path: string,
+    body: () => Json,
+  ): Promise<void> | null {
+    const notFound = () =>
+      this.json(route, 404, { error: 'not_found', message: 'campaign not found' });
+    const report = /^\/analytics\/campaigns\/([\w-]+)$/.exec(path);
+    if (report && method === 'GET') {
+      const c = this.campaigns.find((x) => x.id === report[1]);
+      if (!c) return notFound();
+      const links = this.links.filter((l) => this.linkCampaign.get(l.id as number) === c.id);
+      const pages = this.pages.filter((pg) => this.pageCampaign.get(pg.id as string) === c.id);
+      const counts = (clicks: number, scans: number) => ({
+        clicks,
+        scans,
+        total: clicks + scans,
+        unique_visitors: clicks + scans,
+      });
+      return this.json(route, 200, {
+        report: 'campaign',
+        period: {
+          start: '2026-11-05',
+          end: '2026-12-04',
+          days: 30,
+          time_zone: 'UTC',
+          truncated: false,
+        },
+        filters: {},
+        totals: counts(10 * links.length, 5 * links.length),
+        previous: null,
+        change: null,
+        sections: {
+          trend: [1, 2].map((d) => ({ start: `2026-12-0${d}T00:00:00+03:00`, ...counts(d, d) })),
+          links: links.map((l) => ({
+            value: l.id,
+            short_url: l.short_url,
+            title: l.title,
+            ...counts(10, 5),
+          })),
+          utm_sources: [],
+          utm_mediums: [],
+          countries: [{ value: 'ET', ...counts(10, 5) }],
+          device_types: [],
+          pages: pages.map((pg) => ({
+            value: pg.id,
+            title: pg.title,
+            url: `https://tolink.et/p/${pg.slug as string}`,
+            published: pg.state !== 'draft',
+            views: 40,
+            unique_visitors: 30,
+            clicks: 10,
+          })),
+        },
+        meta: {
+          campaign: { id: c.id, name: c.name },
+          pages: {
+            count: pages.length,
+            views: 40 * pages.length,
+            unique_visitors: 30 * pages.length,
+            actions: {},
+            clicks: 10 * pages.length,
+            ctr: pages.length ? 25 : null,
+          },
+        },
+      });
+    }
+    if (!path.startsWith('/campaigns')) return null;
+    if (path === '/campaigns' && method === 'GET')
+      return this.json(
+        route,
+        200,
+        this.campaigns.map((c) => this.campaignOut(c)),
+      );
+    if (path === '/campaigns' && method === 'POST') {
+      const b = body();
+      const name = ((b.name as string | undefined) ?? '').trim();
+      if (this.campaigns.some((c) => (c.name as string).toLowerCase() === name.toLowerCase()))
+        return this.json(route, 409, {
+          error: 'conflict',
+          message: 'a campaign with this name already exists',
+        });
+      return this.json(route, 201, this.campaignOut(this.addCampaign({ ...b, name })));
+    }
+    const m = /^\/campaigns\/([\w-]+)(?:\/(links|pages|qr-codes)(?:\/([\w-]+))?)?$/.exec(path);
+    const c = m ? this.campaigns.find((x) => x.id === m[1]) : undefined;
+    if (!m || !c) return notFound();
+    const [, , part, member] = m;
+    if (!part) {
+      if (method === 'GET') return this.json(route, 200, this.campaignOut(c));
+      if (method === 'PATCH') {
+        Object.assign(c, body(), { updated_at: new Date().toISOString() });
+        return this.json(route, 200, this.campaignOut(c));
+      }
+      if (method === 'DELETE') {
+        this.campaigns = this.campaigns.filter((x) => x !== c);
+        for (const [k, v] of this.linkCampaign) if (v === c.id) this.linkCampaign.delete(k);
+        for (const [k, v] of this.pageCampaign) if (v === c.id) this.pageCampaign.delete(k);
+        return route.fulfill({ status: 204 });
+      }
+    }
+    if (part === 'links') {
+      if (method === 'GET')
+        return this.json(
+          route,
+          200,
+          this.links.filter((l) => this.linkCampaign.get(l.id as number) === c.id),
+        );
+      if (method === 'POST') {
+        for (const id of body().link_ids as number[]) this.linkCampaign.set(id, c.id as string);
+        return this.json(route, 200, this.campaignOut(c));
+      }
+      if (method === 'DELETE' && member) {
+        this.linkCampaign.delete(Number(member));
+        return route.fulfill({ status: 204 });
+      }
+    }
+    if (part === 'qr-codes' && method === 'GET') {
+      return this.json(
+        route,
+        200,
+        this.qrCodes.filter(
+          (q) => q.link_id != null && this.linkCampaign.get(q.link_id as number) === c.id,
+        ),
+      );
+    }
+    if (part === 'pages') {
+      if (method === 'GET')
+        return this.json(
+          route,
+          200,
+          this.pages
+            .filter((pg) => this.pageCampaign.get(pg.id as string) === c.id)
+            .map((pg) => ({ ...pg, url: `https://tolink.et/p/${pg.slug as string}` })),
+        );
+      if (method === 'POST') {
+        for (const id of body().page_ids as string[]) this.pageCampaign.set(id, c.id as string);
+        return this.json(route, 200, this.campaignOut(c));
+      }
+      if (method === 'DELETE' && member) {
+        this.pageCampaign.delete(member);
+        return route.fulfill({ status: 204 });
+      }
+    }
+    return null;
   }
 
   private exportJob(status: 'pending' | 'ready') {
@@ -707,6 +881,8 @@ export class FakeApi {
 
     const pages = this.handlePages(route, method, path, url, body);
     if (pages) return pages;
+    const campaigns = this.handleCampaigns(route, method, path, body);
+    if (campaigns) return campaigns;
 
     if (path === '/analytics/pages' && method === 'GET') {
       return this.json(

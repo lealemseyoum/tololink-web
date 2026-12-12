@@ -51,6 +51,17 @@
         <q-tooltip>Analytics</q-tooltip>
       </q-btn>
       <q-btn
+        v-if="canEdit && qr.link_id != null"
+        flat
+        round
+        icon="campaign"
+        aria-label="Add to campaign"
+        data-test="qr-add-to-campaign"
+        @click="emit('campaign', qr)"
+      >
+        <q-tooltip>Add to campaign</q-tooltip>
+      </q-btn>
+      <q-btn
         v-if="canEdit"
         flat
         round
@@ -81,5 +92,10 @@ import { QR_TYPE_ICON, QR_TYPE_LABEL } from '../content';
 import QrImage from './QrImage.vue';
 
 defineProps<{ qr: Qr; canEdit: boolean }>();
-const emit = defineEmits<{ edit: [Qr]; delete: [Qr]; download: [Qr, ImageFormat] }>();
+const emit = defineEmits<{
+  edit: [Qr];
+  delete: [Qr];
+  download: [Qr, ImageFormat];
+  campaign: [Qr];
+}>();
 </script>

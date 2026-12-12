@@ -4034,6 +4034,201 @@
         }
       }
     },
+    "/api/v1/campaigns/{campaign_id}/qr-codes": {
+      "get": {
+        "tags": [
+          "campaigns"
+        ],
+        "summary": "Campaign Qr Codes",
+        "description": "The campaign's QR codes: a dynamic QR code is in the campaign of its short link. Add or remove\none through its link (``link_id``); static QR codes aren't tracked, so they can't join.",
+        "operationId": "campaign_qr_codes_api_v1_campaigns__campaign_id__qr_codes_get",
+        "parameters": [
+          {
+            "name": "campaign_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Campaign Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/QrOut"
+                  },
+                  "title": "Response Campaign Qr Codes Api V1 Campaigns  Campaign Id  Qr Codes Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/campaigns/{campaign_id}/pages": {
+      "get": {
+        "tags": [
+          "campaigns"
+        ],
+        "summary": "Campaign Pages",
+        "description": "The campaign's pages, most recently added first.",
+        "operationId": "campaign_pages_api_v1_campaigns__campaign_id__pages_get",
+        "parameters": [
+          {
+            "name": "campaign_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Campaign Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CampaignPageOut"
+                  },
+                  "title": "Response Campaign Pages Api V1 Campaigns  Campaign Id  Pages Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "campaigns"
+        ],
+        "summary": "Add Campaign Pages",
+        "description": "Add pages (moving them out of any other campaign).",
+        "operationId": "add_campaign_pages_api_v1_campaigns__campaign_id__pages_post",
+        "parameters": [
+          {
+            "name": "campaign_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Campaign Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CampaignPagesIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampaignOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/campaigns/{campaign_id}/pages/{page_id}": {
+      "delete": {
+        "tags": [
+          "campaigns"
+        ],
+        "summary": "Remove Campaign Page",
+        "description": "Take a page out of the campaign; the page stays.",
+        "operationId": "remove_campaign_page_api_v1_campaigns__campaign_id__pages__page_id__delete",
+        "parameters": [
+          {
+            "name": "campaign_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Campaign Id"
+            }
+          },
+          {
+            "name": "page_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Page Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/analytics/overview": {
       "get": {
         "tags": [
@@ -6911,6 +7106,10 @@
             "type": "integer",
             "title": "Link Count"
           },
+          "page_count": {
+            "type": "integer",
+            "title": "Page Count"
+          },
           "created_by": {
             "anyOf": [
               {
@@ -6956,12 +7155,102 @@
           "starts_on",
           "ends_on",
           "link_count",
+          "page_count",
           "created_by",
           "created_at",
           "updated_at"
         ],
         "title": "CampaignOut",
         "description": "A campaign."
+      },
+      "CampaignPageOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "page_type": {
+            "type": "string",
+            "title": "Page Type"
+          },
+          "state": {
+            "type": "string",
+            "title": "State",
+            "description": "draft, published, or changed (published with unpublished changes)"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url",
+            "description": "Public address (live only when published)"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "slug",
+          "page_type",
+          "state",
+          "url",
+          "published_at",
+          "updated_at"
+        ],
+        "title": "CampaignPageOut",
+        "description": "A page of a campaign (the Pages API has the whole page)."
+      },
+      "CampaignPagesIn": {
+        "properties": {
+          "page_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Page Ids"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "page_ids"
+        ],
+        "title": "CampaignPagesIn",
+        "description": "Pages to put in the campaign (moved from any other campaign)."
       },
       "CampaignPatch": {
         "properties": {
@@ -9204,7 +9493,7 @@
           "totals"
         ],
         "title": "ReportOut",
-        "description": "A report. Each section is a list of rows:\n\n* breakdowns: ``{\"value\": ..., \"clicks\", \"scans\", \"total\", \"unique_visitors\"}``; ``value`` ``null`` means\n  unknown or not set (for referrers: direct or hidden). Link rows add ``short_url`` and ``title`` (or\n  ``deleted``); region and city rows add ``country`` (and ``region``).\n* trends (``trend``): ``{\"start\": <local time with offset>, \"clicks\", ...}``, one per bucket, zeros included."
+        "description": "A report. Each section is a list of rows:\n\n* breakdowns: ``{\"value\": ..., \"clicks\", \"scans\", \"total\", \"unique_visitors\"}``; ``value`` ``null`` means\n  unknown or not set (for referrers: direct or hidden). Link rows add ``short_url`` and ``title`` (or\n  ``deleted``); region and city rows add ``country`` (and ``region``).\n* campaign ``pages``: ``{\"value\": <page id>, \"title\", \"url\", \"published\", \"views\", \"unique_visitors\", \"clicks\"}``;\n  ``meta.pages`` has their ``count``, ``views``, ``unique_visitors``, ``actions``, ``clicks`` and ``ctr``.\n* trends (``trend``): ``{\"start\": <local time with offset>, \"clicks\", ...}``, one per bucket, zeros included."
       },
       "ResetIn": {
         "properties": {
