@@ -1,6 +1,6 @@
 {
   "name": "@tololink-pages/blocks",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
   "type": "module",
   "description": "Vue block components shared by the editor preview and the render worker, plus the page document types.",

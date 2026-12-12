@@ -1,6 +1,6 @@
 {
   "name": "@tololink-pages/renderer",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
   "type": "module",
   "description": "Publishes page documents as static files (Vue SSR) and owns the serving layout. Host-agnostic; transports are thin adapters.",
