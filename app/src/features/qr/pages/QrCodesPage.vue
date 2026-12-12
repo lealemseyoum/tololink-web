@@ -50,6 +50,7 @@
           @edit="openEdit"
           @delete="confirmDelete"
           @download="download"
+          @campaign="openCampaign"
         />
       </div>
       <div
@@ -87,6 +88,12 @@
       :qr="editing"
       @saved="$q.notify({ type: 'positive', message: 'QR code saved' })"
     />
+    <AddToCampaignDialog
+      v-model="campaignOpen"
+      :link-ids="campaignQr?.link_id != null ? [campaignQr.link_id] : []"
+      subject="The QR code joins with its short link, so its scans count for the campaign."
+      @added="(c) => $q.notify({ type: 'positive', message: `QR code added to ${c.name}` })"
+    />
   </q-page>
 </template>
 
@@ -97,6 +104,7 @@ import { useRoute, useRouter } from 'vue-router';
 
 import { errorMessage } from '@/api/errors';
 import type { Qr, QrType } from '@/api/types';
+import AddToCampaignDialog from '@/features/campaigns/components/AddToCampaignDialog.vue';
 import { useCurrentWorkspace } from '@/features/workspaces/queries';
 import { useWorkspaceStore } from '@/features/workspaces/store';
 
@@ -108,6 +116,12 @@ import { downloadQr } from '../download';
 import { useQrCodes, useQrMutations } from '../queries';
 
 const $q = useQuasar();
+const campaignOpen = ref(false);
+const campaignQr = ref<Qr | null>(null);
+function openCampaign(qr: Qr) {
+  campaignQr.value = qr;
+  campaignOpen.value = true;
+}
 const route = useRoute();
 const router = useRouter();
 const store = useWorkspaceStore();

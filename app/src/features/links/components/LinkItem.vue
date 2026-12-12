@@ -92,6 +92,15 @@
                 <q-item-section avatar><q-icon name="edit" /></q-item-section>
                 <q-item-section>Edit</q-item-section>
               </q-item>
+              <q-item
+                v-if="canEdit"
+                clickable
+                data-test="add-to-campaign"
+                @click="emit('campaign', link)"
+              >
+                <q-item-section avatar><q-icon name="campaign" /></q-item-section>
+                <q-item-section>Add to campaign</q-item-section>
+              </q-item>
               <q-item clickable :to="{ name: 'qr-codes', query: { link_id: link.id } }">
                 <q-item-section avatar><q-icon name="qr_code_2" /></q-item-section>
                 <q-item-section>QR code</q-item-section>
@@ -145,6 +154,7 @@ const emit = defineEmits<{
   archive: [Link, boolean];
   delete: [Link];
   select: [Link, boolean];
+  campaign: [Link];
 }>();
 </script>
 

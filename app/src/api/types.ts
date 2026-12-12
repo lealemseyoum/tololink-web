@@ -33,3 +33,6 @@ export type WorkspaceRole = S['Role'];
 export type PageReport = S['PageReportOut'];
 export type PageTotals = S['PageTotalsOut'];
 export type PageViews = S['PageViewsOut'];
+export type CampaignIn = S['CampaignIn'];
+export type CampaignPatch = S['CampaignPatch'];
+export type CampaignPage = S['CampaignPageOut'];

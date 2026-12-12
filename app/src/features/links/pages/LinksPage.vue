@@ -115,6 +115,16 @@
           data-test="bulk-tag"
           @click="tagSelected"
         />
+        <q-btn
+          flat
+          dense
+          no-caps
+          icon="campaign"
+          label="Add to campaign"
+          :disable="!selected.size"
+          data-test="bulk-campaign"
+          @click="openCampaign(selectedLinks)"
+        />
       </template>
     </div>
 
@@ -141,6 +151,7 @@
           @edit="openEdit"
           @archive="toggleArchive"
           @delete="confirmDelete"
+          @campaign="(l: Link) => openCampaign([l])"
         />
         <q-item v-if="!links.isLoading.value && !items.length" data-test="empty">
           <q-item-section class="text-center text-grey-7 q-pa-lg">
@@ -162,6 +173,12 @@
     </div>
 
     <LinkFormDialog v-model="dialogOpen" :link="editing" @saved="onSaved" />
+    <AddToCampaignDialog
+      v-model="campaignOpen"
+      :link-ids="campaignLinks.map((l) => l.id)"
+      :subject="campaignSubject"
+      @added="onAddedToCampaign"
+    />
   </q-page>
 </template>
 
@@ -174,6 +191,9 @@ import type { Link } from '@/api/types';
 import { useCurrentWorkspace } from '@/features/workspaces/queries';
 import { copyText } from '@/shared/clipboard';
 import { saveBlob } from '@/shared/saveBlob';
+
+import AddToCampaignDialog from '@/features/campaigns/components/AddToCampaignDialog.vue';
+import type { Campaign } from '@/api/types';
 
 import LinkFormDialog from '../components/LinkFormDialog.vue';
 import { addTag, linksToCsv } from '../bulk';
@@ -267,6 +287,28 @@ function tagSelected() {
       const tags = addTag(link.tags, value);
       if (tags) await mutations.update.mutateAsync({ id: link.id, patch: { tags } });
     }, `Tag "${value.trim()}" added`);
+  });
+}
+
+const campaignOpen = ref(false);
+const campaignLinks = ref<Link[]>([]);
+const campaignSubject = computed(() =>
+  campaignLinks.value.length === 1
+    ? `Add ${campaignLinks.value[0]!.short_url} to a campaign.`
+    : `Add ${campaignLinks.value.length} selected links to a campaign.`,
+);
+
+function openCampaign(list: Link[]) {
+  campaignLinks.value = [...list];
+  campaignOpen.value = true;
+}
+
+function onAddedToCampaign(c: Campaign) {
+  const n = campaignLinks.value.length;
+  selected.value = new Set();
+  $q.notify({
+    type: 'positive',
+    message: `${n === 1 ? 'Link' : `${n} links`} added to ${c.name}`,
   });
 }
 
