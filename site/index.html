@@ -63,7 +63,7 @@
   <section class="section" id="product">
     <div class="wrap">
       <h2 class="center">Everything you share, in one place</h2>
-      <p class="center muted narrow">Make a short link or QR code, change where it leads any time, and see how people reach it.</p>
+      <p class="center muted narrow">Make a short link, a QR code or a page, change where it leads any time, and see how people reach it.</p>
 
       <div class="bento">
         <article class="card card-wide">
@@ -103,6 +103,31 @@
             <span class="h40"></span><span class="h65"></span><span class="h50"></span><span class="h85"></span><span class="h70"></span><span class="h95"></span><span class="h60"></span>
           </div>
         </article>
+        <article class="card" id="pages">
+          <div class="card-text">
+            <p class="eyebrow">Pages</p>
+            <h3>One page for all your links</h3>
+            <p>Build a link-in-bio or menu page from ready-made blocks, publish it on your own address, and see who visits.</p>
+          </div>
+          <div class="mock mock-page" aria-hidden="true">
+            <div class="mock-avatar">A</div>
+            <div class="mock-btn">Order on Telegram</div>
+            <div class="mock-btn">Today's menu</div>
+            <div class="mock-btn">Find us on the map</div>
+          </div>
+        </article>
+        <article class="card" id="campaigns">
+          <div class="card-text">
+            <p class="eyebrow">Campaigns</p>
+            <h3>See a whole campaign at once</h3>
+            <p>Group the links, QR codes and pages of one promotion and read their results together in one report.</p>
+          </div>
+          <div class="mock" aria-hidden="true">
+            <div class="mock-row"><strong>Timket sale</strong><span class="mock-tag">Campaign</span></div>
+            <div class="mock-row"><span>3 links · 2 QR codes · 1 page</span></div>
+            <div class="mock-row"><span>Engagements</span><strong>4,820</strong></div>
+          </div>
+        </article>
       </div>
     </div>
   </section>
@@ -139,8 +164,9 @@
           <ul class="ticks">
             <li><b>50</b> short links a month</li>
             <li><b>5</b> dynamic QR codes</li>
+            <li><b>1</b> page</li>
             <li><b>30 days</b> of click and scan data</li>
-            <li>Custom back-halves</li>
+            <li>Custom back-halves and campaigns</li>
             <li>Logos on QR codes</li>
             <li>Unlimited clicks and scans, no ads</li>
           </ul>
@@ -156,6 +182,7 @@
             <li>Everything in Free, plus:</li>
             <li><b>3,000</b> short links a month</li>
             <li><b>500</b> dynamic QR codes</li>
+            <li><b>50</b> pages without the ToloLink footer</li>
             <li><b>13 months</b> of click and scan data</li>
             <li>Up to <b>10</b> team members</li>
             <li>Excel and CSV exports</li>
@@ -164,6 +191,39 @@
         </article>
       </div>
       <p class="center muted small">Paying online is coming soon. Until then, sign up and contact us from the Plan page to move to Pro.</p>
+      <details class="compare" id="compare">
+        <summary>Compare all features</summary>
+        <div class="table-wrap">
+          <table>
+            <caption class="sr-only">Free and Pro plans compared</caption>
+            <thead><tr><th scope="col">Feature</th><th scope="col">Free</th><th scope="col">Pro</th></tr></thead>
+            <tbody>
+              <tr class="group"><th scope="rowgroup" colspan="3">Short links</th></tr>
+              <tr><th scope="row">New short links a month</th><td>50</td><td>3,000</td></tr>
+              <tr><th scope="row">Custom back-halves</th><td>✓</td><td>✓</td></tr>
+              <tr><th scope="row">Edit the destination after sharing</th><td>✓</td><td>✓</td></tr>
+              <tr><th scope="row">Tags and UTM values</th><td>✓</td><td>✓</td></tr>
+              <tr><th scope="row">Import from another shortener (CSV)</th><td>✓</td><td>✓</td></tr>
+              <tr class="group"><th scope="rowgroup" colspan="3">QR codes</th></tr>
+              <tr><th scope="row">Dynamic (editable, tracked) QR codes</th><td>5</td><td>500</td></tr>
+              <tr><th scope="row">Static QR codes (Wi-Fi, text, contact...)</th><td>Unlimited</td><td>Unlimited</td></tr>
+              <tr><th scope="row">Colours and logos</th><td>✓</td><td>✓</td></tr>
+              <tr><th scope="row">PNG and SVG downloads</th><td>✓</td><td>✓</td></tr>
+              <tr class="group"><th scope="rowgroup" colspan="3">Pages and campaigns</th></tr>
+              <tr><th scope="row">Pages</th><td>1</td><td>50</td></tr>
+              <tr><th scope="row">Pages without the "Made with ToloLink" footer</th><td>–</td><td>✓</td></tr>
+              <tr><th scope="row">Campaigns with one combined report</th><td>✓</td><td>✓</td></tr>
+              <tr class="group"><th scope="rowgroup" colspan="3">Analytics and team</th></tr>
+              <tr><th scope="row">Clicks, scans, locations, devices, sources</th><td>✓</td><td>✓</td></tr>
+              <tr><th scope="row">History kept</th><td>30 days</td><td>13 months</td></tr>
+              <tr><th scope="row">Excel and CSV exports</th><td>–</td><td>✓</td></tr>
+              <tr><th scope="row">Team members</th><td>1</td><td>10</td></tr>
+              <tr><th scope="row">API keys</th><td>–</td><td>✓</td></tr>
+              <tr><th scope="row">Ads on your links</th><td>Never</td><td>Never</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
     </div>
   </section>
 
@@ -187,6 +247,7 @@
       <details><summary>Are ToloLink links safe to open?</summary><p>Destinations are checked before a link is created, and anyone can report a link for abuse so it can be blocked.</p></details>
       <details><summary>Can I change where a QR code leads after printing it?</summary><p>Yes. Website QR codes hold a short link, so you can change its destination at any time without reprinting.</p></details>
       <details><summary>Do people need an account to open my links?</summary><p>No. Anyone can open a ToloLink link or scan a code. Only you need an account to create and track them.</p></details>
+      <details><summary>What is a ToloLink page?</summary><p>A simple mobile page, like a link in bio or a menu, that you build from blocks in the dashboard. Share its address or put it behind a QR code, and see how many people visit.</p></details>
       <details><summary>Can I pay in birr?</summary><p>Yes. Plans are priced in birr. Paying online is coming soon.</p></details>
     </div>
   </section>
@@ -194,7 +255,7 @@
   <section class="closing">
     <div class="wrap center">
       <h2>More than a link shortener</h2>
-      <p>Make it, share it, and see what works, all in one place.</p>
+      <p>Links, QR codes, pages and campaigns: make it, share it, and see what works, all in one place.</p>
       <a class="btn btn-light btn-lg" href="https://app.tololink.com/register">Get started for free</a>
     </div>
   </section>
@@ -206,7 +267,7 @@
       <p class="logo">ToloLink</p>
       <p class="muted small">Short links, QR codes and analytics for Ethiopia.</p>
     </div>
-    <nav aria-label="Product"><h3>Product</h3><a href="#product">Short links</a><a href="#product">QR codes</a><a href="#product">Analytics</a><a href="#pricing">Pricing</a></nav>
+    <nav aria-label="Product"><h3>Product</h3><a href="#product">Short links</a><a href="#product">QR codes</a><a href="#pages">Pages</a><a href="#campaigns">Campaigns</a><a href="#product">Analytics</a><a href="#pricing">Pricing</a></nav>
     <nav aria-label="Help"><h3>Help</h3><a href="#faq">FAQ</a><a href="#switch">Switching</a><a href="https://app.tololink.com/sign-in">Log in</a></nav>
   </div>
   <div class="wrap small muted footer-bottom">© ToloLink</div>
