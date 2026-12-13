@@ -37,14 +37,20 @@
       errorMessage(codes.error.value)
     }}</q-banner>
 
-    <div v-else class="row q-col-gutter-md">
-      <template v-if="codes.isLoading.value">
-        <div v-for="n in 4" :key="n" class="col-12 col-sm-6 col-md-4 col-lg-3">
-          <q-skeleton height="300px" />
-        </div>
-      </template>
-      <div v-for="qr in items" :key="qr.id" class="col-12 col-sm-6 col-md-4 col-lg-3">
-        <QrCard
+    <q-card v-else flat bordered>
+      <q-list separator>
+        <template v-if="codes.isLoading.value">
+          <q-item v-for="n in 3" :key="n" class="q-py-md">
+            <q-item-section side><q-skeleton width="88px" height="88px" /></q-item-section>
+            <q-item-section>
+              <q-skeleton type="text" width="40%" />
+              <q-skeleton type="text" width="70%" />
+            </q-item-section>
+          </q-item>
+        </template>
+        <QrItem
+          v-for="qr in items"
+          :key="qr.id"
           :qr="qr"
           :can-edit="can('editor')"
           @edit="openEdit"
@@ -52,25 +58,23 @@
           @download="download"
           @campaign="openCampaign"
         />
-      </div>
-      <div
-        v-if="!codes.isLoading.value && !items.length"
-        class="col-12 text-center text-grey-7 q-pa-xl"
-        data-test="empty"
-      >
-        <template v-if="linkId != null">This link has no QR code yet.</template>
-        <template v-else>No QR codes yet.</template>
-        <div v-if="can('editor')" class="q-mt-md">
-          <q-btn
-            outline
-            color="primary"
-            no-caps
-            label="Create one"
-            :to="{ name: 'qr-create', query: linkId != null ? { link_id: linkId } : {} }"
-          />
-        </div>
-      </div>
-    </div>
+        <q-item v-if="!codes.isLoading.value && !items.length" data-test="empty">
+          <q-item-section class="text-center text-grey-7 q-pa-lg">
+            <template v-if="linkId != null">This link has no QR code yet.</template>
+            <template v-else>No QR codes yet.</template>
+            <div v-if="can('editor')" class="q-mt-md">
+              <q-btn
+                outline
+                color="primary"
+                no-caps
+                label="Create one"
+                :to="{ name: 'qr-create', query: linkId != null ? { link_id: linkId } : {} }"
+              />
+            </div>
+          </q-item-section>
+        </q-item>
+      </q-list>
+    </q-card>
 
     <div v-if="codes.hasNextPage.value" class="row justify-center q-mt-md">
       <q-btn
@@ -82,6 +86,7 @@
         @click="codes.fetchNextPage()"
       />
     </div>
+    <EndOfList v-else-if="items.length && !codes.isLoading.value" what="QR codes" />
 
     <QrEditDialog
       v-model="editOpen"
@@ -108,8 +113,10 @@ import AddToCampaignDialog from '@/features/campaigns/components/AddToCampaignDi
 import { useCurrentWorkspace } from '@/features/workspaces/queries';
 import { useWorkspaceStore } from '@/features/workspaces/store';
 
+import EndOfList from '@/shared/components/EndOfList.vue';
+
 import type { ImageFormat } from '../api';
-import QrCard from '../components/QrCard.vue';
+import QrItem from '../components/QrItem.vue';
 import QrEditDialog from '../components/QrEditDialog.vue';
 import { QR_TYPES } from '../content';
 import { downloadQr } from '../download';

@@ -48,7 +48,11 @@ export function useLinkMutations() {
   return {
     create: useMutation({
       mutationFn: (body: LinkIn) => createLink(ws(), body),
-      onSuccess: refresh,
+      onSuccess: () =>
+        Promise.all([
+          refresh(),
+          qc.invalidateQueries({ queryKey: wsKey(store.currentId, 'usage') }),
+        ]),
     }),
     update: useMutation({
       mutationFn: ({ id, patch }: { id: number; patch: LinkPatch }) => updateLink(ws(), id, patch),
@@ -63,7 +67,11 @@ export function useLinkMutations() {
       mutationFn: (id: number) => deleteLink(ws(), id),
       // The link's QR code is deleted with it.
       onSuccess: () =>
-        Promise.all([refresh(), qc.invalidateQueries({ queryKey: wsKey(store.currentId, 'qr') })]),
+        Promise.all([
+          refresh(),
+          qc.invalidateQueries({ queryKey: wsKey(store.currentId, 'qr') }),
+          qc.invalidateQueries({ queryKey: wsKey(store.currentId, 'usage') }),
+        ]),
     }),
   };
 }

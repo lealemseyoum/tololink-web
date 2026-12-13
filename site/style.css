@@ -79,6 +79,11 @@ a { color: var(--brand); }
             border: 1px solid var(--line); border-radius: 10px; padding: .55rem .8rem; font-size: .9rem; }
 .mock-tag { background: #e8f0fe; color: var(--brand-dark); border-radius: 6px; padding: .1rem .5rem; font-size: .8rem; font-weight: 600; }
 .up { color: #138a4b; }
+.mock-page { justify-items: center; }
+.mock-avatar { width: 48px; height: 48px; border-radius: 50%; background: var(--brand); color: #fff; display: grid;
+               place-items: center; font-weight: 800; }
+.mock-btn { width: 100%; max-width: 260px; text-align: center; background: #fff; border: 1px solid var(--line);
+            border-radius: 999px; padding: .45rem .8rem; font-size: .9rem; font-weight: 600; }
 .bars { grid-auto-flow: column; align-items: end; height: 140px; grid-template-rows: 1fr; }
 .bars .h40 { height: 40%; }
 .bars .h50 { height: 50%; }
@@ -110,6 +115,17 @@ a { color: var(--brand); }
 .ticks { list-style: none; padding: 0; margin: 0; display: grid; gap: .45rem; }
 .ticks li::before { content: "✓ "; color: #138a4b; font-weight: 700; }
 .ticks li:first-child:not(:has(b))::before { content: ""; }
+
+/* Compare plans */
+.compare { max-width: 860px; margin: 2rem auto 0; border: 1px solid var(--line); border-radius: var(--radius); padding: 0 1.25rem; }
+.compare summary { padding: 1rem 0; text-align: center; color: var(--brand); }
+.table-wrap { overflow-x: auto; padding-bottom: 1rem; }
+.compare table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.compare th, .compare td { padding: .6rem .5rem; border-bottom: 1px solid var(--line); text-align: center; }
+.compare th[scope="row"], .compare thead th:first-child { text-align: left; font-weight: 500; }
+.compare thead th { font-weight: 700; }
+.compare .group th { text-align: left; background: var(--soft); font-weight: 700; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* Switching */
 .steps { counter-reset: step; list-style: none; padding: 0; display: grid; gap: .75rem; margin: 1.5rem 0; }

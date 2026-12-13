@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Entitlements } from '@/api/types';
-import { prefillFromQuery, usageRows } from '@/features/home/home';
+import { prefillFromQuery, remaining, usageRows } from '@/features/home/home';
 
 describe('usageRows', () => {
   it('lists the limits people meet first, in a fixed order', () => {
@@ -33,6 +33,41 @@ describe('usageRows', () => {
       { key: 'links.per_month', label: 'Short links', value: 'Unlimited' },
     ]);
     expect(usageRows(undefined)).toEqual([]);
+  });
+});
+
+describe('usageRows with usage', () => {
+  const e = {
+    plan: 'free',
+    capabilities: {},
+    limits: { 'links.per_month': 50, 'qr.dynamic.max': 5, 'pages.max': null, 'members.max': 1 },
+  } as unknown as Entitlements;
+  const usage = [
+    { key: 'links.per_month', used: 12, limit: 50 },
+    { key: 'qr.dynamic.max', used: 5, limit: 5 },
+    { key: 'pages.max', used: 3, limit: null },
+  ];
+
+  it('reads "N of M used" for counted limits and keeps the others', () => {
+    expect(usageRows(e, usage)).toEqual([
+      {
+        key: 'links.per_month',
+        label: 'Short links',
+        value: '12 of 50 used',
+        progress: 0.24,
+        hint: 'this month',
+      },
+      { key: 'qr.dynamic.max', label: 'Dynamic QR codes', value: '5 of 5 used', progress: 1 },
+      { key: 'pages.max', label: 'Pages', value: '3 used' },
+      { key: 'members.max', label: 'Team members', value: 'Up to 1' },
+    ]);
+  });
+
+  it('says how many are left', () => {
+    expect(remaining(usage, 'links.per_month')).toBe(38);
+    expect(remaining(usage, 'qr.dynamic.max')).toBe(0);
+    expect(remaining(usage, 'pages.max')).toBeNull();
+    expect(remaining(undefined, 'links.per_month')).toBeNull();
   });
 });
 

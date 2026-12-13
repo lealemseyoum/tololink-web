@@ -171,6 +171,7 @@
         @click="links.fetchNextPage()"
       />
     </div>
+    <EndOfList v-else-if="items.length && !links.isLoading.value" what="links" />
 
     <LinkFormDialog v-model="dialogOpen" :link="editing" @saved="onSaved" />
     <AddToCampaignDialog
@@ -185,11 +186,13 @@
 <script setup lang="ts">
 import { useQuasar } from 'quasar';
 import { computed, ref, watch } from 'vue';
+import { useRoute } from 'vue-router';
 
 import { errorMessage } from '@/api/errors';
 import type { Link } from '@/api/types';
 import { useCurrentWorkspace } from '@/features/workspaces/queries';
 import { copyText } from '@/shared/clipboard';
+import EndOfList from '@/shared/components/EndOfList.vue';
 import { saveBlob } from '@/shared/saveBlob';
 
 import AddToCampaignDialog from '@/features/campaigns/components/AddToCampaignDialog.vue';
@@ -204,7 +207,14 @@ const $q = useQuasar();
 const { can } = useCurrentWorkspace();
 const mutations = useLinkMutations();
 
-const search = ref<string | null>('');
+const route = useRoute();
+const queryText = () => (typeof route.query.q === 'string' ? route.query.q : '');
+const search = ref<string | null>(queryText());
+// The top bar's search sends people here with ?q=.
+watch(
+  () => route.query.q,
+  () => (search.value = queryText()),
+);
 const tag = ref<string | null>('');
 const show = ref<'active' | 'archived'>('active');
 const archived = computed(() => show.value === 'archived');

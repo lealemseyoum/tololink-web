@@ -60,6 +60,9 @@
       <div v-if="!canCreate" class="text-caption text-grey-7 q-mt-sm">
         Viewers can't create links. Ask an admin for the Editor role.
       </div>
+      <div v-else-if="leftText" class="text-caption text-grey-7 q-mt-sm" data-test="quick-left">
+        {{ leftText }}
+      </div>
       <q-banner v-if="error" class="bg-red-1 text-negative q-mt-sm" rounded data-test="quick-error">
         {{ error }}
       </q-banner>
@@ -107,6 +110,7 @@ import { computed, ref } from 'vue';
 
 import { errorMessage } from '@/api/errors';
 import type { Qr } from '@/api/types';
+import { useUsage } from '@/features/billing/queries';
 import { normalizeDestination } from '@/features/links/form';
 import { useLinkMutations } from '@/features/links/queries';
 import QrImage from '@/features/qr/components/QrImage.vue';
@@ -117,6 +121,8 @@ import { useCurrentWorkspace } from '@/features/workspaces/queries';
 import { useWorkspaceStore } from '@/features/workspaces/store';
 import { copyText } from '@/shared/clipboard';
 import { displayUrl } from '@/shared/format';
+
+import { remaining } from './home';
 
 const props = defineProps<{
   domain?: string | null;
@@ -136,6 +142,14 @@ const error = ref('');
 const result = ref<{ shortUrl: string; destination: string; qr: Qr | null } | null>(null);
 
 const canCreate = computed(() => can('editor'));
+const usage = useUsage();
+const leftText = computed(() => {
+  const key = kind.value === 'link' ? 'links.per_month' : 'qr.dynamic.max';
+  const n = remaining(usage.data.value, key);
+  if (n == null) return '';
+  if (kind.value === 'link') return `${n} ${n === 1 ? 'link' : 'links'} left this month`;
+  return `${n} dynamic QR ${n === 1 ? 'code' : 'codes'} left`;
+});
 const busy = computed(() => links.create.isPending.value || qrs.create.isPending.value);
 const domainPrefix = computed(() => (props.domain ? `${props.domain}/` : undefined));
 

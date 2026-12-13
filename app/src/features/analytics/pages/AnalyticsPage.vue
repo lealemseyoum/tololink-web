@@ -20,6 +20,8 @@
     </q-banner>
     <q-banner v-if="error" rounded class="bg-red-1 text-negative q-mb-md">{{ error }}</q-banner>
 
+    <WeekInsights v-if="tab !== 'pages'" :filters="filters" />
+
     <KpiTiles :report="overview.data.value" :loading="overview.isLoading.value" class="q-mb-md" />
 
     <q-tabs
@@ -191,6 +193,7 @@ import ExportMenu from '../components/ExportMenu.vue';
 import FilterBar from '../components/FilterBar.vue';
 import KpiTiles from '../components/KpiTiles.vue';
 import TrendChart from '../components/TrendChart.vue';
+import WeekInsights from '../components/WeekInsights.vue';
 import {
   defaultInterval,
   filtersFromQuery,

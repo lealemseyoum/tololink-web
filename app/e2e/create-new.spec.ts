@@ -58,6 +58,7 @@ test('a new link can come with a QR code', async ({ page, api }) => {
   api.addWorkspace('Acme', ['editor']);
   await page.goto('/links/new');
   await expect(page.getByTestId('quota-hint')).toContainText('new links a month');
+  await expect(page.getByTestId('quota-hint')).toContainText('You have 50 links left this month');
   await page.getByLabel('Destination URL').fill('example.com/menu');
   await page.getByTestId('with-qr').click();
   await page.getByTestId('save').click();

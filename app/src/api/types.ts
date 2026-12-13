@@ -7,6 +7,7 @@ export type Me = S['MeOut'];
 export type MyWorkspace = S['MyOrgOut'];
 export type Workspace = S['WorkspaceOut'];
 export type Entitlements = S['EntitlementsOut'];
+export type Usage = S['UsageOut'];
 export type Plan = S['PlanOut'];
 export type SignInBody = S['SignInIn'];
 export type RegisterBody = S['RegisterIn'];

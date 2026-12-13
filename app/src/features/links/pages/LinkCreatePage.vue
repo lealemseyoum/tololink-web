@@ -19,7 +19,13 @@
         <q-card-section>
           <div class="text-subtitle1">Link details</div>
           <div v-if="monthlyLimit != null" class="text-caption text-grey-7" data-test="quota-hint">
-            Your plan allows {{ monthlyLimit }} new links a month.
+            <template v-if="linksLeft != null">
+              You have {{ linksLeft }} {{ linksLeft === 1 ? 'link' : 'links' }} left this month ({{
+                monthlyLimit
+              }}
+              new links a month).
+            </template>
+            <template v-else>Your plan allows {{ monthlyLimit }} new links a month.</template>
             <router-link :to="{ name: 'settings-plan' }">See plans</router-link>
           </div>
         </q-card-section>
@@ -73,7 +79,8 @@ import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { ApiError, errorMessage } from '@/api/errors';
-import { useEntitlements } from '@/features/billing/queries';
+import { useEntitlements, useUsage } from '@/features/billing/queries';
+import { remaining } from '@/features/home/home';
 import { emptyQrForm, toQrIn } from '@/features/qr/content';
 import { useQrMutations } from '@/features/qr/queries';
 import { copyText } from '@/shared/clipboard';
@@ -89,6 +96,8 @@ const links = useLinkMutations();
 const qrs = useQrMutations();
 const entitlements = useEntitlements();
 const monthlyLimit = computed(() => entitlements.data.value?.limits['links.per_month'] ?? null);
+const usage = useUsage();
+const linksLeft = computed(() => remaining(usage.data.value, 'links.per_month'));
 
 const form = ref<LinkForm>(emptyForm());
 const withQr = ref(false);
