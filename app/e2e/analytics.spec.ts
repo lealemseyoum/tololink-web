@@ -72,3 +72,10 @@ test('the pages tab shows every page together and links to each page', async ({ 
   expect(sent.get('period')).toBe('30d');
   expect(sent.get('interval')).toBe('day');
 });
+
+test('Analytics opens with last week’s insights', async ({ page }) => {
+  await page.goto('/analytics');
+  await expect(page.getByTestId('insight-top-link')).toContainText('Menu had 100 engagements.');
+  await expect(page.getByTestId('insight-change')).toContainText('up 25% on the week before');
+  await expect(page.getByTestId('insight-channel')).toContainText('t.me');
+});

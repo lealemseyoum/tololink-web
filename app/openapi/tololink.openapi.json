@@ -2648,6 +2648,32 @@
         }
       }
     },
+    "/api/v1/workspaces/current/usage": {
+      "get": {
+        "tags": [
+          "plans"
+        ],
+        "summary": "Usage",
+        "description": "The counted limits of the current workspace (\"12 of 50 used\"): links this month, dynamic QR codes, pages.",
+        "operationId": "usage_api_v1_workspaces_current_usage_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/UsageOut"
+                  },
+                  "type": "array",
+                  "title": "Response Usage Api V1 Workspaces Current Usage Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/links": {
       "post": {
         "tags": [
@@ -10345,6 +10371,37 @@
         ],
         "title": "PageViewsOut",
         "description": "All views of a page (bots excluded), for the pages list."
+      },
+      "UsageOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "used": {
+            "type": "integer",
+            "title": "Used"
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Limit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "used",
+          "limit"
+        ],
+        "title": "UsageOut",
+        "description": "How much of a limit is used (``limit`` ``null`` = unlimited)."
       }
     }
   }

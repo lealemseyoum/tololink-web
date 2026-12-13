@@ -503,6 +503,18 @@ export class FakeApi {
       const w = this.addWorkspace(name);
       return this.json(route, 201, { ...w, kind: 'default', parent_id: null, attributes: {} });
     }
+    if (method === 'GET' && path === '/workspaces/current/usage') {
+      const dynamicQr = this.qrCodes.filter((q) => q.link_id != null).length;
+      return this.json(route, 200, [
+        {
+          key: 'links.per_month',
+          used: this.links.length,
+          limit: this.limits['links.per_month'] ?? null,
+        },
+        { key: 'qr.dynamic.max', used: dynamicQr, limit: this.limits['qr.dynamic.max'] ?? null },
+        { key: 'pages.max', used: this.pages.length, limit: this.limits['pages.max'] ?? null },
+      ]);
+    }
     if (method === 'GET' && path === '/workspaces/current/entitlements') {
       const id = (await req.headerValue('x-org-id')) ?? '';
       this.workspaceHeaders.push(id);

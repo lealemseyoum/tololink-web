@@ -44,13 +44,21 @@ export function useQrMutations() {
         Promise.all([
           refresh(),
           qc.invalidateQueries({ queryKey: wsKey(store.currentId, 'links') }),
+          qc.invalidateQueries({ queryKey: wsKey(store.currentId, 'usage') }),
         ]),
     }),
     update: useMutation({
       mutationFn: ({ id, patch }: { id: string; patch: QrPatch }) => updateQr(ws(), id, patch),
       onSuccess: refresh,
     }),
-    remove: useMutation({ mutationFn: (id: string) => deleteQr(ws(), id), onSuccess: refresh }),
+    remove: useMutation({
+      mutationFn: (id: string) => deleteQr(ws(), id),
+      onSuccess: () =>
+        Promise.all([
+          refresh(),
+          qc.invalidateQueries({ queryKey: wsKey(store.currentId, 'usage') }),
+        ]),
+    }),
     setLogo: useMutation({
       mutationFn: ({ id, file }: { id: string; file: Blob }) => setLogo(ws(), id, file),
       onSuccess: refresh,

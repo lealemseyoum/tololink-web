@@ -3,7 +3,10 @@
     <q-header bordered class="bg-white text-grey-9">
       <q-toolbar>
         <q-btn flat dense round icon="menu" aria-label="Menu" @click="drawer = !drawer" />
-        <q-toolbar-title class="text-primary text-weight-bold">ToloLink</q-toolbar-title>
+        <q-toolbar-title shrink class="text-primary text-weight-bold">ToloLink</q-toolbar-title>
+        <div class="col row justify-center q-px-md">
+          <GlobalSearch v-if="$q.screen.gt.xs" />
+        </div>
         <WorkspaceSwitcher />
         <q-btn flat round icon="account_circle" aria-label="Account" data-test="account-menu">
           <q-menu>
@@ -92,6 +95,7 @@ import { useRouter } from 'vue-router';
 import { createRoute, shortcutKind, type CreateKind } from '@/features/create/createNew';
 import CreateNewDialog from '@/features/create/CreateNewDialog.vue';
 import ReauthDialog from '@/features/auth/components/ReauthDialog.vue';
+import GlobalSearch from '@/features/search/GlobalSearch.vue';
 import { useMe, useSignOut } from '@/features/auth/queries';
 import WorkspaceSwitcher from '@/features/workspaces/components/WorkspaceSwitcher.vue';
 import { useCurrentWorkspace } from '@/features/workspaces/queries';

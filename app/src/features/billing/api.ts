@@ -1,6 +1,6 @@
 /** Plans and what the current workspace's plan allows (payments come later). */
 import { api, inWorkspace, unwrap } from '@/api/client';
-import type { Entitlements, Plan } from '@/api/types';
+import type { Entitlements, Plan, Usage } from '@/api/types';
 
 export async function fetchPlans(): Promise<Plan[]> {
   return unwrap(api.GET('/api/v1/plans'));
@@ -8,6 +8,11 @@ export async function fetchPlans(): Promise<Plan[]> {
 
 export async function fetchEntitlements(workspaceId: string): Promise<Entitlements> {
   return unwrap(api.GET('/api/v1/workspaces/current/entitlements', inWorkspace(workspaceId)));
+}
+
+/** Used and allowed for the counted limits (links this month, dynamic QR codes, pages). */
+export async function fetchUsage(workspaceId: string): Promise<Usage[]> {
+  return unwrap(api.GET('/api/v1/workspaces/current/usage', inWorkspace(workspaceId)));
 }
 
 /** Human labels for the backend's limit keys (`tololink.modules.plans.keys`). */

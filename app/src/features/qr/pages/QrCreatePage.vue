@@ -27,7 +27,11 @@
               <q-card-section class="q-gutter-md">
                 <div class="text-subtitle1">Code details</div>
                 <div v-if="qrLimit != null" class="text-caption text-grey-7" data-test="quota-hint">
-                  Your plan allows {{ qrLimit }} dynamic QR codes.
+                  <template v-if="qrLeft != null">
+                    You have {{ qrLeft }} dynamic QR {{ qrLeft === 1 ? 'code' : 'codes' }} left (up
+                    to {{ qrLimit }}).
+                  </template>
+                  <template v-else>Your plan allows {{ qrLimit }} dynamic QR codes.</template>
                   <router-link :to="{ name: 'settings-plan' }">See plans</router-link>
                 </div>
                 <div>
@@ -153,7 +157,8 @@ import { useRoute, useRouter } from 'vue-router';
 
 import { errorMessage } from '@/api/errors';
 import type { QrType } from '@/api/types';
-import { useEntitlements } from '@/features/billing/queries';
+import { useEntitlements, useUsage } from '@/features/billing/queries';
+import { remaining } from '@/features/home/home';
 import LinkPicker from '@/features/links/components/LinkPicker.vue';
 import { normalizeDestination } from '@/features/links/form';
 
@@ -170,6 +175,8 @@ const { create } = useQrMutations();
 const creating = computed(() => create.isPending.value);
 const entitlements = useEntitlements();
 const qrLimit = computed(() => entitlements.data.value?.limits['qr.dynamic.max'] ?? null);
+const usage = useUsage();
+const qrLeft = computed(() => remaining(usage.data.value, 'qr.dynamic.max'));
 
 type ContentType = Exclude<QrType, 'url'>;
 const typeOptions = QR_TYPES.map((t) => ({ label: t.label, value: t.value, icon: t.icon }));

@@ -1167,6 +1167,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/workspaces/current/usage': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Usage
+     * @description The counted limits of the current workspace ("12 of 50 used"): links this month, dynamic QR codes, pages.
+     */
+    get: operations['usage_api_v1_workspaces_current_usage_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/links': {
     parameters: {
       query?: never;
@@ -3466,6 +3486,18 @@ export interface components {
       /** Unique Visitors */
       unique_visitors: number;
     };
+    /**
+     * UsageOut
+     * @description How much of a limit is used (``limit`` ``null`` = unlimited).
+     */
+    UsageOut: {
+      /** Key */
+      key: string;
+      /** Used */
+      used: number;
+      /** Limit */
+      limit: number | null;
+    };
   };
   responses: never;
   parameters: never;
@@ -5424,6 +5456,26 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['EntitlementsOut'];
+        };
+      };
+    };
+  };
+  usage_api_v1_workspaces_current_usage_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UsageOut'][];
         };
       };
     };

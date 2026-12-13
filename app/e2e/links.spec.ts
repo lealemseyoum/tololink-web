@@ -71,3 +71,18 @@ test('an admin deletes a link after confirming', async ({ page, api }) => {
   await expect(page.getByTestId('empty')).toBeVisible();
   expect(api.links).toHaveLength(0);
 });
+
+test('the top bar search finds links and opens the Links list', async ({ page, api }) => {
+  api.signedIn = true;
+  api.addWorkspace('Acme', ['viewer']);
+  api.addLink({ title: 'Timket sale', back_half: 'timket' });
+  api.addLink({ title: 'Menu', back_half: 'menu' });
+  await page.goto('/');
+  await page.getByTestId('global-search').fill('timket');
+  await expect(page.getByTestId('global-search-hit')).toHaveCount(1);
+  await expect(page.getByTestId('global-search-hit')).toContainText('Timket sale');
+  await page.getByTestId('global-search-all').click();
+  await expect(page).toHaveURL(/\/links\?q=timket/);
+  await expect(page.getByTestId('link-item')).toHaveCount(1);
+  await expect(page.getByTestId('end-of-list')).toContainText('end of your links');
+});
