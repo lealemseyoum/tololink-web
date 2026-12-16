@@ -73,7 +73,7 @@ function buttonStyle(kind: Theme["button"]): Record<string, string> {
 
 <template>
   <div class="design">
-    <section class="ed-card q-pa-md" aria-labelledby="design-theme">
+    <section class="ed-card p-4" aria-labelledby="design-theme">
       <h2 id="design-theme" class="ed-section-title">Theme</h2>
       <div class="presets" role="group" aria-label="Colour presets">
         <button
@@ -92,12 +92,12 @@ function buttonStyle(kind: Theme["button"]): Record<string, string> {
       </div>
     </section>
 
-    <section class="ed-card q-pa-md" aria-labelledby="design-colours">
+    <section class="ed-card p-4" aria-labelledby="design-colours">
       <h2 id="design-colours" class="ed-section-title">Colours</h2>
       <SchemaForm :fields="colourFields" :model-value="theme" :assets="assets" :upload="upload" @update:model-value="(v) => setTheme(v as Partial<Theme>)" />
     </section>
 
-    <section class="ed-card q-pa-md" aria-labelledby="design-text">
+    <section class="ed-card p-4" aria-labelledby="design-text">
       <h2 id="design-text" class="ed-section-title">Text</h2>
       <ChoiceTiles :model-value="theme.font" label="Font" :options="FONTS" @update:model-value="(v) => setTheme({ font: v })">
         <template #default="{ option }">
@@ -106,7 +106,7 @@ function buttonStyle(kind: Theme["button"]): Record<string, string> {
       </ChoiceTiles>
     </section>
 
-    <section class="ed-card q-pa-md" aria-labelledby="design-buttons">
+    <section class="ed-card p-4" aria-labelledby="design-buttons">
       <h2 id="design-buttons" class="ed-section-title">Buttons</h2>
       <ChoiceTiles :model-value="theme.button" label="Style" :options="BUTTONS" @update:model-value="(v) => setTheme({ button: v })">
         <template #default="{ option }"><span :style="buttonStyle(option.value)" /></template>
@@ -118,9 +118,9 @@ function buttonStyle(kind: Theme["button"]): Record<string, string> {
       </ChoiceTiles>
     </section>
 
-    <section class="ed-card q-pa-md" aria-labelledby="design-layout">
+    <section class="ed-card p-4" aria-labelledby="design-layout">
       <h2 id="design-layout" class="ed-section-title">Layout</h2>
-      <p class="ed-muted text-caption q-mb-none">Page width matters on tablets and computers; phones always use the full screen.</p>
+      <p class="ed-muted mb-0 text-xs">Page width matters on tablets and computers; phones always use the full screen.</p>
       <ChoiceTiles :model-value="layout.width" label="Page width" :options="WIDTHS" @update:model-value="(v) => setLayout({ width: v })">
         <template #default="{ option }">
           <span class="width-sample"><span :style="{ width: `${WIDTHS.find((w) => w.value === option.value)!.bar}%` }" /></span>

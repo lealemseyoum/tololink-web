@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Block } from "@tololink-pages/core";
 import { computed } from "vue";
+import SelectField from "./SelectField.vue";
 import { labelFor, optionLabel } from "../schema-form/fields";
 import type { EditorStore } from "../store";
 
@@ -47,36 +48,28 @@ function setWide(key: string, value: string): void {
 </script>
 
 <template>
-  <div v-if="styleKeys.length || wideKeys.length" class="q-mt-lg column q-gutter-sm">
+  <div v-if="styleKeys.length || wideKeys.length" class="mt-6 grid gap-2">
     <template v-if="styleKeys.length">
-      <div class="text-subtitle2">Appearance <span class="text-caption text-grey-7">(all screens)</span></div>
-      <q-select
+      <div class="text-sm font-medium">Appearance <span class="text-xs text-muted-foreground">(all screens)</span></div>
+      <SelectField
         v-for="key in styleKeys"
         :key="`style-${key}`"
         :model-value="block.style?.[key] ?? DEFAULT"
         :options="options(key, styleOptions[key]!, 'Default')"
         :label="labelFor(key)"
-        emit-value
-        map-options
-        dense
-        outlined
         @update:model-value="(v) => setStyle(key, v)"
       />
     </template>
     <template v-if="wideKeys.length">
-      <div class="text-subtitle2 q-mt-md">
-        Wider screens <span class="text-caption text-grey-7">(tablets and desktops; phones keep the simple layout)</span>
+      <div class="mt-4 text-sm font-medium">
+        Wider screens <span class="text-xs text-muted-foreground">(tablets and desktops; phones keep the simple layout)</span>
       </div>
-      <q-select
+      <SelectField
         v-for="key in wideKeys"
         :key="`wide-${key}`"
         :model-value="String(block.responsive?.wide?.[key] ?? DEFAULT)"
         :options="options(key, wideOptions[key]!, 'Automatic')"
         :label="labelFor(key)"
-        emit-value
-        map-options
-        dense
-        outlined
         @update:model-value="(v) => setWide(key, v)"
       />
     </template>

@@ -21,7 +21,7 @@ for (const slug of SLUGS) {
     expect(requests.filter((u) => /\.m?js(\?|$)/.test(u))).toEqual([]);
     expect(await page.locator("script[src]").count()).toBe(0);
     const html = await response!.text();
-    expect(html).not.toMatch(/vue|quasar|pinia|__VUE/i);
+    expect(html).not.toMatch(/vue|pinia|__VUE/i);
     await page.evaluate(() => document.fonts.ready);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     // Tap targets are at least 44 px tall.

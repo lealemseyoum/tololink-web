@@ -1,6 +1,5 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { quasar, transformAssetUrls } from "@quasar/vite-plugin";
 import vue from "@vitejs/plugin-vue";
 import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
@@ -9,8 +8,9 @@ import { FONT_FILES, fontFaceCss } from "../blocks/src/fonts.ts";
 /**
  * Library build: dist/index.js (ESM), dist/style.css (the editor's CSS, scoped under .tlp-root)
  * and dist/fonts.css + dist/fonts/ (the page fonts for the preview). Types are bundled by
- * scripts/build-types.mjs. Vue, Vue Router and Quasar are the host's (peer dependencies);
- * everything else (core, blocks, tiptap, vue-draggable-plus, zod) is bundled.
+ * scripts/build-types.mjs. Vue, Vue Router, reka-ui, lucide and vue-sonner are the host's (peer
+ * dependencies); everything else (core, blocks, tiptap, vue-draggable-plus, zod, vueuse, the
+ * shadcn helpers) is bundled.
  */
 const pkg = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8")) as { version: string; peerDependencies: Record<string, string> };
 const peers = Object.keys(pkg.peerDependencies);
@@ -33,27 +33,8 @@ function pageFonts(): Plugin {
   };
 }
 
-/**
- * Quasar's Vite plugin turns `<q-btn>` into deep imports (quasar/src/components/btn/QBtn.js) in
- * production builds. In a library that would bind the host to Quasar's file layout and, through
- * dependency pre-bundling, could load a second copy of Quasar's internals. Import the same names
- * from "quasar" instead, which resolves to the host's Quasar.
- */
-function quasarRootImports(): Plugin {
-  const deep = /import\s+([\w$]+)\s+from\s*"quasar\/src\/[^"]*\/([\w-]+)\.js";?/g;
-  const exportName = (file: string) => file.replace(/-(\w)/g, (_m, c: string) => c.toUpperCase());
-  return {
-    name: "tololink-pages-quasar-root-imports",
-    apply: "build",
-    renderChunk(code) {
-      if (!code.includes('"quasar/src/')) return null;
-      return { code: code.replace(deep, (_m, local: string, file: string) => `import { ${exportName(file)} as ${local} } from "quasar";`), map: null };
-    },
-  };
-}
-
 export default defineConfig({
-  plugins: [vue({ template: { transformAssetUrls } }), quasar(), pageFonts(), quasarRootImports()],
+  plugins: [vue(), pageFonts()],
   define: { __PAGES_VERSION__: JSON.stringify(pkg.version) },
   build: {
     target: "es2022",

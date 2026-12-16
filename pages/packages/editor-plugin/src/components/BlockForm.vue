@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { getCatalog, type Block } from "@tololink-pages/core";
 import { computed } from "vue";
+import { Alert } from "../ui/alert";
 import { blockEditors } from "../block-editors";
 import { fieldsFor, labelFor, type JsonSchema } from "../schema-form/fields";
 import BlockLayoutSettings from "./BlockLayoutSettings.vue";
@@ -46,7 +47,7 @@ function update(value: Record<string, unknown>): void {
 
 <template>
   <div>
-    <q-banner v-for="(message, i) in problems" :key="i" dense rounded class="bg-red-1 text-negative q-mb-sm" role="alert">{{ message }}</q-banner>
+    <Alert v-for="(message, i) in problems" :key="i" variant="destructive" class="mb-2" role="alert">{{ message }}</Alert>
     <div v-if="!catalogBlock" class="ed-muted">This block type isn't known to this version of the editor, so it can't be edited. It won't appear on the published page.</div>
     <component :is="custom" v-else-if="custom" :key="block.id" :model-value="block.props" @update:model-value="update" />
     <SchemaForm v-else :key="block.id" :fields="fields" :model-value="block.props" :assets="assets" :upload="upload" :errors="errors" @update:model-value="update" />

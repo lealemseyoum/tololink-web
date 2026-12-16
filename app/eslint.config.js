@@ -8,9 +8,6 @@ export default defineConfigWithVueTs(
   {
     /**
      * Ignore the following files.
-     * Please note that pluginQuasar.configs.recommended() already ignores
-     * the "node_modules" folder for you (and all other Quasar project
-     * relevant folders and files).
      *
      * ESLint requires "ignores" key to be the only one in this object
      */
@@ -71,7 +68,7 @@ export default defineConfigWithVueTs(
     // add your custom rules here
     rules: {
       'prefer-promise-reject-errors': 'off',
-      // slots use the "#" shorthand everywhere, as in the Quasar docs
+      // slots use the "#" shorthand everywhere,
       'vue/v-slot-style': ['warn', 'shorthand'],
 
       // allow debugger during development only

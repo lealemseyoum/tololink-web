@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { BLOCK_CATEGORIES, getBlockDefinition } from "@tololink-pages/core";
+import { Plus } from "@lucide/vue";
 import { computed } from "vue";
+import { iconFor } from "../icons";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../ui/dialog";
 import type { EditorStore } from "../store";
 
 /** "Add to your page": the blocks this page type allows, grouped, each with a one-line description. */
@@ -27,33 +30,28 @@ function add(type: string): void {
 </script>
 
 <template>
-  <q-dialog v-model="open">
-    <q-card class="add-dialog tlp-root">
-      <q-card-section class="row items-center q-pb-none">
-        <h2 class="text-h6 q-my-none col">Add to your page</h2>
-        <q-btn v-close-popup flat round dense icon="close" aria-label="Close" />
-      </q-card-section>
-      <q-card-section class="q-pt-sm">
-        <section v-for="(group, gi) in groups" :key="group.id" class="q-mt-md">
-          <h3 class="ed-section-title">{{ group.name }}</h3>
-          <div class="add-dialog__grid">
-            <button v-for="def in group.blocks" :key="def.type" type="button" class="add-option ed-focus" @click="add(def.type)">
-              <span class="add-option__icon" :style="{ background: tint(gi) }"><q-icon :name="def.icon" color="white" size="20px" /></span>
-              <span class="add-option__text">
-                <span class="add-option__name">{{ def.name }}</span>
-                <span class="add-option__desc">{{ def.description }}</span>
-              </span>
-              <q-icon name="add" size="20px" class="add-option__plus" />
-            </button>
-          </div>
-        </section>
-      </q-card-section>
-    </q-card>
-  </q-dialog>
+  <Dialog v-model:open="open">
+    <DialogContent class="add-dialog tlp-root max-h-[90vh] overflow-y-auto">
+      <DialogHeader><DialogTitle>Add to your page</DialogTitle></DialogHeader>
+      <section v-for="(group, gi) in groups" :key="group.id">
+        <h3 class="ed-section-title">{{ group.name }}</h3>
+        <div class="add-dialog__grid">
+          <button v-for="def in group.blocks" :key="def.type" type="button" class="add-option ed-focus" @click="add(def.type)">
+            <span class="add-option__icon" :style="{ background: tint(gi) }"><component :is="iconFor(def.icon)" class="size-5 text-white" /></span>
+            <span class="add-option__text">
+              <span class="add-option__name">{{ def.name }}</span>
+              <span class="add-option__desc">{{ def.description }}</span>
+            </span>
+            <Plus class="add-option__plus size-5" />
+          </button>
+        </div>
+      </section>
+    </DialogContent>
+  </Dialog>
 </template>
 
 <style scoped>
-.add-dialog { width: 760px; max-width: 95vw; border-radius: 14px; }
+.add-dialog { width: 760px; max-width: 95vw; }
 .add-dialog__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
 .add-option { display: flex; align-items: center; gap: 12px; padding: 12px; text-align: start; border: 1px solid var(--ed-border); border-radius: 10px; background: var(--ed-card); font: inherit; color: inherit; cursor: pointer; }
 .add-option:hover { border-color: var(--ed-primary); background: var(--ed-primary-soft); }

@@ -1,5 +1,12 @@
 <script setup lang="ts">
 import { newId } from "@tololink-pages/core";
+import { ArrowDown, ArrowUp, Plus, Trash2 } from "@lucide/vue";
+import FieldBox from "../components/FieldBox.vue";
+import SelectField from "../components/SelectField.vue";
+import { Button } from "../ui/button";
+import { Input } from "../ui/input";
+import { Switch } from "../ui/switch";
+import { Textarea } from "../ui/textarea";
 import AssetField from "./AssetField.vue";
 import { isShown, optionLabel, type Field } from "./fields";
 
@@ -56,60 +63,67 @@ function moveItem(key: string, index: number, delta: number): void {
 </script>
 
 <template>
-  <div class="schema-form column q-gutter-sm">
+  <div class="schema-form grid gap-3">
     <!-- Fields with x-show-when appear only while they apply (e.g. a bot's start parameter). -->
     <template v-for="field in fields.filter((f) => isShown(f, modelValue))" :key="field.key">
-      <q-input
+      <FieldBox
         v-if="field.kind === 'text'"
-        :model-value="(modelValue[field.key] as string | undefined) ?? ''"
         :label="field.label + (field.required ? '' : ' (optional)')"
         :hint="field.hint"
-        :type="field.multiline ? 'textarea' : field.inputType"
-        :autogrow="field.multiline"
-        :maxlength="field.maxLength"
-        :error="Boolean(errors?.[field.key])"
-        :error-message="errors?.[field.key]"
-        dense
-        outlined
-        @update:model-value="(v) => set(field.key, v === null ? '' : String(v))"
-      />
-      <q-input
-        v-else-if="field.kind === 'colour'"
-        :model-value="(modelValue[field.key] as string | undefined) ?? ''"
-        :label="field.label"
-        maxlength="7"
-        dense
-        outlined
-        @update:model-value="(v) => set(field.key, String(v ?? '').toUpperCase())"
+        :error="errors?.[field.key]"
       >
-        <template #append>
-          <input
-            type="color"
-            class="schema-form__swatch"
-            :aria-label="field.label"
-            :value="(modelValue[field.key] as string | undefined) ?? '#000000'"
-            @input="(e) => set(field.key, (e.target as HTMLInputElement).value.toUpperCase())"
+        <template #default="{ id, invalid }">
+          <Textarea
+            v-if="field.multiline"
+            :id="id"
+            :model-value="(modelValue[field.key] as string | undefined) ?? ''"
+            :maxlength="field.maxLength"
+            :aria-invalid="invalid"
+            class="field-sizing-content min-h-16"
+            @update:model-value="(v) => set(field.key, String(v ?? ''))"
+          />
+          <Input
+            v-else
+            :id="id"
+            :model-value="(modelValue[field.key] as string | undefined) ?? ''"
+            :type="field.inputType"
+            :maxlength="field.maxLength"
+            :aria-invalid="invalid"
+            @update:model-value="(v) => set(field.key, String(v ?? ''))"
           />
         </template>
-      </q-input>
-      <q-select
+      </FieldBox>
+      <FieldBox v-else-if="field.kind === 'colour'" :label="field.label">
+        <template #default="{ id }">
+          <div class="flex items-center gap-2">
+            <Input
+              :id="id"
+              :model-value="(modelValue[field.key] as string | undefined) ?? ''"
+              maxlength="7"
+              @update:model-value="(v) => set(field.key, String(v ?? '').toUpperCase())"
+            />
+            <input
+              type="color"
+              class="schema-form__swatch"
+              :aria-label="field.label"
+              :value="(modelValue[field.key] as string | undefined) ?? '#000000'"
+              @input="(e) => set(field.key, (e.target as HTMLInputElement).value.toUpperCase())"
+            />
+          </div>
+        </template>
+      </FieldBox>
+      <SelectField
         v-else-if="field.kind === 'select'"
-        :model-value="modelValue[field.key] ?? field.options[0]"
-        :options="field.options.map((o) => ({ label: optionLabel(field.key, o), value: o }))"
-        emit-value
-        map-options
+        :model-value="String(modelValue[field.key] ?? field.options[0])"
+        :options="field.options.map((o) => ({ label: optionLabel(field.key, o), value: String(o) }))"
         :label="field.label"
         :hint="field.hint"
-        dense
-        outlined
-        @update:model-value="(v) => set(field.key, v)"
+        @update:model-value="(v) => set(field.key, field.options.find((o) => String(o) === v) ?? v)"
       />
-      <q-toggle
-        v-else-if="field.kind === 'toggle'"
-        :model-value="Boolean(modelValue[field.key])"
-        :label="field.label"
-        @update:model-value="(v) => set(field.key, v)"
-      />
+      <label v-else-if="field.kind === 'toggle'" class="flex items-center gap-2 text-sm">
+        <Switch :model-value="Boolean(modelValue[field.key])" @update:model-value="(v) => set(field.key, v)" />
+        {{ field.label }}
+      </label>
       <AssetField
         v-else-if="field.kind === 'asset'"
         :label="field.label"
@@ -119,8 +133,8 @@ function moveItem(key: string, index: number, delta: number): void {
         @update:asset-id="(v) => set(field.key, v ?? undefined)"
       />
       <div v-else-if="field.kind === 'items'" class="schema-form__items">
-        <div class="text-subtitle2 q-mb-xs">{{ field.label }}</div>
-        <q-card v-for="(item, index) in items(field.key)" :key="String(item['id'] ?? index)" flat bordered class="q-pa-sm q-mb-sm">
+        <div class="mb-1 text-sm font-medium">{{ field.label }}</div>
+        <div v-for="(item, index) in items(field.key)" :key="String(item['id'] ?? index)" class="mb-2 rounded-md border p-2">
           <SchemaForm
             :fields="field.item"
             :model-value="item"
@@ -128,20 +142,13 @@ function moveItem(key: string, index: number, delta: number): void {
             :upload="upload"
             @update:model-value="(v) => setItem(field.key, index, v)"
           />
-          <div class="row justify-end q-gutter-xs q-mt-xs">
-            <q-btn flat dense round icon="arrow_upward" aria-label="Move up" :disable="index === 0" @click="moveItem(field.key, index, -1)" />
-            <q-btn flat dense round icon="arrow_downward" aria-label="Move down" :disable="index === items(field.key).length - 1" @click="moveItem(field.key, index, 1)" />
-            <q-btn flat dense round icon="delete" aria-label="Remove" @click="removeItem(field.key, index)" />
+          <div class="mt-1 flex justify-end gap-1">
+            <Button variant="ghost" size="icon-sm" aria-label="Move up" :disabled="index === 0" @click="moveItem(field.key, index, -1)"><ArrowUp /></Button>
+            <Button variant="ghost" size="icon-sm" aria-label="Move down" :disabled="index === items(field.key).length - 1" @click="moveItem(field.key, index, 1)"><ArrowDown /></Button>
+            <Button variant="ghost" size="icon-sm" aria-label="Remove" @click="removeItem(field.key, index)"><Trash2 /></Button>
           </div>
-        </q-card>
-        <q-btn
-          outline
-          dense
-          icon="add"
-          label="Add item"
-          :disable="field.maxItems !== undefined && items(field.key).length >= field.maxItems"
-          @click="addItem(field)"
-        />
+        </div>
+        <Button variant="outline" size="sm" :disabled="field.maxItems !== undefined && items(field.key).length >= field.maxItems" @click="addItem(field)"><Plus />Add item</Button>
       </div>
     </template>
   </div>

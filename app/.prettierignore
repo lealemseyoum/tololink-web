@@ -1,5 +1,4 @@
 dist
-.quasar
 node_modules
 package-lock.json
 openapi/*.json

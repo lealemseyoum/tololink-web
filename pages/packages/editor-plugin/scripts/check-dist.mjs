@@ -1,5 +1,5 @@
 // Checks the library build against the promises made to host apps (docs/embedding.md):
-// no bundled copy of Vue, Vue Router or Quasar, no global CSS, standalone type declarations.
+// no bundled copy of Vue, Vue Router, reka-ui, lucide or vue-sonner, no global CSS, standalone type declarations.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 
 const problems = [];
@@ -9,11 +9,10 @@ for (const f of ["index.js", "index.d.ts", "style.css", "fonts.css"]) {
 }
 if (!problems.length) {
   const js = readdirSync(new URL("../dist/", import.meta.url)).filter((f) => f.endsWith(".js")).map(read).join("\n");
-  for (const peer of ["vue", "vue-router", "quasar"]) {
+  for (const peer of ["vue", "vue-router", "reka-ui", "@lucide/vue", "vue-sonner"]) {
     if (!new RegExp(`from ["']${peer}["']`).test(js)) problems.push(`index.js doesn't import ${peer} (is it bundled?)`);
   }
   if (/\bcreateApp\(|\bcreateRouter\(/.test(js)) problems.push("index.js creates an app or a router");
-  if (/["']quasar\/src\//.test(js)) problems.push("the JS imports Quasar's internals (quasar/src/...) instead of \"quasar\"");
   if (/__VUE_PROD_DEVTOOLS__|const version = "3\.\d+\.\d+"/.test(js)) problems.push("index.js looks like it bundles Vue");
 
   const types = read("index.d.ts");

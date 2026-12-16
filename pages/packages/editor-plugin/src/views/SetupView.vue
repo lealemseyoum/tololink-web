@@ -1,10 +1,15 @@
 <script setup lang="ts">
 import type { PageDocument } from "@tololink-pages/blocks";
 import { createBlank, createFromTemplate, getCatalog, slugify } from "@tololink-pages/core";
+import { ArrowLeft, ArrowRight, Loader2, X } from "@lucide/vue";
 import { computed, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import PageThumbnail from "../components/PageThumbnail.vue";
+import FieldBox from "../components/FieldBox.vue";
 import SlugField from "../components/SlugField.vue";
+import { Alert } from "../ui/alert";
+import { Button } from "../ui/button";
+import { Input } from "../ui/input";
 import { usePages } from "../config";
 import type { PagesContext } from "../contract";
 import { errorMessage } from "../notify";
@@ -93,45 +98,44 @@ async function create(): Promise<void> {
 
 <template>
   <div class="tlp-root setup">
-    <div v-if="!doc" class="q-pa-xl text-center">
+    <div v-if="!doc" class="p-10 text-center">
       <p>That template doesn't exist.</p>
-      <q-btn unelevated no-caps color="primary" label="Choose a template" :to="{ name: names.templates }" />
+      <Button as-child><router-link :to="{ name: names.templates }">Choose a template</router-link></Button>
     </div>
     <template v-else>
       <form class="setup__form" novalidate @submit.prevent="create">
-        <div class="setup__fields">
-          <h1 class="ed-page-title">Name your page</h1>
-          <p class="ed-muted q-mt-sm">
-            {{ template ? `${template.name} template` : "Blank page" }} · {{ pageType?.name }}. The name shows in your pages list and is the title search engines and link previews show. You can change both later.
-          </p>
-          <q-banner v-if="context && !context.can_edit" rounded class="notice q-mt-md" role="alert">You can view pages but not create them.</q-banner>
-          <q-banner v-else-if="full" rounded class="notice q-mt-md" role="alert">
-            You've used all {{ context?.limit }} pages on your plan. Delete a page or upgrade to create more.
-            <template v-if="host.upgrade" #action><q-btn flat no-caps color="primary" label="Upgrade" @click="host.upgrade('pages.max')" /></template>
-          </q-banner>
-          <q-input
-            v-model="name"
-            outlined
-            autofocus
-            label="Page name"
-            :maxlength="70"
-            counter
-            :disable="blocked"
-            :error="Boolean(nameError)"
-            :error-message="nameError"
-            class="q-mt-lg"
-          />
-          <SlugField v-if="context" :model-value="slug" v-model:valid="slugOk" :base-url="context.base_url" :disable="blocked" class="q-mt-md" @update:model-value="onSlug" />
-          <q-banner v-if="contextError" dense rounded class="bg-red-1 text-negative q-mt-md" role="alert">{{ contextError }}</q-banner>
-          <q-banner v-if="createError" dense rounded class="bg-red-1 text-negative q-mt-md" role="alert">Couldn't create the page: {{ createError }}</q-banner>
+        <div class="setup__fields grid gap-4">
+          <div>
+            <h1 class="ed-page-title">Name your page</h1>
+            <p class="ed-muted mt-2">
+              {{ template ? `${template.name} template` : "Blank page" }} · {{ pageType?.name }}. The name shows in your pages list and is the title search engines and link previews show. You can change both later.
+            </p>
+          </div>
+          <Alert v-if="context && !context.can_edit" class="notice" role="alert">You can view pages but not create them.</Alert>
+          <Alert v-else-if="full" class="notice flex items-center justify-between" role="alert">
+            <span>You've used all {{ context?.limit }} pages on your plan. Delete a page or upgrade to create more.</span>
+            <Button v-if="host.upgrade" type="button" variant="ghost" class="text-primary" @click="host.upgrade('pages.max')">Upgrade</Button>
+          </Alert>
+          <FieldBox label="Page name" :hint="`${name.length} / 70`" :error="nameError || undefined">
+            <template #default="{ id, invalid }"><Input :id="id" v-model="name" autofocus :maxlength="70" :disabled="blocked" :aria-invalid="invalid" /></template>
+          </FieldBox>
+          <SlugField v-if="context" :model-value="slug" v-model:valid="slugOk" :base-url="context.base_url" :disable="blocked" @update:model-value="onSlug" />
+          <Alert v-if="contextError" variant="destructive" role="alert">{{ contextError }}</Alert>
+          <Alert v-if="createError" variant="destructive" role="alert">Couldn't create the page: {{ createError }}</Alert>
         </div>
         <div class="setup__footer">
-          <q-btn flat no-caps icon="arrow_back" label="Back" :to="{ name: names.templates, query: pageType ? { type: pageType.type_id } : {} }" />
-          <q-btn unelevated no-caps color="primary" type="submit" icon-right="arrow_forward" label="Create page" :loading="creating" :disable="blocked || !context || (name.trim() !== '' && !slugOk)" />
+          <Button type="button" variant="ghost" as-child>
+            <router-link :to="{ name: names.templates, query: pageType ? { type: pageType.type_id } : {} }"><ArrowLeft />Back</router-link>
+          </Button>
+          <Button type="submit" :disabled="blocked || !context || (name.trim() !== '' && !slugOk) || creating">
+            <Loader2 v-if="creating" class="animate-spin" />Create page<ArrowRight />
+          </Button>
         </div>
       </form>
       <aside class="setup__preview" aria-label="Template preview">
-        <q-btn flat round icon="close" aria-label="Close and go back to your pages" :to="{ name: names.list }" class="setup__close" />
+        <Button variant="ghost" size="icon" aria-label="Close and go back to your pages" class="setup__close" as-child>
+          <router-link :to="{ name: names.list }"><X /></router-link>
+        </Button>
         <div class="phone"><PageThumbnail :doc="doc" :scale="0.8" :height="560" /></div>
       </aside>
     </template>

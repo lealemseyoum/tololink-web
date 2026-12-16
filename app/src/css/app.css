@@ -1,28 +1,8 @@
-/*
- * Layer order: Tailwind's base < Quasar (only for the Pages editor, until it is ported) < utilities.
- * Quasar's CSS is unlayered by default and would beat every Tailwind utility, so it is imported
- * into its own layer.
- */
-@layer theme, base, quasar, components, utilities;
-
-@import 'tailwindcss/theme.css' layer(theme);
-@import 'tailwindcss/preflight.css' layer(base);
-@import 'quasar/dist/quasar.prod.css' layer(quasar);
-@import '@quasar/extras/roboto-font/roboto-font.css' layer(quasar);
-@import '@quasar/extras/material-icons/material-icons.css' layer(quasar);
-@import 'tailwindcss/utilities.css' layer(utilities);
+@import 'tailwindcss';
 @import 'tw-animate-css';
 
-/* Quasar's brand colours (only the Pages editor still uses Quasar), kept equal to the theme. */
-:root {
-  --q-primary: #1565c0;
-  --q-secondary: #26a69a;
-  --q-accent: #9c27b0;
-  --q-positive: #21ba45;
-  --q-negative: #c10015;
-  --q-info: #31ccec;
-  --q-warning: #f2c037;
-}
+/* The Pages editor (a linked package) uses Tailwind classes: generate them too. */
+@source '../../../pages/packages/editor-plugin/src';
 
 @custom-variant dark (&:is(.dark *));
 
@@ -34,7 +14,7 @@
   --card-foreground: oklch(0.2 0.02 255);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.2 0.02 255);
-  /* ToloLink blue, the former Quasar $primary #1565c0 */
+  /* ToloLink blue (#1565c0) */
   --primary: oklch(0.46 0.15 255);
   --primary-foreground: oklch(0.985 0 0);
   --secondary: oklch(0.96 0.01 255);

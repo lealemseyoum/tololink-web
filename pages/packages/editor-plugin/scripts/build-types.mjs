@@ -12,7 +12,7 @@ const bundle = await rollup({
       compilerOptions: { noEmit: false, declaration: true, emitDeclarationOnly: true, noEmitOnError: false },
     }),
   ],
-  external: (id) => /^(vue|vue-router|quasar|@quasar\/extras)(\/|$)/.test(id) || id.endsWith(".css"),
+  external: (id) => /^(vue|vue-router|reka-ui|@lucide\/vue|vue-sonner)(\/|$)/.test(id) || id.endsWith(".css"),
 });
 await bundle.write({ file: "dist/index.d.ts", format: "es" });
 await bundle.close();

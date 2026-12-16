@@ -1,5 +1,8 @@
 <script setup lang="ts">
+import { CloudCheck, CloudOff, Loader2, NotebookPen } from "@lucide/vue";
 import { computed } from "vue";
+import { Button } from "../ui/button";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../ui/tooltip";
 import type { SaveState } from "../autosave";
 
 const props = defineProps<{ state: SaveState; error: string | null; savedAt: Date | null }>();
@@ -20,16 +23,22 @@ const label = computed(() => {
 </script>
 
 <template>
-  <div class="save-status row items-center no-wrap q-mr-sm" role="status" aria-live="polite">
-    <q-spinner v-if="state === 'saving'" size="14px" class="q-mr-xs" />
-    <q-icon v-else-if="state === 'pending'" name="edit_note" size="16px" color="grey-7" class="q-mr-xs" />
-    <q-icon v-else-if="state === 'saved'" name="cloud_done" size="16px" color="positive" class="q-mr-xs" />
-    <q-icon v-else-if="state === 'error'" name="cloud_off" size="16px" color="negative" class="q-mr-xs" />
-    <!-- On phones the icon carries the state; the text stays for screen readers. -->
-    <span class="text-caption save-status__label" :class="state === 'error' ? 'text-negative' : 'text-grey-8'">{{ label }}</span>
-    <q-tooltip v-if="state === 'error' && error">{{ error }}</q-tooltip>
-    <q-btn v-if="state === 'error'" flat dense no-caps size="sm" color="negative" label="Retry" class="q-ml-xs" @click="$emit('retry')" />
-  </div>
+  <TooltipProvider>
+    <Tooltip :disabled="!(state === 'error' && error)">
+      <TooltipTrigger as-child>
+        <div class="save-status mr-2 flex flex-nowrap items-center gap-1" role="status" aria-live="polite">
+          <Loader2 v-if="state === 'saving'" class="size-3.5 animate-spin" />
+          <NotebookPen v-else-if="state === 'pending'" class="size-4 text-muted-foreground" />
+          <CloudCheck v-else-if="state === 'saved'" class="size-4 text-emerald-600" />
+          <CloudOff v-else-if="state === 'error'" class="size-4 text-destructive" />
+          <!-- On phones the icon carries the state; the text stays for screen readers. -->
+          <span class="save-status__label text-xs" :class="state === 'error' ? 'text-destructive' : 'text-muted-foreground'">{{ label }}</span>
+          <Button v-if="state === 'error'" variant="ghost" size="xs" class="text-destructive" @click="$emit('retry')">Retry</Button>
+        </div>
+      </TooltipTrigger>
+      <TooltipContent class="tlp-root">{{ error }}</TooltipContent>
+    </Tooltip>
+  </TooltipProvider>
 </template>
 
 <style scoped>

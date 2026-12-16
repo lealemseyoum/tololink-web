@@ -1,7 +1,7 @@
 # @tololink-pages/editor-plugin
 
 The Pages block editor as a Vue 3 plugin: the pages list, template picker, setup step and
-editor, as routes of the host app's router. The host brings Vue, Vue Router and Quasar and
+editor, as routes of the host app's router. The host brings Vue, Vue Router and a shadcn-vue theme (Tailwind v4, reka-ui, lucide, vue-sonner) and
 implements `PagesHost`; the plugin never talks to a server itself.
 
 ```ts

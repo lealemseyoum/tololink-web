@@ -1,8 +1,14 @@
 <script setup lang="ts">
+import { Loader2 } from "@lucide/vue";
 import { computed, ref, watch } from "vue";
 import { usePages } from "../config";
 import type { PageSummary } from "../contract";
 import { errorMessage } from "../notify";
+import { Alert } from "../ui/alert";
+import { Button } from "../ui/button";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "../ui/dialog";
+import { Input } from "../ui/input";
+import FieldBox from "./FieldBox.vue";
 import SlugField from "./SlugField.vue";
 
 /** Rename a page and change its address. A published page moves to the new address on save. */
@@ -48,29 +54,25 @@ async function save(): Promise<void> {
 </script>
 
 <template>
-  <q-dialog v-model="open">
-    <q-card class="tlp-root rename">
-      <form novalidate @submit.prevent="save">
-        <q-card-section>
-          <h2 class="text-h6 q-my-none">Rename page</h2>
-        </q-card-section>
-        <q-card-section class="q-gutter-md">
-          <q-input v-model="title" outlined autofocus label="Page name" :maxlength="70" counter />
-          <SlugField v-model="slug" v-model:valid="slugOk" :base-url="baseUrl" :page-id="page?.id" />
-          <p v-if="slugChanged && page?.state !== 'draft'" class="text-caption ed-muted q-mb-none">
-            The page moves to the new address; the old one stops working.
-          </p>
-          <q-banner v-if="error" dense rounded class="bg-red-1 text-negative" role="alert">{{ error }}</q-banner>
-        </q-card-section>
-        <q-card-actions align="right">
-          <q-btn v-close-popup flat no-caps label="Cancel" />
-          <q-btn unelevated no-caps color="primary" type="submit" label="Save" :loading="saving" :disable="!canSave" />
-        </q-card-actions>
+  <Dialog v-model:open="open">
+    <DialogContent class="tlp-root rename">
+      <form class="grid gap-4" novalidate @submit.prevent="save">
+        <DialogHeader><DialogTitle>Rename page</DialogTitle></DialogHeader>
+        <FieldBox label="Page name" :hint="`${title.length} / 70`">
+          <template #default="{ id }"><Input :id="id" v-model="title" autofocus :maxlength="70" /></template>
+        </FieldBox>
+        <SlugField v-model="slug" v-model:valid="slugOk" :base-url="baseUrl" :page-id="page?.id" />
+        <p v-if="slugChanged && page?.state !== 'draft'" class="ed-muted mb-0 text-xs">The page moves to the new address; the old one stops working.</p>
+        <Alert v-if="error" variant="destructive" role="alert">{{ error }}</Alert>
+        <DialogFooter>
+          <Button type="button" variant="ghost" @click="open = false">Cancel</Button>
+          <Button type="submit" :disabled="!canSave"><Loader2 v-if="saving" class="animate-spin" />Save</Button>
+        </DialogFooter>
       </form>
-    </q-card>
-  </q-dialog>
+    </DialogContent>
+  </Dialog>
 </template>
 
 <style scoped>
-.rename { width: min(560px, 92vw); }
+.rename { width: min(560px, 92vw); max-width: 560px; }
 </style>

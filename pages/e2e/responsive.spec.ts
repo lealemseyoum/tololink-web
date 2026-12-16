@@ -93,7 +93,7 @@ test("published pages carry no framework or editor code", async ({ page }) => {
     const response = await page.goto(BASE + slug);
     const html = await response!.text();
     expect(html, slug).not.toMatch(/<script[^>]+src=/);
-    expect(html, slug).not.toMatch(/vue|quasar|pinia|__VUE|data-v-/i);
+    expect(html, slug).not.toMatch(/vue|pinia|__VUE|data-v-/i);
     // A page without a beacon or share button would need no script at all (unit-tested); here
     // every page has a beacon, so at most the one small inline script.
     expect((html.match(/<script>/g) ?? []).length, slug).toBeLessThanOrEqual(1);

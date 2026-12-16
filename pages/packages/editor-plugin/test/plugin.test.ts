@@ -1,5 +1,4 @@
 import { mount, flushPromises } from "@vue/test-utils";
-import { Dialog, Notify, Quasar } from "quasar";
 import { describe, expect, it } from "vitest";
 import { createApp, defineComponent, h } from "vue";
 import { createMemoryHistory, createRouter, RouterView } from "vue-router";
@@ -42,11 +41,10 @@ describe("pagesRoutes", () => {
 });
 
 describe("TololinkPages plugin", () => {
-  it("needs a host and doesn't install Quasar or a router", () => {
+  it("needs a host and doesn't install a router", () => {
     expect(() => createApp({}).use(TololinkPages, undefined as never)).toThrow(/host/);
     const app = createApp({});
     app.use(TololinkPages, { host: createLocalPagesHost({ storage: memoryStorage() }) });
-    expect(app.config.globalProperties.$q).toBeUndefined();
     expect(app.config.globalProperties.$router).toBeUndefined();
   });
 
@@ -57,7 +55,7 @@ describe("TololinkPages plugin", () => {
     const router = createRouter({ history: createMemoryHistory(), routes: [{ path: "/", children: [...inLayout, ...fullScreen] }] });
     await router.push("/pages");
     const wrapper = mount(defineComponent({ render: () => h(RouterView) }), {
-      global: { plugins: [[Quasar, { plugins: { Notify, Dialog } }], [TololinkPages, { host }], router] },
+      global: { plugins: [[TololinkPages, { host }], router] },
       attachTo: document.body,
     });
     await flushPromises();

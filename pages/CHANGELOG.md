@@ -4,6 +4,12 @@ Pages is released with tololink-web since the move: its tag `v<version>` makes t
 (editor bundled) and the renderer and web images at that version. Entries up to 0.2.0 are
 tololink-pages releases.
 
+## Unreleased
+
+- **Editor UI moved off the old component framework to shadcn-vue** (reka-ui, Tailwind v4, lucide, vue-sonner). The plugin's peer
+  dependencies are now `vue`, `vue-router`, `reka-ui`, `@lucide/vue` and `vue-sonner`; the host needs a Tailwind v4 shadcn theme that
+  scans the plugin for classes. Published pages and the renderer are unchanged (SSR HTML identical for every fixture).
+
 ## 0.9.0 - 2026-12-13
 
 - No Pages changes; the version follows the dashboard (usage meter, QR rows, search, weekly insights).

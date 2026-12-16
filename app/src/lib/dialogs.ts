@@ -1,6 +1,6 @@
 /**
- * Imperative notifications and confirm/prompt dialogs, with the call shapes the dashboard used with
- * the former Quasar `notify` and `dialog` (sonner renders the toasts, `AppDialogHost` the dialogs).
+ * Imperative notifications and confirm/prompt dialogs:
+ * `notify()` and `confirmDialog()` (sonner renders the toasts, `AppDialogHost` the dialogs).
  */
 import { reactive } from 'vue';
 import { toast } from 'vue-sonner';
@@ -62,7 +62,7 @@ export const dialogState = reactive<{ current: DialogState | null }>({ current: 
 let nextId = 1;
 
 /**
- * Ask the user. `confirmDialog({...}).onOk(cb)` mirrors Quasar's old `dialog(...).onOk(cb)`; it is also
+ * Ask the user. `confirmDialog({...}).onOk(cb)` takes a callback with `.onOk(cb)`; it is also
  * awaitable: `if (await confirmDialog({...}))`.
  */
 export function confirmDialog(opts: DialogOptions) {

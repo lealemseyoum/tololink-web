@@ -13,10 +13,11 @@ export interface PagesPluginOptions {
  * The Pages editor as a Vue plugin: `app.use(TololinkPages, { host })`, then add
  * `pagesRoutes()` to the app's router.
  *
- * It only provides the host to the Pages screens. It does not install Quasar or its plugins,
- * set brand colours, create a router, mount anything or style html/body: the host app does
- * those. It needs Quasar 2 with the Notify and Dialog plugins, Vue Router, and the stylesheet
- * `@tololink-pages/editor-plugin/style.css` (plus `fonts.css` for the page fonts).
+ * It only provides the host to the Pages screens. It does not create a router, mount anything,
+ * set theme colours or style html/body: the host app does those. It needs a shadcn-vue theme
+ * (Tailwind v4 with the shadcn colour variables, scanning this package for classes), a vue-sonner
+ * `<Toaster />`, Vue Router, and the stylesheet `@tololink-pages/editor-plugin/style.css`
+ * (plus `fonts.css` for the page fonts).
  */
 export const TololinkPages: Plugin<[PagesPluginOptions]> = {
   install(app, options) {

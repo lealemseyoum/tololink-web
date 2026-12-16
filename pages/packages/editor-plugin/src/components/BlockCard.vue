@@ -1,6 +1,11 @@
 <script setup lang="ts">
 import { getBlockDefinition, type Block } from "@tololink-pages/core";
+import { ArrowDown, ArrowUp, Copy, Ellipsis, GripVertical, Pencil, ChevronUp, Trash2, TriangleAlert, CircleAlert } from "@lucide/vue";
 import { computed } from "vue";
+import { iconFor } from "../icons";
+import { Button } from "../ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "../ui/dropdown-menu";
+import { Switch } from "../ui/switch";
 import type { Uploader } from "../schema-form/SchemaForm.vue";
 import type { EditorStore } from "../store";
 import BlockForm from "./BlockForm.vue";
@@ -39,60 +44,54 @@ function toggleOpen(): void {
     :aria-label="`${name}${block.visible ? '' : ' (hidden)'}${hasProblem ? ', has a problem' : ''}`"
   >
     <header class="block-card__head">
-      <span class="block-card__handle" aria-hidden="true" title="Drag to move"><q-icon name="drag_indicator" /></span>
+      <span class="block-card__handle" aria-hidden="true" title="Drag to move"><GripVertical class="size-5" /></span>
       <span class="block-card__labels">
-        <q-icon :name="def?.icon ?? 'help_outline'" size="18px" class="ed-muted" />
+        <component :is="iconFor(def?.icon)" class="ed-muted size-[18px]" />
         <span class="block-card__type">{{ name }}</span>
-        <span v-if="block.sample" class="chip chip--sample"><q-icon name="warning" size="14px" /> Sample content</span>
+        <span v-if="block.sample" class="chip chip--sample"><TriangleAlert class="size-3.5" /> Sample content</span>
         <span v-if="!block.visible" class="chip">Hidden</span>
-        <span v-if="hasProblem" class="chip chip--problem"><q-icon name="error" size="14px" /> Needs a fix</span>
+        <span v-if="hasProblem" class="chip chip--problem"><CircleAlert class="size-3.5" /> Needs a fix</span>
       </span>
-      <q-btn flat dense no-caps color="primary" :icon="open ? 'expand_less' : 'edit'" :label="open ? 'Close' : 'Edit'" :aria-expanded="open" :aria-label="`${open ? 'Close' : 'Edit'} ${name}`" @click="toggleOpen" />
-      <q-btn flat round dense icon="more_horiz" :aria-label="`More actions for ${name}`">
-        <q-menu anchor="bottom right" self="top right" class="tlp-root">
-          <q-list style="min-width: 200px">
-            <q-item v-close-popup clickable :disable="index === 0" @click="store.moveBlock(index, index - 1)">
-              <q-item-section avatar><q-icon name="arrow_upward" /></q-item-section><q-item-section>Move up</q-item-section>
-            </q-item>
-            <q-item v-close-popup clickable :disable="index === count - 1" @click="store.moveBlock(index, index + 1)">
-              <q-item-section avatar><q-icon name="arrow_downward" /></q-item-section><q-item-section>Move down</q-item-section>
-            </q-item>
-            <q-item v-close-popup clickable @click="store.duplicateBlock(block.id)">
-              <q-item-section avatar><q-icon name="content_copy" /></q-item-section><q-item-section>Duplicate</q-item-section>
-            </q-item>
-            <q-separator />
-            <q-item v-close-popup clickable :disable="required" class="text-negative" @click="store.removeBlock(block.id)">
-              <q-item-section avatar><q-icon name="delete" /></q-item-section>
-              <q-item-section>
-                <q-item-label>Delete</q-item-label>
-                <q-item-label v-if="required" caption>This page type needs it; hide it instead</q-item-label>
-              </q-item-section>
-            </q-item>
-          </q-list>
-        </q-menu>
-      </q-btn>
+      <Button variant="ghost" size="sm" class="text-primary" :aria-expanded="open" :aria-label="`${open ? 'Close' : 'Edit'} ${name}`" @click="toggleOpen">
+        <component :is="open ? ChevronUp : Pencil" />{{ open ? "Close" : "Edit" }}
+      </Button>
+      <DropdownMenu>
+        <DropdownMenuTrigger as-child>
+          <Button variant="ghost" size="icon-sm" :aria-label="`More actions for ${name}`"><Ellipsis /></Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" class="tlp-root min-w-[200px]">
+          <DropdownMenuItem :disabled="index === 0" @select="store.moveBlock(index, index - 1)"><ArrowUp />Move up</DropdownMenuItem>
+          <DropdownMenuItem :disabled="index === count - 1" @select="store.moveBlock(index, index + 1)"><ArrowDown />Move down</DropdownMenuItem>
+          <DropdownMenuItem @select="store.duplicateBlock(block.id)"><Copy />Duplicate</DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem variant="destructive" :disabled="required" @select="store.removeBlock(block.id)">
+            <Trash2 />
+            <span class="grid">
+              <span>Delete</span>
+              <span v-if="required" class="text-xs opacity-70">This page type needs it; hide it instead</span>
+            </span>
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
     </header>
 
     <div v-if="!open" class="block-card__summary">
       <button type="button" class="block-card__title ed-focus" @click="toggleOpen">{{ summary }}</button>
-      <q-toggle
-        :model-value="block.visible"
-        dense
-        color="positive"
-        :label="block.visible ? 'Shown' : 'Hidden'"
-        left-label
-        class="block-card__toggle"
-        :aria-label="`Show ${name} on the page`"
-        @update:model-value="store.toggleVisible(block.id)"
-      />
+      <label class="block-card__toggle">
+        {{ block.visible ? "Shown" : "Hidden" }}
+        <Switch :model-value="block.visible" :aria-label="`Show ${name} on the page`" @update:model-value="store.toggleVisible(block.id)" />
+      </label>
     </div>
 
     <div v-else class="block-card__body">
       <BlockForm :store="store" :block="block" :assets="assets" :upload="upload" />
       <footer class="block-card__foot">
-        <q-toggle :model-value="block.visible" dense color="positive" label="Show on page" :aria-label="`Show ${name} on the page`" @update:model-value="store.toggleVisible(block.id)" />
-        <q-space />
-        <q-btn unelevated no-caps color="primary" label="Done" @click="store.selectedId.value = null" />
+        <label class="flex items-center gap-2 text-sm">
+          <Switch :model-value="block.visible" :aria-label="`Show ${name} on the page`" @update:model-value="store.toggleVisible(block.id)" />
+          Show on page
+        </label>
+        <div class="flex-1" />
+        <Button @click="store.selectedId.value = null">Done</Button>
       </footer>
     </div>
   </article>
@@ -112,7 +111,7 @@ function toggleOpen(): void {
 .chip--problem { background: #fde2e2; color: #a12020; }
 .block-card__summary { display: flex; align-items: center; gap: 12px; padding: 8px 0 2px 26px; }
 .block-card__title { flex: 1; min-width: 0; padding: 0; border: 0; background: none; font: inherit; font-size: 1.05rem; font-weight: 700; color: inherit; text-align: start; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.block-card__toggle { flex: none; font-size: 0.8rem; color: var(--ed-muted); }
+.block-card__toggle { flex: none; display: inline-flex; align-items: center; gap: 8px; font-size: 0.8rem; color: var(--ed-muted); }
 .block-card__body { padding: 12px 0 0; }
 .block-card__foot { display: flex; align-items: center; gap: 8px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--ed-border); }
 </style>

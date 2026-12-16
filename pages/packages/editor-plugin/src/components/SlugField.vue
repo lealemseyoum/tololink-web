@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import { isValidSlug } from "@tololink-pages/core";
+import { CircleCheck, Loader2 } from "@lucide/vue";
 import { onBeforeUnmount, ref, watch } from "vue";
 import { usePages } from "../config";
+import { Input } from "../ui/input";
+import FieldBox from "./FieldBox.vue";
 
 /**
  * The page's address: `<base_url>` followed by an editable slug. Checks the format here and
@@ -59,30 +62,34 @@ onBeforeUnmount(() => timer && clearTimeout(timer));
 function onInput(value: string | number | null): void {
   slug.value = String(value ?? "").toLowerCase().replace(/\s+/g, "-");
 }
+
+const showError = () => status.value === "taken" || status.value === "invalid" || status.value === "error";
 </script>
 
 <template>
-  <q-input
-    :model-value="slug"
-    outlined
-    label="Page address"
-    :prefix="baseUrl"
-    :maxlength="64"
-    :disable="disable"
-    :error="status === 'taken' || status === 'invalid' || status === 'error'"
-    :error-message="reason"
-    autocapitalize="off"
-    autocomplete="off"
-    spellcheck="false"
-    @update:model-value="onInput"
-  >
-    <template #append>
-      <q-spinner v-if="status === 'checking'" size="18px" />
-      <q-icon v-else-if="status === 'free'" name="check_circle" color="positive" aria-label="Available" />
+  <FieldBox label="Page address" :error="showError() ? reason : undefined">
+    <template #default="{ id }">
+      <div class="flex items-center rounded-md border border-input shadow-xs focus-within:ring-3 focus-within:ring-ring/50" :class="{ 'border-destructive': showError(), 'opacity-50': disable }">
+        <span class="ed-muted max-w-[55%] shrink-0 truncate pl-3 text-sm">{{ baseUrl }}</span>
+        <Input
+          :id="id"
+          :model-value="slug"
+          class="min-w-0 flex-1 border-0 bg-transparent pl-0 shadow-none focus-visible:ring-0"
+          :maxlength="64"
+          :disabled="disable"
+          :aria-invalid="showError()"
+          autocapitalize="off"
+          autocomplete="off"
+          spellcheck="false"
+          @update:model-value="onInput"
+        />
+        <Loader2 v-if="status === 'checking'" class="mr-3 size-[18px] animate-spin" />
+        <CircleCheck v-else-if="status === 'free'" class="mr-3 size-[18px] text-emerald-600" aria-label="Available" />
+      </div>
     </template>
     <template #hint>
       <span v-if="status === 'free'">This address is free.</span>
       <span v-else>Where people will find the page once you publish it.</span>
     </template>
-  </q-input>
+  </FieldBox>
 </template>

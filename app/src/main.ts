@@ -1,4 +1,3 @@
-import { Quasar, Dialog, Notify } from 'quasar';
 import { createPinia } from 'pinia';
 import { createApp } from 'vue';
 
@@ -13,8 +12,6 @@ const pinia = createPinia();
 const router = createAppRouter(pinia);
 
 app.use(pinia);
-// Quasar is installed for the Pages editor plugin only, until it is ported to shadcn-vue.
-app.use(Quasar, { plugins: { Dialog, Notify } });
 installQuery(app, router);
 installPages(app, router);
 app.use(router);

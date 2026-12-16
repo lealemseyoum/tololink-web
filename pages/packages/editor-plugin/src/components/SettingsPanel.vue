@@ -16,9 +16,9 @@ function errorsFor(): Record<string, string> {
 </script>
 
 <template>
-  <section class="ed-card q-pa-md" aria-labelledby="settings-seo">
+  <section class="ed-card p-4" aria-labelledby="settings-seo">
     <h2 id="settings-seo" class="ed-section-title">Search and sharing</h2>
-    <p class="ed-muted text-caption">The title is also the page's name in your pages list. Search engines and link previews (Telegram, WhatsApp, Facebook) show the title, description and sharing image.</p>
+    <p class="ed-muted text-xs">The title is also the page's name in your pages list. Search engines and link previews (Telegram, WhatsApp, Facebook) show the title, description and sharing image.</p>
     <SchemaForm
       :fields="fields"
       :model-value="store.doc.value.seo"

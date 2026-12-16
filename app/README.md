@@ -44,11 +44,9 @@ src/
 
 ## Conventions
 
-- **Quasar is left only for the Pages editor** (`pages/packages/editor-plugin`, still built on
-  Quasar): `main.ts` installs the Quasar plugin and `vite.config.ts` its Vite plugin for it. Nothing
-  else in `src/` uses Quasar.
-- **Do not use the Tailwind classes `hidden` or `inline-block`**: Quasar's `!important` rules for
-  them beat Tailwind's. Use `max-md:hidden`, `inline-flex` and similar.
+- **The Pages editor** (`pages/packages/editor-plugin`) is built on the same shadcn-vue stack. It is
+  linked from this repo, uses the app's Tailwind (`@source` in `css/app.css` generates its classes) and
+  theme tokens, and shows its toasts through the app's `<Toaster />`.
 - **`data-test`** attributes go on the element a test uses (the trigger or input itself).
 
 - **Server data goes through TanStack Query**, never into Pinia. Keys of workspace data start with

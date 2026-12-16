@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import { ArrowLeftRight, Loader2, Upload, X } from "@lucide/vue";
 import { ref } from "vue";
+import { Button } from "../ui/button";
 import type { Uploader } from "./SchemaForm.vue";
 
 const props = defineProps<{ label: string; assetId: string | null; assets: Record<string, string>; upload: Uploader | null }>();
@@ -28,23 +30,17 @@ async function onFile(event: Event): Promise<void> {
 
 <template>
   <div class="asset-field">
-    <div class="text-caption">{{ label }}</div>
-    <div class="row items-center q-gutter-sm">
+    <div class="text-xs">{{ label }}</div>
+    <div class="mt-1 flex items-center gap-2">
       <img v-if="assetId && assets[assetId]" :src="assets[assetId]" alt="" class="asset-field__thumb" />
-      <q-btn
-        v-if="upload"
-        outline
-        dense
-        :loading="busy"
-        :icon="assetId ? 'swap_horiz' : 'upload'"
-        :label="assetId ? 'Replace' : 'Upload'"
-        @click="input?.click()"
-      />
-      <q-btn v-if="assetId" flat dense icon="close" label="Remove" @click="emit('update:assetId', null)" />
-      <span v-if="!upload" class="text-caption text-grey-7">Image upload isn't available here.</span>
+      <Button v-if="upload" variant="outline" size="sm" :disabled="busy" @click="input?.click()">
+        <Loader2 v-if="busy" class="animate-spin" /><ArrowLeftRight v-else-if="assetId" /><Upload v-else />{{ assetId ? "Replace" : "Upload" }}
+      </Button>
+      <Button v-if="assetId" variant="ghost" size="sm" @click="emit('update:assetId', null)"><X />Remove</Button>
+      <span v-if="!upload" class="text-xs text-muted-foreground">Image upload isn't available here.</span>
       <input ref="input" type="file" accept="image/jpeg,image/png,image/webp" hidden @change="onFile" />
     </div>
-    <div v-if="error" class="text-negative text-caption">{{ error }}</div>
+    <div v-if="error" class="text-xs text-destructive">{{ error }}</div>
   </div>
 </template>
 
