@@ -1,81 +1,64 @@
 <template>
-  <q-dialog
-    :model-value="modelValue"
-    persistent
-    @update:model-value="emit('update:modelValue', $event)"
-  >
-    <q-card style="width: 560px; max-width: 95vw">
-      <q-card-section class="row items-center">
-        <div class="text-h6">{{ campaign ? 'Edit campaign' : 'Create a campaign' }}</div>
-        <q-space />
-        <q-btn v-close-popup flat round dense icon="close" aria-label="Close" />
-      </q-card-section>
+  <Dialog :open="modelValue" @update:open="emit('update:modelValue', $event)">
+    <DialogContent class="sm:max-w-140" @interact-outside.prevent @escape-key-down.prevent>
+      <DialogHeader>
+        <DialogTitle>{{ campaign ? 'Edit campaign' : 'Create a campaign' }}</DialogTitle>
+        <DialogDescription class="sr-only">Campaign details</DialogDescription>
+      </DialogHeader>
 
-      <q-form @submit="submit">
-        <q-card-section class="q-gutter-md">
-          <q-input
-            v-model="form.name"
-            outlined
-            autofocus
-            label="Name"
-            :maxlength="MAX_NAME"
-            hint="Links without a UTM campaign get this name as utm_campaign."
-            data-test="campaign-name"
-          />
-          <q-input
+      <form class="grid gap-4" novalidate @submit.prevent="submit">
+        <FormField
+          v-slot="{ id }"
+          label="Name"
+          hint="Links without a UTM campaign get this name as utm_campaign."
+        >
+          <Input :id="id" v-model="form.name" autofocus :maxlength="MAX_NAME" data-test="campaign-name" />
+        </FormField>
+        <FormField v-slot="{ id }" label="Description (optional)">
+          <Textarea
+            :id="id"
             v-model="form.description"
-            outlined
-            autogrow
-            type="textarea"
-            label="Description (optional)"
             :maxlength="MAX_DESCRIPTION"
             data-test="campaign-description"
           />
-          <div class="row q-col-gutter-md">
-            <div class="col-6">
-              <q-input
-                v-model="form.startsOn"
-                outlined
-                type="date"
-                label="Starts"
-                stack-label
-                data-test="campaign-starts"
-              />
-            </div>
-            <div class="col-6">
-              <q-input
-                v-model="form.endsOn"
-                outlined
-                type="date"
-                label="Ends"
-                stack-label
-                data-test="campaign-ends"
-              />
-            </div>
-          </div>
-          <q-banner v-if="error" class="bg-red-1 text-negative" rounded data-test="form-error">{{
-            error
-          }}</q-banner>
-        </q-card-section>
-
-        <q-card-actions align="right" class="q-pa-md">
-          <q-btn v-close-popup flat label="Cancel" no-caps />
-          <q-btn
-            type="submit"
-            color="primary"
-            unelevated
-            no-caps
-            :label="campaign ? 'Save' : 'Create campaign'"
-            :loading="busy"
-            data-test="save"
-          />
-        </q-card-actions>
-      </q-form>
-    </q-card>
-  </q-dialog>
+        </FormField>
+        <div class="grid grid-cols-2 gap-4">
+          <FormField v-slot="{ id }" label="Starts">
+            <Input :id="id" v-model="form.startsOn" type="date" data-test="campaign-starts" />
+          </FormField>
+          <FormField v-slot="{ id }" label="Ends">
+            <Input :id="id" v-model="form.endsOn" type="date" data-test="campaign-ends" />
+          </FormField>
+        </div>
+        <Alert v-if="error" variant="destructive" data-test="form-error">
+          <AlertDescription>{{ error }}</AlertDescription>
+        </Alert>
+        <DialogFooter>
+          <Button type="button" variant="ghost" @click="emit('update:modelValue', false)">Cancel</Button>
+          <LoadingButton type="submit" :loading="busy" data-test="save">
+            {{ campaign ? 'Save' : 'Create campaign' }}
+          </LoadingButton>
+        </DialogFooter>
+      </form>
+    </DialogContent>
+  </Dialog>
 </template>
 
 <script setup lang="ts">
+import FormField from '@/components/FormField.vue';
+import LoadingButton from '@/components/LoadingButton.vue';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { computed, ref, watch } from 'vue';
 
 import { errorMessage } from '@/api/errors';

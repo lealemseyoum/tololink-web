@@ -1,297 +1,212 @@
 <template>
-  <q-page padding>
-    <div class="details-page">
-      <div class="row items-center no-wrap q-mb-md">
-        <q-btn
-          flat
-          round
-          icon="arrow_back"
-          aria-label="Back to campaigns"
-          :to="{ name: 'campaigns' }"
-        />
-        <q-skeleton v-if="q.campaign.isLoading.value" type="text" width="240px" class="text-h5" />
+  <div class="p-4">
+    <div class="mx-auto max-w-280">
+      <div class="mb-4 flex items-center gap-2">
+        <IconButton label="Back to campaigns" :to="{ name: 'campaigns' }" :tooltip="false">
+          <ArrowLeft />
+        </IconButton>
+        <Skeleton v-if="q.campaign.isLoading.value" class="h-7 w-60" />
         <template v-else-if="campaign">
-          <div class="text-h5 ellipsis q-ml-sm" data-test="campaign-title">{{ campaign.name }}</div>
-          <q-badge
-            class="q-ml-sm"
-            :color="STATUS_COLORS[status!]"
-            :label="STATUS_LABELS[status!]"
-            data-test="campaign-status"
-          />
+          <h1 class="truncate text-2xl font-medium" data-test="campaign-title">{{ campaign.name }}</h1>
+          <Badge :class="STATUS_CLASSES[status!]" data-test="campaign-status">
+            {{ STATUS_LABELS[status!] }}
+          </Badge>
         </template>
-        <q-space />
+        <div class="flex-1" />
         <template v-if="campaign && can('editor')">
-          <q-btn
-            flat
-            round
-            icon="edit"
-            aria-label="Edit campaign"
-            data-test="details-edit"
-            @click="editOpen = true"
-          />
-          <q-btn
-            flat
-            round
-            icon="delete"
-            color="negative"
-            aria-label="Delete campaign"
+          <IconButton label="Edit campaign" :tooltip="false" data-test="details-edit" @click="editOpen = true">
+            <Pencil />
+          </IconButton>
+          <IconButton
+            label="Delete campaign"
+            :tooltip="false"
+            class="text-destructive"
             data-test="details-delete"
             @click="confirmDelete"
-          />
+          >
+            <Trash2 />
+          </IconButton>
         </template>
       </div>
 
-      <q-banner v-if="q.campaign.isError.value" class="bg-red-1 text-negative" rounded>
-        {{ errorMessage(q.campaign.error.value) }}
-      </q-banner>
+      <Alert v-if="q.campaign.isError.value" variant="destructive">
+        <AlertDescription>{{ errorMessage(q.campaign.error.value) }}</AlertDescription>
+      </Alert>
 
       <template v-else-if="campaign">
-        <div class="text-body2 text-grey-8 q-mb-xs">{{ dateRange(campaign) }}</div>
-        <div
-          v-if="campaign.description"
-          class="text-body2 q-mb-md"
-          data-test="campaign-description"
-        >
+        <div class="text-muted-foreground mb-1 text-sm">{{ dateRange(campaign) }}</div>
+        <div v-if="campaign.description" class="mb-4 text-sm" data-test="campaign-description">
           {{ campaign.description }}
         </div>
 
-        <div class="row items-center q-mb-md q-mt-md">
-          <div class="text-h6">Performance</div>
-          <q-space />
-          <q-btn-toggle
-            v-model="period"
-            dense
-            no-caps
-            unelevated
-            toggle-color="primary"
-            :options="PERIOD_OPTIONS"
-            data-test="details-period"
-          />
-          <q-btn
-            flat
-            dense
-            no-caps
-            color="primary"
-            label="Open in Analytics"
-            class="q-ml-sm"
-            :to="{ name: 'analytics', query: { campaign_id: campaign.id, period } }"
-          />
+        <div class="my-4 flex items-center gap-2">
+          <h2 class="flex-1 text-lg font-medium">Performance</h2>
+          <ButtonToggle v-model="period" :options="PERIOD_OPTIONS" data-test="details-period" />
+          <Button as-child variant="ghost" size="sm" class="text-primary">
+            <router-link :to="{ name: 'analytics', query: { campaign_id: campaign.id, period } }"
+              >Open in Analytics</router-link
+            >
+          </Button>
         </div>
 
-        <div class="row q-col-gutter-md q-mb-md" data-test="campaign-kpis">
-          <div v-for="t in tiles" :key="t.key" class="col-6 col-md">
-            <q-card flat bordered class="full-height" :data-test="`kpi-${t.key}`">
-              <q-card-section>
-                <div class="text-caption text-grey-8">{{ t.label }}</div>
-                <q-skeleton v-if="report.isLoading.value" type="text" width="50%" class="text-h4" />
-                <div v-else class="text-h4 text-weight-medium" data-test="kpi-value">
-                  {{ t.value }}
-                </div>
-              </q-card-section>
-            </q-card>
-          </div>
+        <div class="mb-4 grid grid-cols-2 gap-4 md:grid-cols-5" data-test="campaign-kpis">
+          <Card v-for="t in tiles" :key="t.key" class="gap-1 py-4 shadow-none" :data-test="`kpi-${t.key}`">
+            <CardContent class="px-4">
+              <div class="text-muted-foreground text-xs">{{ t.label }}</div>
+              <Skeleton v-if="report.isLoading.value" class="mt-1 h-9 w-1/2" />
+              <div v-else class="text-3xl font-medium" data-test="kpi-value">{{ t.value }}</div>
+            </CardContent>
+          </Card>
         </div>
 
-        <q-card flat bordered class="q-mb-md">
-          <q-card-section>
-            <TrendChart
-              v-model:interval="interval"
-              :points="trend(report.data.value)"
-              :loading="report.isFetching.value"
-            />
-          </q-card-section>
-        </q-card>
+        <Card class="mb-4 p-4 shadow-none">
+          <TrendChart
+            v-model:interval="interval"
+            :points="trend(report.data.value)"
+            :loading="report.isFetching.value"
+          />
+        </Card>
 
-        <q-card flat bordered class="q-mb-md">
-          <q-tabs
-            v-model="tab"
-            align="left"
-            no-caps
-            active-color="primary"
-            indicator-color="primary"
-          >
-            <q-tab name="links" :label="`Links (${links.length})`" data-test="tab-links" />
-            <q-tab name="qr" :label="`QR codes (${qrCodes.length})`" data-test="tab-qr" />
-            <q-tab name="pages" :label="`Pages (${pages.length})`" data-test="tab-pages" />
-          </q-tabs>
-          <q-separator />
-          <q-tab-panels v-model="tab" animated>
-            <q-tab-panel name="links" class="q-pa-none">
-              <div v-if="can('editor')" class="row q-pa-sm">
-                <q-space />
-                <q-btn
-                  flat
-                  no-caps
-                  color="primary"
-                  icon="add"
-                  label="Add link"
-                  data-test="add-link"
-                  @click="openAdd('link')"
-                />
-              </div>
-              <q-list separator data-test="campaign-links">
-                <q-item v-if="!links.length" class="text-grey-7">
-                  <q-item-section>No links yet. Add links to track them together.</q-item-section>
-                </q-item>
-                <q-item v-for="l in links" :key="l.id" data-test="campaign-link">
-                  <q-item-section>
-                    <q-item-label>
-                      <router-link :to="{ name: 'link-details', params: { id: l.id } }">{{
-                        l.title || displayUrl(l.destination)
-                      }}</router-link>
-                    </q-item-label>
-                    <q-item-label caption>{{ displayUrl(l.short_url) }}</q-item-label>
-                  </q-item-section>
-                  <q-item-section side>
-                    <div class="row items-center no-wrap q-gutter-sm">
-                      <span class="text-body2" data-test="link-engagements">{{
-                        plural(engagementsOf(l.id), 'engagement')
-                      }}</span>
-                      <q-btn
-                        v-if="can('editor')"
-                        flat
-                        round
-                        dense
-                        icon="remove_circle_outline"
-                        aria-label="Remove from campaign"
-                        data-test="remove-link"
-                        @click="removeLink(l.id)"
-                      />
-                    </div>
-                  </q-item-section>
-                </q-item>
-              </q-list>
-            </q-tab-panel>
+        <Card class="mb-4 gap-0 py-0 shadow-none">
+          <Tabs :model-value="tab" @update:model-value="setTab">
+            <TabsList class="h-auto w-full justify-start rounded-none border-b bg-transparent p-0">
+              <TabsTrigger value="links" class="rounded-none" data-test="tab-links">
+                {{ `Links (${links.length})` }}
+              </TabsTrigger>
+              <TabsTrigger value="qr" class="rounded-none" data-test="tab-qr">
+                {{ `QR codes (${qrCodes.length})` }}
+              </TabsTrigger>
+              <TabsTrigger value="pages" class="rounded-none" data-test="tab-pages">
+                {{ `Pages (${pages.length})` }}
+              </TabsTrigger>
+            </TabsList>
 
-            <q-tab-panel name="qr" class="q-pa-none">
-              <div v-if="can('editor')" class="row q-pa-sm">
-                <q-space />
-                <q-btn
-                  flat
-                  no-caps
-                  color="primary"
-                  icon="add"
-                  label="Add QR codes"
-                  data-test="add-qr"
-                  @click="openAdd('qr')"
-                />
+            <TabsContent value="links" class="mt-0">
+              <div v-if="can('editor')" class="flex justify-end p-2">
+                <Button variant="ghost" class="text-primary" data-test="add-link" @click="openAdd('link')">
+                  <Plus /> Add link
+                </Button>
               </div>
-              <q-list separator data-test="campaign-qr-codes">
-                <q-item v-if="!qrCodes.length" class="text-grey-7">
-                  <q-item-section
-                    >No QR codes yet. A website QR code joins with its short link.</q-item-section
+              <ul class="divide-y" data-test="campaign-links">
+                <li v-if="!links.length" class="text-muted-foreground p-4">
+                  No links yet. Add links to track them together.
+                </li>
+                <li v-for="l in links" :key="l.id" class="flex items-center gap-2 p-4" data-test="campaign-link">
+                  <div class="min-w-0 flex-1">
+                    <router-link
+                      class="text-primary hover:underline"
+                      :to="{ name: 'link-details', params: { id: l.id } }"
+                      >{{ l.title || displayUrl(l.destination) }}</router-link
+                    >
+                    <div class="text-muted-foreground text-xs">{{ displayUrl(l.short_url) }}</div>
+                  </div>
+                  <span class="text-sm" data-test="link-engagements">{{
+                    plural(engagementsOf(l.id), 'engagement')
+                  }}</span>
+                  <IconButton
+                    v-if="can('editor')"
+                    label="Remove from campaign"
+                    size="icon-sm"
+                    :tooltip="false"
+                    data-test="remove-link"
+                    @click="removeLink(l.id)"
                   >
-                </q-item>
-                <q-item v-for="code in qrCodes" :key="code.id" data-test="campaign-qr">
-                  <q-item-section avatar><QrImage :qr="code" :size="48" /></q-item-section>
-                  <q-item-section>
-                    <q-item-label>{{ code.title || 'Untitled QR code' }}</q-item-label>
-                    <q-item-label caption>{{ displayUrl(code.encoded_text) }}</q-item-label>
-                  </q-item-section>
-                  <q-item-section side>
-                    <div class="row items-center no-wrap q-gutter-sm">
-                      <span class="text-body2" data-test="qr-scans">{{
-                        plural(scansOf(code.link_id), 'scan')
-                      }}</span>
-                      <q-btn
-                        v-if="can('editor') && code.link_id != null"
-                        flat
-                        round
-                        dense
-                        icon="remove_circle_outline"
-                        aria-label="Remove from campaign"
-                        data-test="remove-qr"
-                        @click="removeQr(code.link_id)"
-                      />
-                    </div>
-                  </q-item-section>
-                </q-item>
-              </q-list>
-            </q-tab-panel>
+                    <MinusCircle />
+                  </IconButton>
+                </li>
+              </ul>
+            </TabsContent>
 
-            <q-tab-panel name="pages" class="q-pa-none">
-              <div v-if="can('editor')" class="row q-pa-sm">
-                <q-space />
-                <q-btn
-                  flat
-                  no-caps
-                  color="primary"
-                  icon="add"
-                  label="Add pages"
-                  data-test="add-page"
-                  @click="openAdd('page')"
-                />
+            <TabsContent value="qr" class="mt-0">
+              <div v-if="can('editor')" class="flex justify-end p-2">
+                <Button variant="ghost" class="text-primary" data-test="add-qr" @click="openAdd('qr')">
+                  <Plus /> Add QR codes
+                </Button>
               </div>
-              <q-list separator data-test="campaign-pages">
-                <q-item v-if="!pages.length" class="text-grey-7">
-                  <q-item-section>No pages yet. Add a page to count its views here.</q-item-section>
-                </q-item>
-                <q-item v-for="p in pages" :key="p.id" data-test="campaign-page">
-                  <q-item-section>
-                    <q-item-label>
-                      <router-link :to="{ name: 'page-analytics', params: { id: p.id } }">{{
-                        p.title
-                      }}</router-link>
-                      <q-badge
-                        v-if="p.state === 'draft'"
-                        class="q-ml-sm"
-                        color="grey-6"
-                        label="Draft"
-                      />
-                    </q-item-label>
-                    <q-item-label caption>{{ displayUrl(p.url) }}</q-item-label>
-                  </q-item-section>
-                  <q-item-section side>
-                    <div class="row items-center no-wrap q-gutter-sm">
-                      <span class="text-body2" data-test="page-views">{{
-                        plural(viewsOf(p.id), 'view')
-                      }}</span>
-                      <q-btn
-                        v-if="can('editor')"
-                        flat
-                        round
-                        dense
-                        icon="remove_circle_outline"
-                        aria-label="Remove from campaign"
-                        data-test="remove-page"
-                        @click="removePage(p.id)"
-                      />
-                    </div>
-                  </q-item-section>
-                </q-item>
-              </q-list>
-            </q-tab-panel>
-          </q-tab-panels>
-        </q-card>
+              <ul class="divide-y" data-test="campaign-qr-codes">
+                <li v-if="!qrCodes.length" class="text-muted-foreground p-4">
+                  No QR codes yet. A website QR code joins with its short link.
+                </li>
+                <li v-for="code in qrCodes" :key="code.id" class="flex items-center gap-3 p-4" data-test="campaign-qr">
+                  <QrImage :qr="code" :size="48" />
+                  <div class="min-w-0 flex-1">
+                    <div>{{ code.title || 'Untitled QR code' }}</div>
+                    <div class="text-muted-foreground text-xs">{{ displayUrl(code.encoded_text) }}</div>
+                  </div>
+                  <span class="text-sm" data-test="qr-scans">{{ plural(scansOf(code.link_id), 'scan') }}</span>
+                  <IconButton
+                    v-if="can('editor') && code.link_id != null"
+                    label="Remove from campaign"
+                    size="icon-sm"
+                    :tooltip="false"
+                    data-test="remove-qr"
+                    @click="removeQr(code.link_id)"
+                  >
+                    <MinusCircle />
+                  </IconButton>
+                </li>
+              </ul>
+            </TabsContent>
 
-        <div class="row q-col-gutter-md">
-          <div class="col-12 col-md-4">
-            <BreakdownCard
-              title="Locations"
-              test-id="campaign-countries"
-              :rows="rows(report.data.value, 'countries')"
-              :loading="report.isLoading.value"
-              :label="(r) => countryName(r.value as string | null)"
-            />
-          </div>
-          <div class="col-12 col-md-4">
-            <BreakdownCard
-              title="Devices"
-              test-id="campaign-devices"
-              :rows="rows(report.data.value, 'device_types')"
-              :loading="report.isLoading.value"
-              :label="deviceLabel"
-            />
-          </div>
-          <div class="col-12 col-md-4">
-            <BreakdownCard
-              title="UTM sources"
-              test-id="campaign-sources"
-              :rows="rows(report.data.value, 'utm_sources')"
-              :loading="report.isLoading.value"
-              :label="(r) => (r.value as string | null) ?? 'Not set'"
-            />
-          </div>
+            <TabsContent value="pages" class="mt-0">
+              <div v-if="can('editor')" class="flex justify-end p-2">
+                <Button variant="ghost" class="text-primary" data-test="add-page" @click="openAdd('page')">
+                  <Plus /> Add pages
+                </Button>
+              </div>
+              <ul class="divide-y" data-test="campaign-pages">
+                <li v-if="!pages.length" class="text-muted-foreground p-4">
+                  No pages yet. Add a page to count its views here.
+                </li>
+                <li v-for="p in pages" :key="p.id" class="flex items-center gap-2 p-4" data-test="campaign-page">
+                  <div class="min-w-0 flex-1">
+                    <router-link
+                      class="text-primary hover:underline"
+                      :to="{ name: 'page-analytics', params: { id: p.id } }"
+                      >{{ p.title }}</router-link
+                    >
+                    <Badge v-if="p.state === 'draft'" variant="secondary" class="ml-2">Draft</Badge>
+                    <div class="text-muted-foreground text-xs">{{ displayUrl(p.url) }}</div>
+                  </div>
+                  <span class="text-sm" data-test="page-views">{{ plural(viewsOf(p.id), 'view') }}</span>
+                  <IconButton
+                    v-if="can('editor')"
+                    label="Remove from campaign"
+                    size="icon-sm"
+                    :tooltip="false"
+                    data-test="remove-page"
+                    @click="removePage(p.id)"
+                  >
+                    <MinusCircle />
+                  </IconButton>
+                </li>
+              </ul>
+            </TabsContent>
+          </Tabs>
+        </Card>
+
+        <div class="grid gap-4 md:grid-cols-3">
+          <BreakdownCard
+            title="Locations"
+            test-id="campaign-countries"
+            :rows="rows(report.data.value, 'countries')"
+            :loading="report.isLoading.value"
+            :label="(r) => countryName(r.value as string | null)"
+          />
+          <BreakdownCard
+            title="Devices"
+            test-id="campaign-devices"
+            :rows="rows(report.data.value, 'device_types')"
+            :loading="report.isLoading.value"
+            :label="deviceLabel"
+          />
+          <BreakdownCard
+            title="UTM sources"
+            test-id="campaign-sources"
+            :rows="rows(report.data.value, 'utm_sources')"
+            :loading="report.isLoading.value"
+            :label="(r) => (r.value as string | null) ?? 'Not set'"
+          />
         </div>
       </template>
     </div>
@@ -305,11 +220,21 @@
       :present="addKind === 'qr' ? qrCodes.map((c) => c.id) : pages.map((p) => p.id)"
       @added="onAdded"
     />
-  </q-page>
+  </div>
 </template>
 
 <script setup lang="ts">
-import { useQuasar } from 'quasar';
+import { ArrowLeft, MinusCircle, Pencil, Plus, Trash2 } from '@lucide/vue';
+
+import ButtonToggle from '@/components/ButtonToggle.vue';
+import IconButton from '@/components/IconButton.vue';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { confirmDialog, notify } from '@/lib/dialogs';
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
@@ -330,7 +255,7 @@ import { displayUrl } from '@/shared/format';
 
 import AddMembersDialog, { type MemberKind } from '../components/AddMembersDialog.vue';
 import CampaignFormDialog from '../components/CampaignFormDialog.vue';
-import { formatCtr, plural, STATUS_COLORS } from '../display';
+import { formatCtr, plural, STATUS_CLASSES } from '../display';
 import {
   campaignStatus,
   dateRange,
@@ -347,7 +272,6 @@ const PERIOD_OPTIONS = [
   { label: '90 days', value: '90d' },
 ];
 
-const $q = useQuasar();
 const route = useRoute();
 const router = useRouter();
 const { can } = useCurrentWorkspace();
@@ -367,6 +291,9 @@ const qrCodes = computed(() => q.qrCodes.data.value ?? []);
 const pages = computed(() => q.pages.data.value ?? []);
 
 const tab = ref<'links' | 'qr' | 'pages'>('links');
+function setTab(v: string | number) {
+  tab.value = v as 'links' | 'qr' | 'pages';
+}
 const period = ref<'7d' | '30d' | '90d'>('30d');
 const filters = computed<ReportFilters>(() => ({ ...DEFAULT_FILTERS, period: period.value }));
 const interval = ref<Interval>(defaultInterval(filters.value));
@@ -396,7 +323,7 @@ const viewsOf = (pageId: string) => byPage.value.get(pageId)?.views ?? 0;
 
 const editOpen = ref(false);
 function onSaved() {
-  $q.notify({ type: 'positive', message: 'Campaign saved' });
+  notify({ type: 'positive', message: 'Campaign saved' });
 }
 
 const addOpen = ref(false);
@@ -406,15 +333,15 @@ function openAdd(kind: MemberKind) {
   addOpen.value = true;
 }
 function onAdded() {
-  $q.notify({ type: 'positive', message: 'Added to the campaign' });
+  notify({ type: 'positive', message: 'Added to the campaign' });
 }
 
 async function run(action: () => Promise<unknown>, done: string) {
   try {
     await action();
-    $q.notify({ message: done });
+    notify({ message: done });
   } catch (err) {
-    $q.notify({ type: 'negative', message: errorMessage(err) });
+    notify({ type: 'negative', message: errorMessage(err) });
   }
 }
 
@@ -426,12 +353,11 @@ function removeLink(linkId: number) {
 }
 
 function removeQr(linkId: number) {
-  $q.dialog({
+  confirmDialog({
     title: 'Remove this QR code?',
     message:
       'A QR code is in the campaign through its short link, so the link leaves the campaign too. Both keep working.',
-    cancel: true,
-    ok: { label: 'Remove', color: 'primary', unelevated: true, noCaps: true },
+    ok: { label: 'Remove' },
   }).onOk(() => {
     void run(
       () => mutations.removeLink.mutateAsync({ id: id.value!, linkId }),
@@ -450,27 +376,19 @@ function removePage(pageId: string) {
 function confirmDelete() {
   const c = campaign.value;
   if (!c) return;
-  $q.dialog({
+  confirmDialog({
     title: 'Delete this campaign?',
     message: `"${c.name}" goes away. Its links, QR codes and pages stay and keep working, and so do their analytics.`,
-    cancel: true,
     persistent: true,
-    ok: { label: 'Delete', color: 'negative', unelevated: true, noCaps: true },
+    ok: { label: 'Delete', destructive: true },
   }).onOk(() => {
     mutations.remove.mutate(c.id, {
       onSuccess: () => {
-        $q.notify({ message: 'Campaign deleted' });
+        notify({ message: 'Campaign deleted' });
         void router.push({ name: 'campaigns' });
       },
-      onError: (err) => $q.notify({ type: 'negative', message: errorMessage(err) }),
+      onError: (err) => notify({ type: 'negative', message: errorMessage(err) }),
     });
   });
 }
 </script>
-
-<style scoped>
-.details-page {
-  max-width: 1120px;
-  margin: 0 auto;
-}
-</style>

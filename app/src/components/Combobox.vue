@@ -15,6 +15,8 @@ export interface ComboboxOption<T> {
   searchText?: string;
 }
 
+defineOptions({ inheritAttrs: false });
+
 /**
  * A searchable select. Filters `options` locally by default; with `remote` it only emits
  * `search` (debounced) and shows `options` as given, for lists fetched from the API.
@@ -85,6 +87,7 @@ function onUpdate(v: unknown) {
   <Popover v-model:open="open">
     <PopoverTrigger as-child>
       <Button
+        v-bind="$attrs"
         type="button"
         variant="outline"
         role="combobox"

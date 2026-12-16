@@ -1,108 +1,104 @@
 <template>
-  <q-page padding>
-    <div class="row items-center q-mb-md">
-      <div>
-        <div class="text-h5">Campaigns</div>
-        <div class="text-body2 text-grey-7">
+  <div class="p-4">
+    <div class="mb-4 flex items-center">
+      <div class="flex-1">
+        <h1 class="text-2xl font-medium">Campaigns</h1>
+        <div class="text-muted-foreground text-sm">
           Group links, QR codes and pages, and see how they do together.
         </div>
       </div>
-      <q-space />
-      <q-btn
-        v-if="can('editor')"
-        color="primary"
-        unelevated
-        no-caps
-        icon="add"
-        label="Create campaign"
-        data-test="create-campaign"
-        @click="openCreate"
-      />
+      <Button v-if="can('editor')" data-test="create-campaign" @click="openCreate">
+        <Plus /> Create campaign
+      </Button>
     </div>
 
-    <q-banner v-if="campaigns.isError.value" class="bg-red-1 text-negative" rounded>{{
-      errorMessage(campaigns.error.value)
-    }}</q-banner>
+    <Alert v-if="campaigns.isError.value" variant="destructive">
+      <AlertDescription>{{ errorMessage(campaigns.error.value) }}</AlertDescription>
+    </Alert>
 
-    <q-card v-else flat bordered>
-      <q-list separator>
-        <template v-if="campaigns.isLoading.value">
-          <q-item v-for="n in 3" :key="n"
-            ><q-item-section
-              ><q-skeleton type="text" /><q-skeleton type="text" width="40%" /></q-item-section
-          ></q-item>
-        </template>
-        <q-item v-else-if="!items.length" class="q-pa-lg" data-test="campaigns-empty">
-          <q-item-section class="text-center text-grey-7">
-            <q-icon name="campaign" size="40px" class="q-mb-sm" />
-            <div>{{ emptyText }}</div>
-          </q-item-section>
-        </q-item>
-        <q-item
-          v-for="c in items"
-          :key="c.id"
-          clickable
-          data-test="campaign-row"
-          :to="{ name: 'campaign-details', params: { id: c.id } }"
-        >
-          <q-item-section>
-            <q-item-label class="text-subtitle1 text-weight-medium" data-test="campaign-row-name">{{
-              c.name
-            }}</q-item-label>
-            <q-item-label caption>{{ dateRange(c) }}</q-item-label>
-            <q-item-label v-if="c.description" caption lines="1">{{ c.description }}</q-item-label>
-          </q-item-section>
-          <q-item-section side class="row no-wrap items-center">
-            <div class="row items-center q-gutter-sm no-wrap">
-              <q-badge
-                :color="STATUS_COLORS[campaignStatus(c, today)]"
-                :label="STATUS_LABELS[campaignStatus(c, today)]"
-                data-test="campaign-status"
-              />
-              <q-chip dense icon="link" data-test="campaign-links">{{
-                plural(c.link_count, 'link')
-              }}</q-chip>
-              <q-chip dense icon="web" data-test="campaign-pages">{{
-                plural(c.page_count, 'page')
-              }}</q-chip>
-              <q-btn
-                v-if="can('editor')"
-                flat
-                round
-                icon="more_vert"
-                aria-label="More actions"
-                @click.prevent.stop
+    <Card v-else class="gap-0 divide-y py-0 shadow-none">
+      <template v-if="campaigns.isLoading.value">
+        <div v-for="n in 3" :key="n" class="grid gap-2 p-4">
+          <Skeleton class="h-4 w-full" /><Skeleton class="h-4 w-2/5" />
+        </div>
+      </template>
+      <div
+        v-else-if="!items.length"
+        class="text-muted-foreground flex flex-col items-center p-6 text-center"
+        data-test="campaigns-empty"
+      >
+        <Megaphone class="mb-2 size-10" />
+        <div>{{ emptyText }}</div>
+      </div>
+      <div
+        v-for="c in items"
+        :key="c.id"
+        role="link"
+        tabindex="0"
+        class="hover:bg-accent/50 flex cursor-pointer items-center gap-4 p-4"
+        data-test="campaign-row"
+        @click="open(c)"
+        @keydown.enter="open(c)"
+      >
+        <div class="min-w-0 flex-1">
+          <div class="text-base font-medium" data-test="campaign-row-name">{{ c.name }}</div>
+          <div class="text-muted-foreground text-xs">{{ dateRange(c) }}</div>
+          <div v-if="c.description" class="text-muted-foreground truncate text-xs">
+            {{ c.description }}
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <Badge :class="STATUS_CLASSES[campaignStatus(c, today)]" data-test="campaign-status">
+            {{ STATUS_LABELS[campaignStatus(c, today)] }}
+          </Badge>
+          <Badge variant="secondary" class="gap-1" data-test="campaign-links">
+            <LinkIcon class="size-3" />{{ plural(c.link_count, 'link') }}
+          </Badge>
+          <Badge variant="secondary" class="gap-1" data-test="campaign-pages">
+            <Globe class="size-3" />{{ plural(c.page_count, 'page') }}
+          </Badge>
+          <DropdownMenu v-if="can('editor')">
+            <DropdownMenuTrigger as-child>
+              <Button variant="ghost" size="icon" aria-label="More actions" @click.stop>
+                <MoreVertical />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" class="min-w-40" @click.stop>
+              <DropdownMenuItem data-test="edit-campaign" @select="openEdit(c)">
+                <Pencil /> Edit
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                variant="destructive"
+                data-test="delete-campaign"
+                @select="confirmDelete(c)"
               >
-                <q-menu auto-close>
-                  <q-list style="min-width: 160px">
-                    <q-item clickable data-test="edit-campaign" @click="openEdit(c)">
-                      <q-item-section avatar><q-icon name="edit" /></q-item-section>
-                      <q-item-section>Edit</q-item-section>
-                    </q-item>
-                    <q-item
-                      clickable
-                      class="text-negative"
-                      data-test="delete-campaign"
-                      @click="confirmDelete(c)"
-                    >
-                      <q-item-section avatar><q-icon name="delete" /></q-item-section>
-                      <q-item-section>Delete</q-item-section>
-                    </q-item>
-                  </q-list>
-                </q-menu>
-              </q-btn>
-            </div>
-          </q-item-section>
-        </q-item>
-      </q-list>
-    </q-card>
+                <Trash2 /> Delete
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </div>
+    </Card>
 
     <CampaignFormDialog v-model="dialogOpen" :campaign="editing" @saved="onSaved" />
-  </q-page>
+  </div>
 </template>
 
 <script setup lang="ts">
-import { useQuasar } from 'quasar';
+import { Globe, Link as LinkIcon, Megaphone, MoreVertical, Pencil, Plus, Trash2 } from '@lucide/vue';
+
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { Skeleton } from '@/components/ui/skeleton';
+import { confirmDialog, notify } from '@/lib/dialogs';
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
@@ -112,10 +108,9 @@ import { useCurrentWorkspace } from '@/features/workspaces/queries';
 
 import CampaignFormDialog from '../components/CampaignFormDialog.vue';
 import { campaignStatus, dateRange, localToday, STATUS_LABELS } from '../form';
-import { STATUS_COLORS, plural } from '../display';
+import { STATUS_CLASSES, plural } from '../display';
 import { useCampaignMutations, useCampaigns } from '../queries';
 
-const $q = useQuasar();
 const router = useRouter();
 const { can } = useCurrentWorkspace();
 const campaigns = useCampaigns();
@@ -131,6 +126,10 @@ const emptyText = computed(() =>
 const dialogOpen = ref(false);
 const editing = ref<Campaign | null>(null);
 
+function open(c: Campaign) {
+  void router.push({ name: 'campaign-details', params: { id: c.id } });
+}
+
 function openCreate() {
   editing.value = null;
   dialogOpen.value = true;
@@ -143,23 +142,22 @@ function openEdit(c: Campaign) {
 
 function onSaved(c: Campaign) {
   if (editing.value) {
-    $q.notify({ type: 'positive', message: 'Campaign saved' });
+    notify({ type: 'positive', message: 'Campaign saved' });
   } else {
     void router.push({ name: 'campaign-details', params: { id: c.id } });
   }
 }
 
 function confirmDelete(c: Campaign) {
-  $q.dialog({
+  confirmDialog({
     title: 'Delete this campaign?',
     message: `"${c.name}" goes away. Its links, QR codes and pages stay and keep working, and so do their analytics.`,
-    cancel: true,
     persistent: true,
-    ok: { label: 'Delete', color: 'negative', unelevated: true, noCaps: true },
+    ok: { label: 'Delete', destructive: true },
   }).onOk(() => {
     mutations.remove.mutate(c.id, {
-      onSuccess: () => $q.notify({ message: 'Campaign deleted' }),
-      onError: (err) => $q.notify({ type: 'negative', message: errorMessage(err) }),
+      onSuccess: () => notify({ message: 'Campaign deleted' }),
+      onError: (err) => notify({ type: 'negative', message: errorMessage(err) }),
     });
   });
 }
