@@ -115,6 +115,14 @@ test('the editor swaps the preview column for a Preview button on narrow screens
     await expect(page.getByLabel('Phone preview')).toBeHidden();
     await expect(page.getByRole('button', { name: 'Preview', exact: true })).toBeVisible();
   }
+  // While a block is open its card has the room: the button gets out of the way of "Done".
+  await page
+    .getByRole('button', { name: /^Edit / })
+    .first()
+    .click();
+  await expect(page.getByRole('button', { name: 'Preview', exact: true })).toBeHidden();
+  await page.getByRole('button', { name: 'Done' }).click();
+  await expect(page.getByRole('button', { name: 'Preview', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Preview', exact: true }).click();
   await expect(page.getByRole('dialog').getByText('Draft preview')).toBeVisible();
   await page.getByRole('button', { name: 'Close preview' }).click();
