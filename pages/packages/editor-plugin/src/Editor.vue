@@ -351,7 +351,8 @@ defineExpose({ reload: load });
       </aside>
     </main>
 
-    <Button class="fixed right-4 bottom-4 z-30 h-12 rounded-full px-5 shadow-lg lg:hidden" @click="previewOpen = true"><Eye />Preview</Button>
+    <!-- Hidden while a block is open, so it never covers that card's "Done" button. -->
+    <Button v-if="!(tab === 'build' && store.selectedId.value)" class="fixed right-4 bottom-4 z-30 h-12 rounded-full px-5 shadow-lg lg:hidden" @click="previewOpen = true"><Eye />Preview</Button>
 
     <Dialog v-model:open="previewOpen">
       <DialogContent class="tlp-root preview-dialog flex h-dvh max-w-none flex-col gap-0 rounded-none p-0 sm:max-w-none" :show-close-button="false">
