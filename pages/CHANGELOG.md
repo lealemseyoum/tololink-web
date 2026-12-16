@@ -4,6 +4,11 @@ Pages is released with tololink-web since the move: its tag `v<version>` makes t
 (editor bundled) and the renderer and web images at that version. Entries up to 0.2.0 are
 tololink-pages releases.
 
+## 0.10.3 - 2026-12-16
+
+- Pages list: **Delete page** works again (the confirm dialog cleared the page before deleting it, so nothing happened).
+- Editor: on phones the floating Preview button hides while a block is open, so it no longer covers Done.
+
 ## 0.10.2 - 2026-12-16
 
 - Editor: below 1024px the preview column is hidden again (it showed under the blocks next to the Preview button), and the Draft badge hides on phones.
