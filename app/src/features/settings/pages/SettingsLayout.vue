@@ -1,43 +1,46 @@
 <template>
-  <q-page padding>
-    <div class="text-h5 q-mb-md">Settings</div>
-    <div class="row q-col-gutter-lg">
-      <div class="col-12 col-md-3">
-        <q-list dense class="settings-nav" data-test="settings-nav">
-          <q-item-label header>Your account</q-item-label>
-          <q-item
-            v-for="item in accountItems"
-            :key="item.to"
-            clickable
-            :to="{ name: item.to }"
-            active-class="text-primary bg-blue-1"
-          >
-            <q-item-section avatar><q-icon :name="item.icon" /></q-item-section>
-            <q-item-section>{{ item.label }}</q-item-section>
-          </q-item>
-          <template v-if="workspace">
-            <q-item-label header class="ellipsis">Workspace: {{ workspace.name }}</q-item-label>
-            <q-item
-              v-for="item in workspaceItems"
-              :key="item.to"
-              clickable
+  <div class="p-4">
+    <h1 class="mb-4 text-2xl font-medium">Settings</h1>
+    <div class="grid gap-6 md:grid-cols-12">
+      <nav class="md:col-span-3" data-test="settings-nav">
+        <div class="text-muted-foreground px-2 py-1 text-xs font-medium">Your account</div>
+        <ul class="grid gap-0.5">
+          <li v-for="item in accountItems" :key="item.to">
+            <router-link
               :to="{ name: item.to }"
-              active-class="text-primary bg-blue-1"
+              class="hover:bg-accent flex items-center gap-2 rounded-md px-2 py-1.5 text-sm"
+              active-class="bg-accent text-primary"
             >
-              <q-item-section avatar><q-icon :name="item.icon" /></q-item-section>
-              <q-item-section>{{ item.label }}</q-item-section>
-            </q-item>
-          </template>
-        </q-list>
-      </div>
-      <div class="col-12 col-md-9" style="max-width: 820px">
+              <component :is="item.icon" class="size-4" />{{ item.label }}
+            </router-link>
+          </li>
+        </ul>
+        <template v-if="workspace">
+          <div class="text-muted-foreground mt-3 truncate px-2 py-1 text-xs font-medium">
+            Workspace: {{ workspace.name }}
+          </div>
+          <ul class="grid gap-0.5">
+            <li v-for="item in workspaceItems" :key="item.to">
+              <router-link
+                :to="{ name: item.to }"
+                class="hover:bg-accent flex items-center gap-2 rounded-md px-2 py-1.5 text-sm"
+                active-class="bg-accent text-primary"
+              >
+                <component :is="item.icon" class="size-4" />{{ item.label }}
+              </router-link>
+            </li>
+          </ul>
+        </template>
+      </nav>
+      <div class="max-w-205 md:col-span-9">
         <router-view />
       </div>
     </div>
-  </q-page>
+  </div>
 </template>
 
 <script setup lang="ts">
+import { CreditCard, KeyRound, Lock, MonitorSmartphone, SlidersHorizontal, User, Users } from '@lucide/vue';
 import { computed } from 'vue';
 
 import { useCurrentWorkspace } from '@/features/workspaces/queries';
@@ -45,21 +48,15 @@ import { useCurrentWorkspace } from '@/features/workspaces/queries';
 const { workspace, can } = useCurrentWorkspace();
 
 const accountItems = [
-  { to: 'settings-account', label: 'Profile', icon: 'person' },
-  { to: 'settings-security', label: 'Password and 2FA', icon: 'lock' },
-  { to: 'settings-sessions', label: 'Devices', icon: 'devices' },
+  { to: 'settings-account', label: 'Profile', icon: User },
+  { to: 'settings-security', label: 'Password and 2FA', icon: Lock },
+  { to: 'settings-sessions', label: 'Devices', icon: MonitorSmartphone },
 ];
 
 const workspaceItems = computed(() => [
-  { to: 'settings-workspace', label: 'General', icon: 'tune' },
-  { to: 'settings-members', label: 'Members', icon: 'group' },
-  ...(can('admin') ? [{ to: 'settings-api-keys', label: 'API keys', icon: 'key' }] : []),
-  { to: 'settings-plan', label: 'Plan and billing', icon: 'credit_card' },
+  { to: 'settings-workspace', label: 'General', icon: SlidersHorizontal },
+  { to: 'settings-members', label: 'Members', icon: Users },
+  ...(can('admin') ? [{ to: 'settings-api-keys', label: 'API keys', icon: KeyRound }] : []),
+  { to: 'settings-plan', label: 'Plan and billing', icon: CreditCard },
 ]);
 </script>
-
-<style scoped>
-.settings-nav :deep(.q-item) {
-  border-radius: 6px;
-}
-</style>

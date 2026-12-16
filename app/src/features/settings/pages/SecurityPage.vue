@@ -1,67 +1,61 @@
 <template>
-  <div class="q-gutter-y-lg">
+  <div class="grid gap-6">
     <section>
-      <div class="text-h6 q-mb-sm">Password</div>
-      <q-card flat bordered>
-        <q-form ref="passwordForm" @submit="savePassword">
-          <q-card-section class="q-gutter-md">
-            <q-input
-              v-model="currentPassword"
-              type="password"
-              label="Current password"
-              autocomplete="current-password"
-              outlined
-              :rules="[(v) => !!v || 'Enter your current password']"
-              data-test="current-password"
-            />
-            <q-input
-              v-model="newPassword"
-              type="password"
+      <h2 class="mb-2 text-lg font-medium">Password</h2>
+      <Card class="shadow-none">
+        <form novalidate @submit.prevent="onSavePassword">
+          <CardContent class="grid gap-4">
+            <FormField v-slot="{ id, invalid }" label="Current password" :error="errors.current">
+              <Input
+                :id="id"
+                v-model="currentPassword"
+                type="password"
+                autocomplete="current-password"
+                :aria-invalid="invalid"
+                data-test="current-password"
+              />
+            </FormField>
+            <FormField
+              v-slot="{ id, invalid }"
               label="New password"
-              autocomplete="new-password"
-              outlined
               hint="At least 12 characters. A few unrelated words work well."
-              :rules="[(v) => (v && v.length >= 12) || 'Use at least 12 characters']"
-              data-test="new-password"
-            />
-            <q-banner
-              v-if="passwordError"
-              class="bg-red-1 text-negative"
-              rounded
-              data-test="password-error"
-              >{{ passwordError }}</q-banner
+              :error="errors.next"
             >
-          </q-card-section>
-          <q-card-actions class="q-px-md q-pb-md">
-            <q-btn
-              type="submit"
-              color="primary"
-              unelevated
-              no-caps
-              label="Change password"
-              :loading="changePassword.isPending.value"
-              data-test="change-password"
-            />
-            <span class="text-caption text-grey-7 q-ml-md"
-              >Your other devices will be signed out.</span
-            >
-          </q-card-actions>
-        </q-form>
-      </q-card>
+              <Input
+                :id="id"
+                v-model="newPassword"
+                type="password"
+                autocomplete="new-password"
+                :aria-invalid="invalid"
+                data-test="new-password"
+              />
+            </FormField>
+            <Alert v-if="passwordError" variant="destructive" data-test="password-error">
+              <AlertDescription>{{ passwordError }}</AlertDescription>
+            </Alert>
+          </CardContent>
+          <CardFooter class="mt-4 gap-4">
+            <LoadingButton type="submit" :loading="changePassword.isPending.value" data-test="change-password">
+              Change password
+            </LoadingButton>
+            <span class="text-muted-foreground text-xs">Your other devices will be signed out.</span>
+          </CardFooter>
+        </form>
+      </Card>
     </section>
 
     <section>
-      <div class="text-h6 q-mb-sm">Two-step verification</div>
-      <q-card flat bordered>
-        <q-card-section v-if="mfa.isLoading.value"><q-skeleton type="text" /></q-card-section>
-        <q-card-section v-else-if="mfa.isError.value" class="text-negative">{{
+      <h2 class="mb-2 text-lg font-medium">Two-step verification</h2>
+      <Card class="shadow-none">
+        <CardContent v-if="mfa.isLoading.value"><Skeleton class="h-4 w-full" /></CardContent>
+        <CardContent v-else-if="mfa.isError.value" class="text-destructive">{{
           errorMessage(mfa.error.value)
-        }}</q-card-section>
+        }}</CardContent>
 
         <template v-else-if="enrollment">
-          <q-card-section>
-            <div class="text-subtitle1 q-mb-sm">Set up your authenticator app</div>
-            <ol class="q-pl-md q-my-none">
+          <CardContent>
+            <div class="mb-2 font-medium">Set up your authenticator app</div>
+            <ol class="list-decimal pl-5 text-sm">
               <li>
                 Open an authenticator app such as Google Authenticator, Microsoft Authenticator or
                 1Password.
@@ -69,109 +63,83 @@
               <li>Scan this QR code, or enter the key by hand.</li>
               <li>Type the 6-digit code the app shows.</li>
             </ol>
-          </q-card-section>
-          <q-card-section class="row q-col-gutter-md items-center">
-            <div v-if="qrUrl" class="col-auto">
-              <img
-                :src="qrUrl"
-                alt="QR code for your authenticator app"
-                width="180"
-                height="180"
-                data-test="totp-qr"
-              />
-            </div>
-            <div class="col">
-              <div class="text-caption text-grey-7">Key</div>
-              <div
-                class="text-mono text-body1 q-mb-md"
-                style="word-break: break-all"
-                data-test="totp-secret"
-              >
+          </CardContent>
+          <CardContent class="flex flex-wrap items-center gap-4">
+            <img
+              v-if="qrUrl"
+              :src="qrUrl"
+              alt="QR code for your authenticator app"
+              width="180"
+              height="180"
+              data-test="totp-qr"
+            />
+            <div class="min-w-0 flex-1">
+              <div class="text-muted-foreground text-xs">Key</div>
+              <div class="text-mono mb-4 text-base break-all" data-test="totp-secret">
                 {{ groupedSecret }}
               </div>
-              <q-form class="row q-col-gutter-sm items-start" @submit="confirm">
-                <div class="col-12 col-sm-6">
-                  <q-input
+              <form class="flex flex-wrap items-end gap-2" @submit.prevent="confirm">
+                <FormField v-slot="{ id }" label="6-digit code" class="w-48">
+                  <Input
+                    :id="id"
                     v-model="enrolCode"
-                    label="6-digit code"
                     autocomplete="one-time-code"
                     inputmode="numeric"
-                    outlined
-                    dense
                     maxlength="6"
                     data-test="totp-code"
                   />
-                </div>
-                <div class="col-auto">
-                  <q-btn
-                    type="submit"
-                    color="primary"
-                    unelevated
-                    no-caps
-                    label="Turn on"
-                    :loading="mutations.confirm.isPending.value"
-                    :disable="enrolCode.trim().length !== 6"
-                    data-test="totp-confirm"
-                  />
-                  <q-btn flat no-caps label="Cancel" @click="cancelEnrollment" />
-                </div>
-              </q-form>
+                </FormField>
+                <LoadingButton
+                  type="submit"
+                  :loading="mutations.confirm.isPending.value"
+                  :disabled="enrolCode.trim().length !== 6"
+                  data-test="totp-confirm"
+                >
+                  Turn on
+                </LoadingButton>
+                <Button type="button" variant="ghost" @click="cancelEnrollment">Cancel</Button>
+              </form>
             </div>
-          </q-card-section>
+          </CardContent>
         </template>
 
         <template v-else-if="mfa.data.value?.enabled">
-          <q-card-section class="row items-center">
-            <q-icon name="verified_user" color="positive" size="md" class="q-mr-md" />
-            <div class="col">
-              <div class="text-body1" data-test="mfa-status">On: authenticator app</div>
-              <div class="text-caption text-grey-7">
+          <CardContent class="flex items-center gap-4">
+            <ShieldCheck class="text-success size-7" />
+            <div class="flex-1">
+              <div data-test="mfa-status">On: authenticator app</div>
+              <div class="text-muted-foreground text-xs">
                 {{ mfa.data.value.recovery_codes_left }} unused recovery codes.
               </div>
             </div>
-          </q-card-section>
-          <q-card-actions class="q-px-md q-pb-md">
-            <q-btn
-              outline
-              no-caps
-              label="New recovery codes"
-              data-test="regenerate-codes"
-              @click="askCode('regenerate')"
-            />
-            <q-btn
-              flat
-              no-caps
-              color="negative"
-              label="Turn off"
-              data-test="mfa-disable"
-              @click="askCode('disable')"
-            />
-          </q-card-actions>
+          </CardContent>
+          <CardFooter class="mt-4 gap-2">
+            <Button variant="outline" data-test="regenerate-codes" @click="askCode('regenerate')">
+              New recovery codes
+            </Button>
+            <Button variant="ghost" class="text-destructive" data-test="mfa-disable" @click="askCode('disable')">
+              Turn off
+            </Button>
+          </CardFooter>
         </template>
 
         <template v-else>
-          <q-card-section class="row items-center">
-            <q-icon name="shield" color="grey-6" size="md" class="q-mr-md" />
-            <div class="col">
-              <div class="text-body1" data-test="mfa-status">Off</div>
-              <div class="text-caption text-grey-7">
+          <CardContent class="flex items-center gap-4">
+            <Shield class="text-muted-foreground size-7" />
+            <div class="flex-1">
+              <div data-test="mfa-status">Off</div>
+              <div class="text-muted-foreground text-xs">
                 Ask for a code from your phone when you sign in, so a stolen password is not enough.
               </div>
             </div>
-          </q-card-section>
-          <q-card-actions class="q-px-md q-pb-md">
-            <q-btn
-              color="primary"
-              unelevated
-              no-caps
-              label="Set up authenticator app"
-              :loading="mutations.begin.isPending.value"
-              data-test="mfa-enable"
-              @click="begin"
-            />
-          </q-card-actions>
+          </CardContent>
+          <CardFooter class="mt-4">
+            <LoadingButton :loading="mutations.begin.isPending.value" data-test="mfa-enable" @click="begin">
+              Set up authenticator app
+            </LoadingButton>
+          </CardFooter>
         </template>
-      </q-card>
+      </Card>
     </section>
 
     <RecoveryCodesDialog v-model="codesOpen" :codes="recoveryCodes" />
@@ -179,7 +147,17 @@
 </template>
 
 <script setup lang="ts">
-import { type QForm, useQuasar } from 'quasar';
+import { Shield, ShieldCheck } from '@lucide/vue';
+
+import FormField from '@/components/FormField.vue';
+import LoadingButton from '@/components/LoadingButton.vue';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardFooter } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useValidation } from '@/composables/useValidation';
+import { confirmDialog, notify } from '@/lib/dialogs';
 import { computed, onBeforeUnmount, ref } from 'vue';
 
 import { ApiError, errorMessage } from '@/api/errors';
@@ -189,15 +167,24 @@ import RecoveryCodesDialog from '../components/RecoveryCodesDialog.vue';
 import type { TotpEnrollment } from '../api';
 import { useChangePassword, useMfa, useMfaMutations } from '../queries';
 
-const $q = useQuasar();
 
 // --- password ------------------------------------------------------------------------------
 
-const passwordForm = ref<QForm | null>(null);
+const { errors, validate, clear } = useValidation();
 const currentPassword = ref('');
 const newPassword = ref('');
 const passwordError = ref('');
 const changePassword = useChangePassword();
+
+function onSavePassword() {
+  if (
+    validate({
+      current: !currentPassword.value && 'Enter your current password',
+      next: !(newPassword.value && newPassword.value.length >= 12) && 'Use at least 12 characters',
+    })
+  )
+    void savePassword();
+}
 
 async function savePassword() {
   passwordError.value = '';
@@ -205,8 +192,8 @@ async function savePassword() {
     await changePassword.mutateAsync({ current: currentPassword.value, next: newPassword.value });
     currentPassword.value = '';
     newPassword.value = '';
-    passwordForm.value?.resetValidation();
-    $q.notify({
+    clear();
+    notify({
       type: 'positive',
       message: 'Password changed. Your other devices are signed out.',
     });
@@ -248,7 +235,7 @@ function notifyError(err: unknown) {
     err instanceof ApiError && err.code === 'invalid_code'
       ? 'That code is not right or has expired.'
       : errorMessage(err);
-  $q.notify({ type: 'negative', message });
+  notify({ type: 'negative', message });
 }
 
 async function begin() {
@@ -276,26 +263,23 @@ async function confirm() {
     const codes = await mutations.confirm.mutateAsync(enrolCode.value.trim());
     cancelEnrollment();
     showCodes(codes);
-    $q.notify({ type: 'positive', message: 'Two-step verification is on' });
+    notify({ type: 'positive', message: 'Two-step verification is on' });
   } catch (err) {
     notifyError(err);
   }
 }
 
 function askCode(action: 'disable' | 'regenerate') {
-  $q.dialog({
+  confirmDialog({
     title: action === 'disable' ? 'Turn off two-step verification' : 'New recovery codes',
     message:
       action === 'disable'
         ? 'Enter a code from your authenticator app, or a recovery code. Your other devices will be signed out.'
         : 'Enter a code from your authenticator app. Your old recovery codes stop working.',
-    prompt: { model: '', type: 'text', outlined: true },
-    cancel: { flat: true, noCaps: true },
+    prompt: { model: '', type: 'text' },
     ok: {
       label: action === 'disable' ? 'Turn off' : 'Create new codes',
-      color: action === 'disable' ? 'negative' : 'primary',
-      unelevated: true,
-      noCaps: true,
+      destructive: action === 'disable',
     },
     persistent: true,
   }).onOk(
@@ -304,7 +288,7 @@ function askCode(action: 'disable' | 'regenerate') {
         try {
           if (action === 'disable') {
             await mutations.disable.mutateAsync(code.trim());
-            $q.notify({ message: 'Two-step verification is off' });
+            notify({ message: 'Two-step verification is off' });
           } else {
             showCodes(await mutations.regenerate.mutateAsync(code.trim()));
           }

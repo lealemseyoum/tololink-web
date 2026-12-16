@@ -1,180 +1,170 @@
 <template>
   <div>
-    <div class="row items-center q-mb-sm">
-      <div class="text-h6">API keys</div>
-      <q-space />
-      <q-btn
-        v-if="isAdmin"
-        color="primary"
-        unelevated
-        no-caps
-        icon="add"
-        label="Create key"
-        :disable="!allowed"
-        data-test="create-key"
-        @click="openCreate"
-      />
+    <div class="mb-2 flex items-center">
+      <h2 class="flex-1 text-lg font-medium">API keys</h2>
+      <Button v-if="isAdmin" :disabled="!allowed" data-test="create-key" @click="openCreate">
+        <Plus /> Create key
+      </Button>
     </div>
-    <div class="text-grey-8 q-mb-md">
+    <div class="text-muted-foreground mb-4 text-sm">
       Keys let scripts and other systems use this workspace through the ToloLink API. Send the key
       in the <code>X-API-Key</code> header and the workspace id
       <code>{{ store.currentId }}</code> in <code>X-Org-Id</code>.
     </div>
 
-    <q-banner v-if="!isAdmin" rounded class="bg-grey-2"
-      >Only Admins and the Owner manage API keys.</q-banner
-    >
-    <q-banner
-      v-else-if="entitlements.data.value && !allowed"
-      rounded
-      class="bg-blue-1"
-      data-test="keys-not-in-plan"
-    >
-      Your plan doesn't include API keys.
-      <router-link :to="{ name: 'settings-plan' }">See plans</router-link>
-    </q-banner>
+    <Alert v-if="!isAdmin">
+      <AlertDescription>Only Admins and the Owner manage API keys.</AlertDescription>
+    </Alert>
+    <Alert v-else-if="entitlements.data.value && !allowed" data-test="keys-not-in-plan">
+      <AlertDescription>
+        Your plan doesn't include API keys.
+        <router-link class="text-primary hover:underline" :to="{ name: 'settings-plan' }"
+          >See plans</router-link
+        >
+      </AlertDescription>
+    </Alert>
 
-    <q-card v-if="isAdmin && (keys.data.value ?? []).length" flat bordered class="q-mt-md">
-      <q-list separator>
-        <q-item v-for="k in keys.data.value" :key="k.id" data-test="api-key">
-          <q-item-section>
-            <q-item-label>
-              {{ k.name }}
-              <q-badge v-if="k.revoked_at" color="grey-6" class="q-ml-sm" label="Revoked" />
-              <q-badge
-                v-else-if="expired(k.expires_at)"
-                color="grey-6"
-                class="q-ml-sm"
-                label="Expired"
-              />
-            </q-item-label>
-            <q-item-label caption>{{
-              k.scopes.map(scopeLabel).join(', ') || 'No scopes'
-            }}</q-item-label>
-            <q-item-label caption>
-              Created {{ formatDate(k.created_at)
-              }}<span v-if="creator(k.created_by)"> by {{ creator(k.created_by) }}</span> ·
-              {{ k.last_used_at ? `last used ${formatDateTime(k.last_used_at)}` : 'never used' }}
-              <span v-if="k.expires_at"> · expires {{ formatDate(k.expires_at) }}</span>
-            </q-item-label>
-          </q-item-section>
-          <q-item-section v-if="!k.revoked_at" side>
-            <q-btn
-              flat
-              no-caps
-              color="negative"
-              label="Revoke"
-              data-test="revoke-key"
-              @click="revoke(k.id, k.name)"
-            />
-          </q-item-section>
-        </q-item>
-      </q-list>
-    </q-card>
-    <div
-      v-else-if="isAdmin && keys.isSuccess.value"
-      class="text-grey-7 q-mt-md"
-      data-test="no-keys"
-    >
+    <Card v-if="isAdmin && (keys.data.value ?? []).length" class="mt-4 gap-0 divide-y py-0 shadow-none">
+      <div v-for="k in keys.data.value" :key="k.id" class="flex items-center gap-3 p-4" data-test="api-key">
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-2">
+            {{ k.name }}
+            <Badge v-if="k.revoked_at" variant="secondary">Revoked</Badge>
+            <Badge v-else-if="expired(k.expires_at)" variant="secondary">Expired</Badge>
+          </div>
+          <div class="text-muted-foreground text-xs">
+            {{ k.scopes.map(scopeLabel).join(', ') || 'No scopes' }}
+          </div>
+          <div class="text-muted-foreground text-xs">
+            Created {{ formatDate(k.created_at)
+            }}<span v-if="creator(k.created_by)"> by {{ creator(k.created_by) }}</span> ·
+            {{ k.last_used_at ? `last used ${formatDateTime(k.last_used_at)}` : 'never used' }}
+            <span v-if="k.expires_at"> · expires {{ formatDate(k.expires_at) }}</span>
+          </div>
+        </div>
+        <Button
+          v-if="!k.revoked_at"
+          variant="ghost"
+          class="text-destructive"
+          data-test="revoke-key"
+          @click="revoke(k.id, k.name)"
+        >
+          Revoke
+        </Button>
+      </div>
+    </Card>
+    <div v-else-if="isAdmin && keys.isSuccess.value" class="text-muted-foreground mt-4" data-test="no-keys">
       No API keys yet.
     </div>
 
-    <q-dialog v-model="createOpen">
-      <q-card style="width: 480px; max-width: 92vw">
-        <q-form @submit="create">
-          <q-card-section><div class="text-h6">Create an API key</div></q-card-section>
-          <q-card-section class="q-gutter-md">
-            <q-input
-              v-model="name"
-              label="Name"
-              outlined
-              maxlength="100"
-              hint="Where the key is used, e.g. CRM import"
-              :rules="[(v) => !!(v && v.trim()) || 'Enter a name']"
-              data-test="key-name"
-            />
-            <div>
-              <div class="text-subtitle2 q-mb-xs">What the key may do</div>
-              <q-option-group
-                v-model="scopes"
-                :options="API_KEY_SCOPES"
-                type="checkbox"
-                dense
-                data-test="key-scopes"
-              />
+    <Dialog v-model:open="createOpen">
+      <DialogContent class="sm:max-w-120">
+        <DialogHeader>
+          <DialogTitle>Create an API key</DialogTitle>
+          <DialogDescription class="sr-only">Name the key and choose what it may do.</DialogDescription>
+        </DialogHeader>
+        <form class="grid gap-4" novalidate @submit.prevent="onCreate">
+          <FormField
+            v-slot="{ id, invalid }"
+            label="Name"
+            hint="Where the key is used, e.g. CRM import"
+            :error="errors.name"
+          >
+            <Input :id="id" v-model="name" maxlength="100" :aria-invalid="invalid" data-test="key-name" />
+          </FormField>
+          <div>
+            <div class="mb-1 text-sm font-medium">What the key may do</div>
+            <div class="grid gap-2" data-test="key-scopes">
+              <label v-for="s in API_KEY_SCOPES" :key="s.value" class="flex items-center gap-2 text-sm">
+                <Checkbox
+                  :model-value="scopes.includes(s.value)"
+                  @update:model-value="toggleScope(s.value, $event === true)"
+                />
+                {{ s.label }}
+              </label>
             </div>
-            <q-select
-              v-model="expiresIn"
-              :options="EXPIRY"
-              emit-value
-              map-options
-              outlined
-              label="Expires"
-            />
-          </q-card-section>
-          <q-card-actions align="right">
-            <q-btn v-close-popup flat no-caps label="Cancel" />
-            <q-btn
+          </div>
+          <FormField v-slot="{ id }" label="Expires">
+            <Select :model-value="String(expiresIn)" @update:model-value="(v) => (expiresIn = v === 'null' ? null : Number(v))">
+              <SelectTrigger :id="id" class="w-full"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="o in EXPIRY" :key="String(o.value)" :value="String(o.value)">{{
+                  o.label
+                }}</SelectItem>
+              </SelectContent>
+            </Select>
+          </FormField>
+          <DialogFooter>
+            <Button type="button" variant="ghost" @click="createOpen = false">Cancel</Button>
+            <LoadingButton
               type="submit"
-              color="primary"
-              unelevated
-              no-caps
-              label="Create key"
-              :disable="!scopes.length"
+              :disabled="!scopes.length"
               :loading="mutations.create.isPending.value"
               data-test="key-create-submit"
-            />
-          </q-card-actions>
-        </q-form>
-      </q-card>
-    </q-dialog>
+            >
+              Create key
+            </LoadingButton>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
 
-    <q-dialog v-model="secretOpen" persistent>
-      <q-card style="width: 520px; max-width: 92vw" data-test="key-secret-dialog">
-        <q-card-section>
-          <div class="text-h6">Copy your new key</div>
-          <div class="text-grey-8">
+    <Dialog :open="secretOpen">
+      <DialogContent
+        class="sm:max-w-130"
+        :show-close-button="false"
+        data-test="key-secret-dialog"
+        @interact-outside.prevent
+        @escape-key-down.prevent
+      >
+        <DialogHeader>
+          <DialogTitle>Copy your new key</DialogTitle>
+          <DialogDescription>
             This is the only time it is shown. Store it like a password.
-          </div>
-        </q-card-section>
-        <q-card-section>
-          <q-input
-            :model-value="secret"
-            readonly
-            outlined
-            dense
-            class="text-mono"
-            data-test="key-secret"
-          >
-            <template #append>
-              <q-btn
-                flat
-                round
-                dense
-                icon="content_copy"
-                aria-label="Copy key"
-                @click="copyText(secret, 'Key copied')"
-              />
-            </template>
-          </q-input>
-        </q-card-section>
-        <q-card-actions align="right">
-          <q-btn
-            color="primary"
-            unelevated
-            no-caps
-            label="Done"
-            data-test="key-secret-done"
-            @click="closeSecret"
-          />
-        </q-card-actions>
-      </q-card>
-    </q-dialog>
+          </DialogDescription>
+        </DialogHeader>
+        <div class="flex items-center gap-1">
+          <Input :model-value="secret" readonly class="text-mono" aria-label="New API key" data-test="key-secret" />
+          <Button type="button" variant="ghost" size="icon-sm" aria-label="Copy key" @click="copyText(secret, 'Key copied')">
+            <Copy />
+          </Button>
+        </div>
+        <DialogFooter>
+          <Button data-test="key-secret-done" @click="closeSecret">Done</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
 
 <script setup lang="ts">
-import { useQuasar } from 'quasar';
+import { Copy, Plus } from '@lucide/vue';
+
+import FormField from '@/components/FormField.vue';
+import LoadingButton from '@/components/LoadingButton.vue';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { useValidation } from '@/composables/useValidation';
+import { confirmDialog, notify } from '@/lib/dialogs';
 import { computed, ref } from 'vue';
 
 import { errorMessage } from '@/api/errors';
@@ -195,7 +185,6 @@ const EXPIRY = [
   { label: 'Never', value: null },
 ];
 
-const $q = useQuasar();
 const store = useWorkspaceStore();
 const { can } = useCurrentWorkspace();
 const isAdmin = computed(() => can('admin'));
@@ -212,6 +201,7 @@ const creator = (id: string) => {
 };
 const expired = (iso: string | null | undefined) => !!iso && Date.parse(iso) < Date.now();
 
+const { errors, validate } = useValidation();
 const createOpen = ref(false);
 const name = ref('');
 const scopes = ref<string[]>([]);
@@ -219,7 +209,16 @@ const expiresIn = ref<number | null>(365);
 const secret = ref('');
 const secretOpen = ref(false);
 
+function toggleScope(scope: string, on: boolean) {
+  scopes.value = on ? [...scopes.value, scope] : scopes.value.filter((s) => s !== scope);
+}
+
+function onCreate() {
+  if (validate({ name: !name.value.trim() && 'Enter a name' })) void create();
+}
+
 function openCreate() {
+  validate({ name: false });
   name.value = '';
   scopes.value = ['links:read', 'links:write'];
   expiresIn.value = 365;
@@ -237,7 +236,7 @@ async function create() {
     secret.value = key.key;
     secretOpen.value = true;
   } catch (err) {
-    if (!isStepUp(err)) $q.notify({ type: 'negative', message: errorMessage(err) });
+    if (!isStepUp(err)) notify({ type: 'negative', message: errorMessage(err) });
   }
 }
 
@@ -247,20 +246,19 @@ function closeSecret() {
 }
 
 function revoke(id: string, keyName: string) {
-  $q.dialog({
+  confirmDialog({
     title: 'Revoke API key',
     message: `Anything using “${keyName}” stops working immediately.`,
-    cancel: { flat: true, noCaps: true },
-    ok: { label: 'Revoke', color: 'negative', unelevated: true, noCaps: true },
+    ok: { label: 'Revoke', destructive: true },
     persistent: true,
   }).onOk(
     () =>
       void (async () => {
         try {
           await mutations.revoke.mutateAsync(id);
-          $q.notify({ message: 'Key revoked' });
+          notify({ message: 'Key revoked' });
         } catch (err) {
-          $q.notify({ type: 'negative', message: errorMessage(err) });
+          notify({ type: 'negative', message: errorMessage(err) });
         }
       })(),
   );

@@ -1,214 +1,213 @@
 <template>
-  <div class="q-gutter-y-lg">
+  <div class="grid gap-6">
     <section>
-      <div class="row items-center q-mb-sm">
-        <div class="text-h6">Members</div>
-        <div v-if="seatText" class="text-caption text-grey-7 q-ml-md" data-test="seats">
+      <div class="mb-2 flex items-center gap-4">
+        <h2 class="text-lg font-medium">Members</h2>
+        <div v-if="seatText" class="text-muted-foreground text-xs" data-test="seats">
           {{ seatText }}
         </div>
       </div>
-      <q-banner v-if="members.isError.value" class="bg-red-1 text-negative" rounded>{{
-        errorMessage(members.error.value)
-      }}</q-banner>
-      <q-card v-else flat bordered>
-        <q-list separator>
-          <q-item v-if="members.isLoading.value"
-            ><q-item-section><q-skeleton type="text" /></q-item-section
-          ></q-item>
-          <q-item v-for="m in members.data.value ?? []" :key="m.user_id" data-test="member">
-            <q-item-section avatar>
-              <q-avatar color="blue-1" text-color="primary" size="36px">{{ initial(m) }}</q-avatar>
-            </q-item-section>
-            <q-item-section>
-              <q-item-label>
-                {{ m.display_name || m.email }}
-                <span v-if="m.user_id === me?.user_id" class="text-grey-7">(you)</span>
-              </q-item-label>
-              <q-item-label v-if="m.display_name" caption>{{ m.email }}</q-item-label>
-            </q-item-section>
-            <q-item-section side>
-              <q-select
-                v-if="canEdit(m)"
-                :model-value="roleOf(m)"
-                :options="assignable"
-                emit-value
-                map-options
-                dense
-                outlined
-                options-dense
-                style="min-width: 120px"
-                data-test="member-role"
-                @update:model-value="(r: Role) => changeRole(m, r)"
-              />
-              <q-badge
-                v-else
-                outline
-                color="grey-8"
-                :label="roleLabel(m)"
-                data-test="member-role-label"
-              />
-            </q-item-section>
-            <q-item-section side>
-              <q-btn
-                v-if="actionsFor(m).length"
-                flat
-                round
-                dense
-                icon="more_vert"
-                aria-label="Member actions"
-                data-test="member-actions"
+      <Alert v-if="members.isError.value" variant="destructive">
+        <AlertDescription>{{ errorMessage(members.error.value) }}</AlertDescription>
+      </Alert>
+      <Card v-else class="gap-0 divide-y py-0 shadow-none">
+        <div v-if="members.isLoading.value" class="p-4"><Skeleton class="h-4 w-full" /></div>
+        <div
+          v-for="m in members.data.value ?? []"
+          :key="m.user_id"
+          class="flex items-center gap-3 p-4"
+          data-test="member"
+        >
+          <Avatar class="size-9">
+            <AvatarFallback class="bg-accent text-primary">{{ initial(m) }}</AvatarFallback>
+          </Avatar>
+          <div class="min-w-0 flex-1">
+            <div>
+              {{ m.display_name || m.email }}
+              <span v-if="m.user_id === me?.user_id" class="text-muted-foreground">(you)</span>
+            </div>
+            <div v-if="m.display_name" class="text-muted-foreground text-xs">{{ m.email }}</div>
+          </div>
+          <Select
+            v-if="canEdit(m)"
+            :model-value="roleOf(m) ?? undefined"
+            @update:model-value="(r) => changeRole(m, r as Role)"
+          >
+            <SelectTrigger class="min-w-30" size="sm" aria-label="Role" data-test="member-role">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem v-for="o in assignable" :key="o.value" :value="o.value">{{ o.label }}</SelectItem>
+            </SelectContent>
+          </Select>
+          <Badge v-else variant="outline" data-test="member-role-label">{{ roleLabel(m) }}</Badge>
+          <DropdownMenu v-if="actionsFor(m).length">
+            <DropdownMenuTrigger as-child>
+              <Button variant="ghost" size="icon" aria-label="Member actions" data-test="member-actions">
+                <MoreVertical />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" class="min-w-50">
+              <DropdownMenuItem
+                v-for="a in actionsFor(m)"
+                :key="a.id"
+                :variant="a.danger ? 'destructive' : 'default'"
+                :data-test="`member-${a.id}`"
+                @select="a.run()"
               >
-                <q-menu>
-                  <q-list style="min-width: 200px">
-                    <q-item
-                      v-for="a in actionsFor(m)"
-                      :key="a.id"
-                      v-close-popup
-                      clickable
-                      :class="a.danger ? 'text-negative' : ''"
-                      :data-test="`member-${a.id}`"
-                      @click="a.run()"
-                    >
-                      <q-item-section>{{ a.label }}</q-item-section>
-                    </q-item>
-                  </q-list>
-                </q-menu>
-              </q-btn>
-            </q-item-section>
-          </q-item>
-        </q-list>
-      </q-card>
-      <div class="text-caption text-grey-7 q-mt-sm">
+                {{ a.label }}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </Card>
+      <div class="text-muted-foreground mt-2 text-xs">
         Viewers see links, QR codes and analytics. Editors also create and change them. Admins also
         manage members, API keys and settings. The Owner can do everything and hand over ownership.
       </div>
     </section>
 
     <section v-if="isAdmin">
-      <div class="text-h6 q-mb-sm">Invite people</div>
-      <q-card flat bordered>
-        <q-form @submit="sendInvite">
-          <q-card-section class="row q-col-gutter-md items-start">
-            <div class="col-12 col-sm-6">
-              <q-input
+      <h2 class="mb-2 text-lg font-medium">Invite people</h2>
+      <Card class="shadow-none">
+        <form novalidate @submit.prevent="onInvite">
+          <CardContent class="grid items-start gap-4 sm:grid-cols-12">
+            <FormField v-slot="{ id, invalid }" label="Email" class="sm:col-span-6" :error="errors.email">
+              <Input
+                :id="id"
                 v-model="inviteEmail"
                 type="email"
-                label="Email"
-                outlined
-                dense
-                :rules="[(v) => /.+@.+\..+/.test(v || '') || 'Enter an email address']"
+                :aria-invalid="invalid"
                 data-test="invite-email"
               />
-            </div>
-            <div class="col-8 col-sm-3">
-              <q-select
-                v-model="inviteRole"
-                :options="assignable"
-                emit-value
-                map-options
-                outlined
-                dense
-                label="Role"
-                data-test="invite-role"
-              />
-            </div>
-            <div class="col-4 col-sm-3">
-              <q-btn
+            </FormField>
+            <FormField v-slot="{ id }" label="Role" class="sm:col-span-3">
+              <Select v-model="inviteRole">
+                <SelectTrigger :id="id" class="w-full" data-test="invite-role"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem v-for="o in assignable" :key="o.value" :value="o.value">{{ o.label }}</SelectItem>
+                </SelectContent>
+              </Select>
+            </FormField>
+            <div class="sm:col-span-3 sm:pt-5.5">
+              <LoadingButton
                 type="submit"
-                color="primary"
-                unelevated
-                no-caps
-                class="full-width"
-                label="Invite"
-                :disable="seatsFull"
+                class="w-full"
+                :disabled="seatsFull"
                 :loading="mutations.invite.isPending.value"
                 data-test="invite-submit"
-              />
+              >
+                Invite
+              </LoadingButton>
             </div>
-          </q-card-section>
-          <q-card-section v-if="seatsFull" class="q-pt-none text-warning" data-test="seats-full">
+          </CardContent>
+          <CardContent v-if="seatsFull" class="text-warning mt-4 text-sm" data-test="seats-full">
             Your plan's member limit is reached (pending invitations count).
-            <router-link :to="{ name: 'settings-plan' }">See plans</router-link>
-          </q-card-section>
-          <q-card-section
+            <router-link class="underline" :to="{ name: 'settings-plan' }">See plans</router-link>
+          </CardContent>
+          <CardContent
             v-else-if="instance.data.value && !instance.data.value.email_delivery"
-            class="q-pt-none text-grey-7"
+            class="text-muted-foreground mt-4 text-sm"
           >
             ToloLink doesn't send email yet, so you'll get an invitation link to send yourself.
-          </q-card-section>
-        </q-form>
-      </q-card>
+          </CardContent>
+        </form>
+      </Card>
 
       <template v-if="(invitations.data.value ?? []).length">
-        <div class="text-subtitle1 q-mt-md q-mb-sm">Pending invitations</div>
-        <q-card flat bordered>
-          <q-list separator>
-            <q-item v-for="inv in invitations.data.value" :key="inv.id" data-test="invitation">
-              <q-item-section>
-                <q-item-label>{{ inv.email }}</q-item-label>
-                <q-item-label caption>
-                  {{ inv.roles.map(labelOf).join(', ') }} · expires {{ formatDate(inv.expires_at) }}
-                </q-item-label>
-              </q-item-section>
-              <q-item-section side>
-                <div class="row no-wrap">
-                  <q-btn
-                    v-if="!instance.data.value?.email_delivery"
-                    flat
-                    no-caps
-                    label="New link"
-                    data-test="invitation-relink"
-                    @click="relink(inv.email, inv.roles)"
-                  />
-                  <q-btn
-                    flat
-                    no-caps
-                    color="negative"
-                    label="Withdraw"
-                    data-test="invitation-withdraw"
-                    @click="withdraw(inv.id)"
-                  />
-                </div>
-              </q-item-section>
-            </q-item>
-          </q-list>
-        </q-card>
+        <h3 class="mt-4 mb-2 font-medium">Pending invitations</h3>
+        <Card class="gap-0 divide-y py-0 shadow-none">
+          <div
+            v-for="inv in invitations.data.value"
+            :key="inv.id"
+            class="flex items-center gap-3 p-4"
+            data-test="invitation"
+          >
+            <div class="min-w-0 flex-1">
+              <div>{{ inv.email }}</div>
+              <div class="text-muted-foreground text-xs">
+                {{ inv.roles.map(labelOf).join(', ') }} · expires {{ formatDate(inv.expires_at) }}
+              </div>
+            </div>
+            <Button
+              v-if="!instance.data.value?.email_delivery"
+              variant="ghost"
+              data-test="invitation-relink"
+              @click="relink(inv.email, inv.roles)"
+            >
+              New link
+            </Button>
+            <Button
+              variant="ghost"
+              class="text-destructive"
+              data-test="invitation-withdraw"
+              @click="withdraw(inv.id)"
+            >
+              Withdraw
+            </Button>
+          </div>
+        </Card>
       </template>
     </section>
 
-    <q-dialog v-model="linkOpen">
-      <q-card style="width: 520px; max-width: 92vw" data-test="invite-link-dialog">
-        <q-card-section>
-          <div class="text-h6">Send this invitation link</div>
-          <div class="text-grey-8">
-            Send it to <b>{{ sentTo }}</b> yourself (chat, SMS or your own email). It works once,
-            for 7 days, and only for someone who signs in with that address.
-          </div>
-        </q-card-section>
-        <q-card-section>
-          <q-input :model-value="inviteLink" readonly outlined dense data-test="invite-link">
-            <template #append>
-              <q-btn
-                flat
-                round
-                dense
-                icon="content_copy"
-                aria-label="Copy link"
-                @click="copyText(inviteLink, 'Link copied')"
-              />
-            </template>
-          </q-input>
-        </q-card-section>
-        <q-card-actions align="right">
-          <q-btn v-close-popup color="primary" unelevated no-caps label="Done" />
-        </q-card-actions>
-      </q-card>
-    </q-dialog>
+    <Dialog v-model:open="linkOpen">
+      <DialogContent class="sm:max-w-130" data-test="invite-link-dialog">
+        <DialogHeader>
+          <DialogTitle>Send this invitation link</DialogTitle>
+          <DialogDescription>
+            Send it to <b>{{ sentTo }}</b> yourself (chat, SMS or your own email). It works once, for
+            7 days, and only for someone who signs in with that address.
+          </DialogDescription>
+        </DialogHeader>
+        <div class="flex items-center gap-1">
+          <Input :model-value="inviteLink" readonly aria-label="Invitation link" data-test="invite-link" />
+          <Button type="button" variant="ghost" size="icon-sm" aria-label="Copy link" @click="copyText(inviteLink, 'Link copied')">
+            <Copy />
+          </Button>
+        </div>
+        <DialogFooter>
+          <Button @click="linkOpen = false">Done</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
 
 <script setup lang="ts">
-import { useQuasar } from 'quasar';
+import { Copy, MoreVertical } from '@lucide/vue';
+
+import FormField from '@/components/FormField.vue';
+import LoadingButton from '@/components/LoadingButton.vue';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useValidation } from '@/composables/useValidation';
+import { confirmDialog, notify } from '@/lib/dialogs';
 import { computed, ref } from 'vue';
 
 import { errorMessage } from '@/api/errors';
@@ -223,7 +222,6 @@ import { formatDate } from '@/shared/format';
 
 import { useInstance, useInvitations, useMemberMutations, useMembers } from '../queries';
 
-const $q = useQuasar();
 const store = useWorkspaceStore();
 const { data: me } = useMe();
 const { can } = useCurrentWorkspace();
@@ -291,24 +289,23 @@ function actionsFor(m: WorkspaceMember): Action[] {
 }
 
 function fail(err: unknown) {
-  $q.notify({ type: 'negative', message: errorMessage(err) });
+  notify({ type: 'negative', message: errorMessage(err) });
 }
 
 async function changeRole(m: WorkspaceMember, role: Role) {
   try {
     await mutations.setRole.mutateAsync({ userId: m.user_id, role });
-    $q.notify({ message: `${m.display_name || m.email} is now ${labelOf(role)}` });
+    notify({ message: `${m.display_name || m.email} is now ${labelOf(role)}` });
   } catch (err) {
     fail(err);
   }
 }
 
 function confirm(title: string, message: string, ok: string, run: () => Promise<void>) {
-  $q.dialog({
+  confirmDialog({
     title,
     message,
-    cancel: { flat: true, noCaps: true },
-    ok: { label: ok, color: 'negative', unelevated: true, noCaps: true },
+    ok: { label: ok, destructive: true },
     persistent: true,
   }).onOk(
     () =>
@@ -329,7 +326,7 @@ function transfer(m: WorkspaceMember) {
     'Make owner',
     async () => {
       await mutations.transfer.mutateAsync(m.user_id);
-      $q.notify({ message: 'Ownership transferred' });
+      notify({ message: 'Ownership transferred' });
     },
   );
 }
@@ -341,7 +338,7 @@ function remove(m: WorkspaceMember) {
     'Remove',
     async () => {
       await mutations.remove.mutateAsync(m.user_id);
-      $q.notify({ message: 'Member removed' });
+      notify({ message: 'Member removed' });
     },
   );
 }
@@ -354,7 +351,7 @@ function leave(m: WorkspaceMember) {
     async () => {
       await mutations.remove.mutateAsync(m.user_id);
       store.select(null);
-      $q.notify({ message: 'You left the workspace' });
+      notify({ message: 'You left the workspace' });
       window.location.assign('/');
     },
   );
@@ -362,6 +359,7 @@ function leave(m: WorkspaceMember) {
 
 // --- invitations ---------------------------------------------------------------------------
 
+const { errors, validate } = useValidation();
 const inviteEmail = ref('');
 const inviteRole = ref<Assignable>('editor');
 const inviteLink = ref('');
@@ -375,8 +373,13 @@ async function inviteAndShow(email: string, role: Assignable) {
     sentTo.value = sent.email;
     linkOpen.value = true;
   } else {
-    $q.notify({ type: 'positive', message: `Invitation emailed to ${sent.email}` });
+    notify({ type: 'positive', message: `Invitation emailed to ${sent.email}` });
   }
+}
+
+function onInvite() {
+  if (validate({ email: !/.+@.+\..+/.test(inviteEmail.value || '') && 'Enter an email address' }))
+    void sendInvite();
 }
 
 async function sendInvite() {
@@ -401,7 +404,7 @@ async function relink(email: string, roles: string[]) {
 function withdraw(id: string) {
   confirm('Withdraw invitation', 'The invitation link stops working.', 'Withdraw', async () => {
     await mutations.withdraw.mutateAsync(id);
-    $q.notify({ message: 'Invitation withdrawn' });
+    notify({ message: 'Invitation withdrawn' });
   });
 }
 </script>
