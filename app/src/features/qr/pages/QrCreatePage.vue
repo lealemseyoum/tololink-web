@@ -1,157 +1,146 @@
 <template>
-  <q-page padding>
-    <div class="qr-create">
-      <div class="row items-center q-mb-sm">
-        <div class="text-h5">Create a new QR code</div>
-      </div>
-      <div class="row items-center q-gutter-sm q-mb-md text-body2" data-test="qr-steps">
-        <q-chip
-          :color="step === 1 ? 'primary' : 'grey-3'"
-          :text-color="step === 1 ? 'white' : 'grey-9'"
-          :icon="step > 1 ? 'check' : undefined"
-          dense
-          >1. Configure code</q-chip
-        >
-        <q-chip
-          :color="step === 2 ? 'primary' : 'grey-3'"
-          :text-color="step === 2 ? 'white' : 'grey-9'"
-          dense
-          >2. Customize design</q-chip
-        >
+  <div class="p-4">
+    <div class="mx-auto max-w-260">
+      <h1 class="mb-2 text-2xl font-medium">Create a new QR code</h1>
+      <div class="mb-4 flex items-center gap-2 text-sm" data-test="qr-steps">
+        <Badge :variant="step === 1 ? 'default' : 'secondary'" class="gap-1 px-3 py-1">
+          <Check v-if="step > 1" class="size-3" />1. Configure code
+        </Badge>
+        <Badge :variant="step === 2 ? 'default' : 'secondary'" class="px-3 py-1">
+          2. Customize design
+        </Badge>
       </div>
 
-      <div class="row q-col-gutter-lg">
-        <div class="col-12 col-md-8">
-          <q-form ref="formRef" @submit="next">
-            <q-card v-show="step === 1" flat bordered class="q-mb-md">
-              <q-card-section class="q-gutter-md">
-                <div class="text-subtitle1">Code details</div>
-                <div v-if="qrLimit != null" class="text-caption text-grey-7" data-test="quota-hint">
+      <div class="grid gap-6 md:grid-cols-12">
+        <div class="md:col-span-8">
+          <form novalidate @submit.prevent="next">
+            <Card v-show="step === 1" class="mb-4 shadow-none">
+              <CardContent class="grid gap-4">
+                <div class="font-medium">Code details</div>
+                <div v-if="qrLimit != null" class="text-muted-foreground text-xs" data-test="quota-hint">
                   <template v-if="qrLeft != null">
                     You have {{ qrLeft }} dynamic QR {{ qrLeft === 1 ? 'code' : 'codes' }} left (up
                     to {{ qrLimit }}).
                   </template>
                   <template v-else>Your plan allows {{ qrLimit }} dynamic QR codes.</template>
-                  <router-link :to="{ name: 'settings-plan' }">See plans</router-link>
+                  <router-link class="text-primary hover:underline" :to="{ name: 'settings-plan' }"
+                    >See plans</router-link
+                  >
                 </div>
                 <div>
-                  <div class="text-caption text-grey-8 q-mb-xs">Type</div>
-                  <q-btn-toggle
-                    v-model="form.type"
-                    :options="typeOptions"
-                    no-caps
-                    unelevated
-                    toggle-color="primary"
+                  <div class="text-muted-foreground mb-1 text-xs">Type</div>
+                  <ToggleGroup
+                    type="single"
+                    variant="outline"
                     class="flex-wrap"
+                    :model-value="form.type"
                     data-test="qr-type"
                     @update:model-value="onTypeChange"
-                  />
+                  >
+                    <ToggleGroupItem v-for="o in typeOptions" :key="o.value" :value="o.value">
+                      <component :is="QR_TYPE_ICONS[o.value]" />{{ o.label }}
+                    </ToggleGroupItem>
+                  </ToggleGroup>
                 </div>
 
                 <template v-if="form.type === 'url'">
-                  <q-option-group
-                    v-model="form.linkMode"
-                    inline
-                    :options="[
-                      { label: 'New short link', value: 'new' },
-                      { label: 'An existing link', value: 'existing' },
-                    ]"
-                  />
+                  <RadioGroup v-model="form.linkMode" class="flex gap-6" aria-label="Link">
+                    <label class="flex items-center gap-2 text-sm">
+                      <RadioGroupItem value="new" /> New short link
+                    </label>
+                    <label class="flex items-center gap-2 text-sm">
+                      <RadioGroupItem value="existing" /> An existing link
+                    </label>
+                  </RadioGroup>
                   <template v-if="form.linkMode === 'new'">
-                    <q-input
-                      v-model="form.destination"
-                      label="Destination URL"
-                      placeholder="https://example.com/my-long-url"
-                      outlined
-                      maxlength="2048"
-                      :rules="[(v: string) => !!v.trim() || 'Enter the website address']"
-                      data-test="qr-destination"
-                    />
-                    <q-input
-                      v-model="form.backHalf"
-                      label="Custom back-half (optional)"
-                      outlined
-                      maxlength="64"
-                    />
+                    <FormField v-slot="{ id, invalid }" label="Destination URL" :error="errors.destination">
+                      <Input
+                        :id="id"
+                        v-model="form.destination"
+                        :placeholder="URL_PLACEHOLDER"
+                        maxlength="2048"
+                        :aria-invalid="invalid"
+                        data-test="qr-destination"
+                      />
+                    </FormField>
+                    <FormField v-slot="{ id }" label="Custom back-half (optional)">
+                      <Input :id="id" v-model="form.backHalf" maxlength="64" />
+                    </FormField>
                   </template>
-                  <LinkPicker v-else v-model="form.linkId" />
-                  <div class="text-caption text-grey-7">
+                  <LinkPicker v-else v-model="form.linkId" :error="errors.link" />
+                  <div class="text-muted-foreground text-xs">
                     Website codes are dynamic: they hold a short link, so you can change where they
                     lead after printing.
                   </div>
                 </template>
-                <QrContentFields v-else v-model="form.content" :type="form.type as ContentType" />
-
-                <q-input
-                  v-model="form.title"
-                  label="Title (optional)"
-                  outlined
-                  maxlength="255"
-                  data-test="qr-title"
+                <QrContentFields
+                  v-else
+                  ref="contentFields"
+                  v-model="form.content"
+                  :type="form.type as ContentType"
                 />
-              </q-card-section>
-            </q-card>
 
-            <q-card v-show="step === 2" flat bordered class="q-mb-md">
-              <q-card-section class="q-gutter-md">
-                <div class="text-subtitle1">Design your code</div>
+                <FormField v-slot="{ id }" label="Title (optional)">
+                  <Input :id="id" v-model="form.title" maxlength="255" data-test="qr-title" />
+                </FormField>
+              </CardContent>
+            </Card>
+
+            <Card v-show="step === 2" class="mb-4 shadow-none">
+              <CardContent class="grid gap-4">
+                <div class="font-medium">Design your code</div>
                 <QrDesignFields v-model="form.design" />
-                <div class="text-caption text-grey-7">
+                <div class="text-muted-foreground text-xs">
                   Add a logo after creating the code, from its card on QR Codes.
                 </div>
-              </q-card-section>
-            </q-card>
+              </CardContent>
+            </Card>
 
-            <q-banner
-              v-if="error"
-              class="bg-red-1 text-negative q-mb-md"
-              rounded
-              data-test="form-error"
-            >
-              {{ error }}
-            </q-banner>
+            <Alert v-if="error" variant="destructive" class="mb-4" data-test="form-error">
+              <AlertDescription>{{ error }}</AlertDescription>
+            </Alert>
 
-            <div class="create-footer">
-              <q-btn v-if="step === 1" flat no-caps label="Cancel" :to="{ name: 'qr-codes' }" />
-              <q-btn v-else flat no-caps icon="arrow_back" label="Back" @click="step = 1" />
-              <q-space />
-              <q-btn
-                v-if="step === 1"
-                type="submit"
-                outline
-                color="primary"
-                no-caps
-                icon-right="arrow_forward"
-                label="Design your code"
-                data-test="qr-next"
-              />
-              <q-btn
-                type="button"
-                color="primary"
-                unelevated
-                no-caps
-                label="Create QR code"
-                :loading="creating"
-                data-test="save"
-                @click="submit"
-              />
+            <div class="bg-background sticky bottom-0 flex items-center gap-2 rounded-md border px-4 py-3">
+              <Button v-if="step === 1" as-child variant="ghost">
+                <router-link :to="{ name: 'qr-codes' }">Cancel</router-link>
+              </Button>
+              <Button v-else type="button" variant="ghost" @click="step = 1"><ArrowLeft /> Back</Button>
+              <div class="flex-1" />
+              <Button v-if="step === 1" type="submit" variant="outline" class="text-primary" data-test="qr-next">
+                Design your code <ArrowRight />
+              </Button>
+              <LoadingButton type="button" :loading="creating" data-test="save" @click="submit">
+                Create QR code
+              </LoadingButton>
             </div>
-          </q-form>
+          </form>
         </div>
 
-        <div class="col-12 col-md-4">
-          <div class="preview-col">
-            <div class="text-subtitle2 text-grey-8 q-mb-sm">Preview</div>
+        <div class="md:col-span-4">
+          <div class="sticky top-18 flex flex-col items-center">
+            <div class="text-muted-foreground mb-2 text-sm font-medium">Preview</div>
             <QrPreview :dark="form.design.dark" :light="form.design.light" />
           </div>
         </div>
       </div>
     </div>
-  </q-page>
+  </div>
 </template>
 
 <script setup lang="ts">
-import { useQuasar, type QForm } from 'quasar';
+import { ArrowLeft, ArrowRight, Check } from '@lucide/vue';
+
+import FormField from '@/components/FormField.vue';
+import LoadingButton from '@/components/LoadingButton.vue';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { useValidation } from '@/composables/useValidation';
+import { notify } from '@/lib/dialogs';
 import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
@@ -166,9 +155,9 @@ import QrContentFields from '../components/QrContentFields.vue';
 import QrDesignFields from '../components/QrDesignFields.vue';
 import QrPreview from '../components/QrPreview.vue';
 import { defaultContent, emptyQrForm, QR_TYPES, toQrIn, type NewQrForm } from '../content';
+import { QR_TYPE_ICONS } from '../components/icons';
 import { useQrMutations } from '../queries';
 
-const $q = useQuasar();
 const route = useRoute();
 const router = useRouter();
 const { create } = useQrMutations();
@@ -179,7 +168,9 @@ const usage = useUsage();
 const qrLeft = computed(() => remaining(usage.data.value, 'qr.dynamic.max'));
 
 type ContentType = Exclude<QrType, 'url'>;
-const typeOptions = QR_TYPES.map((t) => ({ label: t.label, value: t.value, icon: t.icon }));
+const typeOptions = QR_TYPES.map((t) => ({ label: t.label, value: t.value }));
+// Kept out of the template: vue-tsc mis-parses a `//` inside an attribute value.
+const URL_PLACEHOLDER = 'https://example.com/my-long-url';
 
 const form = ref<NewQrForm>(emptyQrForm());
 const linkId = Number(route.query.link_id);
@@ -188,24 +179,38 @@ if (Number.isInteger(linkId) && linkId > 0) {
   form.value.linkId = linkId;
 }
 
-const formRef = ref<QForm | null>(null);
+const contentFields = ref<InstanceType<typeof QrContentFields> | null>(null);
+const { errors, validate } = useValidation();
 const step = ref<1 | 2>(1);
 const error = ref('');
 
-function onTypeChange(type: QrType) {
+function onTypeChange(value: unknown) {
+  if (typeof value !== 'string' || !value) return; // a chosen type cannot be unchosen
+  const type = value as QrType;
+  form.value.type = type;
   form.value.content = defaultContent(type);
 }
 
+/** Checks the code's details (step 1); shows the messages under the fields. */
+function validateDetails(): boolean {
+  const f = form.value;
+  if (f.type !== 'url') return contentFields.value?.validate() ?? true;
+  return validate({
+    destination: f.linkMode === 'new' && !f.destination.trim() && 'Enter the website address',
+    link: f.linkMode === 'existing' && f.linkId == null && 'Choose a link',
+  });
+}
+
 function next() {
-  step.value = 2;
+  if (validateDetails()) step.value = 2;
 }
 
 async function submit() {
   error.value = '';
-  if (step.value === 1 && formRef.value && !(await formRef.value.validate())) return;
+  if (step.value === 1 && !validateDetails()) return;
   try {
     await create.mutateAsync(toQrIn(form.value, normalizeDestination));
-    $q.notify({ type: 'positive', message: 'QR code created' });
+    notify({ type: 'positive', message: 'QR code created' });
     await router.push({
       name: 'qr-codes',
       query:
@@ -218,28 +223,3 @@ async function submit() {
   }
 }
 </script>
-
-<style scoped>
-.qr-create {
-  max-width: 1040px;
-  margin: 0 auto;
-}
-.preview-col {
-  position: sticky;
-  top: 72px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-.create-footer {
-  position: sticky;
-  bottom: 0;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 16px;
-  background: white;
-  border: 1px solid rgba(0, 0, 0, 0.12);
-  border-radius: 4px;
-}
-</style>

@@ -13,14 +13,15 @@
     <div v-if="!points.length && !loading" class="text-muted-foreground p-12 text-center">
       No data for this period.
     </div>
-    <v-chart
-      v-else
-      class="h-75"
-      :option="option"
-      :loading="loading"
-      autoresize
-      :aria-label="`${series.map((s) => s.label).join(' and ')} over time`"
-    />
+    <div v-else class="h-75">
+      <v-chart
+        class="size-full"
+        :option="option"
+        :loading="loading"
+        autoresize
+        :aria-label="`${series.map((s) => s.label).join(' and ')} over time`"
+      />
+    </div>
     <Collapsible>
       <CollapsibleTrigger class="text-muted-foreground flex items-center gap-1 py-1 text-xs">
         <ChevronDown class="size-3" /> Show as table

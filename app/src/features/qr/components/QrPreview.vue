@@ -1,5 +1,5 @@
 <template>
-  <figure class="qr-preview q-ma-none" data-test="qr-preview">
+  <figure class="m-0" data-test="qr-preview">
     <svg
       :viewBox="`0 0 ${N + 8} ${N + 8}`"
       :width="size"
@@ -11,7 +11,7 @@
       <rect width="100%" height="100%" :fill="light" />
       <path :d="path" :fill="dark" transform="translate(4 4)" />
     </svg>
-    <figcaption class="text-caption text-grey-7 text-center q-mt-xs">
+    <figcaption class="text-muted-foreground mt-1 text-center text-xs">
       Preview of the colours. The real pattern is drawn when you create the code.
     </figcaption>
   </figure>

@@ -1,120 +1,118 @@
 <template>
-  <q-item class="q-py-md" data-test="qr-card">
-    <q-item-section side top class="q-pr-md">
-      <QrImage :qr="qr" :size="88" class="qr-thumb" />
-    </q-item-section>
-    <q-item-section>
-      <q-item-label class="text-weight-medium ellipsis">{{
-        qr.title || QR_TYPE_LABEL[qr.type]
-      }}</q-item-label>
-      <q-item-label class="ellipsis text-grey-8" :title="qr.encoded_text">
-        {{ qr.dynamic ? displayUrl(qr.encoded_text) : qr.encoded_text }}
-        <q-btn
+  <div class="flex items-start gap-4 px-4 py-4" data-test="qr-card">
+    <QrImage :qr="qr" :size="88" class="rounded-lg border" />
+    <div class="min-w-0 flex-1">
+      <div class="truncate font-medium">{{ qr.title || QR_TYPE_LABEL[qr.type] }}</div>
+      <div class="text-muted-foreground flex items-center gap-1 truncate" :title="qr.encoded_text">
+        <span class="truncate">{{ qr.dynamic ? displayUrl(qr.encoded_text) : qr.encoded_text }}</span>
+        <Button
           v-if="qr.dynamic"
-          flat
-          dense
-          round
-          size="sm"
-          icon="content_copy"
+          variant="ghost"
+          size="icon-xs"
           aria-label="Copy short link"
           @click="copyText(qr.encoded_text, 'Short link copied')"
-        />
-      </q-item-label>
-      <q-item-label caption class="row items-center q-gutter-xs q-mt-xs">
-        <q-chip dense size="sm" :icon="QR_TYPE_ICON[qr.type]" class="q-ma-none">{{
-          QR_TYPE_LABEL[qr.type]
-        }}</q-chip>
-        <span v-if="qr.created_at" class="q-ml-sm">{{ formatDate(qr.created_at) }}</span>
-        <q-badge v-if="qr.dynamic" color="primary" outline label="Dynamic" class="q-ml-sm" />
-        <q-badge v-if="qr.has_logo" color="grey-7" outline label="Logo" />
-        <q-badge v-if="qr.designation" color="grey-7" outline :label="qr.designation">
-          <q-tooltip>Version and error-correction level</q-tooltip>
-        </q-badge>
-      </q-item-label>
-    </q-item-section>
-
-    <q-item-section side>
-      <div class="row items-center no-wrap">
-        <q-btn
-          v-if="canEdit"
-          flat
-          round
-          icon="edit"
-          aria-label="Edit"
-          data-test="edit"
-          @click="emit('edit', qr)"
         >
-          <q-tooltip>Edit</q-tooltip>
-        </q-btn>
-        <q-btn-dropdown
-          flat
-          no-caps
-          color="primary"
-          icon="download"
-          :label="$q.screen.gt.xs ? 'Download' : undefined"
-          data-test="download"
-          split
+          <Copy />
+        </Button>
+      </div>
+      <div class="text-muted-foreground mt-1 flex flex-wrap items-center gap-1 text-xs">
+        <Badge variant="secondary" class="gap-1">
+          <component :is="QR_TYPE_ICONS[qr.type]" class="size-3" />{{ QR_TYPE_LABEL[qr.type] }}
+        </Badge>
+        <span v-if="qr.created_at" class="ml-1">{{ formatDate(qr.created_at) }}</span>
+        <Badge v-if="qr.dynamic" variant="outline" class="border-primary text-primary">Dynamic</Badge>
+        <Badge v-if="qr.has_logo" variant="outline">Logo</Badge>
+        <Tooltip v-if="qr.designation">
+          <TooltipTrigger as-child>
+            <Badge variant="outline">{{ qr.designation }}</Badge>
+          </TooltipTrigger>
+          <TooltipContent>Version and error-correction level</TooltipContent>
+        </Tooltip>
+      </div>
+    </div>
+
+    <div class="flex items-center">
+      <IconButton v-if="canEdit" label="Edit" data-test="edit" @click="emit('edit', qr)">
+        <Pencil />
+      </IconButton>
+      <div class="inline-flex" data-test="download">
+        <Button
+          variant="ghost"
+          class="text-primary rounded-r-none"
           @click="emit('download', qr, 'png')"
         >
-          <q-list>
-            <q-item v-close-popup clickable @click="emit('download', qr, 'png')">
-              <q-item-section>PNG (1024 px)</q-item-section>
-            </q-item>
-            <q-item v-close-popup clickable @click="emit('download', qr, 'svg')">
-              <q-item-section>SVG (vector, for print)</q-item-section>
-            </q-item>
-          </q-list>
-        </q-btn-dropdown>
-        <q-btn
-          v-if="qr.link_id != null"
-          flat
-          round
-          icon="insights"
-          aria-label="Analytics"
-          :to="{ name: 'link-details', params: { id: qr.link_id } }"
-        >
-          <q-tooltip>Analytics</q-tooltip>
-        </q-btn>
-        <q-btn
-          v-if="canEdit && qr.link_id != null"
-          flat
-          round
-          icon="campaign"
-          aria-label="Add to campaign"
-          data-test="qr-add-to-campaign"
-          @click="emit('campaign', qr)"
-        >
-          <q-tooltip>Add to campaign</q-tooltip>
-        </q-btn>
-        <q-btn
-          v-if="canEdit"
-          flat
-          round
-          icon="delete"
-          aria-label="Delete"
-          color="negative"
-          data-test="delete"
-          @click="emit('delete', qr)"
-        >
-          <q-tooltip>Delete</q-tooltip>
-        </q-btn>
+          <Download /> <span class="max-sm:sr-only">Download</span>
+        </Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger as-child>
+            <Button
+              variant="ghost"
+              size="icon"
+              class="text-primary rounded-l-none"
+              aria-label="More download formats"
+            >
+              <ChevronDown />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem @select="emit('download', qr, 'png')">PNG (1024 px)</DropdownMenuItem>
+            <DropdownMenuItem @select="emit('download', qr, 'svg')">
+              SVG (vector, for print)
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
-    </q-item-section>
-  </q-item>
+      <IconButton
+        v-if="qr.link_id != null"
+        label="Analytics"
+        :to="{ name: 'link-details', params: { id: qr.link_id } }"
+      >
+        <BarChart3 />
+      </IconButton>
+      <IconButton
+        v-if="canEdit && qr.link_id != null"
+        label="Add to campaign"
+        data-test="qr-add-to-campaign"
+        @click="emit('campaign', qr)"
+      >
+        <Megaphone />
+      </IconButton>
+      <IconButton
+        v-if="canEdit"
+        label="Delete"
+        class="text-destructive"
+        data-test="delete"
+        @click="emit('delete', qr)"
+      >
+        <Trash2 />
+      </IconButton>
+    </div>
+  </div>
 </template>
 
 <script setup lang="ts">
-import { useQuasar } from 'quasar';
+import { BarChart3, ChevronDown, Copy, Download, Megaphone, Pencil, Trash2 } from '@lucide/vue';
+
+import IconButton from '@/components/IconButton.vue';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 import type { Qr } from '@/api/types';
 import { copyText } from '@/shared/clipboard';
 import { displayUrl, formatDate } from '@/shared/format';
 
 import type { ImageFormat } from '../api';
-import { QR_TYPE_ICON, QR_TYPE_LABEL } from '../content';
+import { QR_TYPE_LABEL } from '../content';
+import { QR_TYPE_ICONS } from './icons';
 import QrImage from './QrImage.vue';
 
-const $q = useQuasar();
 defineProps<{ qr: Qr; canEdit: boolean }>();
 const emit = defineEmits<{
   edit: [Qr];
@@ -123,10 +121,3 @@ const emit = defineEmits<{
   campaign: [Qr];
 }>();
 </script>
-
-<style scoped>
-.qr-thumb {
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  border-radius: 8px;
-}
-</style>
