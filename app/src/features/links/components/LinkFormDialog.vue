@@ -1,43 +1,47 @@
 <template>
-  <q-dialog
-    :model-value="modelValue"
-    persistent
-    @update:model-value="emit('update:modelValue', $event)"
-  >
-    <q-card style="width: 640px; max-width: 95vw">
-      <q-card-section class="row items-center">
-        <div class="text-h6">{{ link ? 'Edit link' : 'Create a new link' }}</div>
-        <q-space />
-        <q-btn v-close-popup flat round dense icon="close" aria-label="Close" />
-      </q-card-section>
+  <Dialog :open="modelValue" @update:open="emit('update:modelValue', $event)">
+    <DialogContent
+      class="max-h-[92vh] overflow-y-auto sm:max-w-160"
+      @interact-outside.prevent
+      @escape-key-down.prevent
+    >
+      <DialogHeader>
+        <DialogTitle>{{ link ? 'Edit link' : 'Create a new link' }}</DialogTitle>
+        <DialogDescription class="sr-only">Link details</DialogDescription>
+      </DialogHeader>
 
-      <q-form ref="formRef" @submit="submit">
-        <q-card-section class="q-gutter-md">
-          <LinkFormFields v-model="form" :editing="!!link" :api-error="apiError" />
+      <form class="grid gap-4" novalidate @submit.prevent="submit">
+        <LinkFormFields ref="fields" v-model="form" :editing="!!link" :api-error="apiError" />
 
-          <q-banner v-if="error" class="bg-red-1 text-negative" rounded data-test="form-error">{{
-            error
-          }}</q-banner>
-        </q-card-section>
+        <Alert v-if="error" variant="destructive" data-test="form-error">
+          <AlertDescription>{{ error }}</AlertDescription>
+        </Alert>
 
-        <q-card-actions align="right" class="q-pa-md">
-          <q-btn v-close-popup flat label="Cancel" no-caps />
-          <q-btn
-            type="submit"
-            color="primary"
-            unelevated
-            no-caps
-            :label="link ? 'Save' : 'Create link'"
-            :loading="busy"
-            data-test="save"
-          />
-        </q-card-actions>
-      </q-form>
-    </q-card>
-  </q-dialog>
+        <DialogFooter>
+          <Button type="button" variant="ghost" @click="emit('update:modelValue', false)">
+            Cancel
+          </Button>
+          <LoadingButton type="submit" :loading="busy" data-test="save">
+            {{ link ? 'Save' : 'Create link' }}
+          </LoadingButton>
+        </DialogFooter>
+      </form>
+    </DialogContent>
+  </Dialog>
 </template>
 
 <script setup lang="ts">
+import LoadingButton from '@/components/LoadingButton.vue';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { computed, ref, watch } from 'vue';
 
 import { ApiError, errorMessage } from '@/api/errors';
@@ -52,6 +56,7 @@ const emit = defineEmits<{ 'update:modelValue': [boolean]; saved: [Link] }>();
 
 const mutations = useLinkMutations();
 
+const fields = ref<InstanceType<typeof LinkFormFields> | null>(null);
 const form = ref<LinkForm>(emptyForm());
 const apiError = ref<ApiError | null>(null);
 const error = ref('');
@@ -69,6 +74,7 @@ watch(
 );
 
 async function submit() {
+  if (fields.value && !fields.value.validate()) return;
   apiError.value = null;
   error.value = '';
   try {

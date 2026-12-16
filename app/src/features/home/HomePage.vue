@@ -1,25 +1,25 @@
 <template>
-  <q-page padding>
-    <div class="row items-baseline q-mb-md">
-      <div class="text-h5" data-test="workspace-name">{{ workspace?.name }}</div>
-      <div class="text-body2 text-grey-7 q-ml-sm">
-        <span data-test="workspace-role">{{ role ? ROLE_LABELS[role] : '' }}</span>
-      </div>
+  <div class="p-4">
+    <div class="mb-4 flex items-baseline gap-2">
+      <h1 class="text-2xl font-medium" data-test="workspace-name">{{ workspace?.name }}</h1>
+      <span class="text-muted-foreground text-sm" data-test="workspace-role">{{
+        role ? ROLE_LABELS[role] : ''
+      }}</span>
     </div>
 
-    <div class="home-grid">
-      <QuickCreateCard :domain="domain" :initial="prefill" class="q-mb-md" />
+    <div class="mx-auto grid max-w-260 gap-4">
+      <QuickCreateCard :domain="domain" :initial="prefill" />
 
-      <div class="row q-col-gutter-md">
-        <div class="col-12 col-md-7">
+      <div class="grid gap-4 md:grid-cols-12">
+        <div class="md:col-span-7">
           <RecentLinks :links="recent" :is-loading="links.isLoading.value" />
         </div>
-        <div class="col-12 col-md-5">
+        <div class="md:col-span-5">
           <UsageCard />
         </div>
       </div>
     </div>
-  </q-page>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -44,10 +44,3 @@ const links = useLinks(() => ({}));
 const recent = computed(() => links.data.value?.pages[0]?.links.slice(0, 5) ?? []);
 const domain = computed(() => recent.value[0]?.domain ?? null);
 </script>
-
-<style scoped>
-.home-grid {
-  max-width: 1040px;
-  margin: 0 auto;
-}
-</style>

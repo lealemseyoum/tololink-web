@@ -1,16 +1,15 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 
-import {
-  AlertDialog,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { dialogState } from '@/lib/dialogs';
 
@@ -27,22 +26,23 @@ function close(ok: boolean) {
 </script>
 
 <template>
-  <AlertDialog :open="!!d" @update:open="(v) => !v && close(false)">
-    <AlertDialogContent v-if="d" data-test="app-dialog">
-      <form @submit.prevent="valid && close(true)">
-        <AlertDialogHeader>
-          <AlertDialogTitle>{{ d.title }}</AlertDialogTitle>
-          <AlertDialogDescription v-if="d.message">{{ d.message }}</AlertDialogDescription>
-        </AlertDialogHeader>
+  <Dialog :open="!!d" @update:open="(v) => !v && close(false)">
+    <DialogContent v-if="d" :show-close-button="false" data-test="app-dialog">
+      <form class="grid gap-4" @submit.prevent="valid && close(true)">
+        <DialogHeader>
+          <DialogTitle>{{ d.title }}</DialogTitle>
+          <DialogDescription v-if="d.message">{{ d.message }}</DialogDescription>
+          <DialogDescription v-else class="sr-only">{{ d.title }}</DialogDescription>
+        </DialogHeader>
         <Input
           v-if="d.prompt"
           v-model="d.value"
           :type="d.prompt.type ?? 'text'"
-          class="mt-4"
+          :aria-label="d.prompt.label ?? d.title"
           autofocus
         />
-        <AlertDialogFooter class="mt-4">
-          <AlertDialogCancel type="button">Cancel</AlertDialogCancel>
+        <DialogFooter>
+          <Button type="button" variant="ghost" @click="close(false)">Cancel</Button>
           <Button
             type="submit"
             :variant="d.ok?.destructive ? 'destructive' : 'default'"
@@ -50,8 +50,8 @@ function close(ok: boolean) {
           >
             {{ d.ok?.label ?? 'OK' }}
           </Button>
-        </AlertDialogFooter>
+        </DialogFooter>
       </form>
-    </AlertDialogContent>
-  </AlertDialog>
+    </DialogContent>
+  </Dialog>
 </template>

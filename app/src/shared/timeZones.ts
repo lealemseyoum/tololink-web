@@ -11,7 +11,7 @@ export function timeZoneOptions(): string[] {
   return [...PREFERRED, ...all.filter((z) => !PREFERRED.includes(z))];
 }
 
-/** Filter for a `q-select` with `use-input`: case-insensitive match on any part of the name. */
+/** Filter for a combobox: case-insensitive match on any part of the name. */
 export function filterTimeZones(all: string[], needle: string): string[] {
   const n = needle.trim().toLowerCase().replace(/\s+/g, '_');
   return n ? all.filter((z) => z.toLowerCase().includes(n)) : all;

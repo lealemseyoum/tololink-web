@@ -1,24 +1,17 @@
 <template>
-  <q-page padding class="create-page">
-    <q-form class="create-form" @submit="submit">
-      <div class="row items-center q-mb-md">
-        <div class="text-h5">Create a new link</div>
-        <q-space />
-        <q-btn
-          flat
-          dense
-          no-caps
-          color="primary"
-          icon="upload_file"
-          label="Import"
-          :to="{ name: 'links-import' }"
-        />
+  <div class="p-4">
+    <form class="mx-auto max-w-190 pb-6" novalidate @submit.prevent="submit">
+      <div class="mb-4 flex items-center">
+        <h1 class="flex-1 text-2xl font-medium">Create a new link</h1>
+        <Button as-child variant="ghost" class="text-primary">
+          <router-link :to="{ name: 'links-import' }"><FileUp /> Import</router-link>
+        </Button>
       </div>
 
-      <q-card flat bordered class="q-mb-md">
-        <q-card-section>
-          <div class="text-subtitle1">Link details</div>
-          <div v-if="monthlyLimit != null" class="text-caption text-grey-7" data-test="quota-hint">
+      <Card class="mb-4 shadow-none">
+        <CardHeader>
+          <CardTitle class="text-base">Link details</CardTitle>
+          <div v-if="monthlyLimit != null" class="text-muted-foreground text-xs" data-test="quota-hint">
             <template v-if="linksLeft != null">
               You have {{ linksLeft }} {{ linksLeft === 1 ? 'link' : 'links' }} left this month ({{
                 monthlyLimit
@@ -26,55 +19,59 @@
               new links a month).
             </template>
             <template v-else>Your plan allows {{ monthlyLimit }} new links a month.</template>
-            <router-link :to="{ name: 'settings-plan' }">See plans</router-link>
+            <router-link class="text-primary hover:underline" :to="{ name: 'settings-plan' }"
+              >See plans</router-link
+            >
           </div>
-        </q-card-section>
-        <q-card-section class="q-pt-none">
-          <LinkFormFields v-model="form" :api-error="apiError" />
-        </q-card-section>
-      </q-card>
+        </CardHeader>
+        <CardContent>
+          <LinkFormFields ref="fields" v-model="form" :api-error="apiError" />
+        </CardContent>
+      </Card>
 
-      <q-card flat bordered class="q-mb-md">
-        <q-card-section>
-          <div class="text-subtitle1">Sharing options</div>
-        </q-card-section>
-        <q-item tag="label">
-          <q-item-section avatar><q-icon name="qr_code_2" color="primary" /></q-item-section>
-          <q-item-section>
-            <q-item-label>Generate a QR code</q-item-label>
-            <q-item-label caption>
-              A dynamic code for this link, in black and white. Change its design later on QR Codes.
-            </q-item-label>
-          </q-item-section>
-          <q-item-section side>
-            <q-toggle v-model="withQr" data-test="with-qr" />
-          </q-item-section>
-        </q-item>
-      </q-card>
+      <Card class="mb-4 shadow-none">
+        <CardHeader>
+          <CardTitle class="text-base">Sharing options</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <label class="flex items-center gap-3">
+            <QrCode class="text-primary size-5" />
+            <span class="flex-1">
+              <span class="block">Generate a QR code</span>
+              <span class="text-muted-foreground block text-xs">
+                A dynamic code for this link, in black and white. Change its design later on QR
+                Codes.
+              </span>
+            </span>
+            <Switch v-model="withQr" data-test="with-qr" />
+          </label>
+        </CardContent>
+      </Card>
 
-      <q-banner v-if="error" class="bg-red-1 text-negative q-mb-md" rounded data-test="form-error">
-        {{ error }}
-      </q-banner>
+      <Alert v-if="error" variant="destructive" class="mb-4" data-test="form-error">
+        <AlertDescription>{{ error }}</AlertDescription>
+      </Alert>
 
-      <div class="create-footer">
-        <q-btn flat no-caps label="Cancel" :to="{ name: 'links' }" />
-        <q-space />
-        <q-btn
-          type="submit"
-          color="primary"
-          unelevated
-          no-caps
-          label="Create your link"
-          :loading="busy"
-          data-test="save"
-        />
+      <div class="bg-background sticky bottom-0 flex items-center gap-2 rounded-md border px-4 py-3">
+        <Button as-child variant="ghost"><router-link :to="{ name: 'links' }">Cancel</router-link></Button>
+        <div class="flex-1" />
+        <LoadingButton type="submit" :loading="busy" data-test="save">
+          Create your link
+        </LoadingButton>
       </div>
-    </q-form>
-  </q-page>
+    </form>
+  </div>
 </template>
 
 <script setup lang="ts">
-import { useQuasar } from 'quasar';
+import { FileUp, QrCode } from '@lucide/vue';
+
+import LoadingButton from '@/components/LoadingButton.vue';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Switch } from '@/components/ui/switch';
+import { notify } from '@/lib/dialogs';
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
@@ -90,7 +87,6 @@ import LinkFormFields from '../components/LinkFormFields.vue';
 import { emptyForm, normalizeDestination, toCreateBody, type LinkForm } from '../form';
 import { useLinkMutations } from '../queries';
 
-const $q = useQuasar();
 const router = useRouter();
 const links = useLinkMutations();
 const qrs = useQrMutations();
@@ -99,6 +95,7 @@ const monthlyLimit = computed(() => entitlements.data.value?.limits['links.per_m
 const usage = useUsage();
 const linksLeft = computed(() => remaining(usage.data.value, 'links.per_month'));
 
+const fields = ref<InstanceType<typeof LinkFormFields> | null>(null);
 const form = ref<LinkForm>(emptyForm());
 const withQr = ref(false);
 const apiError = ref<ApiError | null>(null);
@@ -106,6 +103,7 @@ const error = ref('');
 const busy = computed(() => links.create.isPending.value || qrs.create.isPending.value);
 
 async function submit() {
+  if (fields.value && !fields.value.validate()) return;
   apiError.value = null;
   error.value = '';
   let link;
@@ -127,7 +125,7 @@ async function submit() {
     try {
       await qrs.create.mutateAsync(toQrIn(qrForm, normalizeDestination));
     } catch (err) {
-      $q.notify({
+      notify({
         type: 'negative',
         message: `The link was created, but not its QR code: ${errorMessage(err)}`,
       });
@@ -136,22 +134,3 @@ async function submit() {
   await router.push({ name: 'link-details', params: { id: link.id } });
 }
 </script>
-
-<style scoped>
-.create-form {
-  max-width: 760px;
-  margin: 0 auto;
-  padding-bottom: 72px;
-}
-.create-footer {
-  position: sticky;
-  bottom: 0;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 16px;
-  background: white;
-  border: 1px solid rgba(0, 0, 0, 0.12);
-  border-radius: 4px;
-}
-</style>

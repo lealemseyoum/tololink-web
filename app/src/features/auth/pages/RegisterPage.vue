@@ -1,10 +1,6 @@
 <template>
-  <q-card flat bordered class="auth-card">
-    <q-card-section>
-      <div class="text-h6">Create your ToloLink account</div>
-    </q-card-section>
-
-    <q-card-section v-if="done" data-test="done">
+  <AuthCard title="Create your ToloLink account">
+    <div v-if="done" class="grid gap-4" data-test="done">
       <p v-if="instance.data.value?.email_delivery">
         Check <strong>{{ email }}</strong> for an email from ToloLink to confirm your address, then
         sign in.
@@ -12,58 +8,62 @@
       <p v-else>
         Your account is ready. Sign in with <strong>{{ email }}</strong> and your password.
       </p>
-      <q-btn color="primary" unelevated label="Go to sign in" :to="signInLink" />
-    </q-card-section>
+      <Button as-child><router-link :to="signInLink">Go to sign in</router-link></Button>
+    </div>
 
-    <q-form v-else class="q-gutter-md q-pa-md" @submit="submit">
-      <q-input
-        v-model="email"
-        type="email"
-        label="Email"
-        autocomplete="email"
-        outlined
-        autofocus
-        :rules="[(v) => !!v || 'Enter your email']"
-        :error="!!fieldError('email')"
-        :error-message="fieldError('email')"
-        data-test="email"
-      />
-      <q-input
-        v-model="password"
-        type="password"
+    <form v-else class="grid gap-4" novalidate @submit.prevent="submit">
+      <FormField v-slot="{ id, invalid }" label="Email" :error="errors.email || fieldError('email')">
+        <Input
+          :id="id"
+          v-model="email"
+          type="email"
+          autocomplete="email"
+          autofocus
+          :aria-invalid="invalid"
+          data-test="email"
+        />
+      </FormField>
+      <FormField
+        v-slot="{ id, invalid }"
         label="Password"
-        autocomplete="new-password"
-        outlined
         hint="At least 12 characters"
-        :rules="[(v) => (v && v.length >= 12) || 'Use at least 12 characters']"
-        :error="!!fieldError('password')"
-        :error-message="fieldError('password')"
-        data-test="password"
-      />
+        :error="errors.password || fieldError('password')"
+      >
+        <Input
+          :id="id"
+          v-model="password"
+          type="password"
+          autocomplete="new-password"
+          :aria-invalid="invalid"
+          data-test="password"
+        />
+      </FormField>
 
-      <q-banner v-if="error" class="bg-red-1 text-negative" rounded data-test="error">{{
-        error
-      }}</q-banner>
+      <Alert v-if="error" variant="destructive" data-test="error">
+        <AlertDescription>{{ error }}</AlertDescription>
+      </Alert>
 
-      <q-btn
-        type="submit"
-        color="primary"
-        label="Create account"
-        class="full-width"
-        unelevated
-        :loading="registerMutation.isPending.value"
-        data-test="submit"
-      />
-    </q-form>
+      <LoadingButton type="submit" :loading="registerMutation.isPending.value" data-test="submit">
+        Create account
+      </LoadingButton>
+    </form>
 
-    <q-card-section class="text-center">
+    <template #footer>
       Already have an account?
-      <router-link :to="signInLink">Sign in</router-link>
-    </q-card-section>
-  </q-card>
+      <router-link class="text-primary hover:underline" :to="signInLink">Sign in</router-link>
+    </template>
+  </AuthCard>
 </template>
 
 <script setup lang="ts">
+import AuthCard from '@/components/AuthCard.vue';
+import FormField from '@/components/FormField.vue';
+import LoadingButton from '@/components/LoadingButton.vue';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { useValidation } from '@/composables/useValidation';
+
 import { computed, ref } from 'vue';
 import { useRoute } from 'vue-router';
 
@@ -73,6 +73,7 @@ import { useInstance } from '@/features/settings/queries';
 import { useRegister } from '../queries';
 
 const registerMutation = useRegister();
+const { errors, validate } = useValidation();
 const instance = useInstance();
 const route = useRoute();
 /** Keeps `?redirect=` (for example back to an invitation) across sign-up and sign-in. */
@@ -92,6 +93,13 @@ function fieldError(field: string): string | undefined {
 }
 
 async function submit() {
+  if (
+    !validate({
+      email: !email.value && 'Enter your email',
+      password: !(password.value && password.value.length >= 12) && 'Use at least 12 characters',
+    })
+  )
+    return;
   error.value = '';
   apiError.value = null;
   try {

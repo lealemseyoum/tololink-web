@@ -1,111 +1,103 @@
 <template>
-  <q-card flat bordered data-test="quick-create">
-    <q-card-section class="text-center q-pb-none">
-      <div class="text-h5 q-mb-md">What do you want to create?</div>
-      <q-btn-toggle
-        v-model="kind"
-        no-caps
-        unelevated
-        rounded
-        toggle-color="primary"
-        :options="[
-          { label: 'Short link', value: 'link', icon: 'link' },
-          { label: 'QR code', value: 'qr', icon: 'qr_code_2' },
-        ]"
+  <Card class="gap-0 py-0 shadow-none" data-test="quick-create">
+    <div class="px-4 pt-4 text-center">
+      <h2 class="mb-4 text-2xl">What do you want to create?</h2>
+      <ToggleGroup
+        type="single"
+        variant="outline"
+        :model-value="kind"
         data-test="quick-kind"
-        @update:model-value="reset"
-      />
-    </q-card-section>
-
-    <q-form class="q-pa-md" @submit="submit">
-      <q-input
-        v-model="destination"
-        outlined
-        placeholder="Enter your long URL"
-        aria-label="Destination URL"
-        maxlength="2048"
-        :disable="!canCreate"
-        data-test="quick-destination"
+        @update:model-value="setKind"
       >
-        <template #prepend><q-icon name="link" /></template>
-      </q-input>
-      <div class="row q-col-gutter-sm q-mt-xs items-start">
-        <div class="col-12 col-sm">
-          <q-input
+        <ToggleGroupItem value="link" aria-label="Short link"
+          ><LinkIcon /> Short link</ToggleGroupItem
+        >
+        <ToggleGroupItem value="qr" aria-label="QR code"><QrCode /> QR code</ToggleGroupItem>
+      </ToggleGroup>
+    </div>
+
+    <form class="grid gap-2 p-4" @submit.prevent="submit">
+      <div class="relative">
+        <LinkIcon class="text-muted-foreground pointer-events-none absolute top-2.5 left-2.5 size-4" />
+        <Input
+          v-model="destination"
+          class="h-10 pl-9"
+          placeholder="Enter your long URL"
+          aria-label="Destination URL"
+          maxlength="2048"
+          :disabled="!canCreate"
+          data-test="quick-destination"
+        />
+      </div>
+      <div class="grid items-start gap-2 sm:grid-cols-[1fr_auto]">
+        <div class="flex items-center gap-1">
+          <span v-if="domainPrefix" class="text-muted-foreground text-sm">{{ domainPrefix }}</span>
+          <Input
             v-model="backHalf"
-            outlined
-            dense
             placeholder="back-half (optional)"
             aria-label="Custom back-half (optional)"
             maxlength="64"
-            :prefix="domainPrefix"
-            :disable="!canCreate"
+            :disabled="!canCreate"
             data-test="quick-back-half"
           />
         </div>
-        <div class="col-12 col-sm-auto">
-          <q-btn
-            type="submit"
-            color="primary"
-            unelevated
-            no-caps
-            class="full-width"
-            :label="kind === 'link' ? 'Create link' : 'Create QR code'"
-            :loading="busy"
-            :disable="!canCreate || !destination.trim()"
-            data-test="quick-submit"
-          />
-        </div>
+        <LoadingButton
+          type="submit"
+          :loading="busy"
+          :disabled="!canCreate || !destination.trim()"
+          data-test="quick-submit"
+        >
+          {{ kind === 'link' ? 'Create link' : 'Create QR code' }}
+        </LoadingButton>
       </div>
-      <div v-if="!canCreate" class="text-caption text-grey-7 q-mt-sm">
+      <div v-if="!canCreate" class="text-muted-foreground text-xs">
         Viewers can't create links. Ask an admin for the Editor role.
       </div>
-      <div v-else-if="leftText" class="text-caption text-grey-7 q-mt-sm" data-test="quick-left">
+      <div v-else-if="leftText" class="text-muted-foreground text-xs" data-test="quick-left">
         {{ leftText }}
       </div>
-      <q-banner v-if="error" class="bg-red-1 text-negative q-mt-sm" rounded data-test="quick-error">
-        {{ error }}
-      </q-banner>
-    </q-form>
+      <Alert v-if="error" variant="destructive" data-test="quick-error">
+        <AlertDescription>{{ error }}</AlertDescription>
+      </Alert>
+    </form>
 
     <template v-if="result">
-      <q-separator />
-      <q-card-section class="row items-center q-gutter-md no-wrap" data-test="quick-result">
+      <Separator />
+      <div class="flex items-center gap-4 p-4" data-test="quick-result">
         <QrImage v-if="result.qr" :qr="result.qr" :size="88" />
-        <div class="col">
-          <div class="text-caption text-grey-7">
+        <div class="min-w-0 flex-1">
+          <div class="text-muted-foreground text-xs">
             Your {{ result.qr ? 'QR code' : 'short link' }}
           </div>
-          <div class="text-subtitle1 text-primary ellipsis" data-test="quick-short-url">
+          <div class="text-primary truncate text-base" data-test="quick-short-url">
             {{ displayUrl(result.shortUrl) }}
           </div>
-          <div class="text-caption text-grey-7 ellipsis">{{ result.destination }}</div>
+          <div class="text-muted-foreground truncate text-xs">{{ result.destination }}</div>
         </div>
-        <q-btn
-          v-if="result.qr"
-          outline
-          color="primary"
-          no-caps
-          icon="download"
-          label="PNG"
-          data-test="quick-download"
-          @click="downloadPng"
-        />
-        <q-btn
-          unelevated
-          color="primary"
-          no-caps
-          icon="content_copy"
-          label="Copy"
+        <Button v-if="result.qr" variant="outline" data-test="quick-download" @click="downloadPng">
+          <Download /> PNG
+        </Button>
+        <Button
           data-test="quick-copy"
           @click="copyText(result.shortUrl, `Copied ${displayUrl(result.shortUrl)}`)"
-        />
-      </q-card-section>
+        >
+          <Copy /> Copy
+        </Button>
+      </div>
     </template>
-  </q-card>
+  </Card>
 </template>
 
 <script setup lang="ts">
+import { Copy, Download, Link as LinkIcon, QrCode } from '@lucide/vue';
+
+import LoadingButton from '@/components/LoadingButton.vue';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Separator } from '@/components/ui/separator';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { computed, ref } from 'vue';
 
 import { errorMessage } from '@/api/errors';
@@ -152,6 +144,12 @@ const leftText = computed(() => {
 });
 const busy = computed(() => links.create.isPending.value || qrs.create.isPending.value);
 const domainPrefix = computed(() => (props.domain ? `${props.domain}/` : undefined));
+
+function setKind(value: unknown) {
+  if (value !== 'link' && value !== 'qr') return; // a selected item cannot be deselected
+  kind.value = value;
+  reset();
+}
 
 function reset() {
   error.value = '';
