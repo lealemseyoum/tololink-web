@@ -275,7 +275,7 @@ defineExpose({ reload: load });
         </Button>
         <div class="editor-bar__title">
           <span class="truncate font-bold">{{ store.doc.value.seo.title || "Untitled page" }}</span>
-          <PublishBadge v-if="state" :state="state" class="max-sm:hidden" />
+          <PublishBadge v-if="state" :state="state" class="max-sm:hidden!" />
           <a v-if="session?.page_url" :href="session.page_url" target="_blank" rel="noopener" class="truncate text-xs max-lg:hidden">{{ session.page_url }}</a>
         </div>
         <div class="flex-1" />
@@ -329,7 +329,7 @@ defineExpose({ reload: load });
         <SettingsPanel v-else :store="store" :assets="assets" :upload="upload" class="mt-4" />
       </div>
 
-      <aside class="editor__preview max-lg:hidden" aria-label="Preview">
+      <aside class="editor__preview max-lg:hidden!" aria-label="Preview">
         <div class="editor__preview-bar">
           <span class="draft-label">Draft preview</span>
           <ToggleGroup type="single" variant="outline" size="sm" :model-value="String(width)" @update:model-value="(v) => v && (width = Number(v))">

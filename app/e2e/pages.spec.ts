@@ -92,3 +92,31 @@ test("a page's menu opens its analytics, and the list shows its views", async ({
     )
     .toBe('7d');
 });
+
+test('the editor swaps the preview column for a Preview button on narrow screens', async ({
+  page,
+  api,
+}) => {
+  api.addWorkspace('Acme', ['editor']);
+  await page.goto('/pages/new/setup?template=bio_classic');
+  await page.getByLabel('Page name').fill('Abebe Shop');
+  await expect(page.getByLabel('Page address')).toHaveValue('abebe-shop');
+  await page.getByRole('button', { name: 'Create page' }).click();
+  await expect(page).toHaveURL(/\/pages\/p1\/build$/);
+
+  // Wide: the preview column is beside the blocks; no floating button.
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(page.getByLabel('Phone preview')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Preview', exact: true })).toBeHidden();
+
+  // Below 1024px, tablet and phone: the column is gone and a button opens the preview.
+  for (const width of [900, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    await expect(page.getByLabel('Phone preview')).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Preview', exact: true })).toBeVisible();
+  }
+  await page.getByRole('button', { name: 'Preview', exact: true }).click();
+  await expect(page.getByRole('dialog').getByText('Draft preview')).toBeVisible();
+  await page.getByRole('button', { name: 'Close preview' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+});
