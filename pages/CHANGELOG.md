@@ -4,6 +4,10 @@ Pages is released with tololink-web since the move: its tag `v<version>` makes t
 (editor bundled) and the renderer and web images at that version. Entries up to 0.2.0 are
 tololink-pages releases.
 
+## 0.10.2 - 2026-12-16
+
+- Editor: below 1024px the preview column is hidden again (it showed under the blocks next to the Preview button), and the Draft badge hides on phones.
+
 ## 0.10.1 - 2026-12-16
 
 - Same as 0.10.0, which was tagged but never released: its commit carried generated build files that failed the lint check.
