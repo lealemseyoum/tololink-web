@@ -87,7 +87,7 @@ function scratch(pageType: string): void {
 </template>
 
 <style scoped>
-.picker { min-height: inherit; background: var(--ed-card); color: var(--ed-text); padding: 24px clamp(16px, 4vw, 40px); }
+.picker { min-height: calc(100dvh - var(--tlp-header-height, 56px)); background: var(--ed-card); color: var(--ed-text); padding: 24px clamp(16px, 4vw, 40px); }
 .picker__header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 24px; }
 .picker__body { display: grid; grid-template-columns: 220px 1fr; gap: 32px; align-items: start; }
 .picker__filters { position: sticky; top: 24px; }

@@ -143,7 +143,7 @@ async function create(): Promise<void> {
 </template>
 
 <style scoped>
-.setup { min-height: inherit; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 480px); background: var(--ed-card); color: var(--ed-text); }
+.setup { min-height: calc(100dvh - var(--tlp-header-height, 56px)); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 480px); background: var(--ed-card); color: var(--ed-text); }
 .setup__form { display: flex; flex-direction: column; justify-content: space-between; padding: 40px clamp(16px, 5vw, 64px) 24px; max-width: 640px; }
 .setup__footer { display: flex; justify-content: space-between; gap: 12px; margin-top: 32px; padding: 12px; border: 1px solid var(--ed-border); border-radius: var(--ed-radius); position: sticky; bottom: 16px; background: var(--ed-card); }
 .setup__preview { position: relative; background: var(--ed-canvas); display: flex; align-items: center; justify-content: center; padding: 48px 24px; }
