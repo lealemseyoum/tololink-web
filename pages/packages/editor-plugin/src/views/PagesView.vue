@@ -102,10 +102,13 @@ async function copyLink(page: PageSummary): Promise<void> {
 
 /** The page waiting for the user to confirm its deletion. */
 const deleting = ref<PageSummary | null>(null);
-const deleteOpen = computed({ get: () => deleting.value !== null, set: (v) => { if (!v) deleting.value = null; } });
+// Separate from `deleting`: the dialog closes itself when its action is clicked, before
+// our handler runs, so closing must not forget which page was being confirmed.
+const deleteOpen = ref(false);
 
 function remove(page: PageSummary): void {
   deleting.value = page;
+  deleteOpen.value = true;
 }
 
 async function confirmRemove(): Promise<void> {

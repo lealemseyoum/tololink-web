@@ -61,7 +61,11 @@ test("a page's menu opens its analytics, and the list shows its views", async ({
     page_type: 'link_in_bio',
     state: 'published',
     version: 1,
-    document: { schema_version: 1, page_type: { id: 'link_in_bio', version: 1 }, blocks: [] },
+    document: {
+      schema_version: 1,
+      page_type: { id: 'link_in_bio', version: 1 },
+      blocks: [],
+    },
     published_document: {},
     updated_at: new Date().toISOString(),
   });
@@ -127,4 +131,27 @@ test('the editor swaps the preview column for a Preview button on narrow screens
   await expect(page.getByRole('dialog').getByText('Draft preview')).toBeVisible();
   await page.getByRole('button', { name: 'Close preview' }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
+});
+
+test('deleting a page asks first, then removes it', async ({ page, api }) => {
+  api.addWorkspace('Acme', ['editor']);
+  await page.goto('/pages/new/setup?template=bio_classic');
+  await page.getByLabel('Page name').fill('Abebe Shop');
+  await expect(page.getByLabel('Page address')).toHaveValue('abebe-shop');
+  await page.getByRole('button', { name: 'Create page' }).click();
+  await expect(page).toHaveURL(/\/pages\/p1\/build$/);
+  await page.goto('/pages');
+
+  // Cancel leaves it alone.
+  await page.getByRole('button', { name: 'More actions for Abebe Shop' }).click();
+  await page.getByRole('menuitem', { name: 'Delete page' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Cancel' }).click();
+  await expect(page.getByRole('alertdialog')).toHaveCount(0);
+  expect(api.pages).toHaveLength(1);
+
+  await page.getByRole('button', { name: 'More actions for Abebe Shop' }).click();
+  await page.getByRole('menuitem', { name: 'Delete page' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Delete page' }).click();
+  await expect.poll(() => api.pages.length).toBe(0);
+  await expect(page.getByText('Abebe Shop')).toHaveCount(0);
 });
