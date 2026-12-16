@@ -3,8 +3,9 @@
  * (any query or mutation answered 401, except the 401s that keep the session:
  * a wrong current password, or a request to confirm the password again).
  */
-import { defineBoot } from '#q-app';
 import { VueQueryPlugin } from '@tanstack/vue-query';
+import type { App } from 'vue';
+import type { Router } from 'vue-router';
 
 import { ApiError } from '@/api/errors';
 import { queryClient } from '@/api/queryClient';
@@ -13,7 +14,7 @@ import { meKey } from '@/features/auth/queries';
 /** 401 answers that do not mean "signed out". */
 const SESSION_KEPT = new Set(['step_up_required', 'invalid_credentials']);
 
-export default defineBoot(({ app, router }) => {
+export function installQuery(app: App, router: Router) {
   app.use(VueQueryPlugin, { queryClient });
 
   const onError = (err: unknown) => {
@@ -29,4 +30,4 @@ export default defineBoot(({ app, router }) => {
   queryClient.getMutationCache().subscribe((event) => {
     if (event.type === 'updated' && event.action.type === 'error') onError(event.action.error);
   });
-});
+}

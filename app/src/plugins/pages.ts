@@ -3,7 +3,8 @@
  * through ToloLink's API in the current workspace, "upgrade" opens ToloLink's plan page, and
  * each page's menu links to its analytics (views shown on the list come from analytics too).
  */
-import { defineBoot } from '#q-app';
+import type { App } from 'vue';
+import type { Router } from 'vue-router';
 import { TololinkPages } from '@tololink-pages/editor-plugin';
 import '@tololink-pages/editor-plugin/style.css';
 import '@tololink-pages/editor-plugin/fonts.css';
@@ -16,7 +17,7 @@ import { pagesApi } from '@/features/pages/api';
 import { createToloLinkPagesHost } from '@/features/pages/host';
 import { useWorkspaceStore } from '@/features/workspaces/store';
 
-export default defineBoot(({ app, router }) => {
+export function installPages(app: App, router: Router) {
   const host = createToloLinkPagesHost({
     api: () => {
       const ws = useWorkspaceStore().currentId;
@@ -40,4 +41,4 @@ export default defineBoot(({ app, router }) => {
     },
   });
   app.use(TololinkPages, { host });
-});
+}

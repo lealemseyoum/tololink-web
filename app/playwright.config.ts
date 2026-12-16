@@ -3,7 +3,7 @@ import { defineConfig, devices } from '@playwright/test';
 const PORT = 9100;
 
 /**
- * End-to-end tests run the real dashboard (`quasar dev`) in Chromium with the
+ * End-to-end tests run the real dashboard (`vite`) in Chromium with the
  * API mocked per test (`e2e/fixtures/fake-api.ts`), so they need no backend.
  */
 export default defineConfig({
@@ -19,7 +19,7 @@ export default defineConfig({
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
-    command: `npx quasar dev --port ${PORT}`,
+    command: `npx vite --port ${PORT} --strictPort`,
     env: { TOLOLINK_E2E: '1' },
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
