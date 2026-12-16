@@ -1,38 +1,47 @@
 <template>
-  <q-btn-dropdown
-    flat
-    no-caps
-    :label="workspace?.name ?? 'Workspace'"
-    icon="workspaces"
-    data-test="workspace-switcher"
-  >
-    <q-list style="min-width: 240px">
-      <q-item-label header>Workspaces</q-item-label>
-      <q-item
+  <DropdownMenu>
+    <DropdownMenuTrigger as-child>
+      <Button variant="ghost" data-test="workspace-switcher">
+        <Building2 />
+        {{ workspace?.name ?? 'Workspace' }}
+        <ChevronDown class="opacity-60" />
+      </Button>
+    </DropdownMenuTrigger>
+    <DropdownMenuContent align="end" class="min-w-60">
+      <DropdownMenuLabel>Workspaces</DropdownMenuLabel>
+      <DropdownMenuItem
         v-for="w in workspaces"
         :key="w.id"
-        v-close-popup
-        clickable
-        :active="w.id === store.currentId"
         data-test="workspace-option"
-        @click="store.select(w.id)"
+        :class="{ 'bg-accent': w.id === store.currentId }"
+        @select="store.select(w.id)"
       >
-        <q-item-section>
-          <q-item-label>{{ w.name }}</q-item-label>
-          <q-item-label caption>{{ roleLabel(w.roles) }}</q-item-label>
-        </q-item-section>
-      </q-item>
-      <q-separator />
-      <q-item v-close-popup clickable :to="{ name: 'workspace-new' }">
-        <q-item-section avatar><q-icon name="add" /></q-item-section>
-        <q-item-section>Create workspace</q-item-section>
-      </q-item>
-    </q-list>
-  </q-btn-dropdown>
+        <div class="flex flex-col">
+          <span>{{ w.name }}</span>
+          <span class="text-muted-foreground text-xs">{{ roleLabel(w.roles) }}</span>
+        </div>
+      </DropdownMenuItem>
+      <DropdownMenuSeparator />
+      <DropdownMenuItem as-child>
+        <RouterLink :to="{ name: 'workspace-new' }"><Plus /> Create workspace</RouterLink>
+      </DropdownMenuItem>
+    </DropdownMenuContent>
+  </DropdownMenu>
 </template>
 
 <script setup lang="ts">
+import { Building2, ChevronDown, Plus } from '@lucide/vue';
 import { computed } from 'vue';
+
+import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 
 import { useCurrentWorkspace, useMyWorkspaces } from '../queries';
 import { highestRole, ROLE_LABELS } from '../roles';

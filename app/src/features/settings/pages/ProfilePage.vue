@@ -1,79 +1,115 @@
 <template>
   <div>
-    <div class="text-h6 q-mb-sm">Profile</div>
-    <q-banner v-if="profile.isError.value" class="bg-red-1 text-negative" rounded>{{
-      errorMessage(profile.error.value)
-    }}</q-banner>
-    <q-card v-else flat bordered>
-      <q-form @submit="save">
-        <q-card-section class="q-gutter-md">
-          <q-input
-            :model-value="me?.email ?? ''"
-            label="Email"
-            outlined
-            readonly
-            hint="Your sign-in address"
-          />
-          <q-input
-            v-model="form.display_name"
+    <h2 class="mb-2 text-lg font-medium">Profile</h2>
+    <Alert v-if="profile.isError.value" variant="destructive">
+      <AlertDescription>{{ errorMessage(profile.error.value) }}</AlertDescription>
+    </Alert>
+    <Card v-else class="shadow-none">
+      <form @submit.prevent="save">
+        <CardContent class="grid gap-4">
+          <FormField #default="{ id }" label="Email" hint="Your sign-in address">
+            <Input :id="id" :model-value="me?.email ?? ''" readonly />
+          </FormField>
+          <FormField
+            #default="{ id, invalid }"
             label="Display name"
-            outlined
-            maxlength="100"
-            hint="Shown to people in your workspaces"
-            :error="!!fieldError('display_name')"
-            :error-message="fieldError('display_name')"
-            data-test="display-name"
-          />
-          <div class="row q-col-gutter-md">
-            <div class="col-12 col-sm-6">
-              <q-input v-model="form.given_name" label="First name" outlined maxlength="100" />
-            </div>
-            <div class="col-12 col-sm-6">
-              <q-input v-model="form.family_name" label="Last name" outlined maxlength="100" />
-            </div>
+            :hint="'Shown to people in your workspaces'"
+            :error="fieldError('display_name')"
+          >
+            <Input
+              :id="id"
+              v-model="displayName"
+              maxlength="100"
+              :aria-invalid="invalid"
+              data-test="display-name"
+            />
+          </FormField>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <FormField #default="{ id }" label="First name">
+              <Input :id="id" v-model="givenName" maxlength="100" />
+            </FormField>
+            <FormField #default="{ id }" label="Last name">
+              <Input :id="id" v-model="familyName" maxlength="100" />
+            </FormField>
           </div>
-          <q-input
-            v-model="form.phone"
+          <FormField
+            #default="{ id, invalid }"
             label="Phone (optional)"
-            outlined
-            placeholder="+251911234567"
             hint="International format, for your workspace's contacts. Not used to sign in."
-            :error="!!fieldError('phone')"
-            :error-message="fieldError('phone')"
-            data-test="phone"
-          />
+            :error="fieldError('phone')"
+          >
+            <Input
+              :id="id"
+              v-model="phone"
+              :placeholder="PHONE_PLACEHOLDER"
+              :aria-invalid="invalid"
+              data-test="phone"
+            />
+          </FormField>
           <TimeZoneSelect v-model="form.timezone" label="Your time zone" clearable />
-          <q-select
-            v-model="form.locale"
-            :options="LOCALES"
-            emit-value
-            map-options
-            outlined
-            clearable
+          <FormField
+            #default="{ id }"
             label="Language"
             hint="ToloLink is in English for now; this records your preference."
-          />
-        </q-card-section>
-        <q-card-actions class="q-px-md q-pb-md">
-          <q-btn
+          >
+            <div class="flex items-center gap-1">
+              <Select
+                :model-value="form.locale ?? undefined"
+                @update:model-value="(v) => (form.locale = typeof v === 'string' ? v : null)"
+              >
+                <SelectTrigger :id="id" class="w-full"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem v-for="l in LOCALES" :key="l.value" :value="l.value">{{
+                    l.label
+                  }}</SelectItem>
+                </SelectContent>
+              </Select>
+              <Button
+                v-if="form.locale"
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                aria-label="Clear language"
+                @click="form.locale = null"
+              >
+                <X />
+              </Button>
+            </div>
+          </FormField>
+        </CardContent>
+        <CardFooter>
+          <LoadingButton
             type="submit"
-            color="primary"
-            unelevated
-            no-caps
-            label="Save profile"
             :loading="update.isPending.value"
-            :disable="profile.isLoading.value"
+            :disabled="profile.isLoading.value"
             data-test="save-profile"
-          />
-        </q-card-actions>
-      </q-form>
-    </q-card>
+          >
+            Save profile
+          </LoadingButton>
+        </CardFooter>
+      </form>
+    </Card>
   </div>
 </template>
 
 <script setup lang="ts">
-import { useQuasar } from 'quasar';
-import { reactive, ref, watch } from 'vue';
+import { X } from '@lucide/vue';
+
+import FormField from '@/components/FormField.vue';
+import LoadingButton from '@/components/LoadingButton.vue';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardFooter } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { notify } from '@/lib/dialogs';
+import { computed, reactive, ref, watch, type WritableComputedRef } from 'vue';
 
 import { ApiError, errorMessage } from '@/api/errors';
 import type { Profile } from '@/api/types';
@@ -87,7 +123,6 @@ const LOCALES = [
   { label: 'አማርኛ (Amharic)', value: 'am-ET' },
 ];
 
-const $q = useQuasar();
 const { data: me } = useMe();
 const profile = useProfile();
 const update = useUpdateProfile();
@@ -120,6 +155,19 @@ watch(
   { immediate: true },
 );
 
+// Text fields keep `null` for "empty" in the form; the inputs work with strings.
+function text(field: Field): WritableComputedRef<string> {
+  return computed({
+    get: () => form[field] ?? '',
+    set: (v) => (form[field] = v),
+  });
+}
+const displayName = text('display_name');
+const givenName = text('given_name');
+const familyName = text('family_name');
+const phone = text('phone');
+const PHONE_PLACEHOLDER = '+251911234567';
+
 function fieldError(field: string): string | undefined {
   return apiError.value?.fieldMessage(field);
 }
@@ -134,10 +182,10 @@ async function save() {
   }
   try {
     await update.mutateAsync(patch);
-    $q.notify({ type: 'positive', message: 'Profile saved' });
+    notify({ type: 'positive', message: 'Profile saved' });
   } catch (err) {
     if (err instanceof ApiError) apiError.value = err;
-    $q.notify({ type: 'negative', message: errorMessage(err) });
+    notify({ type: 'negative', message: errorMessage(err) });
   }
 }
 </script>

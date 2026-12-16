@@ -21,7 +21,7 @@ export function rankOf(roles: readonly string[]): number {
 /** The highest workspace role in `roles`, or `null`. */
 export function highestRole(roles: readonly string[]): Role | null {
   const rank = rankOf(roles);
-  return rank < 0 ? null : ROLES[rank]!;
+  return rank < 0 ? null : (ROLES[rank] ?? null);
 }
 
 export function hasRole(roles: readonly string[], minimum: Role): boolean {

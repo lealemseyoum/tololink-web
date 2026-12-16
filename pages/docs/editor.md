@@ -1,6 +1,6 @@
 # Editor
 
-The editor is a Vue 3 + Quasar plugin (`packages/editor-plugin`) whose screens are routes of
+The editor is a Vue 3 + shadcn-vue plugin (`packages/editor-plugin`) whose screens are routes of
 the host app's router, so moving from the pages list to a template, to naming the page, to the
 editor never reloads the page. ToloLink's dashboard (`../app`) mounts it under `/pages`; there
 is no standalone app. How it is mounted: [embedding.md](embedding.md). Its structure borrows what works in Bitly Pages' builder

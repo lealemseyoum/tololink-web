@@ -1,68 +1,66 @@
 <template>
-  <q-card flat bordered class="auth-card" data-test="accept-invite">
-    <q-card-section>
-      <div class="text-h6">Join a workspace</div>
-    </q-card-section>
-
-    <q-card-section v-if="!token || preview.isError.value" data-test="invite-invalid">
+  <AuthCard title="Join a workspace" data-test="accept-invite">
+    <div v-if="!token || preview.isError.value" data-test="invite-invalid">
       This invitation link is not valid. It may have expired, been used or been withdrawn. Ask the
       person who invited you for a new one.
-    </q-card-section>
-    <q-card-section v-else-if="preview.isLoading.value"><q-skeleton type="text" /></q-card-section>
+    </div>
+    <Skeleton v-else-if="preview.isLoading.value" class="h-4 w-full" />
 
     <template v-else-if="preview.data.value">
-      <q-card-section>
+      <div class="grid gap-3">
         <p>
           You're invited to join
           <strong data-test="invite-org">{{ preview.data.value.org_name }}</strong> as {{ roles }}.
         </p>
-        <p class="text-grey-8">
+        <p class="text-muted-foreground">
           The invitation is for <strong>{{ preview.data.value.email }}</strong>.
         </p>
-        <q-banner v-if="wrongAccount" class="bg-orange-1" rounded data-test="invite-wrong-account">
-          You're signed in as {{ me?.email }}. Sign out and sign in as
-          {{ preview.data.value.email }} to accept.
-        </q-banner>
-        <q-banner v-if="error" class="bg-red-1 text-negative q-mt-sm" rounded data-test="error">{{
-          error
-        }}</q-banner>
-      </q-card-section>
-      <q-card-actions class="q-px-md q-pb-md">
+        <Alert v-if="wrongAccount" data-test="invite-wrong-account">
+          <AlertDescription>
+            You're signed in as {{ me?.email }}. Sign out and sign in as
+            {{ preview.data.value.email }} to accept.
+          </AlertDescription>
+        </Alert>
+        <Alert v-if="error" variant="destructive" data-test="error">
+          <AlertDescription>{{ error }}</AlertDescription>
+        </Alert>
+      </div>
+      <div class="flex flex-wrap gap-2">
         <template v-if="me">
-          <q-btn
+          <LoadingButton
             v-if="!wrongAccount"
-            color="primary"
-            unelevated
-            no-caps
-            label="Accept invitation"
             :loading="busy"
             data-test="invite-accept"
             @click="accept"
-          />
-          <q-btn v-else outline no-caps label="Sign out" @click="switchAccount" />
+          >
+            Accept invitation
+          </LoadingButton>
+          <Button v-else variant="outline" @click="switchAccount">Sign out</Button>
         </template>
         <template v-else>
-          <q-btn
-            color="primary"
-            unelevated
-            no-caps
-            label="Sign in to accept"
-            :to="{ name: 'sign-in', query: { redirect: here } }"
-            data-test="invite-sign-in"
-          />
-          <q-btn
-            flat
-            no-caps
-            label="Create an account"
-            :to="{ name: 'register', query: { redirect: here } }"
-          />
+          <Button as-child data-test="invite-sign-in">
+            <router-link :to="{ name: 'sign-in', query: { redirect: here } }"
+              >Sign in to accept</router-link
+            >
+          </Button>
+          <Button as-child variant="ghost">
+            <router-link :to="{ name: 'register', query: { redirect: here } }"
+              >Create an account</router-link
+            >
+          </Button>
         </template>
-      </q-card-actions>
+      </div>
     </template>
-  </q-card>
+  </AuthCard>
 </template>
 
 <script setup lang="ts">
+import AuthCard from '@/components/AuthCard.vue';
+import LoadingButton from '@/components/LoadingButton.vue';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
+
 import { useQuery, useQueryClient } from '@tanstack/vue-query';
 import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';

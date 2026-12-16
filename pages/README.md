@@ -6,7 +6,7 @@ repository up to 0.2.0. One version for the dashboard and Pages (`../README.md`)
 
 A host-agnostic page builder engine with two jobs:
 
-1. **The block editor**: a Vue 3 + Quasar plugin (`@tololink-pages/editor-plugin`) that a host app
+1. **The block editor**: a Vue 3 + shadcn-vue plugin (`@tololink-pages/editor-plugin`) that a host app
    mounts in its own router ([docs/embedding.md](docs/embedding.md)): ToloLink's dashboard,
    which bundles it.
 2. **Static pages**: turning a page document into static files, and the serving layout for them.
@@ -78,7 +78,7 @@ count (for example through its short links). Pages stores nothing.
 | `packages/blocks` | One `Render.vue` per block, `PageView`, theme tokens, `styles/pages.css` (mobile first, container queries) |
 | `packages/fixtures` | Page documents with expectations: the contract tests for Pages and for hosts |
 | `apps/renderer` | The engine: publish/unpublish to static files, Vue SSR, CLI and HTTP adapters |
-| `packages/editor-plugin` | The editor as a Vue plugin with routes (Quasar components): pages list, template picker, setup, Build/Design/Settings tabs ([docs/editor.md](docs/editor.md)). It reads and writes pages only through `PagesHost` and `EditorHost`; built as a library for host apps ([docs/embedding.md](docs/embedding.md)) |
+| `packages/editor-plugin` | The editor as a Vue plugin with routes (shadcn-vue components): pages list, template picker, setup, Build/Design/Settings tabs ([docs/editor.md](docs/editor.md)). It reads and writes pages only through `PagesHost` and `EditorHost`; built as a library for host apps ([docs/embedding.md](docs/embedding.md)) |
 | `deploy/nginx` | Host nginx configuration for serving the published pages |
 | `Dockerfile` | The renderer image (`tololink-web-renderer`); tololink-web's release publishes it |
 

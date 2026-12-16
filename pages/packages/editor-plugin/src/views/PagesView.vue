@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { PageDocument } from "@tololink-pages/blocks";
 import { getCatalog, migrate } from "@tololink-pages/core";
-import { useQuasar } from "quasar";
+import { Ellipsis, Eye, Globe, Info, Link as LinkIcon, Loader2, Palette, Pencil, PencilLine, Plus, CloudOff, Search, Trash2, TrendingUp, ArrowUpCircle } from "@lucide/vue";
 import { computed, onMounted, ref, shallowRef } from "vue";
 import PageThumbnail from "../components/PageThumbnail.vue";
 import PublishBadge from "../components/PublishBadge.vue";
@@ -10,9 +10,13 @@ import { usePages } from "../config";
 import type { PagesContext, PageSummary } from "../contract";
 import { errorMessage, useNotify } from "../notify";
 import { atLimit, usageLabel } from "../usage";
+import { Alert } from "../ui/alert";
+import { Button } from "../ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "../ui/dropdown-menu";
+import { Input } from "../ui/input";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "../ui/alert-dialog";
 
 /** The workspace's pages, from the host: search, publish state, the plan's page limit. */
-const $q = useQuasar();
 const { host, names } = usePages();
 const notify = useNotify();
 const catalog = getCatalog();
@@ -96,56 +100,62 @@ async function copyLink(page: PageSummary): Promise<void> {
   }
 }
 
+/** The page waiting for the user to confirm its deletion. */
+const deleting = ref<PageSummary | null>(null);
+const deleteOpen = computed({ get: () => deleting.value !== null, set: (v) => { if (!v) deleting.value = null; } });
+
 function remove(page: PageSummary): void {
-  $q.dialog({
-    title: "Delete this page?",
-    message: `"${page.title}" will be deleted${page.state === "draft" ? "" : " and taken offline"}. This can't be undone.`,
-    class: "tlp-root",
-    cancel: { flat: true, noCaps: true, label: "Cancel" },
-    ok: { color: "negative", unelevated: true, noCaps: true, label: "Delete page" },
-  }).onOk(async () => {
-    try {
-      await host.remove(page.id);
-      pages.value = (pages.value ?? []).filter((p) => p.id !== page.id);
-      if (context.value) context.value = { ...context.value, used: Math.max(0, context.value.used - 1) };
-    } catch (err) {
-      notify(`Couldn't delete the page: ${errorMessage(err)}`, "negative");
-    }
-  });
+  deleting.value = page;
+}
+
+async function confirmRemove(): Promise<void> {
+  const page = deleting.value;
+  deleting.value = null;
+  if (!page) return;
+  try {
+    await host.remove(page.id);
+    pages.value = (pages.value ?? []).filter((p) => p.id !== page.id);
+    if (context.value) context.value = { ...context.value, used: Math.max(0, context.value.used - 1) };
+  } catch (err) {
+    notify(`Couldn't delete the page: ${errorMessage(err)}`, "negative");
+  }
 }
 </script>
 
 <template>
-  <div class="tlp-root pages-list q-pa-md q-pa-sm-lg">
-    <div class="row items-center q-mb-lg q-gutter-y-sm">
-      <h1 class="ed-page-title col">Pages</h1>
-      <span v-if="usageLabel(context)" class="usage q-mr-md" :class="{ 'usage--full': full }">{{ usageLabel(context) }}</span>
-      <q-btn v-if="canEdit && !full" unelevated no-caps color="primary" icon="add" label="Create page" :to="{ name: names.templates }" />
-      <q-btn v-else-if="canEdit && full" unelevated no-caps color="primary" icon="upgrade" label="Upgrade for more pages" :disable="!host.upgrade" @click="upgrade" />
+  <div class="tlp-root pages-list p-4 sm:p-6">
+    <div class="mb-6 flex flex-wrap items-center gap-y-2">
+      <h1 class="ed-page-title flex-1">Pages</h1>
+      <span v-if="usageLabel(context)" class="usage mr-4" :class="{ 'usage--full': full }">{{ usageLabel(context) }}</span>
+      <Button v-if="canEdit && !full" as-child>
+        <router-link :to="{ name: names.templates }"><Plus />Create page</router-link>
+      </Button>
+      <Button v-else-if="canEdit && full" :disabled="!host.upgrade" @click="upgrade"><ArrowUpCircle />Upgrade for more pages</Button>
     </div>
 
-    <div v-if="loadError" class="ed-card q-pa-lg text-center" role="alert">
-      <p class="q-mb-md">Your pages couldn't be loaded: {{ loadError }}</p>
-      <q-btn outline no-caps label="Try again" @click="load" />
+    <div v-if="loadError" class="ed-card p-6 text-center" role="alert">
+      <p class="mb-4">Your pages couldn't be loaded: {{ loadError }}</p>
+      <Button variant="outline" @click="load">Try again</Button>
     </div>
 
-    <div v-else-if="!pages" class="q-pa-xl flex flex-center" role="status" aria-label="Loading your pages"><q-spinner size="40px" color="primary" /></div>
+    <div v-else-if="!pages" class="flex items-center justify-center p-10" role="status" aria-label="Loading your pages"><Loader2 class="size-10 animate-spin text-primary" /></div>
 
-    <div v-else-if="!pages.length" class="ed-card empty q-pa-xl text-center">
-      <q-icon name="web" size="56px" color="primary" />
-      <h2 class="text-h6 q-mt-md q-mb-sm">{{ canEdit ? "Create your first page" : "No pages yet" }}</h2>
-      <p class="ed-muted q-mb-lg">A link-in-bio, a business card, a product catalogue or a campaign page: start from a template, then make it yours.</p>
-      <q-btn v-if="canEdit && !full" unelevated no-caps color="primary" label="Create your first page" :to="{ name: names.templates }" />
+    <div v-else-if="!pages.length" class="ed-card empty p-10 text-center">
+      <Globe class="mx-auto size-14 text-primary" />
+      <h2 class="mt-4 mb-2 text-xl font-medium">{{ canEdit ? "Create your first page" : "No pages yet" }}</h2>
+      <p class="ed-muted mb-6">A link-in-bio, a business card, a product catalogue or a campaign page: start from a template, then make it yours.</p>
+      <Button v-if="canEdit && !full" as-child><router-link :to="{ name: names.templates }">Create your first page</router-link></Button>
     </div>
 
     <template v-else>
-      <q-banner v-if="full && canEdit" rounded class="limit q-mb-md">
-        You've used all {{ context?.limit }} pages on your plan. Delete a page or upgrade to create more.
-        <template v-if="host.upgrade" #action><q-btn flat no-caps color="primary" label="Upgrade" @click="upgrade" /></template>
-      </q-banner>
-      <q-input v-model="search" outlined dense placeholder="Search pages" class="q-mb-md search" aria-label="Search pages" clearable>
-        <template #prepend><q-icon name="search" /></template>
-      </q-input>
+      <Alert v-if="full && canEdit" class="limit mb-4 flex items-center justify-between">
+        <span>You've used all {{ context?.limit }} pages on your plan. Delete a page or upgrade to create more.</span>
+        <Button v-if="host.upgrade" variant="ghost" class="text-primary" @click="upgrade">Upgrade</Button>
+      </Alert>
+      <div class="search relative mb-4">
+        <Search class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Input v-model="search" type="search" placeholder="Search pages" aria-label="Search pages" class="pl-9" />
+      </div>
       <ul class="page-cards">
         <li v-for="p in shown" :key="p.id" class="ed-card page-card">
           <router-link :to="{ name: names.edit, params: { pageId: p.id, tab: 'build' } }" class="page-card__thumb" tabindex="-1" aria-hidden="true">
@@ -153,52 +163,58 @@ function remove(page: PageSummary): void {
           </router-link>
           <div class="page-card__body">
             <router-link :to="{ name: names.edit, params: { pageId: p.id, tab: 'build' } }" class="page-card__title ed-focus">{{ p.title }}</router-link>
-            <div class="ed-muted text-caption q-mt-xs ellipsis">
+            <div class="ed-muted mt-1 truncate text-xs">
               <a v-if="p.state !== 'draft'" :href="p.url" target="_blank" rel="noopener" class="page-card__url">{{ p.url }}</a>
               <span v-else>{{ p.url }}</span>
             </div>
-            <div class="ed-muted text-caption">{{ typeName(p.page_type) }}<template v-if="p.updated_at"> · edited {{ edited(p.updated_at) }}</template><template v-if="typeof p.views === 'number'"> · <span class="page-card__views">{{ viewsLabel(p.views) }}</span></template></div>
-            <div class="q-mt-sm"><PublishBadge :state="p.state" /></div>
+            <div class="ed-muted text-xs">{{ typeName(p.page_type) }}<template v-if="p.updated_at"> · edited {{ edited(p.updated_at) }}</template><template v-if="typeof p.views === 'number'"> · <span class="page-card__views">{{ viewsLabel(p.views) }}</span></template></div>
+            <div class="mt-2"><PublishBadge :state="p.state" /></div>
           </div>
           <div class="page-card__actions">
-            <q-btn flat round dense :icon="canEdit ? 'edit' : 'visibility'" :aria-label="`${canEdit ? 'Edit' : 'Open'} ${p.title}`" :to="{ name: names.edit, params: { pageId: p.id, tab: 'build' } }" />
-            <q-btn v-if="canEdit" flat round dense icon="palette" :aria-label="`Design ${p.title}`" :to="{ name: names.edit, params: { pageId: p.id, tab: 'design' } }" />
-            <q-btn flat round dense icon="more_horiz" :aria-label="`More actions for ${p.title}`">
-              <q-menu anchor="bottom right" self="top right" class="tlp-root">
-                <q-list style="min-width: 200px">
-                  <q-item v-if="host.analyticsRoute" v-close-popup clickable :to="host.analyticsRoute(p.id)">
-                    <q-item-section avatar><q-icon name="insights" /></q-item-section>
-                    <q-item-section>Analytics</q-item-section>
-                  </q-item>
-                  <q-item v-if="p.state !== 'draft'" v-close-popup clickable @click="copyLink(p)">
-                    <q-item-section avatar><q-icon name="link" /></q-item-section>
-                    <q-item-section>Copy link</q-item-section>
-                  </q-item>
-                  <template v-if="canEdit">
-                    <q-item v-close-popup clickable @click="rename(p)">
-                      <q-item-section avatar><q-icon name="drive_file_rename_outline" /></q-item-section>
-                      <q-item-section>Rename</q-item-section>
-                    </q-item>
-                    <q-item v-if="p.state !== 'draft'" v-close-popup clickable @click="unpublish(p)">
-                      <q-item-section avatar><q-icon name="cloud_off" /></q-item-section>
-                      <q-item-section>Unpublish</q-item-section>
-                    </q-item>
-                    <q-item v-close-popup clickable class="text-negative" @click="remove(p)">
-                      <q-item-section avatar><q-icon name="delete" /></q-item-section>
-                      <q-item-section>Delete page</q-item-section>
-                    </q-item>
-                  </template>
-                </q-list>
-              </q-menu>
-            </q-btn>
+            <Button variant="ghost" size="icon" :aria-label="`${canEdit ? 'Edit' : 'Open'} ${p.title}`" as-child>
+              <router-link :to="{ name: names.edit, params: { pageId: p.id, tab: 'build' } }"><component :is="canEdit ? Pencil : Eye" /></router-link>
+            </Button>
+            <Button v-if="canEdit" variant="ghost" size="icon" :aria-label="`Design ${p.title}`" as-child>
+              <router-link :to="{ name: names.edit, params: { pageId: p.id, tab: 'design' } }"><Palette /></router-link>
+            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger as-child>
+                <Button variant="ghost" size="icon" :aria-label="`More actions for ${p.title}`"><Ellipsis /></Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" class="tlp-root min-w-[200px]">
+                <DropdownMenuItem v-if="host.analyticsRoute" as-child>
+                  <router-link :to="host.analyticsRoute(p.id)"><TrendingUp />Analytics</router-link>
+                </DropdownMenuItem>
+                <DropdownMenuItem v-if="p.state !== 'draft'" @select="copyLink(p)"><LinkIcon />Copy link</DropdownMenuItem>
+                <template v-if="canEdit">
+                  <DropdownMenuItem @select="rename(p)"><PencilLine />Rename</DropdownMenuItem>
+                  <DropdownMenuItem v-if="p.state !== 'draft'" @select="unpublish(p)"><CloudOff />Unpublish</DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem variant="destructive" @select="remove(p)"><Trash2 />Delete page</DropdownMenuItem>
+                </template>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </li>
       </ul>
       <p v-if="!shown.length" class="ed-muted">No pages match "{{ search }}".</p>
-      <p v-else class="text-center ed-muted text-caption q-mt-lg">That's all your pages.</p>
+      <p v-else class="ed-muted mt-6 text-center text-xs">That's all your pages.</p>
     </template>
 
     <RenameDialog v-model="renameOpen" :page="renaming" :base-url="context?.base_url ?? ''" @saved="replace" />
+
+    <AlertDialog v-model:open="deleteOpen">
+      <AlertDialogContent class="tlp-root">
+        <AlertDialogHeader>
+          <AlertDialogTitle>Delete this page?</AlertDialogTitle>
+          <AlertDialogDescription v-if="deleting">"{{ deleting.title }}" will be deleted{{ deleting.state === "draft" ? "" : " and taken offline" }}. This can't be undone.</AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogAction class="bg-destructive text-white hover:bg-destructive/90" @click="confirmRemove">Delete page</AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   </div>
 </template>
 
@@ -206,7 +222,7 @@ function remove(page: PageSummary): void {
 .pages-list { max-width: 1040px; margin: 0 auto; color: var(--ed-text); }
 .search { max-width: 360px; }
 .usage { font-size: 0.875rem; color: var(--ed-muted); white-space: nowrap; }
-.usage--full { color: var(--q-negative, #c10015); font-weight: 600; }
+.usage--full { color: var(--destructive, #c10015); font-weight: 600; }
 .limit { background: var(--ed-primary-soft); }
 .page-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 .page-card { display: flex; align-items: center; gap: 16px; padding: 12px 16px; }
@@ -217,7 +233,7 @@ function remove(page: PageSummary): void {
 .page-card__url { color: inherit; }
 .page-card__actions { display: flex; gap: 4px; flex: none; }
 .empty { max-width: 560px; margin: 48px auto; }
-@media (max-width: 599px) {
+@media (max-width: 639px) {
   .page-card { flex-wrap: wrap; }
   .page-card__thumb { display: none; }
 }

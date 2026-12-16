@@ -1,10 +1,6 @@
 <template>
-  <q-layout view="hHh lpR fFf" class="bg-grey-2">
-    <q-page-container>
-      <q-page class="column items-center justify-center q-pa-md">
-        <div class="text-h4 text-primary text-weight-bold q-mb-lg">ToloLink</div>
-        <router-view />
-      </q-page>
-    </q-page-container>
-  </q-layout>
+  <main class="bg-muted flex min-h-svh flex-col items-center justify-center p-4">
+    <div class="text-primary mb-6 text-4xl font-bold">ToloLink</div>
+    <router-view />
+  </main>
 </template>

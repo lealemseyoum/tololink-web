@@ -1,58 +1,73 @@
 <template>
   <div>
-    <div class="row items-center q-mb-sm">
-      <div class="text-subtitle1">{{ title }}</div>
-      <q-space />
+    <div class="mb-2 flex flex-wrap items-center gap-3">
+      <div class="flex-1 font-medium">{{ title }}</div>
       <!-- Series identity: a legend, not colour alone. -->
-      <div class="row items-center q-gutter-md text-caption text-grey-9 q-mr-md">
-        <span v-for="s in series" :key="s.key" class="row items-center no-wrap">
-          <span class="legend-swatch" :style="{ background: s.color }" />{{ s.label }}
+      <div class="flex items-center gap-4 text-xs">
+        <span v-for="s in series" :key="s.key" class="flex items-center">
+          <span
+            class="mr-1.5 inline-flex h-0.75 w-3 rounded-sm"
+            :style="{ background: s.color }"
+          />{{ s.label }}
         </span>
       </div>
-      <q-btn-toggle
-        v-model="interval"
-        :options="intervalOptions"
-        dense
-        flat
-        no-caps
-        toggle-color="primary"
-      />
+      <ButtonToggle v-model="interval" :options="intervalOptions" />
     </div>
-    <div v-if="!points.length && !loading" class="text-grey-7 text-center q-pa-xl">
+    <div v-if="!points.length && !loading" class="text-muted-foreground p-12 text-center">
       No data for this period.
     </div>
-    <v-chart
-      v-else
-      class="trend-chart"
-      :option="option"
-      :loading="loading"
-      autoresize
-      :aria-label="`${series.map((s) => s.label).join(' and ')} over time`"
-    />
-    <q-expansion-item dense label="Show as table" header-class="text-caption text-grey-8 q-px-none">
-      <q-markup-table flat dense separator="horizontal" data-test="trend-table">
-        <thead>
-          <tr>
-            <th class="text-left">Period</th>
-            <th v-for="s in series" :key="s.key" class="text-right">{{ s.label }}</th>
-            <th class="text-right">Unique visitors</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="p in points" :key="p.start">
-            <td>{{ bucketLabel(p.start, interval) }}</td>
-            <td v-for="s in series" :key="s.key" class="text-right">
-              {{ formatCount(value(p, s.key)) }}
-            </td>
-            <td class="text-right">{{ formatCount(p.unique_visitors) }}</td>
-          </tr>
-        </tbody>
-      </q-markup-table>
-    </q-expansion-item>
+    <div v-else class="h-75">
+      <v-chart
+        class="size-full"
+        :option="option"
+        :loading="loading"
+        autoresize
+        :aria-label="`${series.map((s) => s.label).join(' and ')} over time`"
+      />
+    </div>
+    <Collapsible>
+      <CollapsibleTrigger class="text-muted-foreground flex items-center gap-1 py-1 text-xs">
+        <ChevronDown class="size-3" /> Show as table
+      </CollapsibleTrigger>
+      <CollapsibleContent>
+        <Table data-test="trend-table">
+          <TableHeader>
+            <TableRow>
+              <TableHead>Period</TableHead>
+              <TableHead v-for="s in series" :key="s.key" class="text-right">{{
+                s.label
+              }}</TableHead>
+              <TableHead class="text-right">Unique visitors</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <TableRow v-for="p in points" :key="p.start">
+              <TableCell>{{ bucketLabel(p.start, interval) }}</TableCell>
+              <TableCell v-for="s in series" :key="s.key" class="text-right">
+                {{ formatCount(value(p, s.key)) }}
+              </TableCell>
+              <TableCell class="text-right">{{ formatCount(p.unique_visitors) }}</TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
+      </CollapsibleContent>
+    </Collapsible>
   </div>
 </template>
 
 <script setup lang="ts">
+import { ChevronDown } from '@lucide/vue';
+
+import ButtonToggle from '@/components/ButtonToggle.vue';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { LineChart } from 'echarts/charts';
 import { GridComponent, TooltipComponent } from 'echarts/components';
 import { use } from 'echarts/core';
@@ -117,16 +132,3 @@ const option = computed(() => ({
   })),
 }));
 </script>
-
-<style scoped>
-.trend-chart {
-  height: 300px;
-}
-.legend-swatch {
-  display: inline-block;
-  width: 12px;
-  height: 3px;
-  border-radius: 2px;
-  margin-right: 6px;
-}
-</style>

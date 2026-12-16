@@ -1,34 +1,40 @@
 <template>
-  <q-btn-dropdown
-    outline
-    no-caps
-    color="primary"
-    icon="download"
-    label="Export"
-    :loading="busy"
-    data-test="export"
-  >
-    <q-list style="min-width: 260px">
-      <q-item
+  <DropdownMenu>
+    <DropdownMenuTrigger as-child>
+      <LoadingButton variant="outline" class="text-primary" :loading="busy" data-test="export">
+        <Download /> Export <ChevronDown class="opacity-60" />
+      </LoadingButton>
+    </DropdownMenuTrigger>
+    <DropdownMenuContent align="end" class="min-w-65">
+      <DropdownMenuItem
         v-for="o in choices"
         :key="o.key"
-        v-close-popup
-        clickable
-        :disable="!o.allowed"
+        :disabled="!o.allowed"
         :data-test="`export-${o.key}`"
-        @click="run(o)"
+        @select="run(o)"
       >
-        <q-item-section>
-          <q-item-label>{{ o.label }}</q-item-label>
-          <q-item-label v-if="!o.allowed" caption>Not included in your plan</q-item-label>
-        </q-item-section>
-      </q-item>
-    </q-list>
-  </q-btn-dropdown>
+        <div class="flex flex-col">
+          <span>{{ o.label }}</span>
+          <span v-if="!o.allowed" class="text-muted-foreground text-xs"
+            >Not included in your plan</span
+          >
+        </div>
+      </DropdownMenuItem>
+    </DropdownMenuContent>
+  </DropdownMenu>
 </template>
 
 <script setup lang="ts">
-import { useQuasar } from 'quasar';
+import { ChevronDown, Download } from '@lucide/vue';
+
+import LoadingButton from '@/components/LoadingButton.vue';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { notifyProgress } from '@/lib/dialogs';
 import { computed, ref } from 'vue';
 
 import { ApiError, errorMessage } from '@/api/errors';
@@ -41,7 +47,6 @@ import { toApiQuery, viewerTimeZone, type ReportFilters } from '../filters';
 
 const props = defineProps<{ filters: ReportFilters }>();
 
-const $q = useQuasar();
 const store = useWorkspaceStore();
 const entitlements = useEntitlements();
 const busy = ref(false);
@@ -96,12 +101,7 @@ async function run(choice: Choice) {
   const ws = store.currentId;
   if (!ws) return;
   busy.value = true;
-  const note = $q.notify({
-    group: false,
-    spinner: true,
-    timeout: 0,
-    message: 'Preparing your export…',
-  });
+  const note = notifyProgress('Preparing your export…');
   try {
     let job = await requestExport(ws, choice.body());
     for (let wait = 500; job.status === 'pending'; wait = Math.min(wait * 1.5, 4000)) {
@@ -110,13 +110,13 @@ async function run(choice: Choice) {
     }
     if (job.status === 'failed') throw new Error(job.error ?? 'The export failed.');
     saveBlob(await downloadExport(ws, job.id), job.filename ?? `tololink-export.${job.format}`);
-    note({ spinner: false, icon: 'done', timeout: 2000, message: 'Export downloaded' });
+    note.done('Export downloaded');
   } catch (err) {
     const message =
       err instanceof ApiError && err.code === 'capability_missing'
         ? 'Your plan does not include this export.'
         : errorMessage(err);
-    note({ spinner: false, type: 'negative', timeout: 4000, message });
+    note.fail(message);
   } finally {
     busy.value = false;
   }

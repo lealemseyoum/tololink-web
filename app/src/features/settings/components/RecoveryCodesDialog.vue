@@ -1,39 +1,45 @@
 <template>
-  <q-dialog
-    :model-value="modelValue"
-    persistent
-    @update:model-value="(v) => emit('update:modelValue', v)"
-  >
-    <q-card style="width: 440px; max-width: 92vw" data-test="recovery-codes">
-      <q-card-section>
-        <div class="text-h6">Save your recovery codes</div>
-        <div class="text-grey-8">
+  <Dialog :open="modelValue" @update:open="(v) => emit('update:modelValue', v)">
+    <DialogContent
+      class="sm:max-w-110"
+      :show-close-button="false"
+      data-test="recovery-codes"
+      @interact-outside.prevent
+      @escape-key-down.prevent
+    >
+      <DialogHeader>
+        <DialogTitle>Save your recovery codes</DialogTitle>
+        <DialogDescription>
           If you lose your phone, each code signs you in once. This is the only time they are shown:
           keep them somewhere safe, such as a password manager.
-        </div>
-      </q-card-section>
-      <q-card-section>
-        <div class="codes text-mono">
-          <div v-for="code in codes" :key="code" data-test="recovery-code">{{ code }}</div>
-        </div>
-      </q-card-section>
-      <q-card-actions align="right">
-        <q-btn flat no-caps icon="content_copy" label="Copy" @click="copy" />
-        <q-btn flat no-caps icon="download" label="Download" @click="download" />
-        <q-btn
-          color="primary"
-          unelevated
-          no-caps
-          label="I've saved them"
-          data-test="codes-saved"
-          @click="emit('update:modelValue', false)"
-        />
-      </q-card-actions>
-    </q-card>
-  </q-dialog>
+        </DialogDescription>
+      </DialogHeader>
+      <div class="text-mono grid grid-cols-2 gap-x-6 gap-y-1.5 text-base">
+        <div v-for="code in codes" :key="code" data-test="recovery-code">{{ code }}</div>
+      </div>
+      <DialogFooter>
+        <Button variant="ghost" @click="copy"><Copy /> Copy</Button>
+        <Button variant="ghost" @click="download"><Download /> Download</Button>
+        <Button data-test="codes-saved" @click="emit('update:modelValue', false)">
+          I've saved them
+        </Button>
+      </DialogFooter>
+    </DialogContent>
+  </Dialog>
 </template>
 
 <script setup lang="ts">
+import { Copy, Download } from '@lucide/vue';
+
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { copyText } from '@/shared/clipboard';
 import { saveBlob } from '@/shared/saveBlob';
 
@@ -49,12 +55,3 @@ function download() {
   saveBlob(new Blob([text], { type: 'text/plain' }), 'tololink-recovery-codes.txt');
 }
 </script>
-
-<style scoped>
-.codes {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 6px 24px;
-  font-size: 1.05rem;
-}
-</style>

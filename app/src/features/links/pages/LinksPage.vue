@@ -1,175 +1,146 @@
 <template>
-  <q-page padding>
-    <div class="row items-center q-mb-md">
-      <div class="text-h5">Links</div>
-      <q-space />
-      <q-btn
+  <div class="p-4">
+    <div class="mb-4 flex items-center gap-2">
+      <h1 class="flex-1 text-2xl font-medium">Links</h1>
+      <Button
         v-if="can('editor')"
-        flat
-        no-caps
-        color="primary"
-        icon="upload_file"
-        label="Import"
-        class="q-mr-sm"
-        :to="{ name: 'links-import' }"
+        as-child
+        variant="ghost"
+        class="text-primary"
         data-test="import-links"
-      />
-      <q-btn
-        v-if="can('editor')"
-        color="primary"
-        unelevated
-        no-caps
-        icon="add"
-        label="Create link"
-        data-test="create-link"
-        :to="{ name: 'link-create' }"
-      />
+      >
+        <router-link :to="{ name: 'links-import' }"><FileUp /> Import</router-link>
+      </Button>
+      <Button v-if="can('editor')" as-child data-test="create-link">
+        <router-link :to="{ name: 'link-create' }"><Plus /> Create link</router-link>
+      </Button>
     </div>
 
-    <div class="row q-col-gutter-sm items-center q-mb-md">
-      <div class="col-12 col-sm-6">
-        <q-input
-          v-model="search"
-          outlined
-          dense
-          clearable
-          debounce="300"
-          placeholder="Search title, URL or back-half"
-          data-test="search"
-        >
-          <template #prepend><q-icon name="search" /></template>
-        </q-input>
-      </div>
-      <div class="col-6 col-sm-3">
-        <q-input
-          v-model="tag"
-          outlined
-          dense
-          clearable
-          debounce="300"
-          placeholder="Tag"
-          maxlength="50"
-        >
-          <template #prepend><q-icon name="sell" /></template>
-        </q-input>
-      </div>
-      <div class="col-6 col-sm-3">
-        <q-select
-          v-model="show"
-          outlined
-          dense
-          emit-value
-          map-options
-          :options="[
-            { label: 'Show: Active', value: 'active' },
-            { label: 'Show: Archived', value: 'archived' },
-          ]"
+    <div class="mb-4 grid grid-cols-2 items-center gap-2 sm:grid-cols-12">
+      <SearchInput
+        v-model="search"
+        class="col-span-2 sm:col-span-6"
+        :icon="Search"
+        placeholder="Search title, URL or back-half"
+        data-test="search"
+      />
+      <SearchInput
+        v-model="tag"
+        class="sm:col-span-3"
+        :icon="Tag"
+        placeholder="Tag"
+        maxlength="50"
+      />
+      <Select :model-value="show" @update:model-value="setShow">
+        <SelectTrigger
+          class="w-full sm:col-span-3"
           aria-label="Which links to show"
           data-test="show-filter"
-        />
-      </div>
+        >
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="active">Show: Active</SelectItem>
+          <SelectItem value="archived">Show: Archived</SelectItem>
+        </SelectContent>
+      </Select>
     </div>
 
-    <div class="row items-center q-gutter-sm q-mb-sm bulk-bar" data-test="bulk-bar">
-      <q-checkbox
+    <div class="mb-2 flex min-h-9 flex-wrap items-center gap-2" data-test="bulk-bar">
+      <Checkbox
         :model-value="allState"
-        dense
-        :disable="!items.length"
+        :disabled="!items.length"
         aria-label="Select all loaded links"
         data-test="select-all"
         @update:model-value="selectAll"
       />
-      <span class="text-body2 text-grey-8" data-test="selected-count"
+      <span class="text-muted-foreground text-sm" data-test="selected-count"
         >{{ selected.size }} selected</span
       >
-      <q-btn
-        flat
-        dense
-        no-caps
-        icon="download"
-        label="Export"
-        :disable="!selected.size"
+      <Button
+        variant="ghost"
+        size="sm"
+        :disabled="!selected.size"
         data-test="bulk-export"
         @click="exportSelected"
-      />
+      >
+        <Download /> Export
+      </Button>
       <template v-if="can('editor')">
-        <q-btn
-          flat
-          dense
-          no-caps
-          :icon="archived ? 'unarchive' : 'archive'"
-          :label="archived ? 'Restore' : 'Archive'"
-          :disable="!selected.size"
+        <LoadingButton
+          variant="ghost"
+          size="sm"
           :loading="bulkBusy"
+          :disabled="!selected.size"
           data-test="bulk-archive"
           @click="archiveSelected"
-        />
-        <q-btn
-          flat
-          dense
-          no-caps
-          icon="sell"
-          label="Tag"
-          :disable="!selected.size"
+        >
+          <component :is="archived ? ArchiveRestore : Archive" />
+          {{ archived ? 'Restore' : 'Archive' }}
+        </LoadingButton>
+        <LoadingButton
+          variant="ghost"
+          size="sm"
           :loading="bulkBusy"
+          :disabled="!selected.size"
           data-test="bulk-tag"
           @click="tagSelected"
-        />
-        <q-btn
-          flat
-          dense
-          no-caps
-          icon="campaign"
-          label="Add to campaign"
-          :disable="!selected.size"
+        >
+          <Tag /> Tag
+        </LoadingButton>
+        <Button
+          variant="ghost"
+          size="sm"
+          :disabled="!selected.size"
           data-test="bulk-campaign"
           @click="openCampaign(selectedLinks)"
-        />
+        >
+          <Megaphone /> Add to campaign
+        </Button>
       </template>
     </div>
 
-    <q-banner v-if="links.isError.value" class="bg-red-1 text-negative" rounded>{{
-      errorMessage(links.error.value)
-    }}</q-banner>
+    <Alert v-if="links.isError.value" variant="destructive">
+      <AlertDescription>{{ errorMessage(links.error.value) }}</AlertDescription>
+    </Alert>
 
-    <q-card v-else flat bordered>
-      <q-list separator>
-        <template v-if="links.isLoading.value">
-          <q-item v-for="n in 3" :key="n"
-            ><q-item-section
-              ><q-skeleton type="text" /><q-skeleton type="text" width="50%" /></q-item-section
-          ></q-item>
-        </template>
-        <LinkItem
-          v-for="link in items"
-          :key="link.id"
-          :link="link"
-          :can-edit="can('editor')"
-          :can-delete="can('admin')"
-          :selected="selected.has(link.id)"
-          @select="toggleSelect"
-          @edit="openEdit"
-          @archive="toggleArchive"
-          @delete="confirmDelete"
-          @campaign="(l: Link) => openCampaign([l])"
-        />
-        <q-item v-if="!links.isLoading.value && !items.length" data-test="empty">
-          <q-item-section class="text-center text-grey-7 q-pa-lg">
-            {{ emptyText }}
-          </q-item-section>
-        </q-item>
-      </q-list>
-    </q-card>
+    <Card v-else class="gap-0 divide-y py-0 shadow-none">
+      <template v-if="links.isLoading.value">
+        <div v-for="n in 3" :key="n" class="grid gap-2 p-4">
+          <Skeleton class="h-4 w-full" /><Skeleton class="h-4 w-1/2" />
+        </div>
+      </template>
+      <LinkItem
+        v-for="link in items"
+        :key="link.id"
+        :link="link"
+        :can-edit="can('editor')"
+        :can-delete="can('admin')"
+        :selected="selected.has(link.id)"
+        @select="toggleSelect"
+        @edit="openEdit"
+        @archive="toggleArchive"
+        @delete="confirmDelete"
+        @campaign="(l: Link) => openCampaign([l])"
+      />
+      <div
+        v-if="!links.isLoading.value && !items.length"
+        class="text-muted-foreground p-6 text-center"
+        data-test="empty"
+      >
+        {{ emptyText }}
+      </div>
+    </Card>
 
-    <div v-if="links.hasNextPage.value" class="row justify-center q-mt-md">
-      <q-btn
-        outline
-        no-caps
-        color="primary"
-        label="Load more"
+    <div v-if="links.hasNextPage.value" class="mt-4 flex justify-center">
+      <LoadingButton
+        variant="outline"
+        class="text-primary"
         :loading="links.isFetchingNextPage.value"
         @click="links.fetchNextPage()"
-      />
+      >
+        Load more
+      </LoadingButton>
     </div>
     <EndOfList v-else-if="items.length && !links.isLoading.value" what="links" />
 
@@ -180,11 +151,36 @@
       :subject="campaignSubject"
       @added="onAddedToCampaign"
     />
-  </q-page>
+  </div>
 </template>
 
 <script setup lang="ts">
-import { useQuasar } from 'quasar';
+import {
+  Archive,
+  ArchiveRestore,
+  Download,
+  FileUp,
+  Megaphone,
+  Plus,
+  Search,
+  Tag,
+} from '@lucide/vue';
+
+import LoadingButton from '@/components/LoadingButton.vue';
+import SearchInput from '@/components/SearchInput.vue';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Skeleton } from '@/components/ui/skeleton';
+import { confirmDialog, notify } from '@/lib/dialogs';
 import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 
@@ -203,7 +199,6 @@ import { addTag, linksToCsv } from '../bulk';
 import LinkItem from '../components/LinkItem.vue';
 import { useLinkMutations, useLinks } from '../queries';
 
-const $q = useQuasar();
 const { can } = useCurrentWorkspace();
 const mutations = useLinkMutations();
 
@@ -218,6 +213,9 @@ watch(
 const tag = ref<string | null>('');
 const show = ref<'active' | 'archived'>('active');
 const archived = computed(() => show.value === 'archived');
+function setShow(v: unknown) {
+  show.value = v === 'archived' ? 'archived' : 'active';
+}
 const links = useLinks(() => ({
   q: search.value ?? '',
   tag: tag.value ?? '',
@@ -234,9 +232,9 @@ const emptyText = computed(() => {
 const selected = ref(new Set<number>());
 const selectedLinks = computed(() => items.value.filter((l) => selected.value.has(l.id)));
 watch([search, tag, show], () => (selected.value = new Set()));
-const allState = computed(() => {
+const allState = computed<boolean | 'indeterminate'>(() => {
   if (!selected.value.size) return false;
-  return selected.value.size === items.value.length ? true : null;
+  return selected.value.size === items.value.length ? true : 'indeterminate';
 });
 
 function toggleSelect(link: Link, on: boolean) {
@@ -246,8 +244,8 @@ function toggleSelect(link: Link, on: boolean) {
   selected.value = next;
 }
 
-function selectAll(on: boolean | null) {
-  selected.value = on ? new Set(items.value.map((l) => l.id)) : new Set();
+function selectAll(on: boolean | 'indeterminate') {
+  selected.value = on === true ? new Set(items.value.map((l) => l.id)) : new Set();
 }
 
 function exportSelected() {
@@ -269,7 +267,7 @@ async function eachSelected(action: (link: Link) => Promise<unknown>, done: stri
   }
   bulkBusy.value = false;
   selected.value = new Set();
-  $q.notify(
+  notify(
     failed
       ? { type: 'negative', message: `${done}, but ${failed} could not be changed.` }
       : { message: done },
@@ -286,12 +284,11 @@ function archiveSelected() {
 }
 
 function tagSelected() {
-  $q.dialog({
+  confirmDialog({
     title: 'Add a tag',
     message: `Add a tag to ${selectedLinks.value.length} selected links.`,
     prompt: { model: '', type: 'text', isValid: (v: string) => !!v.trim() && v.length <= 50 },
-    cancel: true,
-    ok: { label: 'Add tag', color: 'primary', unelevated: true, noCaps: true },
+    ok: { label: 'Add tag' },
   }).onOk((value: string) => {
     void eachSelected(async (link) => {
       const tags = addTag(link.tags, value);
@@ -316,7 +313,7 @@ function openCampaign(list: Link[]) {
 function onAddedToCampaign(c: Campaign) {
   const n = campaignLinks.value.length;
   selected.value = new Set();
-  $q.notify({
+  notify({
     type: 'positive',
     message: `${n === 1 ? 'Link' : `${n} links`} added to ${c.name}`,
   });
@@ -332,7 +329,7 @@ function openEdit(link: Link) {
 
 function onSaved(link: Link) {
   if (editing.value) {
-    $q.notify({ type: 'positive', message: 'Link saved' });
+    notify({ type: 'positive', message: 'Link saved' });
   } else {
     void copyText(link.short_url, `Created and copied ${link.short_url}`);
   }
@@ -341,30 +338,23 @@ function onSaved(link: Link) {
 async function toggleArchive(link: Link, archive: boolean) {
   try {
     await mutations.archive.mutateAsync({ id: link.id, archived: archive });
-    $q.notify({ message: archive ? 'Link archived' : 'Link restored' });
+    notify({ message: archive ? 'Link archived' : 'Link restored' });
   } catch (err) {
-    $q.notify({ type: 'negative', message: errorMessage(err) });
+    notify({ type: 'negative', message: errorMessage(err) });
   }
 }
 
 function confirmDelete(link: Link) {
-  $q.dialog({
+  confirmDialog({
     title: 'Delete this link?',
     message: `${link.short_url} and its QR code stop working for good, including printed copies. Archiving keeps them working while hiding the link.`,
-    cancel: true,
     persistent: true,
-    ok: { label: 'Delete', color: 'negative', unelevated: true, noCaps: true },
+    ok: { label: 'Delete', destructive: true },
   }).onOk(() => {
     mutations.remove.mutate(link.id, {
-      onSuccess: () => $q.notify({ message: 'Link deleted' }),
-      onError: (err) => $q.notify({ type: 'negative', message: errorMessage(err) }),
+      onSuccess: () => notify({ message: 'Link deleted' }),
+      onError: (err) => notify({ type: 'negative', message: errorMessage(err) }),
     });
   });
 }
 </script>
-
-<style scoped>
-.bulk-bar {
-  min-height: 36px;
-}
-</style>

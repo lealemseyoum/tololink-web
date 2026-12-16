@@ -2,7 +2,7 @@
 
 A host app (ToloLink first) runs Pages in two pieces:
 
-1. **The editor plugin** (`@tololink-pages/editor-plugin`) inside its own Vue + Quasar
+1. **The editor plugin** (`@tololink-pages/editor-plugin`) inside its own Vue + shadcn-vue
    front end: the pages list, template picker, setup step and editor, as routes of the host's
    router, talking to the host only through `PagesHost` and `EditorHost`.
 2. **The renderer's HTTP API** (`tololink-web-renderer` image, `serve`) on the host's
@@ -26,20 +26,20 @@ published the plugin as a git tag.
 
 In tololink-web the dashboard links it from this repository
 (`"@tololink-pages/editor-plugin": "file:../pages/packages/editor-plugin"`, built first) and
-dedupes `vue`, `vue-router`, `quasar` and `@quasar/extras` in Vite.
+dedupes `vue`, `vue-router`, `reka-ui`, `@lucide/vue` and `vue-sonner` in Vite.
 
 The tag holds only the built package, so npm installs it without building anything. The
 repository is private: the machine running `npm install` needs read access to it (an SSH key
 or a token in the git URL, the same as for any private git dependency).
 
-Peer dependencies, which the host already has: `vue ^3.5`, `vue-router ^5`, `quasar ^2.36`,
-`@quasar/extras ^2`. Everything else (the page engine, block components, rich text editor,
+Peer dependencies, which the host already has: `vue ^3.5`, `vue-router ^5`, `reka-ui ^2.12`,
+`@lucide/vue ^1.93` and `vue-sonner ^2.1`. Everything else (the page engine, block components, rich text editor,
 drag and drop, fonts) is bundled.
 
-### Set up (a Quasar boot file)
+### Set up
 
 ```ts
-// src/boot/pages.ts
+// src/plugins/pages.ts
 import type { App } from "vue";
 import { TololinkPages } from "@tololink-pages/editor-plugin";
 import "@tololink-pages/editor-plugin/style.css";
@@ -51,10 +51,11 @@ export default ({ app }: { app: App }) => {
 };
 ```
 
-The plugin only provides the host to its screens. It does **not** install Quasar or its
-plugins, set brand colours, create a router, mount anything, or style `html`, `body` or `:root`.
-It needs Quasar's `Notify` and `Dialog` plugins installed by the host (or a `notify` hook on
-the host, below).
+The plugin only provides the host to its screens. It does **not** set theme colours, create a
+router, mount anything, or style `html`, `body` or `:root`. It needs the host's shadcn-vue setup:
+Tailwind v4 with the shadcn colour variables, told to scan the plugin for classes
+(`@source '../../pages/packages/editor-plugin/src';` in the host's CSS), and a vue-sonner
+`<Toaster />` (or a `notify` hook on the host, below).
 
 ### Routes
 
@@ -98,7 +99,7 @@ interface PagesHost {
   unpublish(id): Promise<PageSummary>;
   editorHost(id): EditorHost;                   // load, save, publish, upload (one page)
   upgrade?(reason): void;                       // "pages.max": open the plan page
-  notify?(message, kind): void;                 // default: Quasar Notify
+  notify?(message, kind): void;                 // default: a vue-sonner toast
   analyticsRoute?(id): RouteLocation;           // adds "Analytics" to a page's menu
 }
 ```
@@ -129,14 +130,14 @@ dialogs and menus) or a Vue scoped attribute; the build fails otherwise
 
 | Variable | Default |
 | --- | --- |
-| `--ed-primary` | `--tlp-primary`, else Quasar's `--q-primary` (the host's `$primary`) |
-| `--ed-canvas` | `--tlp-canvas`, else `#f5f6f8` (`--q-dark-page` in dark mode) |
-| `--ed-card` | `--tlp-card`, else white (`--q-dark` in dark mode) |
+| `--ed-primary` | `--tlp-primary`, else the host's shadcn `--primary` |
+| `--ed-canvas` | `--tlp-canvas`, else the host's `--muted` |
+| `--ed-card` | `--tlp-card`, else the host's `--card` |
 | `--ed-text`, `--ed-border`, `--ed-muted`, `--ed-radius` | `--tlp-text`, `--tlp-border`, `--tlp-muted`, `--tlp-radius` |
 
 So a host gets its own brand colour with no setup, and can tune Pages with `--tlp-*`
-variables, for example `.tlp-root { --tlp-canvas: #f7f8fa; }`. Buttons and inputs are Quasar
-components with `color="primary"` and follow the host's Quasar config. Published pages keep their
+variables, for example `.tlp-root { --tlp-canvas: #f7f8fa; }`. Buttons and inputs are shadcn-vue
+components (copied into `src/ui`) that use the host's Tailwind theme. Published pages keep their
 own themes (`pages.css`, `--page-*`): that is the customer's brand, not the host's.
 
 `fonts.css` registers the page fonts (Noto Sans and Noto Serif, Latin and Ethiopic) for the

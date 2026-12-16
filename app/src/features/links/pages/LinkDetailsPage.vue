@@ -1,207 +1,185 @@
 <template>
-  <q-page padding>
-    <div class="details-page">
-      <div class="row items-center no-wrap q-mb-md">
-        <q-btn flat round icon="arrow_back" aria-label="Back to links" :to="{ name: 'links' }" />
-        <q-skeleton v-if="link.isLoading.value" type="text" width="240px" class="text-h5" />
-        <div v-else class="text-h5 ellipsis q-ml-sm" data-test="link-title">{{ heading }}</div>
-        <q-space />
+  <div class="p-4">
+    <div class="mx-auto max-w-280">
+      <div class="mb-4 flex items-center gap-2">
+        <IconButton label="Back to links" :to="{ name: 'links' }" :tooltip="false">
+          <ArrowLeft />
+        </IconButton>
+        <Skeleton v-if="link.isLoading.value" class="h-7 w-60" />
+        <h1 v-else class="min-w-0 flex-1 truncate text-2xl font-medium" data-test="link-title">
+          {{ heading }}
+        </h1>
+        <div v-if="link.isLoading.value" class="flex-1" />
         <template v-if="data">
-          <q-btn
+          <IconButton
             v-if="can('editor')"
-            flat
-            round
-            icon="edit"
-            aria-label="Edit link"
+            label="Edit link"
+            :tooltip="false"
             data-test="details-edit"
             @click="editOpen = true"
-          />
-          <q-btn
-            outline
-            color="primary"
-            no-caps
-            icon="content_copy"
-            label="Copy"
-            class="q-ml-sm"
+          >
+            <Pencil />
+          </IconButton>
+          <Button
+            variant="outline"
+            class="text-primary"
             data-test="details-copy"
             @click="copyText(data.short_url, `Copied ${displayUrl(data.short_url)}`)"
-          />
+          >
+            <Copy /> Copy
+          </Button>
         </template>
       </div>
 
-      <q-banner v-if="link.isError.value" class="bg-red-1 text-negative" rounded>
-        {{ errorMessage(link.error.value) }}
-      </q-banner>
+      <Alert v-if="link.isError.value" variant="destructive">
+        <AlertDescription>{{ errorMessage(link.error.value) }}</AlertDescription>
+      </Alert>
 
       <template v-else-if="data">
-        <div class="row q-col-gutter-md q-mb-lg">
-          <div class="col-12 col-md-8">
-            <q-card flat bordered class="full-height" data-test="details-card">
-              <q-card-section class="q-gutter-y-md">
+        <div class="mb-6 grid gap-4 md:grid-cols-12">
+          <Card class="h-full shadow-none md:col-span-8" data-test="details-card">
+            <CardContent class="grid gap-4">
+              <div>
+                <div class="text-muted-foreground text-xs">Short link</div>
+                <a
+                  :href="data.short_url"
+                  target="_blank"
+                  rel="noopener"
+                  class="text-primary text-xl"
+                  data-test="details-short-url"
+                  >{{ displayUrl(data.short_url) }}</a
+                >
+              </div>
+              <div>
+                <div class="text-muted-foreground text-xs">Destination</div>
+                <a :href="data.long_url" target="_blank" rel="noopener" class="block truncate">{{
+                  data.destination
+                }}</a>
+              </div>
+              <div class="flex flex-wrap gap-8">
                 <div>
-                  <div class="text-caption text-grey-7">Short link</div>
-                  <a
-                    :href="data.short_url"
-                    target="_blank"
-                    rel="noopener"
-                    class="text-h6 text-primary"
-                    data-test="details-short-url"
-                    >{{ displayUrl(data.short_url) }}</a
-                  >
+                  <div class="text-muted-foreground text-xs">Tags</div>
+                  <div v-if="data.tags.length" class="flex flex-wrap gap-1">
+                    <Badge v-for="t in data.tags" :key="t" variant="secondary" class="gap-1">
+                      <Tag class="size-3" />{{ t }}
+                    </Badge>
+                  </div>
+                  <div v-else class="text-muted-foreground">No tags</div>
                 </div>
                 <div>
-                  <div class="text-caption text-grey-7">Destination</div>
-                  <a :href="data.long_url" target="_blank" rel="noopener" class="ellipsis block">{{
-                    data.destination
-                  }}</a>
+                  <div class="text-muted-foreground text-xs">Created</div>
+                  <div>{{ formatDate(data.created_at) }}</div>
                 </div>
-                <div class="row q-gutter-lg">
-                  <div>
-                    <div class="text-caption text-grey-7">Tags</div>
-                    <div v-if="data.tags.length">
-                      <q-chip v-for="t in data.tags" :key="t" dense icon="sell">{{ t }}</q-chip>
-                    </div>
-                    <div v-else class="text-grey-7">No tags</div>
-                  </div>
-                  <div>
-                    <div class="text-caption text-grey-7">Created</div>
-                    <div>{{ formatDate(data.created_at) }}</div>
-                  </div>
-                  <div v-if="data.expires_at">
-                    <div class="text-caption text-grey-7">Expires</div>
-                    <div>{{ formatDate(data.expires_at) }}</div>
-                  </div>
-                  <div v-if="data.archived || data.blocked">
-                    <div class="text-caption text-grey-7">Status</div>
-                    <q-badge v-if="data.blocked" color="negative" label="Blocked" />
-                    <q-badge v-else color="grey-7" label="Archived" />
-                  </div>
+                <div v-if="data.expires_at">
+                  <div class="text-muted-foreground text-xs">Expires</div>
+                  <div>{{ formatDate(data.expires_at) }}</div>
                 </div>
-              </q-card-section>
-            </q-card>
-          </div>
-          <div class="col-12 col-md-4">
-            <q-card flat bordered class="full-height" data-test="details-qr">
-              <q-card-section class="row items-center">
-                <div class="text-subtitle1">QR code</div>
-                <q-space />
-                <q-btn
+                <div v-if="data.archived || data.blocked">
+                  <div class="text-muted-foreground text-xs">Status</div>
+                  <Badge v-if="data.blocked" variant="destructive">Blocked</Badge>
+                  <Badge v-else variant="secondary">Archived</Badge>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+          <Card class="h-full shadow-none md:col-span-4" data-test="details-qr">
+            <CardContent class="grid gap-3">
+              <div class="flex items-center justify-between">
+                <div class="font-medium">QR code</div>
+                <Button
                   v-if="!qr && can('editor')"
-                  flat
-                  dense
-                  no-caps
-                  color="primary"
-                  icon="add"
-                  label="Create QR code"
+                  as-child
+                  variant="ghost"
+                  size="sm"
+                  class="text-primary"
                   data-test="details-create-qr"
-                  :to="{ name: 'qr-create', query: { link_id: data.id } }"
-                />
-              </q-card-section>
-              <q-card-section v-if="qr" class="column items-center q-gutter-sm">
+                >
+                  <router-link :to="{ name: 'qr-create', query: { link_id: data.id } }">
+                    <Plus /> Create QR code
+                  </router-link>
+                </Button>
+              </div>
+              <div v-if="qr" class="flex flex-col items-center gap-2">
                 <QrImage :qr="qr" :size="128" />
-                <q-btn
-                  flat
-                  dense
-                  no-caps
-                  color="primary"
-                  icon="download"
-                  label="Download PNG"
-                  @click="download"
-                />
-              </q-card-section>
-              <q-card-section v-else class="text-grey-7">
+                <Button variant="ghost" size="sm" class="text-primary" @click="download">
+                  <Download /> Download PNG
+                </Button>
+              </div>
+              <div v-else class="text-muted-foreground">
                 No QR code yet. One code keeps working even if you change the destination.
-              </q-card-section>
-            </q-card>
-          </div>
+              </div>
+            </CardContent>
+          </Card>
         </div>
 
-        <div class="row items-center q-mb-md">
-          <div class="text-h6">Link analytics</div>
-          <q-space />
-          <q-btn-toggle
-            v-model="period"
-            dense
-            no-caps
-            unelevated
-            toggle-color="primary"
-            :options="PERIOD_OPTIONS"
-            data-test="details-period"
-          />
-          <q-btn
-            flat
-            dense
-            no-caps
-            color="primary"
-            label="Open in Analytics"
-            class="q-ml-sm"
-            :to="{ name: 'analytics', query: { link_id: data.id, period } }"
-          />
+        <div class="mb-4 flex items-center gap-2">
+          <h2 class="flex-1 text-lg font-medium">Link analytics</h2>
+          <ButtonToggle v-model="period" :options="PERIOD_OPTIONS" data-test="details-period" />
+          <Button as-child variant="ghost" size="sm" class="text-primary">
+            <router-link :to="{ name: 'analytics', query: { link_id: data.id, period } }"
+              >Open in Analytics</router-link
+            >
+          </Button>
         </div>
 
-        <KpiTiles
-          :report="overview.data.value"
-          :loading="overview.isLoading.value"
-          class="q-mb-md"
-        />
+        <KpiTiles :report="overview.data.value" :loading="overview.isLoading.value" class="mb-4" />
 
-        <q-card flat bordered class="q-mb-md">
-          <q-card-section>
-            <TrendChart
-              v-model:interval="interval"
-              :points="trend(traffic.data.value)"
-              :loading="traffic.isFetching.value"
-            />
-          </q-card-section>
-        </q-card>
+        <Card class="mb-4 p-4 shadow-none">
+          <TrendChart
+            v-model:interval="interval"
+            :points="trend(traffic.data.value)"
+            :loading="traffic.isFetching.value"
+          />
+        </Card>
 
-        <div class="row q-col-gutter-md">
-          <div class="col-12 col-md-6">
-            <BreakdownCard
-              title="Locations"
-              test-id="details-countries"
-              :rows="rows(geography.data.value, 'countries')"
-              :loading="geography.isLoading.value"
-              :label="(r) => countryName(r.value as string | null)"
-            />
-          </div>
-          <div class="col-12 col-md-6">
-            <BreakdownCard
-              title="Referrers"
-              test-id="details-referrers"
-              :rows="rows(traffic.data.value, 'referrers')"
-              :loading="traffic.isLoading.value"
-              :label="referrerLabel"
-            />
-          </div>
-          <div class="col-12 col-md-6">
-            <BreakdownCard
-              title="Devices"
-              test-id="details-devices"
-              :rows="rows(devices.data.value, 'device_types')"
-              :loading="devices.isLoading.value"
-              :label="deviceLabel"
-            />
-          </div>
-          <div class="col-12 col-md-6">
-            <BreakdownCard
-              title="Cities"
-              test-id="details-cities"
-              :rows="rows(geography.data.value, 'cities')"
-              :loading="geography.isLoading.value"
-              :label="placeLabel"
-            />
-          </div>
+        <div class="grid gap-4 md:grid-cols-2">
+          <BreakdownCard
+            title="Locations"
+            test-id="details-countries"
+            :rows="rows(geography.data.value, 'countries')"
+            :loading="geography.isLoading.value"
+            :label="(r) => countryName(r.value as string | null)"
+          />
+          <BreakdownCard
+            title="Referrers"
+            test-id="details-referrers"
+            :rows="rows(traffic.data.value, 'referrers')"
+            :loading="traffic.isLoading.value"
+            :label="referrerLabel"
+          />
+          <BreakdownCard
+            title="Devices"
+            test-id="details-devices"
+            :rows="rows(devices.data.value, 'device_types')"
+            :loading="devices.isLoading.value"
+            :label="deviceLabel"
+          />
+          <BreakdownCard
+            title="Cities"
+            test-id="details-cities"
+            :rows="rows(geography.data.value, 'cities')"
+            :loading="geography.isLoading.value"
+            :label="placeLabel"
+          />
         </div>
       </template>
     </div>
 
     <LinkFormDialog v-model="editOpen" :link="data" @saved="onSaved" />
-  </q-page>
+  </div>
 </template>
 
 <script setup lang="ts">
-import { useQuasar } from 'quasar';
+import { ArrowLeft, Copy, Download, Pencil, Plus, Tag } from '@lucide/vue';
+
+import ButtonToggle from '@/components/ButtonToggle.vue';
+import IconButton from '@/components/IconButton.vue';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
+import { notify } from '@/lib/dialogs';
 import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 
@@ -235,7 +213,6 @@ const PERIOD_OPTIONS = [
   { label: '90 days', value: '90d' },
 ];
 
-const $q = useQuasar();
 const route = useRoute();
 const store = useWorkspaceStore();
 const { can } = useCurrentWorkspace();
@@ -275,7 +252,7 @@ const devices = useReport('devices', filters, { limit: 20 }, ready);
 
 const editOpen = ref(false);
 function onSaved() {
-  $q.notify({ type: 'positive', message: 'Link saved' });
+  notify({ type: 'positive', message: 'Link saved' });
   void link.refetch();
 }
 
@@ -284,14 +261,7 @@ async function download() {
   try {
     await downloadQr(store.currentId, qr.value, 'png');
   } catch (err) {
-    $q.notify({ type: 'negative', message: errorMessage(err) });
+    notify({ type: 'negative', message: errorMessage(err) });
   }
 }
 </script>
-
-<style scoped>
-.details-page {
-  max-width: 1120px;
-  margin: 0 auto;
-}
-</style>

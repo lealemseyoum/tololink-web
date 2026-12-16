@@ -1,42 +1,45 @@
 <template>
-  <q-card flat bordered class="auth-card">
-    <q-card-section>
-      <div class="text-h6">Choose a new password</div>
-    </q-card-section>
-    <q-card-section v-if="done" data-test="done">
+  <AuthCard title="Choose a new password">
+    <div v-if="done" class="grid gap-4" data-test="done">
       Your password is changed and every device is signed out.
-      <div class="q-mt-md">
-        <q-btn color="primary" unelevated no-caps label="Sign in" :to="{ name: 'sign-in' }" />
+      <div>
+        <Button as-child><router-link :to="{ name: 'sign-in' }">Sign in</router-link></Button>
       </div>
-    </q-card-section>
-    <q-form v-else class="q-gutter-md q-pa-md" @submit="submit">
-      <q-input
-        v-model="password"
-        type="password"
+    </div>
+    <form v-else class="grid gap-4" novalidate @submit.prevent="submit">
+      <FormField
+        #default="{ id, invalid }"
         label="New password"
-        autocomplete="new-password"
-        outlined
-        autofocus
         hint="At least 12 characters"
-        :rules="[(v) => (v && v.length >= 12) || 'Use at least 12 characters']"
-        data-test="password"
-      />
-      <q-banner v-if="error" class="bg-red-1 text-negative" rounded data-test="error">{{
-        error
-      }}</q-banner>
-      <q-btn
-        type="submit"
-        color="primary"
-        unelevated
-        class="full-width"
-        label="Set password"
-        :loading="busy"
-      />
-    </q-form>
-  </q-card>
+        :error="errors.password"
+      >
+        <Input
+          :id="id"
+          v-model="password"
+          type="password"
+          autocomplete="new-password"
+          autofocus
+          :aria-invalid="invalid"
+          data-test="password"
+        />
+      </FormField>
+      <Alert v-if="error" variant="destructive" data-test="error">
+        <AlertDescription>{{ error }}</AlertDescription>
+      </Alert>
+      <LoadingButton type="submit" :loading="busy">Set password</LoadingButton>
+    </form>
+  </AuthCard>
 </template>
 
 <script setup lang="ts">
+import AuthCard from '@/components/AuthCard.vue';
+import FormField from '@/components/FormField.vue';
+import LoadingButton from '@/components/LoadingButton.vue';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { useValidation } from '@/composables/useValidation';
+
 import { ref } from 'vue';
 import { useRoute } from 'vue-router';
 
@@ -45,12 +48,19 @@ import { ApiError, errorMessage } from '@/api/errors';
 import { resetPassword } from '../api';
 
 const route = useRoute();
+const { errors, validate } = useValidation();
 const password = ref('');
 const done = ref(false);
 const busy = ref(false);
 const error = ref('');
 
 async function submit() {
+  if (
+    !validate({
+      password: !(password.value && password.value.length >= 12) && 'Use at least 12 characters',
+    })
+  )
+    return;
   const token = typeof route.query.token === 'string' ? route.query.token : '';
   busy.value = true;
   error.value = '';

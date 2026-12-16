@@ -1,7 +1,6 @@
 import js from '@eslint/js';
 import globals from 'globals';
 import pluginVue from 'eslint-plugin-vue';
-import pluginQuasar from '@quasar/app-vite/eslint';
 import { defineConfigWithVueTs, vueTsConfigs } from '@vue/eslint-config-typescript';
 import prettierSkipFormatting from '@vue/eslint-config-prettier/skip-formatting';
 
@@ -9,16 +8,21 @@ export default defineConfigWithVueTs(
   {
     /**
      * Ignore the following files.
-     * Please note that pluginQuasar.configs.recommended() already ignores
-     * the "node_modules" folder for you (and all other Quasar project
-     * relevant folders and files).
      *
      * ESLint requires "ignores" key to be the only one in this object
      */
     // ignores: []
   },
 
-  pluginQuasar.configs.recommended(),
+  {
+    ignores: [
+      'src/components/ui/**',
+      'dist/**',
+      'node_modules/**',
+      'test-results/**',
+      'playwright-report/**',
+    ],
+  },
   js.configs.recommended,
 
   /**
@@ -64,7 +68,7 @@ export default defineConfigWithVueTs(
     // add your custom rules here
     rules: {
       'prefer-promise-reject-errors': 'off',
-      // slots use the "#" shorthand everywhere, as in the Quasar docs
+      // slots use the "#" shorthand everywhere,
       'vue/v-slot-style': ['warn', 'shorthand'],
 
       // allow debugger during development only

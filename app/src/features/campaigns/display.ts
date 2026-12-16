@@ -1,10 +1,11 @@
 /** Small display helpers of campaign screens (pure, unit-tested). */
 import type { CampaignStatus } from './form';
 
-export const STATUS_COLORS: Record<CampaignStatus, string> = {
-  scheduled: 'blue-grey-6',
-  active: 'positive',
-  ended: 'grey-6',
+/** Badge classes of each campaign status. */
+export const STATUS_CLASSES: Record<CampaignStatus, string> = {
+  scheduled: 'border-transparent bg-slate-500 text-white',
+  active: 'border-transparent bg-success text-white',
+  ended: 'border-transparent bg-muted-foreground/70 text-white',
 };
 
 /** `1 link`, `3 links`. */

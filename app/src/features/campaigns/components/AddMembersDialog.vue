@@ -1,65 +1,70 @@
 <template>
-  <q-dialog :model-value="modelValue" @update:model-value="emit('update:modelValue', $event)">
-    <q-card style="width: 520px; max-width: 95vw" :data-test="`add-${kind}`">
-      <q-card-section class="row items-center">
-        <div class="text-h6">{{ TITLES[kind] }}</div>
-        <q-space />
-        <q-btn v-close-popup flat round dense icon="close" aria-label="Close" />
-      </q-card-section>
+  <Dialog :open="modelValue" @update:open="emit('update:modelValue', $event)">
+    <DialogContent class="sm:max-w-130" :data-test="`add-${kind}`">
+      <DialogHeader>
+        <DialogTitle>{{ TITLES[kind] }}</DialogTitle>
+        <DialogDescription class="sr-only">{{ HINTS[kind] }}</DialogDescription>
+      </DialogHeader>
 
-      <q-card-section class="q-gutter-md">
+      <div class="grid gap-4">
         <LinkPicker v-if="kind === 'link'" v-model="linkId" picker-label="Short link" />
-        <q-select
-          v-else
-          v-model="chosen"
-          :options="options"
-          option-value="id"
-          :option-label="(o: Option) => o.label"
-          emit-value
-          map-options
-          multiple
-          use-chips
-          outlined
-          :label="kind === 'qr' ? 'QR codes' : 'Pages'"
-          :loading="loading"
-          data-test="members-select"
-        >
-          <template #option="scope">
-            <q-item v-bind="scope.itemProps">
-              <q-item-section>
-                <q-item-label>{{ scope.opt.label }}</q-item-label>
-                <q-item-label caption>{{ scope.opt.caption }}</q-item-label>
-              </q-item-section>
-            </q-item>
-          </template>
-          <template #no-option>
-            <q-item
-              ><q-item-section class="text-grey">{{ EMPTY[kind] }}</q-item-section></q-item
-            >
-          </template>
-        </q-select>
-        <div class="text-caption text-grey-7">{{ HINTS[kind] }}</div>
-        <q-banner v-if="error" class="bg-red-1 text-negative" rounded>{{ error }}</q-banner>
-      </q-card-section>
+        <FormField v-else :label="kind === 'qr' ? 'QR codes' : 'Pages'">
+          <SearchableSelect
+            v-model="chosen"
+            multiple
+            :options="comboOptions"
+            :loading="loading"
+            :placeholder="kind === 'qr' ? 'Choose QR codes' : 'Choose pages'"
+            :empty-text="EMPTY[kind]"
+            data-test="members-select"
+          >
+            <template #option="{ option }">
+              <span class="min-w-0">
+                <span class="block truncate">{{ option.label }}</span>
+                <span class="text-muted-foreground block truncate text-xs">{{
+                  option.searchText
+                }}</span>
+              </span>
+            </template>
+          </SearchableSelect>
+        </FormField>
+        <div class="text-muted-foreground text-xs">{{ HINTS[kind] }}</div>
+        <Alert v-if="error" variant="destructive">
+          <AlertDescription>{{ error }}</AlertDescription>
+        </Alert>
+      </div>
 
-      <q-card-actions align="right" class="q-pa-md">
-        <q-btn v-close-popup flat label="Cancel" no-caps />
-        <q-btn
-          color="primary"
-          unelevated
-          no-caps
-          label="Add"
-          :disable="kind === 'link' ? linkId == null : !chosen.length"
+      <DialogFooter>
+        <Button type="button" variant="ghost" @click="emit('update:modelValue', false)"
+          >Cancel</Button
+        >
+        <LoadingButton
+          :disabled="kind === 'link' ? linkId == null : !chosen.length"
           :loading="busy"
           data-test="add-members-save"
           @click="add"
-        />
-      </q-card-actions>
-    </q-card>
-  </q-dialog>
+        >
+          Add
+        </LoadingButton>
+      </DialogFooter>
+    </DialogContent>
+  </Dialog>
 </template>
 
 <script setup lang="ts">
+import SearchableSelect, { type SearchableSelectOption } from '@/components/SearchableSelect.vue';
+import FormField from '@/components/FormField.vue';
+import LoadingButton from '@/components/LoadingButton.vue';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { computed, ref, watch } from 'vue';
 
 import { api, inWorkspace, unwrap } from '@/api/client';
@@ -111,6 +116,9 @@ const linkId = ref<number | null>(null);
 const chosen = ref<string[]>([]);
 const options = ref<Option[]>([]);
 const loading = ref(false);
+const comboOptions = computed<SearchableSelectOption<string>[]>(() =>
+  options.value.map((o) => ({ value: o.id, label: o.label, searchText: o.caption })),
+);
 const error = ref('');
 const busy = computed(
   () => mutations.addLinks.isPending.value || mutations.addPages.isPending.value,

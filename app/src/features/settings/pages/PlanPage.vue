@@ -1,49 +1,58 @@
 <template>
-  <div class="q-gutter-y-lg">
+  <div class="grid gap-6">
     <section>
-      <div class="text-h6 q-mb-sm">Current plan</div>
+      <h2 class="mb-2 text-lg font-medium">Current plan</h2>
       <PlanSummary />
     </section>
 
     <section>
-      <div class="text-h6 q-mb-sm">Plans</div>
-      <div class="row q-col-gutter-md">
-        <div v-for="plan in plans.data.value ?? []" :key="plan.code" class="col-12 col-sm-6">
-          <q-card
-            flat
-            bordered
-            :class="plan.code === current ? 'current-plan' : ''"
-            data-test="plan-card"
-          >
-            <q-card-section>
-              <div class="row items-center">
-                <div class="text-h6">{{ plan.name }}</div>
-                <q-space />
-                <q-badge v-if="plan.code === current" color="primary" label="Your plan" />
-              </div>
-              <div v-for="price in monthly(plan)" :key="price.currency" class="text-subtitle1">
-                {{ formatPrice(price.amount_minor, price.currency) }} / month
-              </div>
-            </q-card-section>
-            <q-list dense>
-              <q-item v-for="(value, key) in plan.limits" :key="key">
-                <q-item-section>{{ LIMIT_LABELS[key] ?? key }}</q-item-section>
-                <q-item-section side>{{ value ?? 'Unlimited' }}</q-item-section>
-              </q-item>
-            </q-list>
-          </q-card>
-        </div>
+      <h2 class="mb-2 text-lg font-medium">Plans</h2>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <Card
+          v-for="plan in plans.data.value ?? []"
+          :key="plan.code"
+          class="gap-2 py-4 shadow-none"
+          :class="plan.code === current ? 'border-primary' : ''"
+          data-test="plan-card"
+        >
+          <CardContent class="px-4">
+            <div class="flex items-center">
+              <div class="flex-1 text-lg font-medium">{{ plan.name }}</div>
+              <Badge v-if="plan.code === current">Your plan</Badge>
+            </div>
+            <div v-for="price in monthly(plan)" :key="price.currency" class="text-base">
+              {{ formatPrice(price.amount_minor, price.currency) }} / month
+            </div>
+          </CardContent>
+          <ul class="text-sm">
+            <li
+              v-for="(value, key) in plan.limits"
+              :key="key"
+              class="flex items-center justify-between px-4 py-1"
+            >
+              <span>{{ LIMIT_LABELS[key] ?? key }}</span>
+              <span>{{ value ?? 'Unlimited' }}</span>
+            </li>
+          </ul>
+        </Card>
       </div>
-      <q-banner rounded class="bg-blue-1 q-mt-md" data-test="billing-note">
-        <template #avatar><q-icon name="info" color="primary" /></template>
-        Paying online isn't available yet. To change your workspace's plan, contact ToloLink and
-        we'll switch it for you.
-      </q-banner>
+      <Alert class="mt-4" data-test="billing-note">
+        <Info class="text-primary" />
+        <AlertDescription>
+          Paying online isn't available yet. To change your workspace's plan, contact ToloLink and
+          we'll switch it for you.
+        </AlertDescription>
+      </Alert>
     </section>
   </div>
 </template>
 
 <script setup lang="ts">
+import { Info } from '@lucide/vue';
+
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent } from '@/components/ui/card';
 import { computed } from 'vue';
 
 import type { Plan } from '@/api/types';
@@ -68,9 +77,3 @@ function formatPrice(minor: number, currency: string): string {
   }).format(minor / 100);
 }
 </script>
-
-<style scoped>
-.current-plan {
-  border-color: var(--q-primary);
-}
-</style>

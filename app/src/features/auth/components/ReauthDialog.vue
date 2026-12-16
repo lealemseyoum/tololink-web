@@ -1,62 +1,75 @@
 <template>
-  <q-dialog :model-value="reauthState.open" persistent @update:model-value="onToggle">
-    <q-card style="width: 400px; max-width: 92vw" data-test="reauth-dialog">
-      <q-card-section>
-        <div class="text-h6">Confirm it's you</div>
-        <div class="text-grey-7">
+  <Dialog :open="reauthState.open" @update:open="onToggle">
+    <DialogContent
+      class="sm:max-w-100"
+      :show-close-button="false"
+      data-test="reauth-dialog"
+      @interact-outside.prevent
+      @escape-key-down.prevent
+    >
+      <DialogHeader>
+        <DialogTitle>Confirm it's you</DialogTitle>
+        <DialogDescription>
           {{
             step === 'password'
               ? 'Enter your password to continue.'
               : 'Enter the code from your authenticator app, or a recovery code.'
           }}
-        </div>
-      </q-card-section>
+        </DialogDescription>
+      </DialogHeader>
 
-      <q-form @submit="submit">
-        <q-card-section class="q-gutter-md">
-          <q-input
-            v-if="step === 'password'"
-            v-model="password"
-            type="password"
-            label="Password"
-            autocomplete="current-password"
-            outlined
-            autofocus
-            data-test="reauth-password"
-          />
-          <q-input
-            v-else
-            v-model="code"
-            label="Verification code"
-            autocomplete="one-time-code"
-            inputmode="text"
-            outlined
-            autofocus
-            data-test="reauth-code"
-          />
-          <q-banner v-if="error" class="bg-red-1 text-negative" rounded data-test="reauth-error">{{
-            error
-          }}</q-banner>
-        </q-card-section>
-        <q-card-actions align="right">
-          <q-btn flat no-caps label="Cancel" @click="cancel" />
-          <q-btn
+      <form class="grid gap-4" @submit.prevent="submit">
+        <Input
+          v-if="step === 'password'"
+          v-model="password"
+          type="password"
+          aria-label="Password"
+          autocomplete="current-password"
+          autofocus
+          data-test="reauth-password"
+        />
+        <Input
+          v-else
+          v-model="code"
+          aria-label="Verification code"
+          autocomplete="one-time-code"
+          inputmode="text"
+          autofocus
+          data-test="reauth-code"
+        />
+        <Alert v-if="error" variant="destructive" data-test="reauth-error">
+          <AlertDescription>{{ error }}</AlertDescription>
+        </Alert>
+        <DialogFooter>
+          <Button type="button" variant="ghost" @click="cancel">Cancel</Button>
+          <LoadingButton
             type="submit"
-            color="primary"
-            unelevated
-            no-caps
-            label="Continue"
             :loading="busy"
-            :disable="step === 'password' ? !password : code.trim().length < 6"
+            :disabled="step === 'password' ? !password : code.trim().length < 6"
             data-test="reauth-submit"
-          />
-        </q-card-actions>
-      </q-form>
-    </q-card>
-  </q-dialog>
+          >
+            Continue
+          </LoadingButton>
+        </DialogFooter>
+      </form>
+    </DialogContent>
+  </Dialog>
 </template>
 
 <script setup lang="ts">
+import LoadingButton from '@/components/LoadingButton.vue';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+
 import { useQueryClient } from '@tanstack/vue-query';
 import { ref, watch } from 'vue';
 

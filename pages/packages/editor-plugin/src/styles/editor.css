@@ -2,33 +2,31 @@
  * Editor UI styles (not published pages: those are packages/blocks/src/styles/pages.css).
  *
  * Everything is scoped under .tlp-root, the class on the root element of every Pages screen
- * (and on the editor's dialogs and menus, which Quasar teleports to <body>). Nothing here styles
- * html, body or :root, sets Quasar's brand or loads Quasar's CSS: the host app owns those.
+ * (and on the editor's dialogs and menus, which are teleported to <body>). Nothing here styles
+ * html, body or :root: the host app owns those.
  *
- * Colours come from the host. Each --ed-* variable reads, in order:
+ * Colours come from the host's shadcn theme (--primary, --card, --border, ...). Each --ed-*
+ * variable reads, in order:
  *   1. --tlp-* set by the host, to tune Pages without touching the rest of the app;
- *   2. the host's Quasar brand (--q-primary, --q-dark, ...), which Quasar sets on :root;
+ *   2. the host's shadcn theme variable;
  *   3. a neutral fallback.
- * Components use only --ed-* variables and Quasar's colour names (color="primary").
+ * The components also use the host's Tailwind utilities (bg-primary, text-muted-foreground, ...),
+ * so the host must scan this package for classes (see docs/embedding.md).
  */
 .tlp-root {
-  --ed-primary: var(--tlp-primary, var(--q-primary, #1976d2));
+  --ed-primary: var(--tlp-primary, var(--primary, #1565c0));
   --ed-primary-soft: var(--tlp-primary-soft, color-mix(in srgb, var(--ed-primary) 10%, var(--ed-card)));
-  --ed-canvas: var(--tlp-canvas, #f5f6f8);
-  --ed-card: var(--tlp-card, #ffffff);
-  --ed-text: var(--tlp-text, inherit);
-  --ed-border: var(--tlp-border, rgba(0, 0, 0, 0.12));
-  --ed-muted: var(--tlp-muted, rgba(0, 0, 0, 0.62));
+  --ed-canvas: var(--tlp-canvas, var(--muted, #f5f6f8));
+  --ed-card: var(--tlp-card, var(--card, #ffffff));
+  --ed-text: var(--tlp-text, var(--foreground, inherit));
+  --ed-border: var(--tlp-border, var(--border, rgba(0, 0, 0, 0.12)));
+  --ed-muted: var(--tlp-muted, var(--muted-foreground, rgba(0, 0, 0, 0.62)));
   --ed-radius: var(--tlp-radius, 12px);
   --ed-phone-frame: var(--tlp-phone-frame, #1d2433);
 }
 
-/* Quasar's dark mode (body.body--dark): same variables, dark fallbacks. */
-.body--dark .tlp-root {
-  --ed-canvas: var(--tlp-canvas, var(--q-dark-page, #121212));
-  --ed-card: var(--tlp-card, var(--q-dark, #1d1d1d));
-  --ed-border: var(--tlp-border, rgba(255, 255, 255, 0.16));
-  --ed-muted: var(--tlp-muted, rgba(255, 255, 255, 0.7));
+/* The host's dark mode (a .dark class on an ancestor, as shadcn does). */
+.dark .tlp-root {
   --ed-phone-frame: var(--tlp-phone-frame, #000000);
 }
 

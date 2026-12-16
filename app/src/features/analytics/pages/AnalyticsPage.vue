@@ -1,171 +1,140 @@
 <template>
-  <q-page padding>
-    <div class="row items-center q-mb-md">
-      <div class="text-h5">Analytics</div>
-      <q-space />
+  <div class="p-4">
+    <div class="mb-4 flex items-center">
+      <h1 class="flex-1 text-2xl font-medium">Analytics</h1>
       <ExportMenu :filters="filters" />
     </div>
 
-    <FilterBar v-model="filters" :link-label="linkLabel" class="q-mb-md" />
+    <FilterBar v-model="filters" :link-label="linkLabel" class="mb-4" />
 
-    <q-banner
-      v-if="overview.data.value?.period.truncated"
-      rounded
-      class="bg-amber-1 q-mb-md"
-      data-test="truncated"
-    >
-      <template #avatar><q-icon name="history" /></template>
-      Your plan keeps {{ historyDays }} days of analytics, so this report starts on
-      {{ overview.data.value.period.start }}.
-    </q-banner>
-    <q-banner v-if="error" rounded class="bg-red-1 text-negative q-mb-md">{{ error }}</q-banner>
+    <Alert v-if="overview.data.value?.period.truncated" class="mb-4" data-test="truncated">
+      <History />
+      <AlertDescription>
+        Your plan keeps {{ historyDays }} days of analytics, so this report starts on
+        {{ overview.data.value.period.start }}.
+      </AlertDescription>
+    </Alert>
+    <Alert v-if="error" variant="destructive" class="mb-4">
+      <AlertDescription>{{ error }}</AlertDescription>
+    </Alert>
 
     <WeekInsights v-if="tab !== 'pages'" :filters="filters" />
 
-    <KpiTiles :report="overview.data.value" :loading="overview.isLoading.value" class="q-mb-md" />
+    <KpiTiles :report="overview.data.value" :loading="overview.isLoading.value" class="mb-4" />
 
-    <q-tabs
-      v-model="tab"
-      align="left"
-      dense
-      no-caps
-      active-color="primary"
-      indicator-color="primary"
-      class="q-mb-md"
-      data-test="tabs"
-    >
-      <q-tab name="traffic" label="Traffic" />
-      <q-tab name="geography" label="Locations" />
-      <q-tab name="devices" label="Devices" />
-      <q-tab name="utm" label="UTM" />
-      <q-tab name="pages" label="Pages" />
-    </q-tabs>
+    <Tabs v-model="tab" class="mb-4">
+      <TabsList data-test="tabs">
+        <TabsTrigger value="traffic">Traffic</TabsTrigger>
+        <TabsTrigger value="geography">Locations</TabsTrigger>
+        <TabsTrigger value="devices">Devices</TabsTrigger>
+        <TabsTrigger value="utm">UTM</TabsTrigger>
+        <TabsTrigger value="pages">Pages</TabsTrigger>
+      </TabsList>
+    </Tabs>
 
-    <div v-if="tab === 'traffic'" class="row q-col-gutter-md">
-      <div class="col-12">
-        <q-card flat bordered>
-          <q-card-section>
-            <TrendChart
-              v-model:interval="interval"
-              :points="trend(traffic.data.value)"
-              :loading="traffic.isFetching.value"
-            />
-          </q-card-section>
-        </q-card>
-      </div>
-      <div class="col-12 col-md-6">
-        <BreakdownCard
-          title="Top links"
-          test-id="links"
-          :rows="rows(traffic.data.value, 'links')"
-          :loading="traffic.isLoading.value"
-          :label="linkRowLabel"
-        >
-          <template #label="{ row }">
-            <a
-              v-if="!row.deleted && !filters.linkId"
-              href="#"
-              class="text-primary"
-              @click.prevent="scopeToLink(row)"
-              >{{ linkRowLabel(row) }}</a
-            >
-            <span v-else>{{ linkRowLabel(row) }}</span>
-          </template>
-        </BreakdownCard>
-      </div>
-      <div class="col-12 col-md-6">
-        <BreakdownCard
-          title="Referrers"
-          test-id="referrers"
-          :rows="rows(traffic.data.value, 'referrers')"
-          :loading="traffic.isLoading.value"
-          :label="referrerLabel"
+    <div v-if="tab === 'traffic'" class="grid gap-4 md:grid-cols-2">
+      <Card class="p-4 shadow-none md:col-span-2">
+        <TrendChart
+          v-model:interval="interval"
+          :points="trend(traffic.data.value)"
+          :loading="traffic.isFetching.value"
         />
-      </div>
+      </Card>
+      <BreakdownCard
+        title="Top links"
+        test-id="links"
+        :rows="rows(traffic.data.value, 'links')"
+        :loading="traffic.isLoading.value"
+        :label="linkRowLabel"
+      >
+        <template #label="{ row }">
+          <a
+            v-if="!row.deleted && !filters.linkId"
+            href="#"
+            class="text-primary"
+            @click.prevent="scopeToLink(row)"
+            >{{ linkRowLabel(row) }}</a
+          >
+          <span v-else>{{ linkRowLabel(row) }}</span>
+        </template>
+      </BreakdownCard>
+      <BreakdownCard
+        title="Referrers"
+        test-id="referrers"
+        :rows="rows(traffic.data.value, 'referrers')"
+        :loading="traffic.isLoading.value"
+        :label="referrerLabel"
+      />
     </div>
 
-    <div v-else-if="tab === 'geography'" class="row q-col-gutter-md">
-      <div class="col-12 col-md-4">
-        <BreakdownCard
-          title="Countries"
-          test-id="countries"
-          :rows="rows(geography.data.value, 'countries')"
-          :loading="geography.isLoading.value"
-          :label="(r) => countryName(r.value as string | null)"
-        >
-          <template #label="{ row }">
-            <a
-              v-if="row.value && !filters.country"
-              href="#"
-              class="text-primary"
-              @click.prevent="filters = { ...filters, country: String(row.value) }"
-              >{{ countryName(row.value as string) }}</a
-            >
-            <span v-else>{{ countryName(row.value as string | null) }}</span>
-          </template>
-        </BreakdownCard>
-      </div>
-      <div class="col-12 col-md-4">
-        <BreakdownCard
-          title="Regions"
-          test-id="regions"
-          :rows="rows(geography.data.value, 'regions')"
-          :loading="geography.isLoading.value"
-          :label="(r) => placeLabel(r)"
-        />
-      </div>
-      <div class="col-12 col-md-4">
-        <BreakdownCard
-          title="Cities"
-          test-id="cities"
-          :rows="rows(geography.data.value, 'cities')"
-          :loading="geography.isLoading.value"
-          :label="(r) => placeLabel(r)"
-        />
-      </div>
+    <div v-else-if="tab === 'geography'" class="grid gap-4 md:grid-cols-3">
+      <BreakdownCard
+        title="Countries"
+        test-id="countries"
+        :rows="rows(geography.data.value, 'countries')"
+        :loading="geography.isLoading.value"
+        :label="(r) => countryName(r.value as string | null)"
+      >
+        <template #label="{ row }">
+          <a
+            v-if="row.value && !filters.country"
+            href="#"
+            class="text-primary"
+            @click.prevent="filters = { ...filters, country: String(row.value) }"
+            >{{ countryName(row.value as string) }}</a
+          >
+          <span v-else>{{ countryName(row.value as string | null) }}</span>
+        </template>
+      </BreakdownCard>
+      <BreakdownCard
+        title="Regions"
+        test-id="regions"
+        :rows="rows(geography.data.value, 'regions')"
+        :loading="geography.isLoading.value"
+        :label="(r) => placeLabel(r)"
+      />
+      <BreakdownCard
+        title="Cities"
+        test-id="cities"
+        :rows="rows(geography.data.value, 'cities')"
+        :loading="geography.isLoading.value"
+        :label="(r) => placeLabel(r)"
+      />
     </div>
 
-    <div v-else-if="tab === 'devices'" class="row q-col-gutter-md">
-      <div class="col-12 col-md-6">
-        <BreakdownCard
-          title="Device types"
-          test-id="device-types"
-          :rows="rows(devices.data.value, 'device_types')"
-          :loading="devices.isLoading.value"
-          :label="deviceLabel"
-        />
-      </div>
-      <div class="col-12 col-md-6">
-        <BreakdownCard
-          title="Operating systems"
-          test-id="os"
-          :rows="rows(devices.data.value, 'operating_systems')"
-          :loading="devices.isLoading.value"
-        />
-      </div>
-      <div class="col-12 col-md-6">
-        <BreakdownCard
-          title="Browsers"
-          test-id="browsers"
-          :rows="rows(devices.data.value, 'browsers')"
-          :loading="devices.isLoading.value"
-        />
-      </div>
-      <div class="col-12 col-md-6">
-        <BreakdownCard
-          title="Languages"
-          test-id="languages"
-          :rows="rows(devices.data.value, 'languages')"
-          :loading="devices.isLoading.value"
-          :label="(r) => languageName(r.value as string | null)"
-        />
-      </div>
+    <div v-else-if="tab === 'devices'" class="grid gap-4 md:grid-cols-2">
+      <BreakdownCard
+        title="Device types"
+        test-id="device-types"
+        :rows="rows(devices.data.value, 'device_types')"
+        :loading="devices.isLoading.value"
+        :label="deviceLabel"
+      />
+      <BreakdownCard
+        title="Operating systems"
+        test-id="os"
+        :rows="rows(devices.data.value, 'operating_systems')"
+        :loading="devices.isLoading.value"
+      />
+      <BreakdownCard
+        title="Browsers"
+        test-id="browsers"
+        :rows="rows(devices.data.value, 'browsers')"
+        :loading="devices.isLoading.value"
+      />
+      <BreakdownCard
+        title="Languages"
+        test-id="languages"
+        :rows="rows(devices.data.value, 'languages')"
+        :loading="devices.isLoading.value"
+        :label="(r) => languageName(r.value as string | null)"
+      />
     </div>
 
     <PagesSummary v-else-if="tab === 'pages'" :filters="filters" />
 
-    <div v-else class="row q-col-gutter-md">
-      <div v-for="s in UTM_SECTIONS" :key="s.key" class="col-12 col-md-6">
+    <div v-else class="grid gap-4 md:grid-cols-2">
+      <template v-for="s in UTM_SECTIONS" :key="s.key">
         <BreakdownCard
           :title="s.title"
           :test-id="`utm-${s.key}`"
@@ -173,12 +142,17 @@
           :loading="utm.isLoading.value"
           :label="(r) => (r.value === null ? 'Not set' : String(r.value))"
         />
-      </div>
+      </template>
     </div>
-  </q-page>
+  </div>
 </template>
 
 <script setup lang="ts">
+import { History } from '@lucide/vue';
+
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Card } from '@/components/ui/card';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 

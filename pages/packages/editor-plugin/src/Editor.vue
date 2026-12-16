@@ -1,11 +1,17 @@
 <script setup lang="ts">
 import type { PageDocument, RenderContext } from "@tololink-pages/blocks";
 import { migrate, PREVIEW_WIDTHS } from "@tololink-pages/core";
-import { useQuasar } from "quasar";
+import { ArrowLeft, CircleAlert, Eye, Plus, GripVertical, Loader2, Monitor, Redo2, Smartphone, Tablet, Undo2, X } from "@lucide/vue";
+import { useMediaQuery } from "@vueuse/core";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from "vue";
 import { VueDraggable } from "vue-draggable-plus";
 import { useRouter } from "vue-router";
 import { createAutosave } from "./autosave";
+import { Alert } from "./ui/alert";
+import { Button } from "./ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "./ui/dialog";
+import { Tabs, TabsList, TabsTrigger } from "./ui/tabs";
+import { ToggleGroup, ToggleGroupItem } from "./ui/toggle-group";
 import AddBlockDialog from "./components/AddBlockDialog.vue";
 import BlockCard from "./components/BlockCard.vue";
 import DesignPanel from "./components/DesignPanel.vue";
@@ -36,7 +42,7 @@ const props = withDefaults(
   }>(),
   { readOnly: false, uploadMaxBytes: null },
 );
-const $q = useQuasar();
+const wide = useMediaQuery("(min-width: 600px)");
 const router = useRouter();
 const { names } = usePages();
 const notify = useNotify();
@@ -53,9 +59,9 @@ const announcement = ref("");
 const publishedJson = ref<string | null | undefined>(undefined);
 
 const sizes = [
-  { value: PREVIEW_WIDTHS.phone, icon: "smartphone", label: "Phone" },
-  { value: PREVIEW_WIDTHS.tablet, icon: "tablet", label: "Tablet" },
-  { value: PREVIEW_WIDTHS.desktop, icon: "desktop_windows", label: "Desktop" },
+  { value: PREVIEW_WIDTHS.phone, icon: Smartphone, label: "Phone" },
+  { value: PREVIEW_WIDTHS.tablet, icon: Tablet, label: "Tablet" },
+  { value: PREVIEW_WIDTHS.desktop, icon: Monitor, label: "Desktop" },
 ];
 const width = ref<number>(PREVIEW_WIDTHS.phone);
 
@@ -249,125 +255,125 @@ defineExpose({ reload: load });
 </script>
 
 <template>
-  <div v-if="loadError" class="tlp-root fullscreen flex flex-center column q-gutter-md q-pa-lg text-center" role="alert">
-    <q-icon name="error_outline" size="48px" color="negative" />
-    <div class="text-h6">This page couldn't be opened.</div>
+  <div v-if="loadError" class="tlp-root fixed inset-0 flex flex-col items-center justify-center gap-4 p-6 text-center" role="alert">
+    <CircleAlert class="size-12 text-destructive" />
+    <div class="text-xl font-medium">This page couldn't be opened.</div>
     <div class="ed-muted">{{ loadError }}</div>
-    <div class="row q-gutter-sm">
-      <q-btn outline no-caps label="Try again" @click="load" />
-      <q-btn flat no-caps label="All pages" :to="{ name: names.list }" />
+    <div class="flex gap-2">
+      <Button variant="outline" @click="load">Try again</Button>
+      <Button variant="ghost" as-child><router-link :to="{ name: names.list }">All pages</router-link></Button>
     </div>
   </div>
-  <div v-else-if="!store" class="tlp-root fullscreen flex flex-center" role="status" aria-label="Loading the page"><q-spinner size="48px" color="primary" /></div>
-  <q-layout v-else view="hHh lpR fFf" class="tlp-root tlp-editor">
-    <q-header bordered class="tlp-editor__header">
-      <q-toolbar class="editor-bar">
-        <q-btn flat round dense icon="arrow_back" aria-label="All pages" :to="{ name: names.list }" />
+  <div v-else-if="!store" class="tlp-root fixed inset-0 flex items-center justify-center" role="status" aria-label="Loading the page">
+    <Loader2 class="size-12 animate-spin text-primary" />
+  </div>
+  <div v-else class="tlp-root tlp-editor">
+    <header class="tlp-editor__header sticky top-0 z-30 border-b">
+      <div class="editor-bar flex items-center">
+        <Button variant="ghost" size="icon" aria-label="All pages" as-child>
+          <router-link :to="{ name: names.list }"><ArrowLeft /></router-link>
+        </Button>
         <div class="editor-bar__title">
-          <span class="ellipsis text-weight-bold">{{ store.doc.value.seo.title || "Untitled page" }}</span>
-          <PublishBadge v-if="state" :state="state" class="gt-xs" />
-          <a v-if="session?.page_url" :href="session.page_url" target="_blank" rel="noopener" class="text-caption gt-sm ellipsis">{{ session.page_url }}</a>
+          <span class="truncate font-bold">{{ store.doc.value.seo.title || "Untitled page" }}</span>
+          <PublishBadge v-if="state" :state="state" class="max-sm:hidden" />
+          <a v-if="session?.page_url" :href="session.page_url" target="_blank" rel="noopener" class="truncate text-xs max-lg:hidden">{{ session.page_url }}</a>
         </div>
-        <q-space />
+        <div class="flex-1" />
         <SaveStatus :state="autosave.state.value" :error="autosave.error.value" :saved-at="autosave.lastSavedAt.value" @retry="autosave.retry()" />
-        <q-btn flat round dense icon="undo" aria-label="Undo (Ctrl+Z)" :disable="!store.canUndo.value" @click="store.undo()" />
-        <q-btn flat round dense icon="redo" aria-label="Redo (Ctrl+Shift+Z)" :disable="!store.canRedo.value" @click="store.redo()" />
-        <q-btn
+        <Button variant="ghost" size="icon" aria-label="Undo (Ctrl+Z)" :disabled="!store.canUndo.value" @click="store.undo()"><Undo2 /></Button>
+        <Button variant="ghost" size="icon" aria-label="Redo (Ctrl+Shift+Z)" :disabled="!store.canRedo.value" @click="store.redo()"><Redo2 /></Button>
+        <Button
           v-if="store.errors.value.length"
-          flat
-          dense
-          no-caps
-          color="negative"
-          icon="error"
-          :label="$q.screen.gt.xs ? `${store.errors.value.length} to fix` : String(store.errors.value.length)"
+          variant="ghost"
+          class="text-destructive hover:text-destructive"
           :aria-label="`${store.errors.value.length} problems to fix; show the first`"
           @click="showFirstError"
-        />
+        >
+          <CircleAlert />{{ wide ? `${store.errors.value.length} to fix` : String(store.errors.value.length) }}
+        </Button>
         <span v-if="readOnly" class="view-only">View only</span>
-        <q-btn
+        <Button
           v-else
-          unelevated
-          no-caps
-          :color="state === 'published' ? 'grey-4' : 'positive'"
-          :text-color="state === 'published' ? 'grey-9' : 'white'"
-          :label="publishLabel"
-          :loading="publishing"
+          :class="state === 'published' ? 'bg-muted text-foreground hover:bg-muted/80' : 'bg-emerald-600 text-white hover:bg-emerald-700'"
+          :disabled="publishing"
           @click="publish"
-        />
-      </q-toolbar>
-    </q-header>
+        >
+          <Loader2 v-if="publishing" class="animate-spin" />{{ publishLabel }}
+        </Button>
+      </div>
+    </header>
 
-    <q-page-container>
-      <q-page class="editor">
-        <div class="editor__main">
-          <q-tabs :model-value="tab" no-caps align="left" active-color="primary" indicator-color="primary" class="editor__tabs" @update:model-value="goTab">
-            <q-tab name="build" label="Build" />
-            <q-tab name="design" label="Design" />
-            <q-tab name="settings" label="Settings" />
-          </q-tabs>
+    <main class="editor">
+      <div class="editor__main">
+        <Tabs :model-value="tab" @update:model-value="(v) => goTab(v as EditorTab)">
+          <TabsList class="editor__tabs">
+            <TabsTrigger value="build">Build</TabsTrigger>
+            <TabsTrigger value="design">Design</TabsTrigger>
+            <TabsTrigger value="settings">Settings</TabsTrigger>
+          </TabsList>
+        </Tabs>
 
-          <section v-if="tab === 'build'" aria-label="Blocks" class="q-mt-md">
-            <div class="row items-center q-mb-md">
-              <q-btn unelevated no-caps color="primary" icon="add" label="Add" class="q-px-md" @click="adding = true" />
-              <q-space />
-              <span class="text-caption ed-muted gt-xs">Drag <q-icon name="drag_indicator" /> or press Alt+↑ / Alt+↓ to reorder</span>
-            </div>
-            <q-banner v-for="(e, i) in pageErrors" :key="i" dense rounded class="bg-red-1 text-negative q-mb-sm" role="alert">{{ e.message }}</q-banner>
-            <div v-if="!blocks.length" class="ed-card q-pa-lg text-center ed-muted">This page has no blocks yet. Use <b>Add</b> to start.</div>
-            <VueDraggable v-else :model-value="blocks" handle=".block-card__handle" :animation="150" class="block-cards" @update="onDrag">
-              <BlockCard v-for="(block, i) in blocks" :key="block.id" :store="store" :block="block" :index="i" :count="blocks.length" :assets="assets" :upload="upload" />
-            </VueDraggable>
-          </section>
-          <DesignPanel v-else-if="tab === 'design'" :store="store" :assets="assets" :upload="upload" class="q-mt-md" />
-          <SettingsPanel v-else :store="store" :assets="assets" :upload="upload" class="q-mt-md" />
+        <section v-if="tab === 'build'" aria-label="Blocks" class="mt-4">
+          <div class="mb-4 flex items-center">
+            <Button class="px-4" @click="adding = true"><Plus />Add</Button>
+            <div class="flex-1" />
+            <span class="ed-muted inline-flex items-center gap-1 text-xs max-sm:hidden">Drag <GripVertical class="size-4" /> or press Alt+↑ / Alt+↓ to reorder</span>
+          </div>
+          <Alert v-for="(e, i) in pageErrors" :key="i" variant="destructive" class="mb-2" role="alert">{{ e.message }}</Alert>
+          <div v-if="!blocks.length" class="ed-card ed-muted p-6 text-center">This page has no blocks yet. Use <b>Add</b> to start.</div>
+          <VueDraggable v-else :model-value="blocks" handle=".block-card__handle" :animation="150" class="block-cards" @update="onDrag">
+            <BlockCard v-for="(block, i) in blocks" :key="block.id" :store="store" :block="block" :index="i" :count="blocks.length" :assets="assets" :upload="upload" />
+          </VueDraggable>
+        </section>
+        <DesignPanel v-else-if="tab === 'design'" :store="store" :assets="assets" :upload="upload" class="mt-4" />
+        <SettingsPanel v-else :store="store" :assets="assets" :upload="upload" class="mt-4" />
+      </div>
+
+      <aside class="editor__preview max-lg:hidden" aria-label="Preview">
+        <div class="editor__preview-bar">
+          <span class="draft-label">Draft preview</span>
+          <ToggleGroup type="single" variant="outline" size="sm" :model-value="String(width)" @update:model-value="(v) => v && (width = Number(v))">
+            <ToggleGroupItem v-for="s in sizes" :key="s.value" :value="String(s.value)" :aria-label="`${s.label} preview`"><component :is="s.icon" /></ToggleGroupItem>
+          </ToggleGroup>
         </div>
-
-        <aside class="editor__preview gt-sm" aria-label="Preview">
-          <div class="editor__preview-bar">
-            <span class="draft-label">Draft preview</span>
-            <q-btn-toggle v-model="width" flat dense :options="sizes.map((s) => ({ value: s.value, icon: s.icon, attrs: { 'aria-label': `${s.label} preview` } }))" />
-          </div>
-          <div ref="frame" class="editor__frame" :class="{ 'editor__frame--phone': width === PREVIEW_WIDTHS.phone }">
-            <!-- The page renders at the chosen width and is scaled down to fit, so tablet and desktop
-                 show their real layout without squeezing the blocks column. -->
-            <div class="editor__scaled" :style="{ width: `${outerWidth * scale}px`, height: `${frameHeight}px` }">
-              <div :style="{ width: `${outerWidth}px`, height: `${frameHeight / scale}px`, transform: `scale(${scale})`, transformOrigin: 'top left' }">
-                <PagePreview :doc="store.doc.value" :context="context" :width="width" :selected-id="store.selectedId.value" @select="openBlock" />
-              </div>
+        <div ref="frame" class="editor__frame" :class="{ 'editor__frame--phone': width === PREVIEW_WIDTHS.phone }">
+          <!-- The page renders at the chosen width and is scaled down to fit, so tablet and desktop
+               show their real layout without squeezing the blocks column. -->
+          <div class="editor__scaled" :style="{ width: `${outerWidth * scale}px`, height: `${frameHeight}px` }">
+            <div :style="{ width: `${outerWidth}px`, height: `${frameHeight / scale}px`, transform: `scale(${scale})`, transformOrigin: 'top left' }">
+              <PagePreview :doc="store.doc.value" :context="context" :width="width" :selected-id="store.selectedId.value" @select="openBlock" />
             </div>
           </div>
-          <div class="text-caption ed-muted text-center q-mt-sm">
-            <span v-if="scale < 1">{{ sizes.find((s) => s.value === width)?.label }} ({{ width }} px) shown at {{ Math.round(scale * 100) }}%. </span>Hidden blocks aren't shown. Click a block to edit it.
-          </div>
-        </aside>
-      </q-page>
+        </div>
+        <div class="ed-muted mt-2 text-center text-xs">
+          <span v-if="scale < 1">{{ sizes.find((s) => s.value === width)?.label }} ({{ width }} px) shown at {{ Math.round(scale * 100) }}%. </span>Hidden blocks aren't shown. Click a block to edit it.
+        </div>
+      </aside>
+    </main>
 
-      <q-page-sticky position="bottom-right" :offset="[16, 16]" class="lt-md">
-        <q-btn fab no-caps color="primary" icon="visibility" label="Preview" @click="previewOpen = true" />
-      </q-page-sticky>
-    </q-page-container>
+    <Button class="fixed right-4 bottom-4 z-30 h-12 rounded-full px-5 shadow-lg lg:hidden" @click="previewOpen = true"><Eye />Preview</Button>
 
-    <q-dialog v-model="previewOpen" maximized transition-show="slide-up" transition-hide="slide-down">
-      <q-card class="tlp-root column no-wrap preview-dialog">
-        <q-toolbar class="preview-dialog__bar">
-          <q-toolbar-title class="text-subtitle1">Draft preview</q-toolbar-title>
-          <q-btn v-close-popup flat no-caps icon="close" label="Close preview" />
-        </q-toolbar>
-        <div class="col q-pa-sm row justify-center" style="min-height: 0">
+    <Dialog v-model:open="previewOpen">
+      <DialogContent class="tlp-root preview-dialog flex h-dvh max-w-none flex-col gap-0 rounded-none p-0 sm:max-w-none" :show-close-button="false">
+        <DialogHeader class="preview-dialog__bar flex-row items-center justify-between border-b p-2 pl-4">
+          <DialogTitle class="text-base">Draft preview</DialogTitle>
+          <Button variant="ghost" @click="previewOpen = false"><X />Close preview</Button>
+        </DialogHeader>
+        <div class="flex min-h-0 flex-1 justify-center p-2">
           <PagePreview :doc="store.doc.value" :context="context" :width="PREVIEW_WIDTHS.phone" :selected-id="null" @select="openBlock" />
         </div>
-      </q-card>
-    </q-dialog>
+      </DialogContent>
+    </Dialog>
 
     <AddBlockDialog v-model="adding" :store="store" @added="openBlock" />
     <div class="sr-only" aria-live="polite">{{ announcement }}</div>
-  </q-layout>
+  </div>
 </template>
 
 <style scoped>
-.tlp-editor { background: var(--ed-canvas); color: var(--ed-text); }
+.tlp-editor { background: var(--ed-canvas); color: var(--ed-text); min-height: 100vh; }
 .tlp-editor__header { background: var(--ed-card); color: var(--ed-text); }
-.editor-bar { gap: 6px; min-height: 60px; }
+.editor-bar { gap: 6px; min-height: 60px; padding: 0 12px; }
 .view-only { padding: 4px 10px; border-radius: 999px; background: var(--ed-primary-soft); font-size: 0.8rem; font-weight: 600; }
 .preview-dialog { background: var(--ed-canvas); }
 .preview-dialog__bar { background: var(--ed-card); }
@@ -375,7 +381,7 @@ defineExpose({ reload: load });
 /* Blocks column: 380 to 600 px; the preview takes the rest and scales a wide page to fit. */
 .editor { display: grid; grid-template-columns: minmax(380px, 600px) minmax(400px, 1fr); gap: 32px; max-width: 1600px; margin: 0 auto; padding: 16px clamp(12px, 3vw, 32px) 96px; align-items: start; }
 .editor__main { min-width: 0; width: 100%; }
-.editor__tabs { border-bottom: 1px solid var(--ed-border); }
+.editor__tabs { width: 100%; justify-content: flex-start; }
 .block-cards { display: flex; flex-direction: column; gap: 12px; }
 .editor__preview { position: sticky; top: 76px; display: flex; flex-direction: column; align-items: center; min-width: 0; }
 .editor__preview-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; margin-bottom: 8px; }

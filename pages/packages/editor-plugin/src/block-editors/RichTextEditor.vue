@@ -2,7 +2,10 @@
 import { RichText, type RichText as RichTextValue } from "@tololink-pages/core";
 import StarterKit from "@tiptap/starter-kit";
 import { EditorContent, useEditor } from "@tiptap/vue-3";
+import { Bold, Italic, Link as LinkIcon, List, ListOrdered } from "@lucide/vue";
 import { onBeforeUnmount, ref, watch } from "vue";
+import { Button } from "../ui/button";
+import { Input } from "../ui/input";
 
 const props = defineProps<{ modelValue: Record<string, unknown> }>();
 const emit = defineEmits<{ "update:modelValue": [value: Record<string, unknown>] }>();
@@ -54,16 +57,16 @@ onBeforeUnmount(() => editor.value?.destroy());
 
 <template>
   <div class="rich-text">
-    <div class="row q-gutter-xs q-mb-xs">
-      <q-btn dense flat icon="format_bold" aria-label="Bold" :color="editor?.isActive('bold') ? 'primary' : undefined" @click="editor?.chain().focus().toggleBold().run()" />
-      <q-btn dense flat icon="format_italic" aria-label="Italic" :color="editor?.isActive('italic') ? 'primary' : undefined" @click="editor?.chain().focus().toggleItalic().run()" />
-      <q-btn dense flat icon="format_list_bulleted" aria-label="Bulleted list" @click="editor?.chain().focus().toggleBulletList().run()" />
-      <q-btn dense flat icon="format_list_numbered" aria-label="Numbered list" @click="editor?.chain().focus().toggleOrderedList().run()" />
-      <q-btn dense flat icon="link" aria-label="Link" @click="linkUrl = editor?.getAttributes('link')['href'] ?? ''; linkOpen = !linkOpen" />
+    <div class="mb-1 flex gap-1">
+      <Button variant="ghost" size="icon-sm" aria-label="Bold" :class="editor?.isActive('bold') ? 'text-primary' : ''" @click="editor?.chain().focus().toggleBold().run()"><Bold /></Button>
+      <Button variant="ghost" size="icon-sm" aria-label="Italic" :class="editor?.isActive('italic') ? 'text-primary' : ''" @click="editor?.chain().focus().toggleItalic().run()"><Italic /></Button>
+      <Button variant="ghost" size="icon-sm" aria-label="Bulleted list" @click="editor?.chain().focus().toggleBulletList().run()"><List /></Button>
+      <Button variant="ghost" size="icon-sm" aria-label="Numbered list" @click="editor?.chain().focus().toggleOrderedList().run()"><ListOrdered /></Button>
+      <Button variant="ghost" size="icon-sm" aria-label="Link" @click="linkUrl = editor?.getAttributes('link')['href'] ?? ''; linkOpen = !linkOpen"><LinkIcon /></Button>
     </div>
-    <div v-if="linkOpen" class="row q-gutter-xs q-mb-xs items-center">
-      <q-input v-model="linkUrl" dense outlined type="url" label="Link address" class="col" @keyup.enter="applyLink" />
-      <q-btn dense unelevated color="primary" label="Apply" @click="applyLink" />
+    <div v-if="linkOpen" class="mb-1 flex items-center gap-1">
+      <Input v-model="linkUrl" type="url" aria-label="Link address" placeholder="Link address" class="flex-1" @keyup.enter="applyLink" />
+      <Button @click="applyLink">Apply</Button>
     </div>
     <EditorContent :editor="editor" class="rich-text__content" />
   </div>

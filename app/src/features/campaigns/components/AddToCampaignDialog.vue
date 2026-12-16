@@ -1,69 +1,87 @@
 <template>
-  <q-dialog :model-value="modelValue" @update:model-value="emit('update:modelValue', $event)">
-    <q-card style="width: 480px; max-width: 95vw" data-test="add-to-campaign">
-      <q-card-section class="row items-center">
-        <div class="text-h6">Add to campaign</div>
-        <q-space />
-        <q-btn v-close-popup flat round dense icon="close" aria-label="Close" />
-      </q-card-section>
+  <Dialog :open="modelValue" @update:open="emit('update:modelValue', $event)">
+    <DialogContent class="sm:max-w-120" data-test="add-to-campaign">
+      <DialogHeader>
+        <DialogTitle>Add to campaign</DialogTitle>
+        <DialogDescription>{{ subject }}</DialogDescription>
+      </DialogHeader>
 
-      <q-card-section class="q-gutter-md">
-        <div class="text-body2 text-grey-8">{{ subject }}</div>
-        <q-select
-          v-model="campaignId"
-          :options="options"
-          option-value="id"
-          option-label="name"
-          emit-value
-          map-options
-          outlined
-          label="Campaign"
-          :loading="campaigns.isLoading.value"
-          data-test="campaign-select"
-        >
-          <template #no-option>
-            <q-item
-              ><q-item-section class="text-grey"
-                >No campaigns yet. Create one below.</q-item-section
-              ></q-item
-            >
-          </template>
-        </q-select>
-        <q-btn
-          flat
-          dense
-          no-caps
-          color="primary"
-          icon="add"
-          label="New campaign"
-          data-test="new-campaign"
-          @click="createOpen = true"
-        />
-        <div class="text-caption text-grey-7">
+      <div class="grid gap-4">
+        <FormField #default="{ id }" label="Campaign">
+          <Select v-model="campaignId">
+            <SelectTrigger :id="id" class="w-full" data-test="campaign-select">
+              <SelectValue
+                :placeholder="campaigns.isLoading.value ? 'Loading…' : 'Choose a campaign'"
+              />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem v-for="o in options" :key="o.id" :value="o.id">{{ o.name }}</SelectItem>
+              <div v-if="!options.length" class="text-muted-foreground p-2 text-sm">
+                No campaigns yet. Create one below.
+              </div>
+            </SelectContent>
+          </Select>
+        </FormField>
+        <div>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            class="text-primary"
+            data-test="new-campaign"
+            @click="createOpen = true"
+          >
+            <Plus /> New campaign
+          </Button>
+        </div>
+        <div class="text-muted-foreground text-xs">
           An item is in one campaign at a time, so adding it here moves it out of any other.
         </div>
-        <q-banner v-if="error" class="bg-red-1 text-negative" rounded>{{ error }}</q-banner>
-      </q-card-section>
+        <Alert v-if="error" variant="destructive">
+          <AlertDescription>{{ error }}</AlertDescription>
+        </Alert>
+      </div>
 
-      <q-card-actions align="right" class="q-pa-md">
-        <q-btn v-close-popup flat label="Cancel" no-caps />
-        <q-btn
-          color="primary"
-          unelevated
-          no-caps
-          label="Add"
-          :disable="!campaignId"
+      <DialogFooter>
+        <Button type="button" variant="ghost" @click="emit('update:modelValue', false)"
+          >Cancel</Button
+        >
+        <LoadingButton
+          :disabled="!campaignId"
           :loading="busy"
           data-test="add-to-campaign-save"
           @click="add"
-        />
-      </q-card-actions>
-    </q-card>
-    <CampaignFormDialog v-model="createOpen" @saved="(c) => (campaignId = c.id)" />
-  </q-dialog>
+        >
+          Add
+        </LoadingButton>
+      </DialogFooter>
+    </DialogContent>
+  </Dialog>
+  <CampaignFormDialog v-model="createOpen" @saved="(c) => (campaignId = c.id)" />
 </template>
 
 <script setup lang="ts">
+import { Plus } from '@lucide/vue';
+
+import FormField from '@/components/FormField.vue';
+import LoadingButton from '@/components/LoadingButton.vue';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { computed, ref, watch } from 'vue';
 
 import { errorMessage } from '@/api/errors';
@@ -82,7 +100,7 @@ const emit = defineEmits<{ 'update:modelValue': [boolean]; added: [Campaign] }>(
 const campaigns = useCampaigns();
 const mutations = useCampaignMutations();
 const options = computed(() => campaigns.data.value ?? []);
-const campaignId = ref<string | null>(null);
+const campaignId = ref<string | undefined>(undefined);
 const createOpen = ref(false);
 const error = ref('');
 const busy = computed(

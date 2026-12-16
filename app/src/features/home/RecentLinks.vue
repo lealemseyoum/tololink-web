@@ -1,46 +1,53 @@
 <template>
-  <q-card flat bordered data-test="recent-links">
-    <q-card-section class="row items-center">
-      <div class="text-subtitle1">Recent links</div>
-      <q-space />
-      <q-btn flat dense no-caps color="primary" label="View all" :to="{ name: 'links' }" />
-    </q-card-section>
-    <q-list separator>
+  <Card class="gap-0 py-0 shadow-none" data-test="recent-links">
+    <div class="flex items-center justify-between p-4">
+      <div class="font-medium">Recent links</div>
+      <Button as-child variant="ghost" size="sm" class="text-primary">
+        <router-link :to="{ name: 'links' }">View all</router-link>
+      </Button>
+    </div>
+    <ul class="divide-y border-t">
       <template v-if="isLoading">
-        <q-item v-for="n in 3" :key="n">
-          <q-item-section
-            ><q-skeleton type="text" /><q-skeleton type="text" width="60%"
-          /></q-item-section>
-        </q-item>
+        <li v-for="n in 3" :key="n" class="grid gap-2 p-4">
+          <Skeleton class="h-4 w-full" /><Skeleton class="h-4 w-3/5" />
+        </li>
       </template>
-      <q-item v-for="link in links" :key="link.id" data-test="recent-link">
-        <q-item-section>
-          <q-item-label class="ellipsis">{{
-            link.title || displayUrl(link.destination)
-          }}</q-item-label>
-          <q-item-label class="text-primary">{{ displayUrl(link.short_url) }}</q-item-label>
-        </q-item-section>
-        <q-item-section side>
-          <q-btn
-            flat
-            round
-            dense
-            icon="content_copy"
-            :aria-label="`Copy ${displayUrl(link.short_url)}`"
-            @click="copyText(link.short_url, `Copied ${displayUrl(link.short_url)}`)"
-          />
-        </q-item-section>
-      </q-item>
-      <q-item v-if="!isLoading && !links.length" data-test="recent-empty">
-        <q-item-section class="text-grey-7">
-          Your newest links show here. Create one above to get started.
-        </q-item-section>
-      </q-item>
-    </q-list>
-  </q-card>
+      <li
+        v-for="link in links"
+        :key="link.id"
+        class="flex items-center gap-2 p-4"
+        data-test="recent-link"
+      >
+        <div class="min-w-0 flex-1">
+          <div class="truncate">{{ link.title || displayUrl(link.destination) }}</div>
+          <div class="text-primary">{{ displayUrl(link.short_url) }}</div>
+        </div>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          :aria-label="`Copy ${displayUrl(link.short_url)}`"
+          @click="copyText(link.short_url, `Copied ${displayUrl(link.short_url)}`)"
+        >
+          <Copy />
+        </Button>
+      </li>
+      <li
+        v-if="!isLoading && !links.length"
+        class="text-muted-foreground p-4"
+        data-test="recent-empty"
+      >
+        Your newest links show here. Create one above to get started.
+      </li>
+    </ul>
+  </Card>
 </template>
 
 <script setup lang="ts">
+import { Copy } from '@lucide/vue';
+
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
 import type { Link } from '@/api/types';
 import { copyText } from '@/shared/clipboard';
 import { displayUrl } from '@/shared/format';

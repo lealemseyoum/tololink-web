@@ -5,16 +5,16 @@ Two parts of this repository have styles, and they never share them:
 | | Published pages and the editor preview | Editor interface |
 |---|---|---|
 | Where | `packages/blocks/src/styles/pages.css` | `packages/editor-plugin` (scoped under `.tlp-root`) |
-| How | One hand-written CSS file, no framework, no build step | [Quasar](https://quasar.dev/) (Vue 3 components, Material icons) |
+| How | One hand-written CSS file, no framework, no build step | [shadcn-vue](https://www.shadcn-vue.com/) (reka-ui components, Tailwind, lucide icons) |
 | Reaches a published page | Yes, as one shared, cached stylesheet | No |
 
-The editor is built with Quasar (`quasar`, `@quasar/extras`, `@quasar/vite-plugin`). The host app
-installs Quasar and sets its brand (the dashboard does it in `app/quasar.config.ts`);
+The editor is built with shadcn-vue (`reka-ui`, Tailwind utility classes, `@lucide/vue`). The host app
+owns the theme (the dashboard does it in `app/src/css/app.css`) and generates the plugin's Tailwind classes;
 the plugin's own CSS (`packages/editor-plugin/src/styles/editor.css`) is scoped under
-`.tlp-root` and takes its colours from the host ([embedding.md](embedding.md#styles-and-theme)). Use Quasar components for editor screens,
+`.tlp-root` and takes its colours from the host ([embedding.md](embedding.md#styles-and-theme)). Use the shadcn-vue components in `src/ui` for editor screens,
 panels and forms. Page styles stay framework-free so published pages are small and have no
 dependencies. The editor preview renders the page inside a shadow root
-(`packages/editor-plugin/src/components/PagePreview.vue`), so Quasar styles can't leak into a page and
+(`packages/editor-plugin/src/components/PagePreview.vue`), so the editor's styles can't leak into a page and
 page styles can't leak into the editor.
 
 ## pages.css

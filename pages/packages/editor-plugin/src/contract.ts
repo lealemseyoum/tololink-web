@@ -125,7 +125,7 @@ export interface PagesHost {
   editorHost(id: string): EditorHost;
   /** The plan doesn't allow what the user tried (`reason`, e.g. "pages.max"): open the host's plan page. */
   upgrade?(reason: string): void;
-  /** Show a message the host's way. Default: Quasar's Notify. */
+  /** Show a message the host's way. Default: a vue-sonner toast. */
   notify?(message: string, kind: "positive" | "negative" | "warning" | "info"): void;
   /**
    * A route to the host's analytics for a page (string path or a named route); adds an

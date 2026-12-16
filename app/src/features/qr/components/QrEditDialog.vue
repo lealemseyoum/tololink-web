@@ -1,96 +1,101 @@
 <template>
-  <q-dialog
-    :model-value="modelValue"
-    persistent
-    @update:model-value="emit('update:modelValue', $event)"
-  >
-    <q-card v-if="qr" style="width: 680px; max-width: 95vw">
-      <q-card-section class="row items-center">
-        <div class="text-h6">Edit QR code</div>
-        <q-space />
-        <q-btn v-close-popup flat round dense icon="close" aria-label="Close" />
-      </q-card-section>
-
-      <q-form @submit="submit">
-        <q-card-section class="row q-col-gutter-md">
-          <div class="col-12 col-sm-auto flex flex-center">
-            <QrImage :qr="qr" :size="168" />
-          </div>
-          <div class="col q-gutter-md">
-            <q-input v-model="title" label="Title" outlined dense maxlength="255" />
-            <div v-if="qr.dynamic" class="text-body2 text-grey-8">
+  <Dialog :open="modelValue" @update:open="emit('update:modelValue', $event)">
+    <DialogContent
+      v-if="qr"
+      class="max-h-[92vh] overflow-y-auto sm:max-w-170"
+      @interact-outside.prevent
+      @escape-key-down.prevent
+    >
+      <DialogHeader>
+        <DialogTitle>Edit QR code</DialogTitle>
+        <DialogDescription class="sr-only"
+          >Change the QR code's details and design.</DialogDescription
+        >
+      </DialogHeader>
+      <form class="grid gap-4" novalidate @submit.prevent="submit">
+        <div class="flex flex-col gap-4 sm:flex-row">
+          <div class="flex justify-center"><QrImage :qr="qr" :size="168" /></div>
+          <div class="grid flex-1 gap-3">
+            <FormField #default="{ id }" label="Title">
+              <Input :id="id" v-model="title" maxlength="255" />
+            </FormField>
+            <div v-if="qr.dynamic" class="text-muted-foreground text-sm">
               This code holds a short link. To change where it leads, edit the link.
-              <q-btn
-                flat
-                dense
-                no-caps
-                color="primary"
-                label="Go to links"
-                :to="{ name: 'links' }"
-              />
+              <Button as-child variant="ghost" size="sm" class="text-primary">
+                <router-link :to="{ name: 'links' }">Go to links</router-link>
+              </Button>
             </div>
-            <QrContentFields v-else v-model="content" :type="qr.type as Exclude<QrType, 'url'>" />
+            <QrContentFields
+              v-else
+              ref="contentFields"
+              v-model="content"
+              :type="qr.type as Exclude<QrType, 'url'>"
+            />
           </div>
-
-          <div class="col-12">
-            <div class="text-subtitle2 q-mb-sm">Design</div>
-            <QrDesignFields v-model="design" :has-logo="qr.has_logo" />
+        </div>
+        <div>
+          <div class="mb-2 text-sm font-medium">Design</div>
+          <QrDesignFields v-model="design" :has-logo="qr.has_logo" />
+        </div>
+        <div>
+          <div class="mb-1 text-sm font-medium">Logo</div>
+          <div v-if="!logoAllowed" class="text-muted-foreground text-sm">
+            Your plan does not include logos.
           </div>
-
-          <div class="col-12">
-            <div class="text-subtitle2 q-mb-xs">Logo</div>
-            <div v-if="!logoAllowed" class="text-body2 text-grey-8">
-              Your plan does not include logos.
-            </div>
-            <div v-else class="row items-center q-gutter-sm">
-              <q-file
-                v-model="logoFile"
+          <div v-else class="flex flex-wrap items-center gap-2">
+            <FormField
+              #default="{ id }"
+              :label="qr.has_logo ? 'Replace logo (PNG or SVG)' : 'Add a logo (PNG or SVG)'"
+              class="min-w-60"
+            >
+              <Input
+                :id="id"
+                ref="logoInput"
+                type="file"
                 :accept="LOGO_TYPES.join(',')"
-                outlined
-                dense
-                clearable
-                style="min-width: 240px"
-                :label="qr.has_logo ? 'Replace logo (PNG or SVG)' : 'Add a logo (PNG or SVG)'"
-                :max-file-size="maxLogoBytes"
-                @rejected="logoRejected"
-              >
-                <template #prepend><q-icon name="image" /></template>
-              </q-file>
-              <q-btn
-                v-if="qr.has_logo"
-                flat
-                no-caps
-                color="negative"
-                label="Remove logo"
-                :loading="mutations.removeLogo.isPending.value"
-                @click="dropLogo"
+                @change="onLogo"
               />
-            </div>
+            </FormField>
+            <LoadingButton
+              v-if="qr.has_logo"
+              type="button"
+              variant="ghost"
+              class="text-destructive"
+              :loading="mutations.removeLogo.isPending.value"
+              @click="dropLogo"
+            >
+              Remove logo
+            </LoadingButton>
           </div>
-
-          <div v-if="error" class="col-12">
-            <q-banner class="bg-red-1 text-negative" rounded>{{ error }}</q-banner>
-          </div>
-        </q-card-section>
-
-        <q-card-actions align="right" class="q-pa-md">
-          <q-btn v-close-popup flat label="Cancel" no-caps />
-          <q-btn
-            type="submit"
-            color="primary"
-            unelevated
-            no-caps
-            label="Save"
-            :loading="saving"
-            data-test="save"
-          />
-        </q-card-actions>
-      </q-form>
-    </q-card>
-  </q-dialog>
+        </div>
+        <Alert v-if="error" variant="destructive">
+          <AlertDescription>{{ error }}</AlertDescription>
+        </Alert>
+        <DialogFooter>
+          <Button type="button" variant="ghost" @click="emit('update:modelValue', false)"
+            >Cancel</Button
+          >
+          <LoadingButton type="submit" :loading="saving" data-test="save">Save</LoadingButton>
+        </DialogFooter>
+      </form>
+    </DialogContent>
+  </Dialog>
 </template>
 
 <script setup lang="ts">
+import FormField from '@/components/FormField.vue';
+import LoadingButton from '@/components/LoadingButton.vue';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
 import { computed, ref, watch } from 'vue';
 
 import { errorMessage } from '@/api/errors';
@@ -117,6 +122,8 @@ const title = ref('');
 const content = ref<Record<string, string | boolean>>({});
 const design = ref<QrDesign>({ dark: '#000000', light: '#ffffff', errorCorrection: 'M' });
 const logoFile = ref<File | null>(null);
+const contentFields = ref<InstanceType<typeof QrContentFields> | null>(null);
+const logoInput = ref<{ $el: HTMLInputElement } | null>(null);
 const error = ref('');
 const saving = ref(false);
 
@@ -135,6 +142,19 @@ watch(
   },
   { immediate: true },
 );
+
+function onLogo(event: Event) {
+  const input = event.target as HTMLInputElement;
+  const f = input.files?.[0] ?? null;
+  if (f && f.size > maxLogoBytes) {
+    input.value = '';
+    logoFile.value = null;
+    logoRejected();
+    return;
+  }
+  error.value = '';
+  logoFile.value = f;
+}
 
 function logoRejected() {
   error.value = 'The logo must be a PNG or SVG file of at most 256 KB.';
@@ -168,6 +188,7 @@ async function submit() {
   const qr = props.qr;
   if (!qr) return;
   error.value = '';
+  if (contentFields.value && !contentFields.value.validate()) return;
   saving.value = true;
   try {
     let saved = qr;

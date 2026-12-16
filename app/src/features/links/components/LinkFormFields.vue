@@ -1,103 +1,139 @@
 <template>
-  <div class="q-gutter-md">
-    <q-input
-      v-model="model.destination"
-      label="Destination URL"
-      placeholder="https://example.com/very/long/page"
-      outlined
-      autofocus
-      maxlength="2048"
-      :rules="[(v: string) => !!v.trim() || 'Enter the long URL']"
-      :error="!!fieldError('destination')"
-      :error-message="fieldError('destination')"
-      data-test="destination"
-    />
-    <q-input
-      v-model="model.backHalf"
+  <div class="grid gap-4">
+    <FormField #default="{ id, invalid }" label="Destination URL" :error="destinationError">
+      <Input
+        :id="id"
+        v-model="model.destination"
+        :placeholder="URL_PLACEHOLDER"
+        autofocus
+        maxlength="2048"
+        :aria-invalid="invalid"
+        data-test="destination"
+      />
+    </FormField>
+    <FormField
+      #default="{ id, invalid }"
       label="Custom back-half (optional)"
-      outlined
-      maxlength="64"
-      :disable="editing"
       :hint="editing ? 'The back-half of a link never changes.' : 'Leave empty for a random one.'"
-      :error="!!fieldError('back_half')"
-      :error-message="fieldError('back_half')"
-      data-test="back-half"
-    />
-    <q-input
-      v-model="model.title"
-      label="Title (optional)"
-      outlined
-      maxlength="255"
-      :error="!!fieldError('title')"
-      :error-message="fieldError('title')"
-      data-test="title"
-    />
-    <q-select
-      v-model="model.tags"
-      label="Tags"
-      outlined
-      multiple
-      use-chips
-      use-input
-      hide-dropdown-icon
-      new-value-mode="add-unique"
-      input-debounce="0"
-      :max-values="20"
-      hint="Type a tag and press Enter"
-      data-test="tags"
-    />
-    <q-input
-      v-model="model.expiresAt"
-      type="datetime-local"
-      label="Expires (optional)"
-      stack-label
-      outlined
-      clearable
-      :error="!!fieldError('expires_at')"
-      :error-message="fieldError('expires_at')"
-    />
-
-    <q-expansion-item
-      icon="sell"
-      label="UTM parameters"
-      :caption="utmSummary"
-      header-class="q-px-none"
-      :default-opened="hasAnyUtm"
+      :error="fieldError('back_half')"
     >
-      <div class="q-gutter-sm q-pt-sm">
-        <q-select
+      <Input
+        :id="id"
+        v-model="model.backHalf"
+        maxlength="64"
+        :disabled="editing"
+        :aria-invalid="invalid"
+        data-test="back-half"
+      />
+    </FormField>
+    <FormField #default="{ id, invalid }" label="Title (optional)" :error="fieldError('title')">
+      <Input
+        :id="id"
+        v-model="model.title"
+        maxlength="255"
+        :aria-invalid="invalid"
+        data-test="title"
+      />
+    </FormField>
+    <FormField #default="{ id }" label="Tags" hint="Type a tag and press Enter">
+      <TagsInput :id="id" v-model="model.tags" :max="20" data-test="tags" />
+    </FormField>
+    <FormField
+      #default="{ id, invalid }"
+      label="Expires (optional)"
+      :error="fieldError('expires_at')"
+    >
+      <div class="flex items-center gap-1">
+        <Input
+          :id="id"
+          v-model="model.expiresAt"
+          type="datetime-local"
+          :aria-invalid="invalid"
+          data-test="expires"
+        />
+        <Button
+          v-if="model.expiresAt"
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          aria-label="Clear expiry"
+          @click="model.expiresAt = ''"
+        >
+          <X />
+        </Button>
+      </div>
+    </FormField>
+
+    <Collapsible :default-open="hasAnyUtm" class="rounded-md border">
+      <CollapsibleTrigger as-child>
+        <button type="button" class="flex w-full items-center gap-2 p-3 text-left text-sm">
+          <Tag class="size-4" />
+          <span class="flex-1">
+            <span class="block font-medium">UTM parameters</span>
+            <span v-if="utmSummary" class="text-muted-foreground block text-xs">{{
+              utmSummary
+            }}</span>
+          </span>
+          <ChevronDown class="size-4 opacity-60" />
+        </button>
+      </CollapsibleTrigger>
+      <CollapsibleContent class="grid gap-3 border-t p-3">
+        <FormField
           v-if="templates.length"
-          v-model="model.utmTemplateId"
-          :options="templates"
-          option-value="id"
-          option-label="name"
-          emit-value
-          map-options
-          clearable
-          outlined
-          dense
           label="Fill from a template"
           hint="Template values fill the fields you leave empty"
-        />
-        <q-input
-          v-for="f in UTM_FIELDS"
-          :key="f"
-          v-model="model.utm[f]"
-          :label="`utm_${f}`"
-          outlined
-          dense
-          maxlength="255"
-          :data-test="`utm-${f}`"
-        />
-      </div>
-    </q-expansion-item>
+        >
+          <div class="flex items-center gap-1">
+            <Select
+              :model-value="model.utmTemplateId == null ? undefined : String(model.utmTemplateId)"
+              @update:model-value="onTemplate"
+            >
+              <SelectTrigger class="w-full" data-test="utm-template">
+                <SelectValue placeholder="Choose a template" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="t in templates" :key="t.id" :value="String(t.id)">{{
+                  t.name
+                }}</SelectItem>
+              </SelectContent>
+            </Select>
+            <Button
+              v-if="model.utmTemplateId != null"
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Clear template"
+              @click="model.utmTemplateId = null"
+            >
+              <X />
+            </Button>
+          </div>
+        </FormField>
+        <FormField v-for="f in UTM_FIELDS" :key="f" #default="{ id }" :label="`utm_${f}`">
+          <Input :id="id" v-model="model.utm[f]" maxlength="255" :data-test="`utm-${f}`" />
+        </FormField>
+      </CollapsibleContent>
+    </Collapsible>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { ChevronDown, Tag, X } from '@lucide/vue';
+import { computed, ref } from 'vue';
 
 import type { ApiError } from '@/api/errors';
+import FormField from '@/components/FormField.vue';
+import TagsInput from '@/components/TagsInput.vue';
+import { Button } from '@/components/ui/button';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 import { UTM_FIELDS, type LinkForm } from '../form';
 import { useUtmTemplates } from '../queries';
@@ -115,7 +151,23 @@ const utmSummary = computed(() =>
     .join(', '),
 );
 
+function onTemplate(v: unknown) {
+  const id = templates.value.find((t) => String(t.id) === String(v))?.id;
+  model.value.utmTemplateId = id ?? null;
+}
+
 function fieldError(field: string): string | undefined {
   return props.apiError?.fieldMessage(field);
 }
+
+// Kept out of the template: vue-tsc mis-parses a `//` inside an attribute value.
+const URL_PLACEHOLDER = 'https://example.com/very/long/page';
+const localError = ref('');
+const destinationError = computed(() => localError.value || fieldError('destination'));
+/** Checks the required fields; shows the message under the field. */
+function validate(): boolean {
+  localError.value = model.value.destination.trim() ? '' : 'Enter the long URL';
+  return !localError.value;
+}
+defineExpose({ validate });
 </script>

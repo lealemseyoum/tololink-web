@@ -1,61 +1,66 @@
 <template>
   <div>
-    <div class="row items-center q-mb-sm">
-      <div class="text-h6">Signed-in devices</div>
-      <q-space />
-      <q-btn
+    <div class="mb-2 flex items-center">
+      <h2 class="flex-1 text-lg font-medium">Signed-in devices</h2>
+      <LoadingButton
         v-if="others > 0"
-        outline
-        no-caps
-        icon="logout"
-        label="Sign out all other devices"
+        variant="outline"
         :loading="mutations.signOutOthers.isPending.value"
         data-test="sign-out-others"
         @click="signOutOthers"
-      />
+      >
+        <LogOut /> Sign out all other devices
+      </LoadingButton>
     </div>
-    <q-banner v-if="sessions.isError.value" class="bg-red-1 text-negative" rounded>{{
-      errorMessage(sessions.error.value)
-    }}</q-banner>
-    <q-card v-else flat bordered>
-      <q-list separator>
-        <q-item v-if="sessions.isLoading.value"
-          ><q-item-section><q-skeleton type="text" /></q-item-section
-        ></q-item>
-        <q-item v-for="s in sessions.data.value ?? []" :key="s.id" data-test="session">
-          <q-item-section avatar
-            ><q-icon :name="s.current ? 'computer' : 'devices_other'"
-          /></q-item-section>
-          <q-item-section>
-            <q-item-label>
-              {{ describeUserAgent(s.user_agent) }}
-              <q-badge v-if="s.current" color="positive" class="q-ml-sm" label="This device" />
-              <q-badge v-if="s.aal >= 2" outline color="grey-7" class="q-ml-sm" label="2-step" />
-            </q-item-label>
-            <q-item-label caption>
-              Signed in {{ formatDateTime(s.created_at)
-              }}<span v-if="s.ip"> from {{ s.ip }}</span> · last active
-              {{ formatDateTime(s.last_seen_at) }}
-            </q-item-label>
-          </q-item-section>
-          <q-item-section v-if="!s.current" side>
-            <q-btn
-              flat
-              no-caps
-              color="negative"
-              label="Sign out"
-              data-test="revoke-session"
-              @click="revoke(s.id)"
-            />
-          </q-item-section>
-        </q-item>
-      </q-list>
-    </q-card>
+    <Alert v-if="sessions.isError.value" variant="destructive">
+      <AlertDescription>{{ errorMessage(sessions.error.value) }}</AlertDescription>
+    </Alert>
+    <Card v-else class="gap-0 divide-y py-0 shadow-none">
+      <div v-if="sessions.isLoading.value" class="p-4"><Skeleton class="h-4 w-full" /></div>
+      <div
+        v-for="s in sessions.data.value ?? []"
+        :key="s.id"
+        class="flex items-center gap-3 p-4"
+        data-test="session"
+      >
+        <Laptop v-if="s.current" class="text-muted-foreground size-5" />
+        <MonitorSmartphone v-else class="text-muted-foreground size-5" />
+        <div class="min-w-0 flex-1">
+          <div class="flex flex-wrap items-center gap-2">
+            {{ describeUserAgent(s.user_agent) }}
+            <Badge v-if="s.current" class="bg-success text-white">This device</Badge>
+            <Badge v-if="s.aal >= 2" variant="outline">2-step</Badge>
+          </div>
+          <div class="text-muted-foreground text-xs">
+            Signed in {{ formatDateTime(s.created_at) }}<span v-if="s.ip"> from {{ s.ip }}</span> ·
+            last active
+            {{ formatDateTime(s.last_seen_at) }}
+          </div>
+        </div>
+        <Button
+          v-if="!s.current"
+          variant="ghost"
+          class="text-destructive"
+          data-test="revoke-session"
+          @click="revoke(s.id)"
+        >
+          Sign out
+        </Button>
+      </div>
+    </Card>
   </div>
 </template>
 
 <script setup lang="ts">
-import { useQuasar } from 'quasar';
+import { Laptop, LogOut, MonitorSmartphone } from '@lucide/vue';
+
+import LoadingButton from '@/components/LoadingButton.vue';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
+import { notify } from '@/lib/dialogs';
 import { computed } from 'vue';
 
 import { errorMessage } from '@/api/errors';
@@ -64,7 +69,6 @@ import { describeUserAgent } from '@/shared/userAgent';
 
 import { useSessionMutations, useSessions } from '../queries';
 
-const $q = useQuasar();
 const sessions = useSessions();
 const mutations = useSessionMutations();
 const others = computed(() => (sessions.data.value ?? []).filter((s) => !s.current).length);
@@ -72,18 +76,18 @@ const others = computed(() => (sessions.data.value ?? []).filter((s) => !s.curre
 async function revoke(id: string) {
   try {
     await mutations.revoke.mutateAsync(id);
-    $q.notify({ message: 'Device signed out' });
+    notify({ message: 'Device signed out' });
   } catch (err) {
-    $q.notify({ type: 'negative', message: errorMessage(err) });
+    notify({ type: 'negative', message: errorMessage(err) });
   }
 }
 
 async function signOutOthers() {
   try {
     await mutations.signOutOthers.mutateAsync();
-    $q.notify({ message: 'Other devices signed out' });
+    notify({ message: 'Other devices signed out' });
   } catch (err) {
-    $q.notify({ type: 'negative', message: errorMessage(err) });
+    notify({ type: 'negative', message: errorMessage(err) });
   }
 }
 </script>
