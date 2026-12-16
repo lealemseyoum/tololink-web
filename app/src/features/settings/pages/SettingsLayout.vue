@@ -40,7 +40,15 @@
 </template>
 
 <script setup lang="ts">
-import { CreditCard, KeyRound, Lock, MonitorSmartphone, SlidersHorizontal, User, Users } from '@lucide/vue';
+import {
+  CreditCard,
+  KeyRound,
+  Lock,
+  MonitorSmartphone,
+  SlidersHorizontal,
+  User,
+  Users,
+} from '@lucide/vue';
 import { computed } from 'vue';
 
 import { useCurrentWorkspace } from '@/features/workspaces/queries';

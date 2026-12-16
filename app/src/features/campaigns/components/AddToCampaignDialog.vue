@@ -7,10 +7,12 @@
       </DialogHeader>
 
       <div class="grid gap-4">
-        <FormField v-slot="{ id }" label="Campaign">
+        <FormField #default="{ id }" label="Campaign">
           <Select v-model="campaignId">
             <SelectTrigger :id="id" class="w-full" data-test="campaign-select">
-              <SelectValue :placeholder="campaigns.isLoading.value ? 'Loading…' : 'Choose a campaign'" />
+              <SelectValue
+                :placeholder="campaigns.isLoading.value ? 'Loading…' : 'Choose a campaign'"
+              />
             </SelectTrigger>
             <SelectContent>
               <SelectItem v-for="o in options" :key="o.id" :value="o.id">{{ o.name }}</SelectItem>
@@ -41,7 +43,9 @@
       </div>
 
       <DialogFooter>
-        <Button type="button" variant="ghost" @click="emit('update:modelValue', false)">Cancel</Button>
+        <Button type="button" variant="ghost" @click="emit('update:modelValue', false)"
+          >Cancel</Button
+        >
         <LoadingButton
           :disabled="!campaignId"
           :loading="busy"

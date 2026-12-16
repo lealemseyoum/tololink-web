@@ -7,11 +7,11 @@
     <Card v-else class="shadow-none">
       <form @submit.prevent="save">
         <CardContent class="grid gap-4">
-          <FormField v-slot="{ id }" label="Email" hint="Your sign-in address">
+          <FormField #default="{ id }" label="Email" hint="Your sign-in address">
             <Input :id="id" :model-value="me?.email ?? ''" readonly />
           </FormField>
           <FormField
-            v-slot="{ id, invalid }"
+            #default="{ id, invalid }"
             label="Display name"
             :hint="'Shown to people in your workspaces'"
             :error="fieldError('display_name')"
@@ -25,15 +25,15 @@
             />
           </FormField>
           <div class="grid gap-4 sm:grid-cols-2">
-            <FormField v-slot="{ id }" label="First name">
+            <FormField #default="{ id }" label="First name">
               <Input :id="id" v-model="givenName" maxlength="100" />
             </FormField>
-            <FormField v-slot="{ id }" label="Last name">
+            <FormField #default="{ id }" label="Last name">
               <Input :id="id" v-model="familyName" maxlength="100" />
             </FormField>
           </div>
           <FormField
-            v-slot="{ id, invalid }"
+            #default="{ id, invalid }"
             label="Phone (optional)"
             hint="International format, for your workspace's contacts. Not used to sign in."
             :error="fieldError('phone')"
@@ -48,7 +48,7 @@
           </FormField>
           <TimeZoneSelect v-model="form.timezone" label="Your time zone" clearable />
           <FormField
-            v-slot="{ id }"
+            #default="{ id }"
             label="Language"
             hint="ToloLink is in English for now; this records your preference."
           >

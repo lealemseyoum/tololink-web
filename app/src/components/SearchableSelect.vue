@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
 
-export interface ComboboxOption<T> {
+export interface SearchableSelectOption<T> {
   value: T;
   label: string;
   /** Extra text the local filter also matches. */
@@ -24,7 +24,7 @@ defineOptions({ inheritAttrs: false });
  */
 const props = withDefaults(
   defineProps<{
-    options: ComboboxOption<V>[];
+    options: SearchableSelectOption<V>[];
     multiple?: boolean;
     remote?: boolean;
     loading?: boolean;
@@ -133,7 +133,10 @@ function onUpdate(v: unknown) {
             <slot name="option" :option="o">{{ o.label }}</slot>
             <Check v-if="isSelected(o.value)" class="ml-auto size-4 shrink-0" />
           </ListboxItem>
-          <div v-if="!shown.length && !loading" class="text-muted-foreground py-6 text-center text-sm">
+          <div
+            v-if="!shown.length && !loading"
+            class="text-muted-foreground py-6 text-center text-sm"
+          >
             {{ emptyText }}
           </div>
         </ListboxContent>

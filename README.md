@@ -2,10 +2,10 @@
 
 Frontends of ToloLink.
 
-| Folder  | What                                           | Served at        |
-| ------- | ---------------------------------------------- | ---------------- |
-| `app/`  | The dashboard (links, QR codes, analytics)     | app.tololink.com |
-| `site/` | Homepage: hero link/QR form, product, pricing, FAQ | tololink.com     |
+| Folder   | What                                                                                                               | Served at         |
+| -------- | ------------------------------------------------------------------------------------------------------------------ | ----------------- |
+| `app/`   | The dashboard (links, QR codes, analytics)                                                                         | app.tololink.com  |
+| `site/`  | Homepage: hero link/QR form, product, pricing, FAQ                                                                 | tololink.com      |
 | `pages/` | Library used by `app/`: Pages block editor (bundled into the dashboard at `/pages`), blocks, page format, renderer | (part of the app) |
 
 `site/` is plain HTML, CSS and one small script (`site.js`) with no build step. Its hero form sends the
@@ -25,7 +25,7 @@ served from the same origin as its API (`/api/v1`), so it signs in with authkit'
 
 ## Requirements
 
-Node.js 26 LTS (`.nvmrc`; Quasar needs Node 22 or later): `nvm use`.
+Node.js 26 LTS (`.nvmrc`): `nvm use`.
 
 ## Dashboard
 

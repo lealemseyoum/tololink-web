@@ -12,7 +12,7 @@
 
       <Card class="mb-4 shadow-none">
         <CardContent class="grid gap-4">
-          <FormField v-slot="{ id }" label="CSV file">
+          <FormField #default="{ id }" label="CSV file">
             <div class="flex items-center gap-1">
               <Input
                 :id="id"
@@ -45,7 +45,11 @@
         </CardContent>
       </Card>
 
-      <Card v-if="parsed && !parseError && !result" class="gap-0 py-0 shadow-none" data-test="import-preview">
+      <Card
+        v-if="parsed && !parseError && !result"
+        class="gap-0 py-0 shadow-none"
+        data-test="import-preview"
+      >
         <div class="flex items-center gap-4 p-4">
           <div class="flex-1">
             <div class="font-medium" data-test="import-count">
@@ -72,7 +76,11 @@
             </TableRow>
           </TableHeader>
           <TableBody>
-            <TableRow v-for="row in parsed.rows.slice(0, PREVIEW)" :key="row.line" data-test="import-row">
+            <TableRow
+              v-for="row in parsed.rows.slice(0, PREVIEW)"
+              :key="row.line"
+              data-test="import-row"
+            >
               <TableCell>{{ row.line }}</TableCell>
               <TableCell class="max-w-70 truncate">{{ row.destination }}</TableCell>
               <TableCell>{{ keepBackHalf && row.backHalf ? row.backHalf : 'new' }}</TableCell>
@@ -92,7 +100,11 @@
           </Alert>
         </div>
         <div class="flex items-center justify-end gap-4 p-4">
-          <Progress v-if="running" :model-value="(100 * done) / parsed.rows.length" class="flex-1" />
+          <Progress
+            v-if="running"
+            :model-value="(100 * done) / parsed.rows.length"
+            class="flex-1"
+          />
           <LoadingButton
             :loading="running"
             :disabled="!parsed.rows.length || !can('editor')"

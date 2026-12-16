@@ -31,7 +31,11 @@
           <Copy />
         </Button>
       </li>
-      <li v-if="!isLoading && !links.length" class="text-muted-foreground p-4" data-test="recent-empty">
+      <li
+        v-if="!isLoading && !links.length"
+        class="text-muted-foreground p-4"
+        data-test="recent-empty"
+      >
         Your newest links show here. Create one above to get started.
       </li>
     </ul>

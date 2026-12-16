@@ -5,11 +5,11 @@
       help you get back in.
     </div>
     <div v-else-if="sent" data-test="sent">
-      If an account exists for <strong>{{ email }}</strong
-      >, we've emailed a link to reset the password. The link works for a short time.
+      If an account exists for <strong>{{ email }}</strong>, we've emailed a link to reset the
+      password. The link works for a short time.
     </div>
     <form v-else class="grid gap-4" novalidate @submit.prevent="submit">
-      <FormField v-slot="{ id, invalid }" label="Email" :error="errors.email">
+      <FormField #default="{ id, invalid }" label="Email" :error="errors.email">
         <Input
           :id="id"
           v-model="email"
@@ -20,11 +20,15 @@
           data-test="email"
         />
       </FormField>
-      <Alert v-if="error" variant="destructive"><AlertDescription>{{ error }}</AlertDescription></Alert>
+      <Alert v-if="error" variant="destructive"
+        ><AlertDescription>{{ error }}</AlertDescription></Alert
+      >
       <LoadingButton type="submit" :loading="busy">Email me a link</LoadingButton>
     </form>
     <template #footer>
-      <router-link class="text-primary hover:underline" :to="{ name: 'sign-in' }">Back to sign in</router-link>
+      <router-link class="text-primary hover:underline" :to="{ name: 'sign-in' }"
+        >Back to sign in</router-link
+      >
     </template>
   </AuthCard>
 </template>

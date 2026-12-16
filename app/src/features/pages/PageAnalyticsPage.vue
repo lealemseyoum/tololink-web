@@ -17,7 +17,12 @@
           >
             <Pencil />
           </IconButton>
-          <Button v-if="page.data.value.state !== 'draft'" as-child variant="outline" class="text-primary">
+          <Button
+            v-if="page.data.value.state !== 'draft'"
+            as-child
+            variant="outline"
+            class="text-primary"
+          >
             <a :href="page.data.value.url" target="_blank" rel="noopener"
               ><ExternalLink /> Open page</a
             >
@@ -44,68 +49,68 @@
         <PageKpiTiles :report="data" class="mb-4" />
 
         <Card class="mb-4 p-4 shadow-none">
-            <TrendChart
-              v-model:interval="interval"
-              title="Views and clicks over time"
-              :series="PAGE_SERIES"
-              :points="pageTrend(data)"
-              :loading="report.isFetching.value"
-            />
+          <TrendChart
+            v-model:interval="interval"
+            title="Views and clicks over time"
+            :series="PAGE_SERIES"
+            :points="pageTrend(data)"
+            :loading="report.isFetching.value"
+          />
         </Card>
 
         <div class="grid gap-4 md:grid-cols-2">
-            <BreakdownCard
-              title="Link clicks"
-              test-id="page-links"
-              measure-label="Clicks"
-              :rows="linkRows"
-              :loading="report.isLoading.value"
-            >
-              <template #label="{ row }">
-                <a :href="String(row.value)" target="_blank" rel="noopener" class="text-primary">
-                  {{ displayUrl(String(row.value)) }}
-                </a>
-              </template>
-            </BreakdownCard>
-            <BreakdownCard
-              title="Referrers"
-              test-id="page-referrers"
-              measure-label="Views"
-              :rows="pageRows(data, 'referrers')"
-              :loading="report.isLoading.value"
-              :label="referrerLabel"
-            />
-            <BreakdownCard
-              title="Locations"
-              test-id="page-countries"
-              measure-label="Views"
-              :rows="pageRows(data, 'countries')"
-              :loading="report.isLoading.value"
-              :label="(r) => countryName(r.value as string | null)"
-            />
-            <BreakdownCard
-              title="Devices"
-              test-id="page-devices"
-              measure-label="Views"
-              :rows="pageRows(data, 'device_types')"
-              :loading="report.isLoading.value"
-              :label="deviceLabel"
-            />
-            <BreakdownCard
-              title="Cities"
-              test-id="page-cities"
-              measure-label="Views"
-              :rows="pageRows(data, 'cities')"
-              :loading="report.isLoading.value"
-              :label="placeLabel"
-            />
-            <BreakdownCard
-              title="Taps"
-              test-id="page-taps"
-              measure-label="Taps"
-              :rows="tapRows"
-              :loading="report.isLoading.value"
-            />
+          <BreakdownCard
+            title="Link clicks"
+            test-id="page-links"
+            measure-label="Clicks"
+            :rows="linkRows"
+            :loading="report.isLoading.value"
+          >
+            <template #label="{ row }">
+              <a :href="String(row.value)" target="_blank" rel="noopener" class="text-primary">
+                {{ displayUrl(String(row.value)) }}
+              </a>
+            </template>
+          </BreakdownCard>
+          <BreakdownCard
+            title="Referrers"
+            test-id="page-referrers"
+            measure-label="Views"
+            :rows="pageRows(data, 'referrers')"
+            :loading="report.isLoading.value"
+            :label="referrerLabel"
+          />
+          <BreakdownCard
+            title="Locations"
+            test-id="page-countries"
+            measure-label="Views"
+            :rows="pageRows(data, 'countries')"
+            :loading="report.isLoading.value"
+            :label="(r) => countryName(r.value as string | null)"
+          />
+          <BreakdownCard
+            title="Devices"
+            test-id="page-devices"
+            measure-label="Views"
+            :rows="pageRows(data, 'device_types')"
+            :loading="report.isLoading.value"
+            :label="deviceLabel"
+          />
+          <BreakdownCard
+            title="Cities"
+            test-id="page-cities"
+            measure-label="Views"
+            :rows="pageRows(data, 'cities')"
+            :loading="report.isLoading.value"
+            :label="placeLabel"
+          />
+          <BreakdownCard
+            title="Taps"
+            test-id="page-taps"
+            measure-label="Taps"
+            :rows="tapRows"
+            :loading="report.isLoading.value"
+          />
         </div>
         <p v-if="data?.meta?.attribution" class="text-muted-foreground mt-4 text-xs">
           {{ data.meta.attribution }}. Views count visits that ran the page; bots aren't counted.

@@ -11,7 +11,11 @@
       <Card class="mb-4 shadow-none">
         <CardHeader>
           <CardTitle class="text-base">Link details</CardTitle>
-          <div v-if="monthlyLimit != null" class="text-muted-foreground text-xs" data-test="quota-hint">
+          <div
+            v-if="monthlyLimit != null"
+            class="text-muted-foreground text-xs"
+            data-test="quota-hint"
+          >
             <template v-if="linksLeft != null">
               You have {{ linksLeft }} {{ linksLeft === 1 ? 'link' : 'links' }} left this month ({{
                 monthlyLimit
@@ -52,8 +56,12 @@
         <AlertDescription>{{ error }}</AlertDescription>
       </Alert>
 
-      <div class="bg-background sticky bottom-0 flex items-center gap-2 rounded-md border px-4 py-3">
-        <Button as-child variant="ghost"><router-link :to="{ name: 'links' }">Cancel</router-link></Button>
+      <div
+        class="bg-background sticky bottom-0 flex items-center gap-2 rounded-md border px-4 py-3"
+      >
+        <Button as-child variant="ghost"
+          ><router-link :to="{ name: 'links' }">Cancel</router-link></Button
+        >
         <div class="flex-1" />
         <LoadingButton type="submit" :loading="busy" data-test="save">
           Create your link

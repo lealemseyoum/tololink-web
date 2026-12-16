@@ -1,5 +1,8 @@
 <template>
-  <div class="flex items-center justify-center" :style="{ width: `${size}px`, height: `${size}px` }">
+  <div
+    class="flex items-center justify-center"
+    :style="{ width: `${size}px`, height: `${size}px` }"
+  >
     <img
       v-if="url"
       :src="url"

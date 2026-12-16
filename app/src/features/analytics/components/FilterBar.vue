@@ -14,16 +14,14 @@
         </Button>
       </PopoverTrigger>
       <PopoverContent class="w-auto p-0" align="start">
-        <RangeCalendar
-          :model-value="range"
-          :max-value="maxDay"
-          @update:model-value="setRange"
-        />
+        <RangeCalendar :model-value="range" :max-value="maxDay" @update:model-value="setRange" />
       </PopoverContent>
     </Popover>
     <Select
       :model-value="model.channel ?? ALL"
-      @update:model-value="update({ channel: $event === ALL ? null : ($event as ReportFilters['channel']) })"
+      @update:model-value="
+        update({ channel: $event === ALL ? null : ($event as ReportFilters['channel']) })
+      "
     >
       <SelectTrigger class="min-w-37.5" aria-label="Source">
         <SelectValue />
@@ -36,14 +34,18 @@
     </Select>
     <Select
       :model-value="model.deviceType ?? ALL"
-      @update:model-value="update({ deviceType: $event === ALL ? null : ($event as ReportFilters['deviceType']) })"
+      @update:model-value="
+        update({ deviceType: $event === ALL ? null : ($event as ReportFilters['deviceType']) })
+      "
     >
       <SelectTrigger class="min-w-32.5" aria-label="Device">
         <SelectValue placeholder="Device" />
       </SelectTrigger>
       <SelectContent>
         <SelectItem :value="ALL">Any device</SelectItem>
-        <SelectItem v-for="o in deviceOptions" :key="o.value" :value="o.value">{{ o.label }}</SelectItem>
+        <SelectItem v-for="o in deviceOptions" :key="o.value" :value="o.value">{{
+          o.label
+        }}</SelectItem>
       </SelectContent>
     </Select>
     <SearchInput
@@ -56,7 +58,10 @@
       @update:model-value="update({ tag: (($event as string | null) ?? '').trim() || null })"
     />
     <label class="flex items-center gap-2 text-sm">
-      <Switch :model-value="model.includeBots" @update:model-value="update({ includeBots: $event })" />
+      <Switch
+        :model-value="model.includeBots"
+        @update:model-value="update({ includeBots: $event })"
+      />
       Include bots
     </label>
     <div class="flex basis-full flex-wrap gap-1">
@@ -77,7 +82,11 @@
       <Badge v-if="model.campaignId" variant="secondary" class="gap-1">
         <Megaphone class="size-3" />
         Campaign
-        <button type="button" aria-label="Remove campaign filter" @click="update({ campaignId: null })">
+        <button
+          type="button"
+          aria-label="Remove campaign filter"
+          @click="update({ campaignId: null })"
+        >
           <X class="size-3" />
         </button>
       </Badge>

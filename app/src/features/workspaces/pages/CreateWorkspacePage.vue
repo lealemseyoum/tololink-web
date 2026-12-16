@@ -10,7 +10,7 @@
       </CardHeader>
       <CardContent>
         <form class="grid gap-4" novalidate @submit.prevent="submit">
-          <FormField v-slot="{ id, invalid }" label="Workspace name" :error="errors.name">
+          <FormField #default="{ id, invalid }" label="Workspace name" :error="errors.name">
             <Input
               :id="id"
               v-model="name"

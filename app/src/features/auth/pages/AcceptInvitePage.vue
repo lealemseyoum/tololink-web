@@ -13,8 +13,7 @@
           <strong data-test="invite-org">{{ preview.data.value.org_name }}</strong> as {{ roles }}.
         </p>
         <p class="text-muted-foreground">
-          The invitation is for <strong>{{ preview.data.value.email }}</strong
-          >.
+          The invitation is for <strong>{{ preview.data.value.email }}</strong>.
         </p>
         <Alert v-if="wrongAccount" data-test="invite-wrong-account">
           <AlertDescription>
@@ -28,17 +27,26 @@
       </div>
       <div class="flex flex-wrap gap-2">
         <template v-if="me">
-          <LoadingButton v-if="!wrongAccount" :loading="busy" data-test="invite-accept" @click="accept">
+          <LoadingButton
+            v-if="!wrongAccount"
+            :loading="busy"
+            data-test="invite-accept"
+            @click="accept"
+          >
             Accept invitation
           </LoadingButton>
           <Button v-else variant="outline" @click="switchAccount">Sign out</Button>
         </template>
         <template v-else>
           <Button as-child data-test="invite-sign-in">
-            <router-link :to="{ name: 'sign-in', query: { redirect: here } }">Sign in to accept</router-link>
+            <router-link :to="{ name: 'sign-in', query: { redirect: here } }"
+              >Sign in to accept</router-link
+            >
           </Button>
           <Button as-child variant="ghost">
-            <router-link :to="{ name: 'register', query: { redirect: here } }">Create an account</router-link>
+            <router-link :to="{ name: 'register', query: { redirect: here } }"
+              >Create an account</router-link
+            >
           </Button>
         </template>
       </div>

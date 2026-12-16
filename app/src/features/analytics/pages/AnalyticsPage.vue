@@ -40,95 +40,95 @@
           :loading="traffic.isFetching.value"
         />
       </Card>
-        <BreakdownCard
-          title="Top links"
-          test-id="links"
-          :rows="rows(traffic.data.value, 'links')"
-          :loading="traffic.isLoading.value"
-          :label="linkRowLabel"
-        >
-          <template #label="{ row }">
-            <a
-              v-if="!row.deleted && !filters.linkId"
-              href="#"
-              class="text-primary"
-              @click.prevent="scopeToLink(row)"
-              >{{ linkRowLabel(row) }}</a
-            >
-            <span v-else>{{ linkRowLabel(row) }}</span>
-          </template>
-        </BreakdownCard>
-        <BreakdownCard
-          title="Referrers"
-          test-id="referrers"
-          :rows="rows(traffic.data.value, 'referrers')"
-          :loading="traffic.isLoading.value"
-          :label="referrerLabel"
-        />
+      <BreakdownCard
+        title="Top links"
+        test-id="links"
+        :rows="rows(traffic.data.value, 'links')"
+        :loading="traffic.isLoading.value"
+        :label="linkRowLabel"
+      >
+        <template #label="{ row }">
+          <a
+            v-if="!row.deleted && !filters.linkId"
+            href="#"
+            class="text-primary"
+            @click.prevent="scopeToLink(row)"
+            >{{ linkRowLabel(row) }}</a
+          >
+          <span v-else>{{ linkRowLabel(row) }}</span>
+        </template>
+      </BreakdownCard>
+      <BreakdownCard
+        title="Referrers"
+        test-id="referrers"
+        :rows="rows(traffic.data.value, 'referrers')"
+        :loading="traffic.isLoading.value"
+        :label="referrerLabel"
+      />
     </div>
 
     <div v-else-if="tab === 'geography'" class="grid gap-4 md:grid-cols-3">
-        <BreakdownCard
-          title="Countries"
-          test-id="countries"
-          :rows="rows(geography.data.value, 'countries')"
-          :loading="geography.isLoading.value"
-          :label="(r) => countryName(r.value as string | null)"
-        >
-          <template #label="{ row }">
-            <a
-              v-if="row.value && !filters.country"
-              href="#"
-              class="text-primary"
-              @click.prevent="filters = { ...filters, country: String(row.value) }"
-              >{{ countryName(row.value as string) }}</a
-            >
-            <span v-else>{{ countryName(row.value as string | null) }}</span>
-          </template>
-        </BreakdownCard>
-        <BreakdownCard
-          title="Regions"
-          test-id="regions"
-          :rows="rows(geography.data.value, 'regions')"
-          :loading="geography.isLoading.value"
-          :label="(r) => placeLabel(r)"
-        />
-        <BreakdownCard
-          title="Cities"
-          test-id="cities"
-          :rows="rows(geography.data.value, 'cities')"
-          :loading="geography.isLoading.value"
-          :label="(r) => placeLabel(r)"
-        />
+      <BreakdownCard
+        title="Countries"
+        test-id="countries"
+        :rows="rows(geography.data.value, 'countries')"
+        :loading="geography.isLoading.value"
+        :label="(r) => countryName(r.value as string | null)"
+      >
+        <template #label="{ row }">
+          <a
+            v-if="row.value && !filters.country"
+            href="#"
+            class="text-primary"
+            @click.prevent="filters = { ...filters, country: String(row.value) }"
+            >{{ countryName(row.value as string) }}</a
+          >
+          <span v-else>{{ countryName(row.value as string | null) }}</span>
+        </template>
+      </BreakdownCard>
+      <BreakdownCard
+        title="Regions"
+        test-id="regions"
+        :rows="rows(geography.data.value, 'regions')"
+        :loading="geography.isLoading.value"
+        :label="(r) => placeLabel(r)"
+      />
+      <BreakdownCard
+        title="Cities"
+        test-id="cities"
+        :rows="rows(geography.data.value, 'cities')"
+        :loading="geography.isLoading.value"
+        :label="(r) => placeLabel(r)"
+      />
     </div>
 
     <div v-else-if="tab === 'devices'" class="grid gap-4 md:grid-cols-2">
-        <BreakdownCard
-          title="Device types"
-          test-id="device-types"
-          :rows="rows(devices.data.value, 'device_types')"
-          :loading="devices.isLoading.value"
-          :label="deviceLabel"
-        />
-        <BreakdownCard
-          title="Operating systems"
-          test-id="os"
-          :rows="rows(devices.data.value, 'operating_systems')"
-          :loading="devices.isLoading.value"
-        />
-        <BreakdownCard
-          title="Browsers"
-          test-id="browsers"
-          :rows="rows(devices.data.value, 'browsers')"
-          :loading="devices.isLoading.value"
-        />
-        <BreakdownCard
-          title="Languages"
-          test-id="languages"
-          :rows="rows(devices.data.value, 'languages')"
-          :loading="devices.isLoading.value"
-          :label="(r) => languageName(r.value as string | null)"
-        />
+      <BreakdownCard
+        title="Device types"
+        test-id="device-types"
+        :rows="rows(devices.data.value, 'device_types')"
+        :loading="devices.isLoading.value"
+        :label="deviceLabel"
+      />
+      <BreakdownCard
+        title="Operating systems"
+        test-id="os"
+        :rows="rows(devices.data.value, 'operating_systems')"
+        :loading="devices.isLoading.value"
+      />
+      <BreakdownCard
+        title="Browsers"
+        test-id="browsers"
+        :rows="rows(devices.data.value, 'browsers')"
+        :loading="devices.isLoading.value"
+      />
+      <BreakdownCard
+        title="Languages"
+        test-id="languages"
+        :rows="rows(devices.data.value, 'languages')"
+        :loading="devices.isLoading.value"
+        :label="(r) => languageName(r.value as string | null)"
+      />
     </div>
 
     <PagesSummary v-else-if="tab === 'pages'" :filters="filters" />

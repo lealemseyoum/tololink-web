@@ -1,6 +1,6 @@
 <template>
   <div class="grid items-start gap-3 sm:grid-cols-12">
-    <FormField v-slot="{ id }" label="Code colour" class="sm:col-span-4">
+    <FormField #default="{ id }" label="Code colour" class="sm:col-span-4">
       <div class="flex items-center gap-1">
         <Input :id="id" v-model="model.dark" maxlength="7" data-test="dark" />
         <input
@@ -11,7 +11,7 @@
         />
       </div>
     </FormField>
-    <FormField v-slot="{ id }" label="Background" class="sm:col-span-4">
+    <FormField #default="{ id }" label="Background" class="sm:col-span-4">
       <div class="flex items-center gap-1">
         <Input :id="id" v-model="model.light" maxlength="7" data-test="light" />
         <input
@@ -23,7 +23,7 @@
       </div>
     </FormField>
     <FormField
-      v-slot="{ id }"
+      #default="{ id }"
       label="Error correction"
       :hint="hasLogo ? 'A logo always uses H' : 'Higher survives more damage'"
       class="sm:col-span-4"
@@ -37,7 +37,11 @@
         </SelectContent>
       </Select>
     </FormField>
-    <div v-if="lowContrast" class="text-destructive text-xs sm:col-span-12" data-test="contrast-warning">
+    <div
+      v-if="lowContrast"
+      class="text-destructive text-xs sm:col-span-12"
+      data-test="contrast-warning"
+    >
       The colours need more contrast (at least {{ MIN_CONTRAST }}:1, now {{ ratioText }}:1) and dark
       modules on a light background, or phones may not scan the code.
     </div>

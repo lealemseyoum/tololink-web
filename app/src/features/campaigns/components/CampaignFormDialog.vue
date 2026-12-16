@@ -8,13 +8,19 @@
 
       <form class="grid gap-4" novalidate @submit.prevent="submit">
         <FormField
-          v-slot="{ id }"
+          #default="{ id }"
           label="Name"
           hint="Links without a UTM campaign get this name as utm_campaign."
         >
-          <Input :id="id" v-model="form.name" autofocus :maxlength="MAX_NAME" data-test="campaign-name" />
+          <Input
+            :id="id"
+            v-model="form.name"
+            autofocus
+            :maxlength="MAX_NAME"
+            data-test="campaign-name"
+          />
         </FormField>
-        <FormField v-slot="{ id }" label="Description (optional)">
+        <FormField #default="{ id }" label="Description (optional)">
           <Textarea
             :id="id"
             v-model="form.description"
@@ -23,10 +29,10 @@
           />
         </FormField>
         <div class="grid grid-cols-2 gap-4">
-          <FormField v-slot="{ id }" label="Starts">
+          <FormField #default="{ id }" label="Starts">
             <Input :id="id" v-model="form.startsOn" type="date" data-test="campaign-starts" />
           </FormField>
-          <FormField v-slot="{ id }" label="Ends">
+          <FormField #default="{ id }" label="Ends">
             <Input :id="id" v-model="form.endsOn" type="date" data-test="campaign-ends" />
           </FormField>
         </div>
@@ -34,7 +40,9 @@
           <AlertDescription>{{ error }}</AlertDescription>
         </Alert>
         <DialogFooter>
-          <Button type="button" variant="ghost" @click="emit('update:modelValue', false)">Cancel</Button>
+          <Button type="button" variant="ghost" @click="emit('update:modelValue', false)"
+            >Cancel</Button
+          >
           <LoadingButton type="submit" :loading="busy" data-test="save">
             {{ campaign ? 'Save' : 'Create campaign' }}
           </LoadingButton>

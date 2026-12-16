@@ -32,8 +32,8 @@
             <Badge v-if="s.aal >= 2" variant="outline">2-step</Badge>
           </div>
           <div class="text-muted-foreground text-xs">
-            Signed in {{ formatDateTime(s.created_at)
-            }}<span v-if="s.ip"> from {{ s.ip }}</span> · last active
+            Signed in {{ formatDateTime(s.created_at) }}<span v-if="s.ip"> from {{ s.ip }}</span> ·
+            last active
             {{ formatDateTime(s.last_seen_at) }}
           </div>
         </div>

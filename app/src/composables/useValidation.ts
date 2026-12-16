@@ -6,7 +6,7 @@ import { reactive } from 'vue';
  */
 export function useValidation() {
   const errors = reactive<Record<string, string>>({});
-  function validate(checks: Record<string, string | false | null | undefined | 0 | ''>): boolean {
+  function validate(checks: Record<string, string | false | null | undefined | 0>): boolean {
     let ok = true;
     for (const [field, message] of Object.entries(checks)) {
       errors[field] = message || '';

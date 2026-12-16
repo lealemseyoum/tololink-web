@@ -1,12 +1,4 @@
-import {
-  Contact,
-  FileText,
-  Globe,
-  Mail,
-  MessageSquare,
-  Phone,
-  Wifi,
-} from '@lucide/vue';
+import { Contact, FileText, Globe, Mail, MessageSquare, Phone, Wifi } from '@lucide/vue';
 import type { Component } from 'vue';
 
 import type { QrType } from '@/api/types';

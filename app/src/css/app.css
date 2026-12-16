@@ -100,7 +100,13 @@
   }
   body {
     @apply bg-background text-foreground;
-    font-family: 'Roboto', -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-family:
+      'Roboto',
+      -apple-system,
+      'Helvetica Neue',
+      Helvetica,
+      Arial,
+      sans-serif;
   }
 }
 

@@ -9,7 +9,7 @@
       <div class="grid gap-4">
         <LinkPicker v-if="kind === 'link'" v-model="linkId" picker-label="Short link" />
         <FormField v-else :label="kind === 'qr' ? 'QR codes' : 'Pages'">
-          <Combobox
+          <SearchableSelect
             v-model="chosen"
             multiple
             :options="comboOptions"
@@ -21,10 +21,12 @@
             <template #option="{ option }">
               <span class="min-w-0">
                 <span class="block truncate">{{ option.label }}</span>
-                <span class="text-muted-foreground block truncate text-xs">{{ option.searchText }}</span>
+                <span class="text-muted-foreground block truncate text-xs">{{
+                  option.searchText
+                }}</span>
               </span>
             </template>
-          </Combobox>
+          </SearchableSelect>
         </FormField>
         <div class="text-muted-foreground text-xs">{{ HINTS[kind] }}</div>
         <Alert v-if="error" variant="destructive">
@@ -33,7 +35,9 @@
       </div>
 
       <DialogFooter>
-        <Button type="button" variant="ghost" @click="emit('update:modelValue', false)">Cancel</Button>
+        <Button type="button" variant="ghost" @click="emit('update:modelValue', false)"
+          >Cancel</Button
+        >
         <LoadingButton
           :disabled="kind === 'link' ? linkId == null : !chosen.length"
           :loading="busy"
@@ -48,7 +52,7 @@
 </template>
 
 <script setup lang="ts">
-import Combobox, { type ComboboxOption } from '@/components/Combobox.vue';
+import SearchableSelect, { type SearchableSelectOption } from '@/components/SearchableSelect.vue';
 import FormField from '@/components/FormField.vue';
 import LoadingButton from '@/components/LoadingButton.vue';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -112,7 +116,7 @@ const linkId = ref<number | null>(null);
 const chosen = ref<string[]>([]);
 const options = ref<Option[]>([]);
 const loading = ref(false);
-const comboOptions = computed<ComboboxOption<string>[]>(() =>
+const comboOptions = computed<SearchableSelectOption<string>[]>(() =>
   options.value.map((o) => ({ value: o.id, label: o.label, searchText: o.caption })),
 );
 const error = ref('');

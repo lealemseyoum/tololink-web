@@ -8,13 +8,15 @@
     >
       <DialogHeader>
         <DialogTitle>Edit QR code</DialogTitle>
-        <DialogDescription class="sr-only">Change the QR code's details and design.</DialogDescription>
+        <DialogDescription class="sr-only"
+          >Change the QR code's details and design.</DialogDescription
+        >
       </DialogHeader>
       <form class="grid gap-4" novalidate @submit.prevent="submit">
         <div class="flex flex-col gap-4 sm:flex-row">
           <div class="flex justify-center"><QrImage :qr="qr" :size="168" /></div>
           <div class="grid flex-1 gap-3">
-            <FormField v-slot="{ id }" label="Title">
+            <FormField #default="{ id }" label="Title">
               <Input :id="id" v-model="title" maxlength="255" />
             </FormField>
             <div v-if="qr.dynamic" class="text-muted-foreground text-sm">
@@ -42,11 +44,17 @@
           </div>
           <div v-else class="flex flex-wrap items-center gap-2">
             <FormField
-              v-slot="{ id }"
+              #default="{ id }"
               :label="qr.has_logo ? 'Replace logo (PNG or SVG)' : 'Add a logo (PNG or SVG)'"
               class="min-w-60"
             >
-              <Input :id="id" ref="logoInput" type="file" :accept="LOGO_TYPES.join(',')" @change="onLogo" />
+              <Input
+                :id="id"
+                ref="logoInput"
+                type="file"
+                :accept="LOGO_TYPES.join(',')"
+                @change="onLogo"
+              />
             </FormField>
             <LoadingButton
               v-if="qr.has_logo"
@@ -64,7 +72,9 @@
           <AlertDescription>{{ error }}</AlertDescription>
         </Alert>
         <DialogFooter>
-          <Button type="button" variant="ghost" @click="emit('update:modelValue', false)">Cancel</Button>
+          <Button type="button" variant="ghost" @click="emit('update:modelValue', false)"
+            >Cancel</Button
+          >
           <LoadingButton type="submit" :loading="saving" data-test="save">Save</LoadingButton>
         </DialogFooter>
       </form>

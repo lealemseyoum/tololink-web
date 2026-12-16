@@ -17,7 +17,11 @@
             <Card v-show="step === 1" class="mb-4 shadow-none">
               <CardContent class="grid gap-4">
                 <div class="font-medium">Code details</div>
-                <div v-if="qrLimit != null" class="text-muted-foreground text-xs" data-test="quota-hint">
+                <div
+                  v-if="qrLimit != null"
+                  class="text-muted-foreground text-xs"
+                  data-test="quota-hint"
+                >
                   <template v-if="qrLeft != null">
                     You have {{ qrLeft }} dynamic QR {{ qrLeft === 1 ? 'code' : 'codes' }} left (up
                     to {{ qrLimit }}).
@@ -53,7 +57,11 @@
                     </label>
                   </RadioGroup>
                   <template v-if="form.linkMode === 'new'">
-                    <FormField v-slot="{ id, invalid }" label="Destination URL" :error="errors.destination">
+                    <FormField
+                      #default="{ id, invalid }"
+                      label="Destination URL"
+                      :error="errors.destination"
+                    >
                       <Input
                         :id="id"
                         v-model="form.destination"
@@ -63,7 +71,7 @@
                         data-test="qr-destination"
                       />
                     </FormField>
-                    <FormField v-slot="{ id }" label="Custom back-half (optional)">
+                    <FormField #default="{ id }" label="Custom back-half (optional)">
                       <Input :id="id" v-model="form.backHalf" maxlength="64" />
                     </FormField>
                   </template>
@@ -80,7 +88,7 @@
                   :type="form.type as ContentType"
                 />
 
-                <FormField v-slot="{ id }" label="Title (optional)">
+                <FormField #default="{ id }" label="Title (optional)">
                   <Input :id="id" v-model="form.title" maxlength="255" data-test="qr-title" />
                 </FormField>
               </CardContent>
@@ -100,13 +108,23 @@
               <AlertDescription>{{ error }}</AlertDescription>
             </Alert>
 
-            <div class="bg-background sticky bottom-0 flex items-center gap-2 rounded-md border px-4 py-3">
+            <div
+              class="bg-background sticky bottom-0 flex items-center gap-2 rounded-md border px-4 py-3"
+            >
               <Button v-if="step === 1" as-child variant="ghost">
                 <router-link :to="{ name: 'qr-codes' }">Cancel</router-link>
               </Button>
-              <Button v-else type="button" variant="ghost" @click="step = 1"><ArrowLeft /> Back</Button>
+              <Button v-else type="button" variant="ghost" @click="step = 1"
+                ><ArrowLeft /> Back</Button
+              >
               <div class="flex-1" />
-              <Button v-if="step === 1" type="submit" variant="outline" class="text-primary" data-test="qr-next">
+              <Button
+                v-if="step === 1"
+                type="submit"
+                variant="outline"
+                class="text-primary"
+                data-test="qr-next"
+              >
                 Design your code <ArrowRight />
               </Button>
               <LoadingButton type="button" :loading="creating" data-test="save" @click="submit">

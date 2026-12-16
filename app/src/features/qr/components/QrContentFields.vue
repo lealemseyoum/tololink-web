@@ -2,17 +2,10 @@
   <div class="grid gap-3">
     <template v-for="f in fields" :key="f.key">
       <label v-if="f.kind === 'toggle'" class="flex items-center gap-2 text-sm">
-        <Switch
-          :model-value="model[f.key] === true"
-          @update:model-value="model[f.key] = $event"
-        />
+        <Switch :model-value="model[f.key] === true" @update:model-value="model[f.key] = $event" />
         {{ f.label }}
       </label>
-      <FormField
-        v-else-if="f.kind === 'select'"
-        v-slot="{ id }"
-        :label="f.label"
-      >
+      <FormField v-else-if="f.kind === 'select'" #default="{ id }" :label="f.label">
         <Select
           :model-value="String(model[f.key] ?? '')"
           @update:model-value="model[f.key] = String($event)"
@@ -29,7 +22,7 @@
       </FormField>
       <FormField
         v-else
-        v-slot="{ id, invalid }"
+        #default="{ id, invalid }"
         :label="f.required ? f.label : `${f.label} (optional)`"
         :error="errors[f.key]"
       >

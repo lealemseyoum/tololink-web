@@ -12,18 +12,30 @@
     <div class="mb-4 flex flex-wrap items-center gap-2">
       <div class="flex w-full items-center gap-1 sm:w-1/3">
         <Select :model-value="type ?? undefined" @update:model-value="setType">
-          <SelectTrigger class="w-full" aria-label="Type"><SelectValue placeholder="Type" /></SelectTrigger>
+          <SelectTrigger class="w-full" aria-label="Type"
+            ><SelectValue placeholder="Type"
+          /></SelectTrigger>
           <SelectContent>
-            <SelectItem v-for="o in typeOptions" :key="o.value" :value="o.value">{{ o.label }}</SelectItem>
+            <SelectItem v-for="o in typeOptions" :key="o.value" :value="o.value">{{
+              o.label
+            }}</SelectItem>
           </SelectContent>
         </Select>
-        <Button v-if="type" variant="ghost" size="icon-sm" aria-label="Clear type" @click="type = null">
+        <Button
+          v-if="type"
+          variant="ghost"
+          size="icon-sm"
+          aria-label="Clear type"
+          @click="type = null"
+        >
           <X />
         </Button>
       </div>
       <Badge v-if="linkId != null" variant="secondary" class="gap-1">
         <LinkIcon class="size-3" />Link #{{ linkId }}
-        <button type="button" aria-label="Remove link filter" @click="clearLink"><X class="size-3" /></button>
+        <button type="button" aria-label="Remove link filter" @click="clearLink">
+          <X class="size-3" />
+        </button>
       </Badge>
     </div>
 
@@ -59,7 +71,8 @@
         <template v-else>No QR codes yet.</template>
         <div v-if="can('editor')" class="mt-4">
           <Button as-child variant="outline" class="text-primary">
-            <router-link :to="{ name: 'qr-create', query: linkId != null ? { link_id: linkId } : {} }"
+            <router-link
+              :to="{ name: 'qr-create', query: linkId != null ? { link_id: linkId } : {} }"
               >Create one</router-link
             >
           </Button>

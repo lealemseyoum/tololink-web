@@ -5,7 +5,7 @@
       <Card class="shadow-none">
         <form novalidate @submit.prevent="onSavePassword">
           <CardContent class="grid gap-4">
-            <FormField v-slot="{ id, invalid }" label="Current password" :error="errors.current">
+            <FormField #default="{ id, invalid }" label="Current password" :error="errors.current">
               <Input
                 :id="id"
                 v-model="currentPassword"
@@ -16,7 +16,7 @@
               />
             </FormField>
             <FormField
-              v-slot="{ id, invalid }"
+              #default="{ id, invalid }"
               label="New password"
               hint="At least 12 characters. A few unrelated words work well."
               :error="errors.next"
@@ -35,10 +35,16 @@
             </Alert>
           </CardContent>
           <CardFooter class="mt-4 gap-4">
-            <LoadingButton type="submit" :loading="changePassword.isPending.value" data-test="change-password">
+            <LoadingButton
+              type="submit"
+              :loading="changePassword.isPending.value"
+              data-test="change-password"
+            >
               Change password
             </LoadingButton>
-            <span class="text-muted-foreground text-xs">Your other devices will be signed out.</span>
+            <span class="text-muted-foreground text-xs"
+              >Your other devices will be signed out.</span
+            >
           </CardFooter>
         </form>
       </Card>
@@ -79,7 +85,7 @@
                 {{ groupedSecret }}
               </div>
               <form class="flex flex-wrap items-end gap-2" @submit.prevent="confirm">
-                <FormField v-slot="{ id }" label="6-digit code" class="w-48">
+                <FormField #default="{ id }" label="6-digit code" class="w-48">
                   <Input
                     :id="id"
                     v-model="enrolCode"
@@ -117,7 +123,12 @@
             <Button variant="outline" data-test="regenerate-codes" @click="askCode('regenerate')">
               New recovery codes
             </Button>
-            <Button variant="ghost" class="text-destructive" data-test="mfa-disable" @click="askCode('disable')">
+            <Button
+              variant="ghost"
+              class="text-destructive"
+              data-test="mfa-disable"
+              @click="askCode('disable')"
+            >
               Turn off
             </Button>
           </CardFooter>
@@ -134,7 +145,11 @@
             </div>
           </CardContent>
           <CardFooter class="mt-4">
-            <LoadingButton :loading="mutations.begin.isPending.value" data-test="mfa-enable" @click="begin">
+            <LoadingButton
+              :loading="mutations.begin.isPending.value"
+              data-test="mfa-enable"
+              @click="begin"
+            >
               Set up authenticator app
             </LoadingButton>
           </CardFooter>
@@ -166,7 +181,6 @@ import { isStepUp } from '@/features/auth/reauth';
 import RecoveryCodesDialog from '../components/RecoveryCodesDialog.vue';
 import type { TotpEnrollment } from '../api';
 import { useChangePassword, useMfa, useMfaMutations } from '../queries';
-
 
 // --- password ------------------------------------------------------------------------------
 

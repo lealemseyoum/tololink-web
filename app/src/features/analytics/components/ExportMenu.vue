@@ -15,7 +15,9 @@
       >
         <div class="flex flex-col">
           <span>{{ o.label }}</span>
-          <span v-if="!o.allowed" class="text-muted-foreground text-xs">Not included in your plan</span>
+          <span v-if="!o.allowed" class="text-muted-foreground text-xs"
+            >Not included in your plan</span
+          >
         </div>
       </DropdownMenuItem>
     </DropdownMenuContent>

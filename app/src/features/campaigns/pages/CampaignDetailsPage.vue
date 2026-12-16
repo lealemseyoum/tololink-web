@@ -7,14 +7,21 @@
         </IconButton>
         <Skeleton v-if="q.campaign.isLoading.value" class="h-7 w-60" />
         <template v-else-if="campaign">
-          <h1 class="truncate text-2xl font-medium" data-test="campaign-title">{{ campaign.name }}</h1>
+          <h1 class="truncate text-2xl font-medium" data-test="campaign-title">
+            {{ campaign.name }}
+          </h1>
           <Badge :class="STATUS_CLASSES[status!]" data-test="campaign-status">
             {{ STATUS_LABELS[status!] }}
           </Badge>
         </template>
         <div class="flex-1" />
         <template v-if="campaign && can('editor')">
-          <IconButton label="Edit campaign" :tooltip="false" data-test="details-edit" @click="editOpen = true">
+          <IconButton
+            label="Edit campaign"
+            :tooltip="false"
+            data-test="details-edit"
+            @click="editOpen = true"
+          >
             <Pencil />
           </IconButton>
           <IconButton
@@ -50,7 +57,12 @@
         </div>
 
         <div class="mb-4 grid grid-cols-2 gap-4 md:grid-cols-5" data-test="campaign-kpis">
-          <Card v-for="t in tiles" :key="t.key" class="gap-1 py-4 shadow-none" :data-test="`kpi-${t.key}`">
+          <Card
+            v-for="t in tiles"
+            :key="t.key"
+            class="gap-1 py-4 shadow-none"
+            :data-test="`kpi-${t.key}`"
+          >
             <CardContent class="px-4">
               <div class="text-muted-foreground text-xs">{{ t.label }}</div>
               <Skeleton v-if="report.isLoading.value" class="mt-1 h-9 w-1/2" />
@@ -83,7 +95,12 @@
 
             <TabsContent value="links" class="mt-0">
               <div v-if="can('editor')" class="flex justify-end p-2">
-                <Button variant="ghost" class="text-primary" data-test="add-link" @click="openAdd('link')">
+                <Button
+                  variant="ghost"
+                  class="text-primary"
+                  data-test="add-link"
+                  @click="openAdd('link')"
+                >
                   <Plus /> Add link
                 </Button>
               </div>
@@ -91,7 +108,12 @@
                 <li v-if="!links.length" class="text-muted-foreground p-4">
                   No links yet. Add links to track them together.
                 </li>
-                <li v-for="l in links" :key="l.id" class="flex items-center gap-2 p-4" data-test="campaign-link">
+                <li
+                  v-for="l in links"
+                  :key="l.id"
+                  class="flex items-center gap-2 p-4"
+                  data-test="campaign-link"
+                >
                   <div class="min-w-0 flex-1">
                     <router-link
                       class="text-primary hover:underline"
@@ -119,7 +141,12 @@
 
             <TabsContent value="qr" class="mt-0">
               <div v-if="can('editor')" class="flex justify-end p-2">
-                <Button variant="ghost" class="text-primary" data-test="add-qr" @click="openAdd('qr')">
+                <Button
+                  variant="ghost"
+                  class="text-primary"
+                  data-test="add-qr"
+                  @click="openAdd('qr')"
+                >
                   <Plus /> Add QR codes
                 </Button>
               </div>
@@ -127,13 +154,22 @@
                 <li v-if="!qrCodes.length" class="text-muted-foreground p-4">
                   No QR codes yet. A website QR code joins with its short link.
                 </li>
-                <li v-for="code in qrCodes" :key="code.id" class="flex items-center gap-3 p-4" data-test="campaign-qr">
+                <li
+                  v-for="code in qrCodes"
+                  :key="code.id"
+                  class="flex items-center gap-3 p-4"
+                  data-test="campaign-qr"
+                >
                   <QrImage :qr="code" :size="48" />
                   <div class="min-w-0 flex-1">
                     <div>{{ code.title || 'Untitled QR code' }}</div>
-                    <div class="text-muted-foreground text-xs">{{ displayUrl(code.encoded_text) }}</div>
+                    <div class="text-muted-foreground text-xs">
+                      {{ displayUrl(code.encoded_text) }}
+                    </div>
                   </div>
-                  <span class="text-sm" data-test="qr-scans">{{ plural(scansOf(code.link_id), 'scan') }}</span>
+                  <span class="text-sm" data-test="qr-scans">{{
+                    plural(scansOf(code.link_id), 'scan')
+                  }}</span>
                   <IconButton
                     v-if="can('editor') && code.link_id != null"
                     label="Remove from campaign"
@@ -150,7 +186,12 @@
 
             <TabsContent value="pages" class="mt-0">
               <div v-if="can('editor')" class="flex justify-end p-2">
-                <Button variant="ghost" class="text-primary" data-test="add-page" @click="openAdd('page')">
+                <Button
+                  variant="ghost"
+                  class="text-primary"
+                  data-test="add-page"
+                  @click="openAdd('page')"
+                >
                   <Plus /> Add pages
                 </Button>
               </div>
@@ -158,7 +199,12 @@
                 <li v-if="!pages.length" class="text-muted-foreground p-4">
                   No pages yet. Add a page to count its views here.
                 </li>
-                <li v-for="p in pages" :key="p.id" class="flex items-center gap-2 p-4" data-test="campaign-page">
+                <li
+                  v-for="p in pages"
+                  :key="p.id"
+                  class="flex items-center gap-2 p-4"
+                  data-test="campaign-page"
+                >
                   <div class="min-w-0 flex-1">
                     <router-link
                       class="text-primary hover:underline"
@@ -168,7 +214,9 @@
                     <Badge v-if="p.state === 'draft'" variant="secondary" class="ml-2">Draft</Badge>
                     <div class="text-muted-foreground text-xs">{{ displayUrl(p.url) }}</div>
                   </div>
-                  <span class="text-sm" data-test="page-views">{{ plural(viewsOf(p.id), 'view') }}</span>
+                  <span class="text-sm" data-test="page-views">{{
+                    plural(viewsOf(p.id), 'view')
+                  }}</span>
                   <IconButton
                     v-if="can('editor')"
                     label="Remove from campaign"

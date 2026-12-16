@@ -37,13 +37,20 @@
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem v-for="o in assignable" :key="o.value" :value="o.value">{{ o.label }}</SelectItem>
+              <SelectItem v-for="o in assignable" :key="o.value" :value="o.value">{{
+                o.label
+              }}</SelectItem>
             </SelectContent>
           </Select>
           <Badge v-else variant="outline" data-test="member-role-label">{{ roleLabel(m) }}</Badge>
           <DropdownMenu v-if="actionsFor(m).length">
             <DropdownMenuTrigger as-child>
-              <Button variant="ghost" size="icon" aria-label="Member actions" data-test="member-actions">
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="Member actions"
+                data-test="member-actions"
+              >
                 <MoreVertical />
               </Button>
             </DropdownMenuTrigger>
@@ -72,7 +79,12 @@
       <Card class="shadow-none">
         <form novalidate @submit.prevent="onInvite">
           <CardContent class="grid items-start gap-4 sm:grid-cols-12">
-            <FormField v-slot="{ id, invalid }" label="Email" class="sm:col-span-6" :error="errors.email">
+            <FormField
+              #default="{ id, invalid }"
+              label="Email"
+              class="sm:col-span-6"
+              :error="errors.email"
+            >
               <Input
                 :id="id"
                 v-model="inviteEmail"
@@ -81,11 +93,15 @@
                 data-test="invite-email"
               />
             </FormField>
-            <FormField v-slot="{ id }" label="Role" class="sm:col-span-3">
+            <FormField #default="{ id }" label="Role" class="sm:col-span-3">
               <Select v-model="inviteRole">
-                <SelectTrigger :id="id" class="w-full" data-test="invite-role"><SelectValue /></SelectTrigger>
+                <SelectTrigger :id="id" class="w-full" data-test="invite-role"
+                  ><SelectValue
+                /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem v-for="o in assignable" :key="o.value" :value="o.value">{{ o.label }}</SelectItem>
+                  <SelectItem v-for="o in assignable" :key="o.value" :value="o.value">{{
+                    o.label
+                  }}</SelectItem>
                 </SelectContent>
               </Select>
             </FormField>
@@ -155,13 +171,24 @@
         <DialogHeader>
           <DialogTitle>Send this invitation link</DialogTitle>
           <DialogDescription>
-            Send it to <b>{{ sentTo }}</b> yourself (chat, SMS or your own email). It works once, for
-            7 days, and only for someone who signs in with that address.
+            Send it to <b>{{ sentTo }}</b> yourself (chat, SMS or your own email). It works once,
+            for 7 days, and only for someone who signs in with that address.
           </DialogDescription>
         </DialogHeader>
         <div class="flex items-center gap-1">
-          <Input :model-value="inviteLink" readonly aria-label="Invitation link" data-test="invite-link" />
-          <Button type="button" variant="ghost" size="icon-sm" aria-label="Copy link" @click="copyText(inviteLink, 'Link copied')">
+          <Input
+            :model-value="inviteLink"
+            readonly
+            aria-label="Invitation link"
+            data-test="invite-link"
+          />
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Copy link"
+            @click="copyText(inviteLink, 'Link copied')"
+          >
             <Copy />
           </Button>
         </div>

@@ -11,10 +11,13 @@ import { cn } from '@/lib/utils';
  * changes `debounce` ms after typing stops). Attributes (`data-test`, `placeholder`) go on the input.
  */
 defineOptions({ inheritAttrs: false });
-const props = withDefaults(defineProps<{ icon?: Component; debounce?: number; clearable?: boolean }>(), {
-  debounce: 300,
-  clearable: true,
-});
+const props = withDefaults(
+  defineProps<{ icon?: Component; debounce?: number; clearable?: boolean }>(),
+  {
+    debounce: 300,
+    clearable: true,
+  },
+);
 const model = defineModel<string | null>({ default: '' });
 const text = ref(model.value ?? '');
 watch(model, (v) => {

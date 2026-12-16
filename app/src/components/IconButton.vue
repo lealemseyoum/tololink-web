@@ -25,7 +25,14 @@ withDefaults(
       <Button v-if="to" v-bind="$attrs" as-child :variant="variant" :size="size">
         <RouterLink :to="to" :aria-label="label"><slot /></RouterLink>
       </Button>
-      <Button v-else v-bind="$attrs" type="button" :variant="variant" :size="size" :aria-label="label">
+      <Button
+        v-else
+        v-bind="$attrs"
+        type="button"
+        :variant="variant"
+        :size="size"
+        :aria-label="label"
+      >
         <slot />
       </Button>
     </TooltipTrigger>
@@ -35,7 +42,14 @@ withDefaults(
     <Button v-if="to" v-bind="$attrs" as-child :variant="variant" :size="size">
       <RouterLink :to="to" :aria-label="label"><slot /></RouterLink>
     </Button>
-    <Button v-else v-bind="$attrs" type="button" :variant="variant" :size="size" :aria-label="label">
+    <Button
+      v-else
+      v-bind="$attrs"
+      type="button"
+      :variant="variant"
+      :size="size"
+      :aria-label="label"
+    >
       <slot />
     </Button>
   </template>

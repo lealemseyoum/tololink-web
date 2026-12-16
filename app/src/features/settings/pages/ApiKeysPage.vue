@@ -24,8 +24,16 @@
       </AlertDescription>
     </Alert>
 
-    <Card v-if="isAdmin && (keys.data.value ?? []).length" class="mt-4 gap-0 divide-y py-0 shadow-none">
-      <div v-for="k in keys.data.value" :key="k.id" class="flex items-center gap-3 p-4" data-test="api-key">
+    <Card
+      v-if="isAdmin && (keys.data.value ?? []).length"
+      class="mt-4 gap-0 divide-y py-0 shadow-none"
+    >
+      <div
+        v-for="k in keys.data.value"
+        :key="k.id"
+        class="flex items-center gap-3 p-4"
+        data-test="api-key"
+      >
         <div class="min-w-0 flex-1">
           <div class="flex items-center gap-2">
             {{ k.name }}
@@ -53,7 +61,11 @@
         </Button>
       </div>
     </Card>
-    <div v-else-if="isAdmin && keys.isSuccess.value" class="text-muted-foreground mt-4" data-test="no-keys">
+    <div
+      v-else-if="isAdmin && keys.isSuccess.value"
+      class="text-muted-foreground mt-4"
+      data-test="no-keys"
+    >
       No API keys yet.
     </div>
 
@@ -61,21 +73,33 @@
       <DialogContent class="sm:max-w-120">
         <DialogHeader>
           <DialogTitle>Create an API key</DialogTitle>
-          <DialogDescription class="sr-only">Name the key and choose what it may do.</DialogDescription>
+          <DialogDescription class="sr-only"
+            >Name the key and choose what it may do.</DialogDescription
+          >
         </DialogHeader>
         <form class="grid gap-4" novalidate @submit.prevent="onCreate">
           <FormField
-            v-slot="{ id, invalid }"
+            #default="{ id, invalid }"
             label="Name"
             hint="Where the key is used, e.g. CRM import"
             :error="errors.name"
           >
-            <Input :id="id" v-model="name" maxlength="100" :aria-invalid="invalid" data-test="key-name" />
+            <Input
+              :id="id"
+              v-model="name"
+              maxlength="100"
+              :aria-invalid="invalid"
+              data-test="key-name"
+            />
           </FormField>
           <div>
             <div class="mb-1 text-sm font-medium">What the key may do</div>
             <div class="grid gap-2" data-test="key-scopes">
-              <label v-for="s in API_KEY_SCOPES" :key="s.value" class="flex items-center gap-2 text-sm">
+              <label
+                v-for="s in API_KEY_SCOPES"
+                :key="s.value"
+                class="flex items-center gap-2 text-sm"
+              >
                 <Checkbox
                   :model-value="scopes.includes(s.value)"
                   @update:model-value="toggleScope(s.value, $event === true)"
@@ -84,8 +108,11 @@
               </label>
             </div>
           </div>
-          <FormField v-slot="{ id }" label="Expires">
-            <Select :model-value="String(expiresIn)" @update:model-value="(v) => (expiresIn = v === 'null' ? null : Number(v))">
+          <FormField #default="{ id }" label="Expires">
+            <Select
+              :model-value="String(expiresIn)"
+              @update:model-value="(v) => (expiresIn = v === 'null' ? null : Number(v))"
+            >
               <SelectTrigger :id="id" class="w-full"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem v-for="o in EXPIRY" :key="String(o.value)" :value="String(o.value)">{{
@@ -124,8 +151,20 @@
           </DialogDescription>
         </DialogHeader>
         <div class="flex items-center gap-1">
-          <Input :model-value="secret" readonly class="text-mono" aria-label="New API key" data-test="key-secret" />
-          <Button type="button" variant="ghost" size="icon-sm" aria-label="Copy key" @click="copyText(secret, 'Key copied')">
+          <Input
+            :model-value="secret"
+            readonly
+            class="text-mono"
+            aria-label="New API key"
+            data-test="key-secret"
+          />
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Copy key"
+            @click="copyText(secret, 'Key copied')"
+          >
             <Copy />
           </Button>
         </div>

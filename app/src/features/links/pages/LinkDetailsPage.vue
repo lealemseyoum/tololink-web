@@ -170,7 +170,7 @@
 </template>
 
 <script setup lang="ts">
-import { ArrowLeft, Copy, Download, ExternalLink, Pencil, Plus, Tag } from '@lucide/vue';
+import { ArrowLeft, Copy, Download, Pencil, Plus, Tag } from '@lucide/vue';
 
 import ButtonToggle from '@/components/ButtonToggle.vue';
 import IconButton from '@/components/IconButton.vue';

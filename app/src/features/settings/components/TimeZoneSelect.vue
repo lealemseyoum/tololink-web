@@ -1,7 +1,7 @@
 <template>
   <FormField :label="label">
     <div class="flex items-center gap-1">
-      <Combobox
+      <SearchableSelect
         v-bind="$attrs"
         :model-value="modelValue"
         :options="options"
@@ -27,14 +27,22 @@
 <script setup lang="ts">
 import { X } from '@lucide/vue';
 
-import Combobox, { type ComboboxOption } from '@/components/Combobox.vue';
+import SearchableSelect, { type SearchableSelectOption } from '@/components/SearchableSelect.vue';
 import FormField from '@/components/FormField.vue';
 import { Button } from '@/components/ui/button';
 import { timeZoneOptions } from '@/shared/timeZones';
 
 defineOptions({ inheritAttrs: false });
-defineProps<{ modelValue: string | null; label: string; clearable?: boolean; readonly?: boolean }>();
+defineProps<{
+  modelValue: string | null;
+  label: string;
+  clearable?: boolean;
+  readonly?: boolean;
+}>();
 const emit = defineEmits<{ 'update:modelValue': [value: string | null] }>();
 
-const options: ComboboxOption<string>[] = timeZoneOptions().map((z) => ({ value: z, label: z }));
+const options: SearchableSelectOption<string>[] = timeZoneOptions().map((z) => ({
+  value: z,
+  label: z,
+}));
 </script>

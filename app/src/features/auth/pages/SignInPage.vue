@@ -5,7 +5,7 @@
         Enter the 6-digit code from your authenticator app. Lost your phone? Use one of your
         recovery codes instead.
       </div>
-      <FormField v-slot="{ id, invalid }" label="Verification code" :error="errors.code">
+      <FormField #default="{ id, invalid }" label="Verification code" :error="errors.code">
         <Input
           :id="id"
           v-model="code"
@@ -25,7 +25,7 @@
     </form>
 
     <form v-else class="grid gap-4" novalidate @submit.prevent="submit">
-      <FormField v-slot="{ id, invalid }" label="Email" :error="errors.email">
+      <FormField #default="{ id, invalid }" label="Email" :error="errors.email">
         <Input
           :id="id"
           v-model="email"
@@ -36,7 +36,7 @@
           data-test="email"
         />
       </FormField>
-      <FormField v-slot="{ id, invalid }" label="Password" :error="errors.password">
+      <FormField #default="{ id, invalid }" label="Password" :error="errors.password">
         <Input
           :id="id"
           v-model="password"

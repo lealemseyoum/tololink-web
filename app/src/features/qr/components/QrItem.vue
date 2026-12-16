@@ -4,7 +4,9 @@
     <div class="min-w-0 flex-1">
       <div class="truncate font-medium">{{ qr.title || QR_TYPE_LABEL[qr.type] }}</div>
       <div class="text-muted-foreground flex items-center gap-1 truncate" :title="qr.encoded_text">
-        <span class="truncate">{{ qr.dynamic ? displayUrl(qr.encoded_text) : qr.encoded_text }}</span>
+        <span class="truncate">{{
+          qr.dynamic ? displayUrl(qr.encoded_text) : qr.encoded_text
+        }}</span>
         <Button
           v-if="qr.dynamic"
           variant="ghost"
@@ -20,7 +22,9 @@
           <component :is="QR_TYPE_ICONS[qr.type]" class="size-3" />{{ QR_TYPE_LABEL[qr.type] }}
         </Badge>
         <span v-if="qr.created_at" class="ml-1">{{ formatDate(qr.created_at) }}</span>
-        <Badge v-if="qr.dynamic" variant="outline" class="border-primary text-primary">Dynamic</Badge>
+        <Badge v-if="qr.dynamic" variant="outline" class="border-primary text-primary"
+          >Dynamic</Badge
+        >
         <Badge v-if="qr.has_logo" variant="outline">Logo</Badge>
         <Tooltip v-if="qr.designation">
           <TooltipTrigger as-child>

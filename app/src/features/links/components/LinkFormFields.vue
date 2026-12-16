@@ -1,6 +1,6 @@
 <template>
   <div class="grid gap-4">
-    <FormField v-slot="{ id, invalid }" label="Destination URL" :error="destinationError">
+    <FormField #default="{ id, invalid }" label="Destination URL" :error="destinationError">
       <Input
         :id="id"
         v-model="model.destination"
@@ -12,7 +12,7 @@
       />
     </FormField>
     <FormField
-      v-slot="{ id, invalid }"
+      #default="{ id, invalid }"
       label="Custom back-half (optional)"
       :hint="editing ? 'The back-half of a link never changes.' : 'Leave empty for a random one.'"
       :error="fieldError('back_half')"
@@ -26,7 +26,7 @@
         data-test="back-half"
       />
     </FormField>
-    <FormField v-slot="{ id, invalid }" label="Title (optional)" :error="fieldError('title')">
+    <FormField #default="{ id, invalid }" label="Title (optional)" :error="fieldError('title')">
       <Input
         :id="id"
         v-model="model.title"
@@ -35,10 +35,14 @@
         data-test="title"
       />
     </FormField>
-    <FormField v-slot="{ id }" label="Tags" hint="Type a tag and press Enter">
+    <FormField #default="{ id }" label="Tags" hint="Type a tag and press Enter">
       <TagsInput :id="id" v-model="model.tags" :max="20" data-test="tags" />
     </FormField>
-    <FormField v-slot="{ id, invalid }" label="Expires (optional)" :error="fieldError('expires_at')">
+    <FormField
+      #default="{ id, invalid }"
+      label="Expires (optional)"
+      :error="fieldError('expires_at')"
+    >
       <div class="flex items-center gap-1">
         <Input
           :id="id"
@@ -105,7 +109,7 @@
             </Button>
           </div>
         </FormField>
-        <FormField v-for="f in UTM_FIELDS" :key="f" v-slot="{ id }" :label="`utm_${f}`">
+        <FormField v-for="f in UTM_FIELDS" :key="f" #default="{ id }" :label="`utm_${f}`">
           <Input :id="id" v-model="model.utm[f]" maxlength="255" :data-test="`utm-${f}`" />
         </FormField>
       </CollapsibleContent>

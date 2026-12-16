@@ -27,7 +27,10 @@
       class="bg-popover text-popover-foreground absolute top-full right-0 left-0 z-50 mt-1 min-w-80 overflow-hidden rounded-md border shadow-md"
       data-test="global-search-results"
     >
-      <div v-if="results.isFetching.value && !hits.length" class="text-muted-foreground p-3 text-sm">
+      <div
+        v-if="results.isFetching.value && !hits.length"
+        class="text-muted-foreground p-3 text-sm"
+      >
         Searching…
       </div>
       <div v-else-if="!hits.length" class="text-muted-foreground p-3 text-sm">
@@ -44,7 +47,9 @@
       >
         <LinkIcon class="text-muted-foreground size-4 shrink-0" />
         <span class="min-w-0">
-          <span class="block truncate text-sm">{{ link.title || displayUrl(link.destination) }}</span>
+          <span class="block truncate text-sm">{{
+            link.title || displayUrl(link.destination)
+          }}</span>
           <span class="text-primary block truncate text-xs">{{ displayUrl(link.short_url) }}</span>
         </span>
       </button>

@@ -21,56 +21,56 @@
     <PageKpiTiles :report="data" class="mb-4" />
 
     <Card class="mb-4 p-4 shadow-none">
-        <TrendChart
-          v-model:interval="interval"
-          title="Page views and link clicks over time"
-          :series="PAGE_SERIES"
-          :points="pageTrend(data)"
-          :loading="report.isFetching.value"
-        />
+      <TrendChart
+        v-model:interval="interval"
+        title="Page views and link clicks over time"
+        :series="PAGE_SERIES"
+        :points="pageTrend(data)"
+        :loading="report.isFetching.value"
+      />
     </Card>
 
     <div class="grid gap-4 md:grid-cols-2">
-        <BreakdownCard
-          title="Top pages"
-          test-id="top-pages"
-          measure-label="Views"
-          :rows="topPages(data)"
-          :loading="report.isLoading.value"
-          :label="(r) => r.title || 'Untitled page'"
-        >
-          <template #label="{ row }">
-            <router-link
-              :to="{ name: 'page-analytics', params: { id: String(row.value) } }"
-              class="text-primary hover:underline"
-              >{{ row.title || 'Untitled page' }}</router-link
-            >
-          </template>
-        </BreakdownCard>
-        <BreakdownCard
-          title="Referrers"
-          test-id="pages-referrers"
-          measure-label="Views"
-          :rows="pageRows(data, 'referrers')"
-          :loading="report.isLoading.value"
-          :label="referrerLabel"
-        />
-        <BreakdownCard
-          title="Locations"
-          test-id="pages-countries"
-          measure-label="Views"
-          :rows="pageRows(data, 'countries')"
-          :loading="report.isLoading.value"
-          :label="(r) => countryName(r.value as string | null)"
-        />
-        <BreakdownCard
-          title="Devices"
-          test-id="pages-devices"
-          measure-label="Views"
-          :rows="pageRows(data, 'device_types')"
-          :loading="report.isLoading.value"
-          :label="deviceLabel"
-        />
+      <BreakdownCard
+        title="Top pages"
+        test-id="top-pages"
+        measure-label="Views"
+        :rows="topPages(data)"
+        :loading="report.isLoading.value"
+        :label="(r) => r.title || 'Untitled page'"
+      >
+        <template #label="{ row }">
+          <router-link
+            :to="{ name: 'page-analytics', params: { id: String(row.value) } }"
+            class="text-primary hover:underline"
+            >{{ row.title || 'Untitled page' }}</router-link
+          >
+        </template>
+      </BreakdownCard>
+      <BreakdownCard
+        title="Referrers"
+        test-id="pages-referrers"
+        measure-label="Views"
+        :rows="pageRows(data, 'referrers')"
+        :loading="report.isLoading.value"
+        :label="referrerLabel"
+      />
+      <BreakdownCard
+        title="Locations"
+        test-id="pages-countries"
+        measure-label="Views"
+        :rows="pageRows(data, 'countries')"
+        :loading="report.isLoading.value"
+        :label="(r) => countryName(r.value as string | null)"
+      />
+      <BreakdownCard
+        title="Devices"
+        test-id="pages-devices"
+        measure-label="Views"
+        :rows="pageRows(data, 'device_types')"
+        :loading="report.isLoading.value"
+        :label="deviceLabel"
+      />
     </div>
     <p class="text-muted-foreground mt-4 text-xs">
       Views count visits to your published pages; bots aren't counted unless you include them. Link

@@ -5,7 +5,7 @@
       <Card class="shadow-none">
         <form novalidate @submit.prevent="onSaveName">
           <CardContent>
-            <FormField v-slot="{ id, invalid }" label="Workspace name" :error="errors.name">
+            <FormField #default="{ id, invalid }" label="Workspace name" :error="errors.name">
               <Input
                 :id="id"
                 v-model="name"

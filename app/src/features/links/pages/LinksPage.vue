@@ -2,7 +2,13 @@
   <div class="p-4">
     <div class="mb-4 flex items-center gap-2">
       <h1 class="flex-1 text-2xl font-medium">Links</h1>
-      <Button v-if="can('editor')" as-child variant="ghost" class="text-primary" data-test="import-links">
+      <Button
+        v-if="can('editor')"
+        as-child
+        variant="ghost"
+        class="text-primary"
+        data-test="import-links"
+      >
         <router-link :to="{ name: 'links-import' }"><FileUp /> Import</router-link>
       </Button>
       <Button v-if="can('editor')" as-child data-test="create-link">
@@ -26,7 +32,11 @@
         maxlength="50"
       />
       <Select :model-value="show" @update:model-value="setShow">
-        <SelectTrigger class="w-full sm:col-span-3" aria-label="Which links to show" data-test="show-filter">
+        <SelectTrigger
+          class="w-full sm:col-span-3"
+          aria-label="Which links to show"
+          data-test="show-filter"
+        >
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -162,7 +172,13 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { confirmDialog, notify } from '@/lib/dialogs';
 import { computed, ref, watch } from 'vue';

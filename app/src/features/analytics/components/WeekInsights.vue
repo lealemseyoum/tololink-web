@@ -2,7 +2,12 @@
   <div class="mb-4" data-test="insights">
     <div class="mb-2 font-medium">Last 7 days at a glance</div>
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      <Card v-for="card in cards" :key="card.key" class="py-4 shadow-none" :data-test="`insight-${card.key}`">
+      <Card
+        v-for="card in cards"
+        :key="card.key"
+        class="py-4 shadow-none"
+        :data-test="`insight-${card.key}`"
+      >
         <CardContent class="flex items-start gap-2 px-4">
           <component :is="icons[card.icon] ?? Lightbulb" class="text-primary size-5 shrink-0" />
           <div class="min-w-0 flex-1">

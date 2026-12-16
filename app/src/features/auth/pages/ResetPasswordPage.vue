@@ -8,7 +8,7 @@
     </div>
     <form v-else class="grid gap-4" novalidate @submit.prevent="submit">
       <FormField
-        v-slot="{ id, invalid }"
+        #default="{ id, invalid }"
         label="New password"
         hint="At least 12 characters"
         :error="errors.password"

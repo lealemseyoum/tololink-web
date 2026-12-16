@@ -18,7 +18,9 @@
 
     <form class="grid gap-2 p-4" @submit.prevent="submit">
       <div class="relative">
-        <LinkIcon class="text-muted-foreground pointer-events-none absolute top-2.5 left-2.5 size-4" />
+        <LinkIcon
+          class="text-muted-foreground pointer-events-none absolute top-2.5 left-2.5 size-4"
+        />
         <Input
           v-model="destination"
           class="h-10 pl-9"

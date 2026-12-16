@@ -12,7 +12,11 @@
     </div>
 
     <form v-else class="grid gap-4" novalidate @submit.prevent="submit">
-      <FormField v-slot="{ id, invalid }" label="Email" :error="errors.email || fieldError('email')">
+      <FormField
+        #default="{ id, invalid }"
+        label="Email"
+        :error="errors.email || fieldError('email')"
+      >
         <Input
           :id="id"
           v-model="email"
@@ -24,7 +28,7 @@
         />
       </FormField>
       <FormField
-        v-slot="{ id, invalid }"
+        #default="{ id, invalid }"
         label="Password"
         hint="At least 12 characters"
         :error="errors.password || fieldError('password')"

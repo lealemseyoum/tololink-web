@@ -1,5 +1,5 @@
 /**
- * Navigation rules, kept free of Vue Router and Quasar so they are unit-testable.
+ * Navigation rules, kept free of Vue Router so they are unit-testable.
  *
  * Route meta:
  * - `public`: reachable without signing in.

@@ -17,7 +17,15 @@ export default defineConfigWithVueTs(
     // ignores: []
   },
 
-  { ignores: ['dist/**', 'node_modules/**', 'test-results/**', 'playwright-report/**'] },
+  {
+    ignores: [
+      'src/components/ui/**',
+      'dist/**',
+      'node_modules/**',
+      'test-results/**',
+      'playwright-report/**',
+    ],
+  },
   js.configs.recommended,
 
   /**

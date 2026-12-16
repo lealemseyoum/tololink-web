@@ -85,7 +85,15 @@
 </template>
 
 <script setup lang="ts">
-import { Globe, Link as LinkIcon, Megaphone, MoreVertical, Pencil, Plus, Trash2 } from '@lucide/vue';
+import {
+  Globe,
+  Link as LinkIcon,
+  Megaphone,
+  MoreVertical,
+  Pencil,
+  Plus,
+  Trash2,
+} from '@lucide/vue';
 
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';

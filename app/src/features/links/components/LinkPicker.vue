@@ -1,6 +1,6 @@
 <template>
-  <FormField v-slot="{ invalid }" :label="pickerLabel" :error="error">
-    <Combobox
+  <FormField #default="{ invalid }" :label="pickerLabel" :error="error">
+    <SearchableSelect
       :model-value="modelValue"
       :options="options"
       remote
@@ -20,7 +20,7 @@
           <span class="text-muted-foreground block truncate text-xs">{{ option.searchText }}</span>
         </span>
       </template>
-    </Combobox>
+    </SearchableSelect>
   </FormField>
 </template>
 
@@ -28,7 +28,7 @@
 import { computed, ref, watch } from 'vue';
 
 import type { Link } from '@/api/types';
-import Combobox, { type ComboboxOption } from '@/components/Combobox.vue';
+import SearchableSelect, { type SearchableSelectOption } from '@/components/SearchableSelect.vue';
 import FormField from '@/components/FormField.vue';
 import { useWorkspaceStore } from '@/features/workspaces/store';
 import { displayUrl } from '@/shared/format';
@@ -46,7 +46,7 @@ const links = ref<Link[]>([]);
 const loading = ref(false);
 
 const label = (l: Link) => `${l.title || displayUrl(l.destination)} (${displayUrl(l.short_url)})`;
-const options = computed<ComboboxOption<number>[]>(() =>
+const options = computed<SearchableSelectOption<number>[]>(() =>
   links.value.map((l) => ({ value: l.id, label: label(l), searchText: displayUrl(l.short_url) })),
 );
 const selectedLabel = ref('');

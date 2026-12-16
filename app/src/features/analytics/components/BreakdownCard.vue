@@ -7,7 +7,9 @@
       <template v-if="loading && !rows.length">
         <Skeleton v-for="n in 4" :key="n" class="mb-1 h-4 w-full" />
       </template>
-      <div v-else-if="!rows.length" class="text-muted-foreground py-4">No data for this period.</div>
+      <div v-else-if="!rows.length" class="text-muted-foreground py-4">
+        No data for this period.
+      </div>
       <table v-else class="w-full border-collapse">
         <thead class="sr-only">
           <tr>
@@ -32,7 +34,9 @@
             <td class="py-1 pl-2 text-right align-top tabular-nums whitespace-nowrap">
               {{ formatCount(measure(row)) }}
             </td>
-            <td class="text-muted-foreground w-14 py-1 pl-3 text-right align-top tabular-nums whitespace-nowrap">
+            <td
+              class="text-muted-foreground w-14 py-1 pl-3 text-right align-top tabular-nums whitespace-nowrap"
+            >
               {{ share(row) }}
             </td>
           </tr>
