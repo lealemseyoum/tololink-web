@@ -5,7 +5,7 @@
       <!-- Series identity: a legend, not colour alone. -->
       <div class="flex items-center gap-4 text-xs">
         <span v-for="s in series" :key="s.key" class="flex items-center">
-          <span class="mr-1.5 inline-block h-0.75 w-3 rounded-sm" :style="{ background: s.color }" />{{ s.label }}
+          <span class="mr-1.5 inline-flex h-0.75 w-3 rounded-sm" :style="{ background: s.color }" />{{ s.label }}
         </span>
       </div>
       <ButtonToggle v-model="interval" :options="intervalOptions" />

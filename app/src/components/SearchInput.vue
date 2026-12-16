@@ -4,6 +4,7 @@ import { watchDebounced } from '@vueuse/core';
 import { ref, watch, type Component } from 'vue';
 
 import { Input } from '@/components/ui/input';
+import { cn } from '@/lib/utils';
 
 /**
  * A text field with a leading icon, a clear button and a debounced `v-model` (the model only
@@ -27,13 +28,17 @@ function clear() {
 </script>
 
 <template>
-  <div class="relative">
+  <div :class="cn('relative', $attrs.class as string)">
     <component
       :is="icon"
       v-if="icon"
       class="text-muted-foreground pointer-events-none absolute top-2.5 left-2.5 size-4"
     />
-    <Input v-model="text" :class="[icon ? 'pl-9' : '', clearable ? 'pr-8' : '']" v-bind="$attrs" />
+    <Input
+      v-model="text"
+      :class="[icon ? 'pl-9' : '', clearable ? 'pr-8' : '']"
+      v-bind="{ ...$attrs, class: undefined }"
+    />
     <button
       v-if="clearable && text"
       type="button"

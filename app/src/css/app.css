@@ -13,6 +13,17 @@
 @import 'tailwindcss/utilities.css' layer(utilities);
 @import 'tw-animate-css';
 
+/* Quasar's brand colours (only the Pages editor still uses Quasar), kept equal to the theme. */
+:root {
+  --q-primary: #1565c0;
+  --q-secondary: #26a69a;
+  --q-accent: #9c27b0;
+  --q-positive: #21ba45;
+  --q-negative: #c10015;
+  --q-info: #31ccec;
+  --q-warning: #f2c037;
+}
+
 @custom-variant dark (&:is(.dark *));
 
 :root {
