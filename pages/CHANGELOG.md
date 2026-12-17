@@ -4,6 +4,11 @@ Pages is released with tololink-web since the move: its tag `v<version>` makes t
 (editor bundled) and the renderer and web images at that version. Entries up to 0.2.0 are
 tololink-pages releases.
 
+## 0.12.2 - 2026-12-17
+
+- Links and QR Codes: an empty list is now a landing page like Pages has: what the feature is for, a button to create the first one, and cards to start (create, import, add a QR code or a page; or one card per QR type). Searches and filters with no result still show the list.
+- QR codes: the create form opens on a given type (`/qr-codes/new?type=wifi`).
+
 ## 0.12.1 - 2026-12-17
 
 - Templates now come with pictures: profile photos, a cover, product photos and hero images, all original illustrations. When you create a page they are uploaded to it, so you can replace them with your own. If the upload fails the page is still created, without the pictures.
