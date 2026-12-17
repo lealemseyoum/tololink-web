@@ -4,6 +4,13 @@ Pages is released with tololink-web since the move: its tag `v<version>` makes t
 (editor bundled) and the renderer and web images at that version. Entries up to 0.2.0 are
 tololink-pages releases.
 
+## 0.12.0 - 2026-12-17
+
+- Pages: choose a **Background** under Design: a gradient (eight presets, or your own two colours and direction), a built-in pattern (dots, grid, stripes, rings, glow) or your own picture with a cover to keep text readable. Text colour adjusts to the background, and the editor warns when a gradient is too wide to read on.
+- All eight templates have a new look, each with its own background and sample content for Ethiopia; the Event template is in Amharic. Pages already made from a template don't change.
+- Editor and template previews show a sample avatar where a profile has no photo. Published pages show a photo only once you upload one.
+- Pages saved with a background keep working if the dashboard is rolled back: the document format version is unchanged.
+
 ## 0.11.0 - 2026-12-17
 
 - Pages list: the empty state now shows what a page is, with a card for each page type that opens the template picker on that type.
