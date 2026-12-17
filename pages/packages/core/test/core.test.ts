@@ -151,6 +151,49 @@ describe("validate", () => {
   });
 });
 
+describe("theme backdrop", () => {
+  const base = () => structuredClone(fixtures["link-in-bio-basic"]!.doc) as PageDocument;
+  const withBackdrop = (backdrop: unknown) => {
+    const doc = base();
+    (doc.theme as Record<string, unknown>)["backdrop"] = backdrop;
+    return doc;
+  };
+
+  it("is optional, so every page made before it still validates unchanged", () => {
+    const doc = base();
+    expect(doc.theme).not.toHaveProperty("backdrop");
+    expect(valid(doc).theme).not.toHaveProperty("backdrop");
+    expect(doc.schema_version).toBe(1);
+  });
+
+  it("accepts a gradient and a picture", () => {
+    expect(valid(withBackdrop({ kind: "gradient", from: "#0E7C66", to: "#12304A", angle: 160 })).theme.backdrop?.kind).toBe("gradient");
+    expect(valid(withBackdrop({ kind: "image", image_asset_id: "a_cover", overlay: 60 })).theme.backdrop?.kind).toBe("image");
+  });
+
+  it.each([
+    ["an unknown kind", { kind: "video", url: "https://example.com/a.mp4" }],
+    ["a gradient colour that is not a hex colour", { kind: "gradient", from: "red", to: "#12304A", angle: 0 }],
+    ["an angle out of range", { kind: "gradient", from: "#0E7C66", to: "#12304A", angle: 360 }],
+    ["a picture without an asset", { kind: "image", overlay: 60 }],
+    ["an overlay below the minimum", { kind: "image", image_asset_id: "a_cover", overlay: 10 }],
+    ["an overlay above the maximum", { kind: "image", image_asset_id: "a_cover", overlay: 100 }],
+  ])("rejects %s", (_name, backdrop) => {
+    expect(validate(withBackdrop(backdrop)).ok).toBe(false);
+  });
+
+  it("names the picture's key so the host's publish finds it (it ends in asset_id)", () => {
+    const keys: string[] = [];
+    const walk = (value: unknown, path: string[]): void => {
+      if (Array.isArray(value)) return value.forEach((v, i) => walk(v, [...path, String(i)]));
+      if (typeof value !== "object" || value === null) return;
+      for (const [k, v] of Object.entries(value)) (k.endsWith("asset_id") && typeof v === "string" ? keys.push([...path, k].join(".")) : walk(v, [...path, k]));
+    };
+    walk(withBackdrop({ kind: "image", image_asset_id: "a_cover", overlay: 60 }), []);
+    expect(keys).toContain("theme.backdrop.image_asset_id");
+  });
+});
+
 describe("migrate", () => {
   it("returns a copy of a current document unchanged", () => {
     const doc = fixtures["business-card"]!.doc;

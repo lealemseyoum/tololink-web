@@ -31,7 +31,7 @@ const blocks = computed(() =>
     // Published pages skip unknown blocks; the editor preview shows a placeholder.
     .filter((entry) => entry.component || props.mode === "preview"),
 );
-const style = computed(() => themeVars(props.doc.theme, props.doc.layout));
+const style = computed(() => themeVars(props.doc.theme, props.doc.layout, props.context.assets));
 </script>
 
 <template>

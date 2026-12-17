@@ -47,6 +47,8 @@ export class FakeApi {
   limits: Record<string, number | null> = { 'links.per_month': 50, 'members.max': 5 };
   /** What GET /pages/context reports; false shows the Pages screens read-only. */
   canEditPages = true;
+  /** Images uploaded to pages so far; numbers the asset ids. */
+  private uploads = 0;
 
   // --- settings state ---
   emailDelivery = false;
@@ -808,6 +810,16 @@ export class FakeApi {
       return this.json(route, 200, {
         url: `https://tolink.et/p/${page.slug as string}`,
         page: summary(page),
+      });
+    }
+    if (method === 'POST' && action === 'assets') {
+      this.uploads += 1;
+      const id = `a_up${this.uploads}`;
+      return this.json(route, 201, {
+        asset_id: id,
+        url: `https://tolink.et/p-assets/test/${id}.png`,
+        width: 1200,
+        height: 800,
       });
     }
     if (method === 'GET' && !action) return this.json(route, 200, summary(page));

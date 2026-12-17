@@ -1,4 +1,6 @@
 import amharic from "./pages/amharic.json" with { type: "json" };
+import backgroundGradient from "./pages/background-gradient.json" with { type: "json" };
+import backgroundImage from "./pages/background-image.json" with { type: "json" };
 import businessCard from "./pages/business-card.json" with { type: "json" };
 import campaign from "./pages/campaign.json" with { type: "json" };
 import empty from "./pages/empty.json" with { type: "json" };
@@ -18,6 +20,8 @@ export interface RawFixture {
 
 export const fixtures: Record<string, RawFixture> = {
   "link-in-bio-basic": linkInBioBasic,
+  "background-gradient": backgroundGradient,
+  "background-image": backgroundImage,
   amharic,
   "business-card": businessCard,
   products,

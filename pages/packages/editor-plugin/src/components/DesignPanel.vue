@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { getCatalog, type Layout, type Theme } from "@tololink-pages/core";
+import { getCatalog, type Backdrop, type Layout, type Theme } from "@tololink-pages/core";
 import { computed } from "vue";
 import { fieldsFor, type JsonSchema } from "../schema-form/fields";
 import SchemaForm, { type Uploader } from "../schema-form/SchemaForm.vue";
 import type { EditorStore } from "../store";
+import BackdropPanel from "./BackdropPanel.vue";
 import ChoiceTiles from "./ChoiceTiles.vue";
 
 /**
@@ -22,13 +23,23 @@ const colourFields = fieldsFor(catalog.page_schemas.theme as JsonSchema).filter(
 function setTheme(patch: Partial<Theme>): void {
   props.store.updatePage({ theme: { ...theme.value, ...patch } });
 }
+/** Sets the gradient or picture behind the page; undefined removes the key, back to the flat colour. */
+function setBackdrop(backdrop: Backdrop | undefined): void {
+  const next = { ...theme.value };
+  if (backdrop) next.backdrop = backdrop;
+  else delete next.backdrop;
+  props.store.updatePage({ theme: next });
+}
 function setLayout(patch: Partial<Layout>): void {
   props.store.updatePage({ layout: { ...layout.value, ...patch } });
 }
 
 function applyPreset(preset: (typeof presets)[number]): void {
   const { appearance, primary, background, text } = preset;
-  setTheme({ appearance, primary, background, text });
+  // A preset is a whole palette: it also puts the page back on its flat background colour.
+  const next = { ...theme.value, appearance, primary, background, text };
+  delete next.backdrop;
+  props.store.updatePage({ theme: next });
 }
 const isActive = (p: (typeof presets)[number]) => theme.value.primary === p.primary && theme.value.background === p.background && theme.value.text === p.text;
 
@@ -95,6 +106,11 @@ function buttonStyle(kind: Theme["button"]): Record<string, string> {
     <section class="ed-card p-4" aria-labelledby="design-colours">
       <h2 id="design-colours" class="ed-section-title">Colours</h2>
       <SchemaForm :fields="colourFields" :model-value="theme" :assets="assets" :upload="upload" @update:model-value="(v) => setTheme(v as Partial<Theme>)" />
+    </section>
+
+    <section class="ed-card p-4" aria-labelledby="design-background">
+      <h2 id="design-background" class="ed-section-title">Background</h2>
+      <BackdropPanel :theme="theme" :assets="assets" :upload="upload" @update:backdrop="setBackdrop" />
     </section>
 
     <section class="ed-card p-4" aria-labelledby="design-text">

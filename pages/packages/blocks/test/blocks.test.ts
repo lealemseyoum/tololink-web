@@ -1,7 +1,7 @@
 import { BREAKPOINTS, THEME_PRESETS, WIDE_CONTAINER } from "@tololink-pages/core";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { assetUrl, contrast, fontFaceCss, imageAttrs, linkHref, MissingLinkError, mix, onColour, themeVars, type BlockEnv } from "../src";
+import { assetUrl, contrast, fontFaceCss, imageAttrs, linkHref, MIN_CONTRAST, MissingLinkError, mix, onColour, textContrast, themeVars, type BlockEnv } from "../src";
 
 const css = readFileSync(new URL("../src/styles/pages.css", import.meta.url), "utf8");
 
@@ -32,6 +32,69 @@ describe("theme", () => {
     expect(vars["--page-content-width"]).toBe("1120px");
     expect(vars["--page-block-spacing"]).toBe("1.5rem");
     expect(vars["--page-font-family"]).not.toContain("TP Sans");
+  });
+
+  describe("backdrop", () => {
+    const light = { appearance: "light", primary: "#0E7C66", background: "#FFFFFF", text: "#1A1A1A", font: "system", button: "filled", radius: "soft" } as const;
+    const layout = { width: "narrow", spacing: "normal" } as const;
+    const image = () => ({ ...light, backdrop: { kind: "image", image_asset_id: "a_bg", overlay: 60 } }) as never;
+
+    it("adds nothing without a backdrop, so existing pages are unchanged", () => {
+      expect(themeVars(light, layout)).not.toHaveProperty("--page-backdrop");
+    });
+
+    it("draws a gradient and takes cards and borders from its middle colour", () => {
+      const vars = themeVars({ ...light, backdrop: { kind: "gradient", from: "#FFFFFF", to: "#E0F2FE", angle: 135 } }, layout);
+      expect(vars["--page-backdrop"]).toBe("linear-gradient(135deg, #ffffff, #e0f2fe)");
+      expect(vars["--page-background"]).toBe(mix("#ffffff", "#e0f2fe", 0.5));
+    });
+
+    it("keeps text readable on every colour of a gradient", () => {
+      // Dark text, as the theme asks, would vanish on a dark gradient: the text colour flips.
+      const dark = { ...light, backdrop: { kind: "gradient", from: "#0B1B2B", to: "#1E3A5F", angle: 90 } } as const;
+      const vars = themeVars(dark, layout);
+      expect(vars["--page-text"]).toBe("#ffffff");
+      for (const end of ["#0b1b2b", "#1e3a5f"]) {
+        for (const name of ["--page-text", "--page-muted", "--page-link-color"]) expect(contrast(vars[name]!, end)).toBeGreaterThanOrEqual(MIN_CONTRAST);
+      }
+      expect(textContrast(dark)).toBeGreaterThanOrEqual(MIN_CONTRAST);
+    });
+
+    it("reports a gradient too wide for any text colour to read on", () => {
+      expect(textContrast({ ...light, backdrop: { kind: "gradient", from: "#FFFFFF", to: "#0B1B2B", angle: 90 } })).toBeLessThan(MIN_CONTRAST);
+      expect(textContrast(light)).toBeGreaterThanOrEqual(MIN_CONTRAST);
+    });
+
+    it("clamps the angle and refuses bad colours instead of emitting them", () => {
+      const vars = themeVars({ ...light, backdrop: { kind: "gradient", from: "red;}", to: "#112233", angle: 9999 } as never }, layout);
+      expect(vars["--page-backdrop"]).toBe("linear-gradient(359deg, #ffffff, #112233)");
+    });
+
+    it("covers a picture with the background colour, using the largest resized copy up to 1600 px", () => {
+      const assets = { a_bg: { url: "https://cdn.example/bg-2400.webp", variants: [{ url: "https://cdn.example/bg-800.webp", width: 800 }, { url: "https://cdn.example/bg-1600.webp", width: 1600 }, { url: "https://cdn.example/bg-2400.webp", width: 2400 }] } };
+      const css = themeVars(image(), layout, assets)["--page-backdrop"]!;
+      expect(css).toContain('url("https://cdn.example/bg-1600.webp")');
+      expect(css).toContain("color-mix(in srgb, #ffffff 60%, transparent)");
+      expect(css).not.toContain("2400");
+    });
+
+    it("clamps the overlay so the picture never hides the text colour's guarantee", () => {
+      const css = themeVars({ ...light, backdrop: { kind: "image", image_asset_id: "a_bg", overlay: 0 } } as never, layout, { a_bg: "https://cdn.example/bg.webp" })["--page-backdrop"]!;
+      expect(css).toContain("#ffffff 30%");
+    });
+
+    it("falls back to the flat colour when the picture is missing or its URL is not safe", () => {
+      expect(themeVars(image(), layout, {})).not.toHaveProperty("--page-backdrop");
+      for (const bad of ["javascript:alert(1)", "data:image/svg+xml,<svg/>", "//cdn.example/x.webp", 'https://cdn.example/a b.webp']) {
+        expect(themeVars(image(), layout, { a_bg: bad })).not.toHaveProperty("--page-backdrop");
+      }
+    });
+
+    it("escapes quotes and brackets in a picture URL so it can't leave url()", () => {
+      const css = themeVars(image(), layout, { a_bg: 'https://cdn.example/a")}body{x:y(.webp' })["--page-backdrop"]!;
+      expect(css).toContain('url("https://cdn.example/a%22%29}body{x:y%28.webp")');
+      expect(css.match(/url\(/g)).toHaveLength(1);
+    });
   });
 
   it("emits only known variables with plain values", () => {

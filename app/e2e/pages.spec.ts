@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures/fake-api';
 
 test.beforeEach(({ api }) => {
@@ -92,6 +93,91 @@ test('publishing with sample content asks first; Review opens the first sample b
   await expect(page.getByRole('alertdialog')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Done' })).toBeVisible();
   expect(api.pages[0]!.state).toBe('draft');
+});
+
+async function openDesignTab(page: Page) {
+  await page.goto('/pages/new/setup?template=bio_classic');
+  await page.getByLabel('Page name').fill('Abebe Shop');
+  await page.getByRole('button', { name: 'Create page' }).click();
+  await expect(page).toHaveURL(/\/pages\/p1\/build$/);
+  await page.getByRole('tab', { name: 'Design' }).click();
+  await expect(page.getByRole('heading', { name: 'Background' })).toBeVisible();
+}
+
+test('a gradient background is saved, and choosing Colour again removes it from the document', async ({
+  page,
+  api,
+}) => {
+  api.addWorkspace('Acme', ['editor']);
+  await openDesignTab(page);
+  const theme = () => (api.pages[0]!.document as { theme: Record<string, unknown> }).theme;
+  const flat = { ...theme() };
+  expect(flat).not.toHaveProperty('backdrop');
+
+  await page.getByRole('radio', { name: 'Gradient' }).click();
+  await page
+    .getByRole('group', { name: 'Gradient presets' })
+    .getByRole('button', { name: 'Ocean' })
+    .click();
+  await expect
+    .poll(() => theme()['backdrop'])
+    .toEqual({
+      kind: 'gradient',
+      from: '#0C4A6E',
+      to: '#0E7490',
+      angle: 160,
+    });
+
+  // Back to a single colour: the key is gone, not set to "none", so nothing counts as changed.
+  await page.getByRole('radio', { name: 'Colour' }).click();
+  await expect.poll(() => 'backdrop' in theme()).toBe(false);
+  expect(theme()).toEqual(flat);
+});
+
+test('a picture background is uploaded, covered by the background colour, and can be removed', async ({
+  page,
+  api,
+}) => {
+  api.addWorkspace('Acme', ['editor']);
+  await openDesignTab(page);
+  const backdrop = () =>
+    (api.pages[0]!.document as { theme: { backdrop?: Record<string, unknown> } }).theme.backdrop;
+
+  await page.getByRole('radio', { name: 'Picture' }).click();
+  // Nothing is saved until a picture exists: the document stays valid.
+  expect(backdrop()).toBeUndefined();
+  const png = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+    'base64',
+  );
+  await page.locator('input[type=file]').first().setInputFiles({
+    name: 'cover.png',
+    mimeType: 'image/png',
+    buffer: png,
+  });
+  await expect.poll(backdrop).toEqual({ kind: 'image', image_asset_id: 'a_up1', overlay: 60 });
+
+  await page.getByRole('slider', { name: /Cover/ }).fill('80');
+  await expect.poll(() => backdrop()?.['overlay']).toBe(80);
+
+  await page.getByRole('button', { name: 'Remove' }).click();
+  await expect.poll(backdrop).toBeUndefined();
+  // Still on Picture, ready for another upload.
+  await expect(page.getByRole('button', { name: 'Upload' })).toBeVisible();
+});
+
+test('picking a colour preset puts the page back on a flat background', async ({ page, api }) => {
+  api.addWorkspace('Acme', ['editor']);
+  await openDesignTab(page);
+  const theme = () => (api.pages[0]!.document as { theme: Record<string, unknown> }).theme;
+  await page.getByRole('radio', { name: 'Gradient' }).click();
+  await expect.poll(() => theme()['backdrop']).toBeTruthy();
+  await page
+    .getByRole('group', { name: 'Colour presets' })
+    .getByRole('button', { name: 'Midnight' })
+    .click();
+  await expect.poll(() => 'backdrop' in theme()).toBe(false);
+  await expect(page.getByRole('radio', { name: 'Colour' })).toBeChecked();
 });
 
 test('the P shortcut opens the template picker', async ({ page, api }) => {

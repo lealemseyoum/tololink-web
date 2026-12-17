@@ -141,6 +141,12 @@
   min-height: 100vh;
   min-height: 100dvh;
   background: var(--page-background);
+  /* A gradient or picture backdrop (themeVars sets --page-backdrop) is drawn over the flat
+     colour, which stays visible until a picture has loaded. */
+  background-image: var(--page-backdrop, none);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
   color: var(--page-text);
   padding: var(--page-container-padding-block) var(--page-container-padding) calc(var(--page-container-padding-block) + 0.5rem);
 }

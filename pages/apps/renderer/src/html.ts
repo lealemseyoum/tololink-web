@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { isHttpUrl } from "@tololink-pages/core";
-import { assetUrl, fontFaceCss, fontFamilyFor, FONT_FILES, imageAttrs, PageView, type PageDocument, type RenderContext } from "@tololink-pages/blocks";
+import { assetUrl, effectiveBackground, fontFaceCss, fontFamilyFor, FONT_FILES, imageAttrs, PageView, type PageDocument, type RenderContext } from "@tololink-pages/blocks";
 import css from "@tololink-pages/blocks/styles/pages.css?raw";
 import { createSSRApp, h } from "vue";
 import { renderToString } from "vue/server-renderer";
@@ -99,7 +99,7 @@ export async function renderPageHtml(doc: PageDocument, context: RenderContext, 
     og ? `<meta property="og:image:alt" content="${escapeHtml(seo.title)}">` : "",
     // X reads og:title, og:description and og:image itself; only the card type is its own.
     `<meta name="twitter:card" content="${og ? "summary_large_image" : "summary"}">`,
-    `<meta name="theme-color" content="${escapeHtml(doc.theme.background)}">`,
+    `<meta name="theme-color" content="${escapeHtml(effectiveBackground(doc.theme))}">`,
     latinFont ? `<link rel="preload" href="${escapeHtml(fontUrl(latinFont.file))}" as="font" type="font/woff2" crossorigin>` : "",
     structuredData(doc, context),
     sharedCss ? `<link rel="stylesheet" href="${escapeHtml(assetsUrl + sharedCss)}">` : "",

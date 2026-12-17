@@ -3,6 +3,27 @@ import { AssetId, HexColour, Id, OptionalText } from "./primitives";
 
 export const SCHEMA_VERSION = 1 as const;
 
+/** The least of the page's background colour that covers a background image, in percent. */
+export const MIN_IMAGE_OVERLAY = 30;
+export const MAX_IMAGE_OVERLAY = 95;
+
+/**
+ * What is drawn behind the page instead of the flat `theme.background` colour. Absent (the
+ * default, and every page made before this existed) is the flat colour; the colour stays in
+ * the theme under a gradient or image: cards, borders and the browser bar are derived from it.
+ * Documents never carry CSS: the renderer builds it from these few values.
+ */
+export const Backdrop = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("gradient"), from: HexColour, to: HexColour, angle: z.number().int().min(0).max(359) }),
+  z.object({
+    kind: z.literal("image"),
+    /** Key ends in `asset_id`: the host finds the uploaded file by that suffix when it publishes. */
+    image_asset_id: AssetId,
+    /** How much of `theme.background` covers the image, in percent, so the text stays readable. */
+    overlay: z.number().int().min(MIN_IMAGE_OVERLAY).max(MAX_IMAGE_OVERLAY),
+  }),
+]);
+
 export const Theme = z.object({
   appearance: z.enum(["light", "dark"]),
   primary: HexColour,
@@ -11,6 +32,8 @@ export const Theme = z.object({
   font: z.enum(["noto_sans", "noto_serif", "system"]),
   button: z.enum(["filled", "outline", "soft", "shadow"]),
   radius: z.enum(["square", "soft", "rounded", "pill"]),
+  /** Optional, and added without a new schema_version: older engines ignore it. */
+  backdrop: Backdrop.optional(),
 });
 
 export const Layout = z.object({
@@ -56,6 +79,7 @@ export const PageDocument = z.object({
   blocks: z.array(Block).max(100),
 });
 
+export type Backdrop = z.infer<typeof Backdrop>;
 export type Theme = z.infer<typeof Theme>;
 export type Layout = z.infer<typeof Layout>;
 export type Seo = z.infer<typeof Seo>;
