@@ -4,6 +4,13 @@ Pages is released with tololink-web since the move: its tag `v<version>` makes t
 (editor bundled) and the renderer and web images at that version. Entries up to 0.2.0 are
 tololink-pages releases.
 
+## 0.12.1 - 2026-12-17
+
+- Templates now come with pictures: profile photos, a cover, product photos and hero images, all original illustrations. When you create a page they are uploaded to it, so you can replace them with your own. If the upload fails the page is still created, without the pictures.
+- Profiles can have a cover image (a banner above the photo). **Profile photo** and **Cover image** are now the first fields of the Profile block.
+- Hero and single images keep their corners rounded at most 24px (a Pill theme made them ovals).
+- Editor: pictures that load after a preview is shown now appear.
+
 ## 0.12.0 - 2026-12-17
 
 - Pages: choose a **Background** under Design: a gradient (eight presets, or your own two colours and direction), a built-in pattern (dots, grid, stripes, rings, glow) or your own picture with a cover to keep text readable. Text colour adjusts to the background, and the editor warns when a gradient is too wide to read on.
