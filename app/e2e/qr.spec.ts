@@ -55,3 +55,23 @@ test('a link’s QR code page offers to create one for that link', async ({ page
   await expect(page.getByTestId('qr-card')).toHaveCount(1);
   expect(api.qrCodes[0]).toMatchObject({ link_id: link.id });
 });
+
+test('the empty QR list is a landing page, and its cards open the form on that type', async ({
+  page,
+}) => {
+  await page.goto('/qr-codes');
+  await expect(page.getByTestId('empty')).toContainText('QR codes for anything you print');
+  await page.getByTestId('empty-card-wifi').click();
+  await expect(page).toHaveURL(/\/qr-codes\/new\?type=wifi$/);
+  await expect(page.getByLabel('Network name (SSID)')).toBeVisible();
+});
+
+test('the empty-list landing is not shown when a filter hides everything', async ({
+  page,
+  api,
+}) => {
+  const link = api.addLink({ title: 'Menu' });
+  await page.goto(`/qr-codes?link_id=${String(link.id)}`);
+  await expect(page.getByTestId('empty')).toContainText('This link has no QR code yet');
+  await expect(page.getByTestId('empty-card-wifi')).toHaveCount(0);
+});

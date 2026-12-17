@@ -191,6 +191,12 @@ const typeOptions = QR_TYPES.map((t) => ({ label: t.label, value: t.value }));
 const URL_PLACEHOLDER = 'https://example.com/my-long-url';
 
 const form = ref<NewQrForm>(emptyQrForm());
+// The empty list's cards open the form on a type (?type=wifi).
+const wantedType = QR_TYPES.find((t) => t.value === route.query.type)?.value;
+if (wantedType) {
+  form.value.type = wantedType;
+  form.value.content = defaultContent(wantedType);
+}
 const linkId = Number(route.query.link_id);
 if (Number.isInteger(linkId) && linkId > 0) {
   form.value.linkMode = 'existing';

@@ -9,7 +9,24 @@
       </Button>
     </div>
 
-    <div class="mb-4 flex flex-wrap items-center gap-2">
+    <EmptyLanding
+      v-if="firstRun"
+      :title="can('editor') ? 'QR codes for anything you print' : 'No QR codes yet'"
+      :lead="landingLead"
+      cards-title="What do you want to share?"
+      :cards="can('editor') ? landingCards : []"
+    >
+      <template #action>
+        <Button v-if="can('editor')" as-child size="lg" data-test="empty-create">
+          <router-link :to="{ name: 'qr-create' }"
+            >Create your first QR code <ArrowRight
+          /></router-link>
+        </Button>
+      </template>
+      <template #art><QrArt /></template>
+    </EmptyLanding>
+
+    <div v-if="!firstRun" class="mb-4 flex flex-wrap items-center gap-2">
       <div class="flex w-full items-center gap-1 sm:w-1/3">
         <Select :model-value="type ?? undefined" @update:model-value="setType">
           <SelectTrigger class="w-full" aria-label="Type"
@@ -43,7 +60,7 @@
       <AlertDescription>{{ errorMessage(codes.error.value) }}</AlertDescription>
     </Alert>
 
-    <Card v-else class="gap-0 divide-y py-0 shadow-none">
+    <Card v-else-if="!firstRun" class="gap-0 divide-y py-0 shadow-none">
       <template v-if="codes.isLoading.value">
         <div v-for="n in 3" :key="n" class="flex gap-4 p-4">
           <Skeleton class="size-22" />
@@ -107,7 +124,7 @@
 </template>
 
 <script setup lang="ts">
-import { Link as LinkIcon, Plus, X } from '@lucide/vue';
+import { ArrowRight, Link as LinkIcon, Plus, X } from '@lucide/vue';
 
 import LoadingButton from '@/components/LoadingButton.vue';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -132,12 +149,15 @@ import AddToCampaignDialog from '@/features/campaigns/components/AddToCampaignDi
 import { useCurrentWorkspace } from '@/features/workspaces/queries';
 import { useWorkspaceStore } from '@/features/workspaces/store';
 
+import EmptyLanding, { type EmptyCard } from '@/shared/components/EmptyLanding.vue';
 import EndOfList from '@/shared/components/EndOfList.vue';
+import QrArt from '@/shared/components/QrArt.vue';
 
 import type { ImageFormat } from '../api';
 import QrItem from '../components/QrItem.vue';
 import QrEditDialog from '../components/QrEditDialog.vue';
 import { QR_TYPES } from '../content';
+import { QR_TYPE_ICONS } from '../components/icons';
 import { downloadQr } from '../download';
 import { useQrCodes, useQrMutations } from '../queries';
 
@@ -165,6 +185,38 @@ const linkId = computed(() => {
 
 const codes = useQrCodes(() => ({ type: type.value, linkId: linkId.value }));
 const items = computed(() => codes.data.value?.pages.flat() ?? []);
+
+/** Nothing yet, and no filter: show the landing instead of an empty list. */
+const firstRun = computed(
+  () =>
+    !codes.isLoading.value &&
+    !codes.isError.value &&
+    !items.value.length &&
+    !type.value &&
+    linkId.value == null,
+);
+const landingLead = computed(() =>
+  can('editor')
+    ? 'Make a code for your website, Wi-Fi, contact card and more. A website code points at a short link, so you can change where it goes after it is printed and count every scan.'
+    : 'Your workspace has no QR codes yet. Ask an editor to create the first one.',
+);
+const TYPE_BLURB: Record<QrType, string> = {
+  url: 'Send people to a web address. You can change it later.',
+  wifi: 'Let guests join your network without typing the password.',
+  vcard: 'Share your name, phone and email in one scan.',
+  phone: 'Start a phone call to your number.',
+  sms: 'Open a text message, ready to send.',
+  email: 'Open an email to your address.',
+  text: 'Show a short message or any text.',
+};
+const landingCards: EmptyCard[] = QR_TYPES.map((t) => ({
+  key: t.value,
+  title: t.label,
+  text: TYPE_BLURB[t.value],
+  icon: QR_TYPE_ICONS[t.value],
+  to: { name: 'qr-create', query: { type: t.value } },
+  cta: 'Create one',
+}));
 
 const editOpen = ref(false);
 const editing = ref<Qr | null>(null);

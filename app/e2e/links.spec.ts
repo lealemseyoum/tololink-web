@@ -7,7 +7,7 @@ test.beforeEach(({ api }) => {
 test('an editor creates, edits and archives a link', async ({ page, api }) => {
   api.addWorkspace('Acme', ['editor']);
   await page.goto('/links');
-  await expect(page.getByTestId('empty')).toContainText('No links yet');
+  await expect(page.getByTestId('empty')).toContainText('Short links you can share and track');
 
   await page.getByTestId('create-link').click();
   await page.getByLabel('Destination URL').fill('shop.example.et/meskel');
@@ -34,9 +34,11 @@ test('an editor creates, edits and archives a link', async ({ page, api }) => {
   await item.getByTestId('link-actions').click();
   await page.getByTestId('archive').click();
   await expect(page.getByTestId('link-item')).toHaveCount(0);
-  await page.getByTestId('show-filter').click();
-  await page.getByRole('option', { name: 'Show: Archived' }).click();
+  // Archiving the last active link leaves the landing; archived links stay one click away.
+  await expect(page.getByTestId('empty')).toContainText('Short links you can share and track');
+  await page.getByTestId('show-archived').click();
   await expect(page.getByTestId('link-item')).toContainText('Meskel sale');
+  await expect(page.getByTestId('show-filter')).toBeVisible();
 });
 
 test('server errors show in the form', async ({ page, api }) => {
@@ -85,4 +87,38 @@ test('the top bar search finds links and opens the Links list', async ({ page, a
   await expect(page).toHaveURL(/\/links\?q=timket/);
   await expect(page.getByTestId('link-item')).toHaveCount(1);
   await expect(page.getByTestId('end-of-list')).toContainText('end of your links');
+});
+
+test('the empty Links list is a landing page with ways to start', async ({ page, api }) => {
+  api.addWorkspace('Acme', ['editor']);
+  await page.goto('/links');
+  await expect(page.getByTestId('empty')).toContainText('Create your first link');
+  // No filters or bulk actions until there is something to filter.
+  await expect(page.getByTestId('search')).toHaveCount(0);
+  await expect(page.getByTestId('bulk-bar')).toHaveCount(0);
+  await page.getByTestId('empty-card-import').click();
+  await expect(page).toHaveURL(/\/links\/import$/);
+  await page.goBack();
+  await page.getByTestId('empty-create').click();
+  await expect(page).toHaveURL(/\/links\/new$/);
+});
+
+test('a viewer only gets the explanation, and a search with no match keeps the list', async ({
+  page,
+  api,
+}) => {
+  api.addWorkspace('Acme', ['viewer']);
+  await page.goto('/links');
+  await expect(page.getByTestId('empty')).toContainText('No links yet');
+  await expect(page.getByTestId('empty-create')).toHaveCount(0);
+  await expect(page.getByTestId('empty-card-create')).toHaveCount(0);
+});
+
+test('searching with no result shows "No links match", not the landing', async ({ page, api }) => {
+  api.addWorkspace('Acme', ['editor']);
+  api.addLink({ title: 'Cafe menu' });
+  await page.goto('/links');
+  await page.getByTestId('search').fill('zzz');
+  await expect(page.getByTestId('empty')).toContainText('No links match.');
+  await expect(page.getByTestId('search')).toBeVisible();
 });

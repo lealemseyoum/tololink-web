@@ -16,7 +16,35 @@
       </Button>
     </div>
 
-    <div class="mb-4 grid grid-cols-2 items-center gap-2 sm:grid-cols-12">
+    <EmptyLanding
+      v-if="firstRun"
+      :title="can('editor') ? 'Short links you can share and track' : 'No links yet'"
+      :lead="landingLead"
+      cards-title="Ways to start"
+      :cards="can('editor') ? landingCards : []"
+    >
+      <template #action>
+        <Button v-if="can('editor')" as-child size="lg" data-test="empty-create">
+          <router-link :to="{ name: 'link-create' }"
+            >Create your first link <ArrowRight
+          /></router-link>
+        </Button>
+      </template>
+      <template #art><LinkArt /></template>
+    </EmptyLanding>
+    <p v-if="firstRun" class="text-muted-foreground mt-4 text-sm">
+      Looking for archived links?
+      <button
+        type="button"
+        class="text-primary underline underline-offset-2"
+        data-test="show-archived"
+        @click="setShow('archived')"
+      >
+        Show archived
+      </button>
+    </p>
+
+    <div v-if="!firstRun" class="mb-4 grid grid-cols-2 items-center gap-2 sm:grid-cols-12">
       <SearchInput
         v-model="search"
         class="col-span-2 sm:col-span-6"
@@ -46,7 +74,11 @@
       </Select>
     </div>
 
-    <div class="mb-2 flex min-h-9 flex-wrap items-center gap-2" data-test="bulk-bar">
+    <div
+      v-if="!firstRun"
+      class="mb-2 flex min-h-9 flex-wrap items-center gap-2"
+      data-test="bulk-bar"
+    >
       <Checkbox
         :model-value="allState"
         :disabled="!items.length"
@@ -104,7 +136,7 @@
       <AlertDescription>{{ errorMessage(links.error.value) }}</AlertDescription>
     </Alert>
 
-    <Card v-else class="gap-0 divide-y py-0 shadow-none">
+    <Card v-else-if="!firstRun" class="gap-0 divide-y py-0 shadow-none">
       <template v-if="links.isLoading.value">
         <div v-for="n in 3" :key="n" class="grid gap-2 p-4">
           <Skeleton class="h-4 w-full" /><Skeleton class="h-4 w-1/2" />
@@ -158,10 +190,14 @@
 import {
   Archive,
   ArchiveRestore,
+  ArrowRight,
   Download,
   FileUp,
+  Globe,
+  Link as LinkIcon,
   Megaphone,
   Plus,
+  QrCode,
   Search,
   Tag,
 } from '@lucide/vue';
@@ -188,7 +224,9 @@ import { errorMessage } from '@/api/errors';
 import type { Link } from '@/api/types';
 import { useCurrentWorkspace } from '@/features/workspaces/queries';
 import { copyText } from '@/shared/clipboard';
+import EmptyLanding, { type EmptyCard } from '@/shared/components/EmptyLanding.vue';
 import EndOfList from '@/shared/components/EndOfList.vue';
+import LinkArt from '@/shared/components/LinkArt.vue';
 import { saveBlob } from '@/shared/saveBlob';
 
 import AddToCampaignDialog from '@/features/campaigns/components/AddToCampaignDialog.vue';
@@ -228,6 +266,56 @@ const emptyText = computed(() => {
   if (archived.value) return 'No archived links.';
   return can('editor') ? 'No links yet. Create your first one.' : 'No links yet.';
 });
+
+/** Nothing yet, and nothing filtered out: show the landing instead of an empty list. */
+const firstRun = computed(
+  () =>
+    !links.isLoading.value &&
+    !links.isError.value &&
+    !items.value.length &&
+    !search.value &&
+    !tag.value &&
+    !archived.value,
+);
+const landingLead = computed(() =>
+  can('editor')
+    ? 'Turn a long web address into a short tolink.et link. Share it anywhere, change where it goes later, and see who clicks.'
+    : 'Your workspace has no links yet. Ask an editor to create the first one.',
+);
+const landingCards: EmptyCard[] = [
+  {
+    key: 'create',
+    title: 'Shorten a link',
+    text: 'Paste a web address, pick a short name people can remember.',
+    icon: LinkIcon,
+    to: { name: 'link-create' },
+    cta: 'Create a link',
+  },
+  {
+    key: 'import',
+    title: 'Import many at once',
+    text: 'Bring your links from a CSV file instead of typing them in.',
+    icon: FileUp,
+    to: { name: 'links-import' },
+    cta: 'Import a file',
+  },
+  {
+    key: 'qr',
+    title: 'Add a QR code',
+    text: 'Print it on a flyer or a shop window. Scans count as clicks.',
+    icon: QrCode,
+    to: { name: 'qr-create' },
+    cta: 'Create a QR code',
+  },
+  {
+    key: 'page',
+    title: 'Build a link-in-bio page',
+    text: 'One page for all your links, contact details or products.',
+    icon: Globe,
+    to: { name: 'pages-templates' },
+    cta: 'Choose a template',
+  },
+];
 
 const selected = ref(new Set<number>());
 const selectedLinks = computed(() => items.value.filter((l) => selected.value.has(l.id)));
