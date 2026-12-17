@@ -45,6 +45,8 @@ export class FakeApi {
     'qr.logo': false,
   };
   limits: Record<string, number | null> = { 'links.per_month': 50, 'members.max': 5 };
+  /** What GET /pages/context reports; false shows the Pages screens read-only. */
+  canEditPages = true;
 
   // --- settings state ---
   emailDelivery = false;
@@ -749,7 +751,7 @@ export class FakeApi {
         custom_branding: false,
         upload_max_bytes: 5242880,
         base_url: 'https://tolink.et/p/',
-        can_edit: true,
+        can_edit: this.canEditPages,
       });
     }
     if (method === 'GET' && path === '/pages/slug-available') {

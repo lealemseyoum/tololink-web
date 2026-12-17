@@ -2,7 +2,7 @@ import {
   ArrowDown, ArrowUp, Check, CircleAlert, CircleCheck, CircleHelp, CloudCheck, CloudOff, Copy, EllipsisVertical,
   FileText, GripVertical, Image as ImageIcon, Images, Link as LinkIcon, LayoutGrid, Megaphone, MessageCircle,
   Minus, Phone, MapPin, Send, Share2, Store, Type, UserCircle, UserPlus, Share, MousePointerClick, TriangleAlert,
-  Layers,
+  Layers, IdCard,
 } from "@lucide/vue";
 import type { Component } from "vue";
 
@@ -12,6 +12,7 @@ import type { Component } from "vue";
  */
 const ICONS: Record<string, Component> = {
   account_circle: UserCircle,
+  badge: IdCard,
   campaign: Megaphone,
   chat: MessageCircle,
   contact_phone: Phone,

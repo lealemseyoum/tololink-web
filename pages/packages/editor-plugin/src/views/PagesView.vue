@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import type { PageDocument } from "@tololink-pages/blocks";
 import { getCatalog, migrate } from "@tololink-pages/core";
-import { Ellipsis, Eye, Globe, Info, Link as LinkIcon, Loader2, Palette, Pencil, PencilLine, Plus, CloudOff, Search, Trash2, TrendingUp, ArrowUpCircle } from "@lucide/vue";
+import { Ellipsis, Eye, Info, Link as LinkIcon, Loader2, Palette, Pencil, PencilLine, Plus, CloudOff, Search, Trash2, TrendingUp, ArrowUpCircle } from "@lucide/vue";
 import { computed, onMounted, ref, shallowRef } from "vue";
 import PageThumbnail from "../components/PageThumbnail.vue";
+import PagesEmptyState from "../components/PagesEmptyState.vue";
 import PublishBadge from "../components/PublishBadge.vue";
 import RenameDialog from "../components/RenameDialog.vue";
 import { usePages } from "../config";
@@ -143,12 +144,7 @@ async function confirmRemove(): Promise<void> {
 
     <div v-else-if="!pages" class="flex items-center justify-center p-10" role="status" aria-label="Loading your pages"><Loader2 class="size-10 animate-spin text-primary" /></div>
 
-    <div v-else-if="!pages.length" class="ed-card empty p-10 text-center">
-      <Globe class="mx-auto size-14 text-primary" />
-      <h2 class="mt-4 mb-2 text-xl font-medium">{{ canEdit ? "Create your first page" : "No pages yet" }}</h2>
-      <p class="ed-muted mb-6">A link-in-bio, a business card, a product catalogue or a campaign page: start from a template, then make it yours.</p>
-      <Button v-if="canEdit && !full" as-child><router-link :to="{ name: names.templates }">Create your first page</router-link></Button>
-    </div>
+    <PagesEmptyState v-else-if="!pages.length" :can-edit="canEdit" :can-create="canEdit && !full" />
 
     <template v-else>
       <Alert v-if="full && canEdit" class="limit mb-4 flex items-center justify-between">
@@ -235,7 +231,6 @@ async function confirmRemove(): Promise<void> {
 .page-card__title:hover { text-decoration: underline; }
 .page-card__url { color: inherit; }
 .page-card__actions { display: flex; gap: 4px; flex: none; }
-.empty { max-width: 560px; margin: 48px auto; }
 @media (max-width: 639px) {
   .page-card { flex-wrap: wrap; }
   .page-card__thumb { display: none; }

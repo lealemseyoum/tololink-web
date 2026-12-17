@@ -8,6 +8,7 @@ import { VueDraggable } from "vue-draggable-plus";
 import { useRouter } from "vue-router";
 import { createAutosave } from "./autosave";
 import { Alert } from "./ui/alert";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "./ui/alert-dialog";
 import { Button } from "./ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "./ui/dialog";
 import { Tabs, TabsList, TabsTrigger } from "./ui/tabs";
@@ -53,6 +54,7 @@ const assets = ref<Record<string, string>>({});
 const loadError = ref<string | null>(null);
 const publishing = ref(false);
 const adding = ref(false);
+const sampleOpen = ref(false);
 const previewOpen = ref(false);
 const announcement = ref("");
 /** JSON of the last published document; null: never published; undefined: the host doesn't say. */
@@ -126,6 +128,8 @@ const state = computed(() => {
   if (publishedJson.value === undefined || !store.value) return null;
   return publishState(store.value.doc.value, publishedJson.value === null ? null : JSON.parse(publishedJson.value));
 });
+/** Blocks visitors would see that still hold a template's placeholder text, links or images. */
+const sampleBlocks = computed(() => store.value?.doc.value.blocks.filter((b) => b.sample && b.visible) ?? []);
 const publishLabel = computed(() => (state.value === "changed" ? "Publish changes" : state.value === "published" ? "Published" : "Publish"));
 
 watch(
@@ -158,7 +162,8 @@ function formatBytes(n: number): string {
   return n >= 1_000_000 ? `${(n / 1_000_000).toFixed(n % 1_000_000 ? 1 : 0)} MB` : `${Math.ceil(n / 1000)} KB`;
 }
 
-async function publish(): Promise<void> {
+/** The Publish button: checks the page, and asks first if it still has sample content. */
+function publish(): void {
   const s = store.value;
   if (!s || publishing.value || props.readOnly) return;
   if (!s.validation.value.ok) {
@@ -166,6 +171,19 @@ async function publish(): Promise<void> {
     notify(`Fix ${s.errors.value.length} problem${s.errors.value.length === 1 ? "" : "s"} before publishing.`, "warning");
     return;
   }
+  if (sampleBlocks.value.length) sampleOpen.value = true;
+  else void doPublish();
+}
+
+/** Closes the sample-content question and opens the first block that still has some. */
+function reviewSample(): void {
+  const first = sampleBlocks.value[0];
+  if (first) void openBlock(first.id);
+}
+
+async function doPublish(): Promise<void> {
+  const s = store.value;
+  if (!s || publishing.value || props.readOnly) return;
   publishing.value = true;
   try {
     await autosave.flush();
@@ -367,6 +385,22 @@ defineExpose({ reload: load });
     </Dialog>
 
     <AddBlockDialog v-model="adding" :store="store" @added="openBlock" />
+
+    <AlertDialog v-model:open="sampleOpen">
+      <AlertDialogContent class="tlp-root">
+        <AlertDialogHeader>
+          <AlertDialogTitle>Publish with sample content?</AlertDialogTitle>
+          <AlertDialogDescription>
+            {{ sampleBlocks.length === 1 ? "1 block still has" : `${sampleBlocks.length} blocks still have` }} the template's sample text, links or images. Visitors will see
+            {{ sampleBlocks.length === 1 ? "it" : "them" }} as it is.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel @click="reviewSample">Review sample content</AlertDialogCancel>
+          <AlertDialogAction @click="doPublish">Publish anyway</AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
     <div class="sr-only" aria-live="polite">{{ announcement }}</div>
   </div>
 </template>

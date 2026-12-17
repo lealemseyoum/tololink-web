@@ -10,6 +10,9 @@ test('create, edit and publish a page without leaving the dashboard', async ({ p
   await page.getByRole('link', { name: 'Pages' }).click();
   await expect(page).toHaveURL(/\/pages$/);
   await expect(page.getByText('0 of 1 page used')).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'One page for everything you share' }),
+  ).toBeVisible();
 
   // Create new -> Page opens the template picker inside the dashboard.
   await page.getByTestId('create-new').click();
@@ -32,6 +35,8 @@ test('create, edit and publish a page without leaving the dashboard', async ({ p
   });
   await expect(page.getByTestId('create-new')).toHaveCount(0);
   await page.getByRole('button', { name: 'Publish' }).click();
+  // A page straight from a template still has sample content: publishing asks first.
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Publish anyway' }).click();
   await expect.poll(() => api.pages[0]!.state).toBe('published');
   expect(api.pages[0]!.version).toBe(1);
 
@@ -42,6 +47,51 @@ test('create, edit and publish a page without leaving the dashboard', async ({ p
   // The plan's one page is used, so it offers the plan page.
   await expect(page.getByText('1 of 1 page used')).toBeVisible();
   await expect(page.getByText('Abebe Shop')).toBeVisible();
+});
+
+test('the empty list offers a card per page type that opens the picker on that type', async ({
+  page,
+  api,
+}) => {
+  api.addWorkspace('Acme', ['editor']);
+  await page.goto('/pages');
+  await page.getByTestId('use-case-business_card').click();
+  await expect(page).toHaveURL(/\/pages\/new\?type=business_card$/);
+  await expect(page.getByText('Choose a template')).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: /^Use the .* template \(Digital business card\)$/ }).first(),
+  ).toBeVisible();
+  await expect(page.getByRole('button', { name: /\(Link-in-bio\)$/ })).toHaveCount(0);
+});
+
+test('a viewer sees why the list is empty, without create actions', async ({ page, api }) => {
+  api.addWorkspace('Acme', ['viewer']);
+  api.canEditPages = false;
+  await page.goto('/pages');
+  await expect(page.getByRole('heading', { name: 'No pages yet' })).toBeVisible();
+  await expect(page.getByTestId('use-case-link_in_bio')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: /Create your first page/ })).toHaveCount(0);
+});
+
+test('publishing with sample content asks first; Review opens the first sample block', async ({
+  page,
+  api,
+}) => {
+  api.addWorkspace('Acme', ['editor']);
+  await page.goto('/pages/new/setup?template=bio_classic');
+  await page.getByLabel('Page name').fill('Abebe Shop');
+  await page.getByRole('button', { name: 'Create page' }).click();
+  await expect(page).toHaveURL(/\/pages\/p1\/build$/);
+
+  await page.getByRole('button', { name: 'Publish' }).click();
+  const dialog = page.getByRole('alertdialog');
+  await expect(dialog.getByText('Publish with sample content?')).toBeVisible();
+
+  // Review: nothing is published and a block's card is open for editing.
+  await dialog.getByRole('button', { name: 'Review sample content' }).click();
+  await expect(page.getByRole('alertdialog')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Done' })).toBeVisible();
+  expect(api.pages[0]!.state).toBe('draft');
 });
 
 test('the P shortcut opens the template picker', async ({ page, api }) => {
