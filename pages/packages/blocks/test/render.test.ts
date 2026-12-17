@@ -25,6 +25,21 @@ describe("PageView", () => {
     expect(await render(fixtures["link-in-bio-basic"]!, "preview")).not.toContain("tp-profile__avatar--sample");
   });
 
+  it("draws a profile's cover image above the photo, and nothing without one", async () => {
+    const fx = structuredClone(fixtures["link-in-bio-basic"]!);
+    const profile = fx.doc.blocks.find((b) => b.type === "profile")!;
+    expect(await render(fx, "publish")).not.toContain("tp-profile__cover");
+    profile.props["cover_asset_id"] = "a_cover";
+    fx.context.assets["a_cover"] = { url: "https://cdn.example/cover.webp", width: 1200, height: 400 };
+    const html = await render(fx, "publish");
+    expect(html).toContain("tp-profile--with-cover");
+    expect(html).toContain('class="tp-profile__cover"');
+    expect(html).toContain("https://cdn.example/cover.webp");
+    // An asset the host did not resolve draws nothing rather than a broken image.
+    delete fx.context.assets["a_cover"];
+    expect(await render(fx, "publish")).not.toContain("tp-profile__cover");
+  });
+
   it("uses the host's links in place of original URLs", async () => {
     const html = await render(fixtures["link-in-bio-basic"]!, "publish");
     expect(html).toContain('href="https://tolink.et/k3x9a"');
@@ -99,7 +114,7 @@ describe("semantic HTML", () => {
 
   it("uses the element each block stands for", async () => {
     const bio = await render(fixtures["link-in-bio-basic"]!, "publish");
-    expect(bio).toMatch(/<header class="tp-profile[^"]*tp-block" data-block="b_prof"><img[^>]*><div class="tp-profile__text"><h1 /);
+    expect(bio).toMatch(/<header class="tp-profile[^"]*tp-block" data-block="b_prof">(?:<!---->)?<img[^>]*><div class="tp-profile__text"><h1 /);
     expect(bio).toMatch(/<nav class="tp-links-nav tp-block" aria-label="Links" data-block="b_links"><ul class="tp-links">/);
     expect(bio).toMatch(/<\/main><footer class="tp-branding">/);
     const card = await render(fixtures["business-card"]!, "publish");

@@ -26,12 +26,14 @@ export const profile = defineBlock({
   description: "Photo, name and a short bio; on business cards also job title and company.",
   category: "profile",
   icon: "account_circle",
+  // The photo and cover come first: the editor lists fields in this order, and a profile starts with its picture.
   props: z.object({
+    avatar_asset_id: AssetId.nullable().optional(),
+    cover_asset_id: AssetId.nullable().optional(),
     name: ShortText(80),
     job_title: OptionalText(80),
     company: OptionalText(80),
     bio: OptionalText(280),
-    avatar_asset_id: AssetId.nullable().optional(),
   }),
   defaults: { name: "Your name", bio: "A line about you" },
   responsive: { layout: ["stacked", "side_by_side"] },

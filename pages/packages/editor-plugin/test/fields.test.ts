@@ -18,7 +18,7 @@ describe("schema-driven fields", () => {
       { kind: "select", key: "level", label: "Level", required: false, options: [2, 3] },
     ]);
     const profile = fieldsFor(schemaOf("profile"));
-    expect(profile.find((f) => f.key === "avatar_asset_id")).toMatchObject({ kind: "asset", label: "Photo" });
+    expect(profile.find((f) => f.key === "avatar_asset_id")).toMatchObject({ kind: "asset", label: "Profile photo" });
     expect(profile.find((f) => f.key === "bio")).toMatchObject({ kind: "text", multiline: true });
     const links = fieldsFor(schemaOf("link_list"))[0]!;
     expect(links).toMatchObject({ kind: "items", maxItems: 50 });

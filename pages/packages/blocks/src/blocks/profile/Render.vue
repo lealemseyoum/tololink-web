@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { headingLevel, imageAttrs, useBlockEnv } from "../../context";
+import { headingLevel, imageAttrs, imageLoading, useBlockEnv } from "../../context";
 import type { Block } from "../../types";
 
 export interface ProfileProps {
@@ -9,17 +9,20 @@ export interface ProfileProps {
   company?: string;
   bio?: string;
   avatar_asset_id?: string | null;
+  cover_asset_id?: string | null;
 }
 
 const props = defineProps<{ block: Block<ProfileProps> }>();
 const env = useBlockEnv();
 const avatar = computed(() => imageAttrs(env, props.block.props.avatar_asset_id, 96));
+const cover = computed(() => imageAttrs(env, props.block.props.cover_asset_id, env.pageWidth));
 const level = computed(() => headingLevel(env, props.block.id, 1));
 const layout = computed(() => props.block.responsive?.wide?.layout === "side_by_side" ? "side-by-side" : "stacked");
 </script>
 
 <template>
-  <header class="tp-profile" :class="`tp-profile--wide-${layout}`">
+  <header class="tp-profile" :class="[`tp-profile--wide-${layout}`, cover ? 'tp-profile--with-cover' : '']">
+    <img v-if="cover" class="tp-profile__cover" v-bind="{ ...cover, ...imageLoading(env, block.id) }" alt="" decoding="async" />
     <img v-if="avatar" class="tp-profile__avatar" :src="avatar.src" :srcset="avatar.srcset" :sizes="avatar.srcset ? '96px' : undefined" alt="" width="96" height="96" />
     <!-- Editor and picker previews only: tells the author a photo goes here. Never on a published page. -->
     <span v-else-if="env.mode === 'preview'" class="tp-profile__avatar tp-profile__avatar--sample" aria-hidden="true">

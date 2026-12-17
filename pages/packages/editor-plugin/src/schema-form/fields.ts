@@ -46,7 +46,8 @@ export function isShown(field: Field, values: Record<string, unknown>): boolean 
 
 const LABELS: Record<string, string> = {
   url: "Link",
-  avatar_asset_id: "Photo",
+  avatar_asset_id: "Profile photo",
+  cover_asset_id: "Cover image",
   asset_id: "Image",
   og_image_asset_id: "Sharing image",
   job_title: "Job title",
