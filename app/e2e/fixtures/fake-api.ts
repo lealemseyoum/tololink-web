@@ -748,6 +748,7 @@ export class FakeApi {
         return this.json(route, 403, {
           error: 'limit_reached',
           message: 'Your plan allows 1 member in a workspace.',
+          detail: { limit: 'members.max', allowed: max },
         });
       }
       const email = (b.email as string).toLowerCase();
@@ -803,6 +804,7 @@ export class FakeApi {
           return this.json(route, 403, {
             error: 'limit_reached',
             message: 'Your plan does not include API keys.',
+            detail: { capability: 'api_keys' },
           });
         }
         const b = body();
@@ -1095,6 +1097,14 @@ export class FakeApi {
       }
       if (b.back_half && this.links.some((l) => l.back_half === b.back_half)) {
         return this.json(route, 409, { error: 'conflict', message: 'this back-half is taken' });
+      }
+      const max = this.limits['links.per_month'];
+      if (max != null && this.links.length >= max) {
+        return this.json(route, 403, {
+          error: 'limit_reached',
+          message: `Your plan allows ${max} new links a month.`,
+          detail: { key: 'links.per_month', limit: max },
+        });
       }
       const { utm_template_id: _t, ...fields } = b;
       void _t;

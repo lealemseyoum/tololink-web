@@ -64,3 +64,33 @@ export function prefillFromQuery(query: Record<string, unknown>): {
   if (typeof raw !== 'string' || !raw.trim()) return null;
   return { url: raw.trim().slice(0, 2048), kind: query.type === 'qr' ? 'qr' : 'link' };
 }
+
+/**
+ * One line telling a Free workspace it is close to a limit (80% or more of a counted limit), with
+ * what the next plan gives; `null` when nothing is close. `offer` returns the next plan's text for a key.
+ */
+export function nudgeFor(rows: UsageRow[], offer: (key: string) => string | null): string | null {
+  const row = rows
+    .filter((r) => r.progress != null && r.progress >= 0.8)
+    .sort((a, b) => (b.progress ?? 0) - (a.progress ?? 0))[0];
+  if (!row) return null;
+  const used =
+    row.progress! >= 1
+      ? `You've reached your ${row.label.toLowerCase()} limit.`
+      : `You've used ${Math.round(row.progress! * 100)}% of your ${row.label.toLowerCase()}.`;
+  const more = offer(row.key);
+  return more ? `${used} The next plan has ${more}.` : used;
+}
+
+/** How many of `key` are used, or `null` while unknown. */
+export function usedOf(usage: Usage[] | undefined, key: string): number | null {
+  return usage?.find((u) => u.key === key)?.used ?? null;
+}
+
+/** "Up 25% on the week before", or an empty string when there is no comparison. */
+export function engagementNote(change: number | null | undefined): string {
+  if (change == null || Number.isNaN(change)) return '';
+  const pct = Math.round(Math.abs(change));
+  if (pct === 0) return 'Same as the week before';
+  return `${change > 0 ? 'Up' : 'Down'} ${pct}% on the week before`;
+}

@@ -9,7 +9,7 @@ test.beforeEach(({ api }) => {
 test('create, edit and publish a page without leaving the dashboard', async ({ page, api }) => {
   api.addWorkspace('Acme', ['editor']);
   await page.goto('/');
-  await page.getByRole('link', { name: 'Pages' }).click();
+  await page.getByRole('link', { name: 'Pages', exact: true }).click();
   await expect(page).toHaveURL(/\/pages$/);
   await expect(page.getByText('0 of 1 page used')).toBeVisible();
   await expect(

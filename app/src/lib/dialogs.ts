@@ -11,9 +11,19 @@ export interface NotifyOptions {
   timeout?: number;
 }
 
+const quiet = new Map<string, number>();
+
+/** Don't toast this exact error message for a moment: a dialog already says it (a plan limit). */
+export function quietToast(message: string, ms = 3000) {
+  quiet.set(message, Date.now() + ms);
+}
+
 /** Show a toast. Returns `update`, to change the same toast later (a long export, say). */
 export function notify(opts: NotifyOptions | string) {
   const o = typeof opts === 'string' ? { message: opts } : opts;
+  if (o.type === 'negative' && (quiet.get(o.message) ?? 0) > Date.now()) {
+    return () => undefined;
+  }
   const config = { duration: o.timeout === 0 ? Infinity : o.timeout };
   const id =
     o.type === 'negative'
