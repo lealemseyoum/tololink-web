@@ -22,8 +22,12 @@ const layout = computed(() => props.block.responsive?.wide?.layout === "side_by_
   <header class="tp-profile" :class="`tp-profile--wide-${layout}`">
     <img v-if="avatar" class="tp-profile__avatar" :src="avatar.src" :srcset="avatar.srcset" :sizes="avatar.srcset ? '96px' : undefined" alt="" width="96" height="96" />
     <!-- Editor and picker previews only: tells the author a photo goes here. Never on a published page. -->
-    <span v-else-if="env.mode === 'preview'" class="tp-profile__avatar tp-profile__avatar--empty" aria-hidden="true">
-      <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.6" /><path d="M4.5 20c.8-3.9 3.7-6 7.5-6s6.7 2.1 7.5 6" /></svg>
+    <span v-else-if="env.mode === 'preview'" class="tp-profile__avatar tp-profile__avatar--sample" aria-hidden="true">
+      <svg viewBox="0 0 96 96" width="96" height="96">
+        <circle cx="48" cy="48" r="48" fill="currentColor" opacity=".16" />
+        <path d="M14 82c3-17 16-26 34-26s31 9 34 26a48 48 0 0 1-68 0Z" fill="currentColor" opacity=".55" />
+        <circle cx="48" cy="38" r="15" fill="currentColor" opacity=".8" />
+      </svg>
     </span>
     <div class="tp-profile__text">
       <component :is="`h${level}`" class="tp-profile__name">{{ block.props.name }}</component>

@@ -15,14 +15,14 @@ describe("PageView", () => {
     expect(registeredBlockTypes()).toEqual(getCatalog().blocks.map((b) => b.type));
   });
 
-  it("shows the empty photo circle in previews only, never on a published page", async () => {
+  it("shows a sample avatar in previews only, never on a published page", async () => {
     const fx = structuredClone(fixtures["link-in-bio-basic"]!);
     const profile = fx.doc.blocks.find((b) => b.type === "profile")!;
     delete profile.props["avatar_asset_id"];
-    expect(await render(fx, "preview")).toContain("tp-profile__avatar--empty");
+    expect(await render(fx, "preview")).toContain("tp-profile__avatar--sample");
     expect(await render(fx, "publish")).not.toContain("tp-profile__avatar");
     // With a photo there is no placeholder in either mode.
-    expect(await render(fixtures["link-in-bio-basic"]!, "preview")).not.toContain("tp-profile__avatar--empty");
+    expect(await render(fixtures["link-in-bio-basic"]!, "preview")).not.toContain("tp-profile__avatar--sample");
   });
 
   it("uses the host's links in place of original URLs", async () => {
