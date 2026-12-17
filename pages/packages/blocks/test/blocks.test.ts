@@ -1,7 +1,7 @@
-import { BREAKPOINTS, THEME_PRESETS, WIDE_CONTAINER } from "@tololink-pages/core";
+import { BACKDROP_PATTERNS, BREAKPOINTS, createFromTemplate, getCatalog, THEME_PRESETS, WIDE_CONTAINER } from "@tololink-pages/core";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { assetUrl, contrast, fontFaceCss, imageAttrs, linkHref, MIN_CONTRAST, MissingLinkError, mix, onColour, textContrast, themeVars, type BlockEnv } from "../src";
+import { assetUrl, contrast, fontFaceCss, imageAttrs, linkHref, MIN_CONTRAST, MissingLinkError, mix, onColour, patternCss, textContrast, themeVars, type BlockEnv } from "../src";
 
 const css = readFileSync(new URL("../src/styles/pages.css", import.meta.url), "utf8");
 
@@ -58,6 +58,19 @@ describe("theme", () => {
         for (const name of ["--page-text", "--page-muted", "--page-link-color"]) expect(contrast(vars[name]!, end)).toBeGreaterThanOrEqual(MIN_CONTRAST);
       }
       expect(textContrast(dark)).toBeGreaterThanOrEqual(MIN_CONTRAST);
+    });
+
+    it("draws a built-in pattern from the theme colours, with no file and no document CSS", () => {
+      for (const pattern of BACKDROP_PATTERNS) {
+        const vars = themeVars({ ...light, backdrop: { kind: "pattern", pattern } }, layout);
+        expect(vars["--page-backdrop"], pattern).toBe(patternCss(pattern)!.image);
+        expect(vars["--page-backdrop"]).toContain("var(--page-primary)");
+        expect(vars["--page-backdrop"]).not.toMatch(/url\(/);
+      }
+      expect(themeVars({ ...light, backdrop: { kind: "pattern", pattern: "dots" } }, layout)["--page-backdrop-size"]).toBe("22px 22px");
+      expect(themeVars({ ...light, backdrop: { kind: "pattern", pattern: "dots" } }, layout)["--page-backdrop-repeat"]).toBe("repeat");
+      expect(themeVars({ ...light, backdrop: { kind: "pattern", pattern: "glow" } }, layout)).not.toHaveProperty("--page-backdrop-size");
+      expect(themeVars({ ...light, backdrop: { kind: "pattern", pattern: "nope" } as never }, layout)).not.toHaveProperty("--page-backdrop");
     });
 
     it("reports a gradient too wide for any text colour to read on", () => {
@@ -225,5 +238,18 @@ describe("stylesheet scope", () => {
       { width: "narrow", spacing: "normal" },
     );
     for (const key of Object.keys(vars)) expect(css).toContain(`${key}:`);
+  });
+});
+
+describe("templates", () => {
+  const templates = getCatalog().templates;
+
+  it.each(templates.map((t) => [t.template_id, t] as const))("%s keeps its text readable on its whole background", (_id, template) => {
+    const doc = createFromTemplate(template.template_id);
+    expect(doc.theme.backdrop, "a template keeps its background").toEqual(template.theme.backdrop);
+    expect(textContrast(doc.theme)).toBeGreaterThanOrEqual(MIN_CONTRAST);
+    const vars = themeVars(doc.theme, doc.layout);
+    expect(vars["--page-link-color"]).toBeDefined();
+    expect(contrast(vars["--page-primary"]!, vars["--page-background"]!), "primary colour is used for buttons and accents").toBeGreaterThanOrEqual(3);
   });
 });

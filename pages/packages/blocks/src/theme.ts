@@ -1,4 +1,4 @@
-import { MAX_IMAGE_OVERLAY, MIN_IMAGE_OVERLAY, PAGE_WIDTHS, type AssetRef } from "@tololink-pages/core";
+import { BACKDROP_PATTERNS, MAX_IMAGE_OVERLAY, MIN_IMAGE_OVERLAY, PAGE_WIDTHS, type AssetRef } from "@tololink-pages/core";
 import { FONT_STACKS } from "./fonts";
 import type { Layout, Theme } from "./types";
 
@@ -80,14 +80,20 @@ function whole(value: unknown, min: number, max: number, fallback: number): numb
   return typeof value === "number" && Number.isFinite(value) ? Math.min(max, Math.max(min, Math.round(value))) : fallback;
 }
 
-/** The colours text sits on: the background, or every colour of a gradient (both ends and the middle). */
+/** How much of the primary colour the strongest part of a pattern can add to the background. */
+const PATTERN_STRENGTH = 0.3;
+
+/** The colours text sits on: the background, every colour of a gradient, or a pattern at its strongest. */
 function surfaces(theme: Theme): string[] {
   const background = colour(theme.background, DEFAULTS.background);
   const backdrop = theme.backdrop;
-  if (backdrop?.kind !== "gradient") return [background];
-  const from = colour(backdrop.from, background);
-  const to = colour(backdrop.to, background);
-  return [from, to, mix(from, to, 0.5)];
+  if (backdrop?.kind === "gradient") {
+    const from = colour(backdrop.from, background);
+    const to = colour(backdrop.to, background);
+    return [from, to, mix(from, to, 0.5)];
+  }
+  if (backdrop?.kind === "pattern") return [background, mix(colour(theme.primary, DEFAULTS.primary), background, PATTERN_STRENGTH)];
+  return [background];
 }
 
 /**
@@ -95,22 +101,52 @@ function surfaces(theme: Theme): string[] {
  * borders, the browser bar): the background, or the middle of a gradient.
  */
 export function effectiveBackground(theme: Theme): string {
-  const [from, to] = surfaces(theme) as [string, string?];
-  return to === undefined ? from : mix(from, to, 0.5);
+  const background = colour(theme.background, DEFAULTS.background);
+  const backdrop = theme.backdrop;
+  if (backdrop?.kind !== "gradient") return background;
+  return mix(colour(backdrop.from, background), colour(backdrop.to, background), 0.5);
 }
 
-/** The CSS `background-image` for a gradient or picture backdrop; undefined for the flat colour. */
-function backdropImage(theme: Theme, assets: Record<string, AssetRef>): string | undefined {
+/** A pattern's CSS: the image layers, and the tile size when it repeats (else it covers the page). */
+export interface PatternCss {
+  image: string;
+  size?: string;
+}
+
+const INK = "color-mix(in srgb, var(--page-primary) 16%, transparent)";
+const GLOW = "color-mix(in srgb, var(--page-primary) 26%, transparent)";
+const HAIR = "color-mix(in srgb, var(--page-primary) 9%, transparent)";
+const SHADE = "color-mix(in srgb, var(--page-text) 14%, transparent)";
+
+/** The built-in graphic backgrounds: plain CSS in the theme's primary colour, no files. Keys are BACKDROP_PATTERNS. */
+const PATTERNS: Record<(typeof BACKDROP_PATTERNS)[number], PatternCss> = {
+  dots: { image: `radial-gradient(circle, ${INK} 1.6px, transparent 1.9px)`, size: "22px 22px" },
+  grid: { image: `linear-gradient(${HAIR} 1px, transparent 1px), linear-gradient(90deg, ${HAIR} 1px, transparent 1px)`, size: "28px 28px" },
+  stripes: { image: `repeating-linear-gradient(135deg, ${INK} 0 2px, transparent 2px 16px)` },
+  rings: { image: `radial-gradient(circle, transparent 0 9px, ${INK} 9px 10px, transparent 10px 19px, ${INK} 19px 20px, transparent 20px)`, size: "48px 48px" },
+  glow: {
+    image: `radial-gradient(60% 45% at 12% 0%, ${GLOW}, transparent 70%), radial-gradient(50% 40% at 100% 28%, ${SHADE}, transparent 70%), radial-gradient(70% 50% at 38% 100%, ${GLOW}, transparent 70%)`,
+  },
+};
+
+/** The CSS of a built-in pattern, for the editor's previews; undefined for an unknown id. */
+export function patternCss(id: string): PatternCss | undefined {
+  return (PATTERNS as Record<string, PatternCss>)[id];
+}
+
+/** The CSS `background-image` (and tile size) for a gradient, pattern or picture backdrop; undefined for the flat colour. */
+function backdropLayers(theme: Theme, assets: Record<string, AssetRef>): PatternCss | undefined {
   const backdrop = theme.backdrop;
   if (backdrop?.kind === "gradient") {
     const [from, to] = surfaces(theme) as [string, string];
-    return `linear-gradient(${whole(backdrop.angle, 0, 359, 180)}deg, ${from}, ${to})`;
+    return { image: `linear-gradient(${whole(backdrop.angle, 0, 359, 180)}deg, ${from}, ${to})` };
   }
+  if (backdrop?.kind === "pattern") return patternCss(backdrop.pattern);
   if (backdrop?.kind === "image") {
     const url = backdropImageUrl(assets[backdrop.image_asset_id]);
     if (!url) return undefined;
     const cover = `color-mix(in srgb, ${colour(theme.background, DEFAULTS.background)} ${whole(backdrop.overlay, MIN_IMAGE_OVERLAY, MAX_IMAGE_OVERLAY, 60)}%, transparent)`;
-    return `linear-gradient(${cover}, ${cover}), url("${url}")`;
+    return { image: `linear-gradient(${cover}, ${cover}), url("${url}")` };
   }
   return undefined;
 }
@@ -130,12 +166,13 @@ export function themeVars(theme: Theme, layout: Layout, assets: Record<string, A
   const background = effectiveBackground(theme);
   const on = surfaces(theme);
   const text = readableOnAll(colour(theme.text, DEFAULTS.text), on, bestOnAll(on));
-  const backdrop = backdropImage(theme, assets);
+  const backdrop = backdropLayers(theme, assets);
   return {
     "--page-primary": primary,
     "--page-on-primary": onColour(primary),
     "--page-background": background,
-    ...(backdrop ? { "--page-backdrop": backdrop } : {}),
+    ...(backdrop ? { "--page-backdrop": backdrop.image } : {}),
+    ...(backdrop?.size ? { "--page-backdrop-size": backdrop.size, "--page-backdrop-repeat": "repeat" } : {}),
     "--page-text": text,
     "--page-muted": readableOnAll(mix(text, background, 0.75), on, text),
     "--page-link-color": readableOnAll(primary, on, text),

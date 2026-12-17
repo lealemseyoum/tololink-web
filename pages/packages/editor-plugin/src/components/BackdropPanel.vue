@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { textContrast, MIN_CONTRAST } from "@tololink-pages/blocks";
-import { MAX_IMAGE_OVERLAY, MIN_IMAGE_OVERLAY, type Backdrop, type Theme } from "@tololink-pages/core";
+import { textContrast, patternCss, MIN_CONTRAST } from "@tololink-pages/blocks";
+import { BACKDROP_PATTERNS, MAX_IMAGE_OVERLAY, MIN_IMAGE_OVERLAY, type Backdrop, type Theme } from "@tololink-pages/core";
 import { Image as ImageIcon } from "@lucide/vue";
 import { computed, ref } from "vue";
 import AssetField from "../schema-form/AssetField.vue";
@@ -17,17 +17,19 @@ import ChoiceTiles from "./ChoiceTiles.vue";
 const props = defineProps<{ theme: Theme; assets: Record<string, string>; upload: Uploader | null }>();
 const emit = defineEmits<{ "update:backdrop": [value: Backdrop | undefined] }>();
 
-type Kind = "colour" | "gradient" | "image";
+type Kind = "colour" | "gradient" | "pattern" | "image";
 const backdrop = computed(() => props.theme.backdrop);
 /** "Picture" is chosen but nothing is uploaded yet: the document stays valid (flat colour) until then. */
 const waitingForPicture = ref(false);
 const kind = computed<Kind>(() => (waitingForPicture.value ? "image" : (backdrop.value?.kind ?? "colour")));
 const gradient = computed(() => (backdrop.value?.kind === "gradient" ? backdrop.value : null));
+const pattern = computed(() => (backdrop.value?.kind === "pattern" ? backdrop.value : null));
 const image = computed(() => (backdrop.value?.kind === "image" ? backdrop.value : null));
 
 const KINDS: { value: Kind; label: string }[] = [
   { value: "colour", label: "Colour" },
   { value: "gradient", label: "Gradient" },
+  { value: "pattern", label: "Pattern" },
   { value: "image", label: "Picture" },
 ];
 
@@ -45,6 +47,19 @@ const GRADIENTS: { name: string; from: string; to: string; angle: number }[] = [
 const css = (g: { from: string; to: string; angle: number }) => `linear-gradient(${g.angle}deg, ${g.from}, ${g.to})`;
 const isPreset = (g: (typeof GRADIENTS)[number]) => gradient.value?.from.toUpperCase() === g.from && gradient.value.to.toUpperCase() === g.to;
 
+const PATTERN_NAMES: Record<(typeof BACKDROP_PATTERNS)[number], string> = { dots: "Dots", grid: "Grid", stripes: "Stripes", rings: "Rings", glow: "Glow" };
+/** A pattern in the page's own colours, so the swatch shows what the page will get. */
+function patternStyle(id: string): Record<string, string> {
+  const p = patternCss(id);
+  return {
+    "--page-primary": props.theme.primary,
+    "--page-text": props.theme.text,
+    background: props.theme.background,
+    backgroundImage: p?.image ?? "none",
+    backgroundSize: p?.size ? `${Number.parseInt(p.size, 10) / 2}px` : "cover",
+  };
+}
+
 const stopFields: Field[] = [
   { kind: "colour", key: "from", label: "From", required: true },
   { kind: "colour", key: "to", label: "To", required: true },
@@ -54,6 +69,7 @@ function choose(next: Kind): void {
   if (next === kind.value) return;
   waitingForPicture.value = next === "image";
   if (next === "gradient") emit("update:backdrop", { kind: "gradient", ...GRADIENTS[0]! } as Backdrop);
+  else if (next === "pattern") emit("update:backdrop", { kind: "pattern", pattern: BACKDROP_PATTERNS[0] });
   else emit("update:backdrop", undefined);
 }
 function setGradient(patch: Partial<Omit<Extract<Backdrop, { kind: "gradient" }>, "kind">>): void {
@@ -85,6 +101,7 @@ const tooWide = computed(() => gradient.value !== null && textContrast(props.the
       <template #default="{ option }">
         <span v-if="option.value === 'colour'" class="swatch" :style="{ background: theme.background }" />
         <span v-else-if="option.value === 'gradient'" class="swatch" :style="{ background: css(gradient ?? GRADIENTS[0]!) }" />
+        <span v-else-if="option.value === 'pattern'" class="swatch" :style="patternStyle(pattern?.pattern ?? 'dots')" />
         <span v-else class="swatch swatch--picture"><ImageIcon class="size-5" /></span>
       </template>
     </ChoiceTiles>
@@ -115,7 +132,24 @@ const tooWide = computed(() => gradient.value !== null && textContrast(props.the
       <Alert v-if="tooWide" class="mt-3" role="status">The two colours are too far apart in lightness for text to be easy to read on both. Choose colours closer together.</Alert>
     </template>
 
-    <template v-else>
+    <div v-else-if="kind === 'pattern' && pattern" class="gradients mt-3" role="group" aria-label="Pattern presets">
+      <button
+        v-for="id in BACKDROP_PATTERNS"
+        :key="id"
+        type="button"
+        class="gradient ed-focus"
+        :class="{ 'gradient--active': pattern.pattern === id }"
+        :aria-pressed="pattern.pattern === id"
+        :aria-label="PATTERN_NAMES[id]"
+        @click="emit('update:backdrop', { kind: 'pattern', pattern: id })"
+      >
+        <span class="gradient__swatch" :style="patternStyle(id)" />
+        <span class="gradient__name">{{ PATTERN_NAMES[id] }}</span>
+      </button>
+    </div>
+    <p v-if="kind === 'pattern'" class="ed-muted mt-3 mb-0 text-xs">Drawn in your primary colour, so it follows the colours you pick.</p>
+
+    <template v-else-if="kind === 'image'">
       <div class="mt-3">
         <AssetField label="Picture" :asset-id="image?.image_asset_id ?? null" :assets="assets" :upload="upload" @update:asset-id="setPicture" />
       </div>

@@ -7,14 +7,19 @@ export const SCHEMA_VERSION = 1 as const;
 export const MIN_IMAGE_OVERLAY = 30;
 export const MAX_IMAGE_OVERLAY = 95;
 
+/** The built-in graphic backgrounds. Each maps to CSS that the renderer ships (blocks/src/theme.ts); a document only names one. */
+export const BACKDROP_PATTERNS = ["dots", "grid", "stripes", "rings", "glow"] as const;
+
 /**
  * What is drawn behind the page instead of the flat `theme.background` colour. Absent (the
  * default, and every page made before this existed) is the flat colour; the colour stays in
  * the theme under a gradient or image: cards, borders and the browser bar are derived from it.
- * Documents never carry CSS: the renderer builds it from these few values.
+ * Documents never carry CSS: the renderer builds it from these few values (patterns are ids).
  */
 export const Backdrop = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("gradient"), from: HexColour, to: HexColour, angle: z.number().int().min(0).max(359) }),
+  /** A built-in graphic drawn in the theme's primary colour over the background colour. */
+  z.object({ kind: z.literal("pattern"), pattern: z.enum(BACKDROP_PATTERNS) }),
   z.object({
     kind: z.literal("image"),
     /** Key ends in `asset_id`: the host finds the uploaded file by that suffix when it publishes. */

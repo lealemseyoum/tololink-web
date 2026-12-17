@@ -2,18 +2,81 @@
   "template_id": "card_minimal",
   "page_type_id": "business_card",
   "name": "Minimal card",
-  "description": "Quiet serif type, outline buttons and your contact details up front.",
-  "version": 1,
+  "description": "Quiet serif type on warm stone, outline buttons and your contact details up front.",
+  "version": 2,
   "enabled": true,
-  "theme": { "appearance": "light", "primary": "#1C1917", "background": "#FAFAF9", "text": "#1C1917", "font": "noto_serif", "button": "outline", "radius": "square" },
-  "layout": { "width": "narrow", "spacing": "relaxed" },
-  "seo": { "title": "Business card", "description": "", "og_image_asset_id": null, "noindex": false },
+  "theme": {
+    "appearance": "light",
+    "primary": "#1C1917",
+    "background": "#FAFAF9",
+    "text": "#1C1917",
+    "font": "noto_serif",
+    "button": "outline",
+    "radius": "square",
+    "backdrop": {
+      "kind": "gradient",
+      "from": "#FAFAF9",
+      "to": "#E7E5E4",
+      "angle": 175
+    }
+  },
+  "layout": {
+    "width": "narrow",
+    "spacing": "relaxed"
+  },
+  "seo": {
+    "title": "Yonas Girma, architect",
+    "description": "",
+    "og_image_asset_id": null,
+    "noindex": false
+  },
   "blocks": [
-    { "id": "b_profile", "type": "profile", "version": 1, "visible": true, "props": { "name": "Your name", "job_title": "Architect", "company": "Studio name" } },
-    { "id": "b_contact", "type": "contact", "version": 1, "visible": true, "props": { "phone": "+251 911 000000", "email": "you@example.com", "address": "Kazanchis, Addis Ababa" } },
-    { "id": "b_save", "type": "save_contact", "version": 1, "visible": true, "props": { "label": "Save contact" } },
-    { "id": "b_links", "type": "link_list", "version": 1, "visible": true, "props": { "items": [
-      { "id": "i_portfolio", "label": "Portfolio", "url": "https://example.com/", "visible": true }
-    ] } }
+    {
+      "id": "b_profile",
+      "type": "profile",
+      "version": 1,
+      "visible": true,
+      "props": {
+        "name": "Yonas Girma",
+        "job_title": "Architect",
+        "company": "Girma Studio"
+      }
+    },
+    {
+      "id": "b_contact",
+      "type": "contact",
+      "version": 1,
+      "visible": true,
+      "props": {
+        "phone": "+251 911 000000",
+        "email": "you@example.com",
+        "address": "Kazanchis, Addis Ababa"
+      }
+    },
+    {
+      "id": "b_save",
+      "type": "save_contact",
+      "version": 1,
+      "visible": true,
+      "props": {
+        "label": "Save contact"
+      }
+    },
+    {
+      "id": "b_links",
+      "type": "link_list",
+      "version": 1,
+      "visible": true,
+      "props": {
+        "items": [
+          {
+            "id": "i_portfolio",
+            "label": "Portfolio",
+            "url": "https://example.com/",
+            "visible": true
+          }
+        ]
+      }
+    }
   ]
 }

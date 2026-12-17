@@ -283,7 +283,9 @@ describe("release 2 blocks", () => {
     (products.props["items"] as { visible: boolean }[])[1]!.visible = false;
     const links = extractLinks(doc);
     const productLinks = links.filter((l) => l.block_id === products.id);
-    expect(productLinks.map((l) => l.item_id)).toEqual([(products.props["items"] as { id: string }[])[0]!.id]);
+    const items = products.props["items"] as { id: string; cta_url?: string }[];
+    expect(items.length).toBeGreaterThan(2);
+    expect(productLinks.map((l) => l.item_id)).toEqual(items.filter((_, i) => i !== 1 && items[i]!.cta_url).map((i) => i.id));
     const location = links.find((l) => l.key === doc.blocks.find((b) => b.type === "location")!.id)!;
     expect(location.url).toBe("https://www.google.com/maps/search/?api=1&query=Bole%20Road%2C%20Addis%20Ababa");
   });

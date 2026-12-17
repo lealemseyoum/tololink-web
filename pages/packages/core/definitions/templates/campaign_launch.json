@@ -2,23 +2,144 @@
   "template_id": "campaign_launch",
   "page_type_id": "campaign",
   "name": "Launch",
-  "description": "A big headline and button, three highlights, then details and contact.",
-  "version": 1,
+  "description": "Deep blue gradient, a big headline and button, three highlights, then details and contact.",
+  "version": 2,
   "enabled": true,
-  "theme": { "appearance": "light", "primary": "#1565C0", "background": "#F5F9FF", "text": "#0D1B2A", "font": "noto_sans", "button": "shadow", "radius": "rounded" },
-  "layout": { "width": "wide", "spacing": "relaxed" },
-  "seo": { "title": "Something new is here", "description": "", "og_image_asset_id": null, "noindex": false },
+  "theme": {
+    "appearance": "dark",
+    "primary": "#FBBF24",
+    "background": "#0B1B3A",
+    "text": "#F8FAFC",
+    "font": "noto_sans",
+    "button": "shadow",
+    "radius": "rounded",
+    "backdrop": {
+      "kind": "gradient",
+      "from": "#0B1B3A",
+      "to": "#1E3A8A",
+      "angle": 165
+    }
+  },
+  "layout": {
+    "width": "wide",
+    "spacing": "relaxed"
+  },
+  "seo": {
+    "title": "Pay your bills from your phone",
+    "description": "",
+    "og_image_asset_id": null,
+    "noindex": false
+  },
   "blocks": [
-    { "id": "b_hero", "type": "hero", "version": 1, "visible": true, "responsive": { "wide": { "layout": "image_end" } }, "props": { "tagline": "New", "headline": "Something new is here", "text": "One or two lines on what it is and why it matters.", "alt": "", "cta_label": "Get it now", "cta_url": "https://example.com/" } },
-    { "id": "b_features", "type": "features", "version": 1, "visible": true, "responsive": { "wide": { "columns": "3" } }, "props": { "items": [
-      { "id": "i_one", "title": "Fast", "text": "Why this matters to your customer." },
-      { "id": "i_two", "title": "Local", "text": "Another reason to choose you." },
-      { "id": "i_three", "title": "Trusted", "text": "Proof, a guarantee or a result." }
-    ] } },
-    { "id": "b_heading", "type": "heading", "version": 1, "visible": true, "props": { "text": "The details", "level": 2 } },
-    { "id": "b_text", "type": "text", "version": 1, "visible": true, "props": { "doc": { "type": "doc", "content": [{ "type": "paragraph", "content": [{ "type": "text", "text": "Dates, prices, who it's for and anything else people ask." }] }] } } },
-    { "id": "b_button", "type": "button", "version": 1, "visible": true, "props": { "label": "Get it now", "url": "https://example.com/" } },
-    { "id": "b_contact", "type": "contact", "version": 1, "visible": true, "props": { "phone": "+251 911 000000", "email": "hello@example.com" } },
-    { "id": "b_share", "type": "share", "version": 1, "visible": true, "props": { "label": "Share" } }
+    {
+      "id": "b_hero",
+      "type": "hero",
+      "version": 1,
+      "visible": true,
+      "responsive": {
+        "wide": {
+          "layout": "image_end"
+        }
+      },
+      "props": {
+        "tagline": "Launching 1 Meskerem",
+        "headline": "Pay your bills from your phone",
+        "text": "Electricity, water and airtime in one place. Fast, safe and in Amharic.",
+        "alt": "",
+        "cta_label": "Join the waiting list",
+        "cta_url": "https://example.com/"
+      }
+    },
+    {
+      "id": "b_features",
+      "type": "features",
+      "version": 1,
+      "visible": true,
+      "responsive": {
+        "wide": {
+          "columns": "3"
+        }
+      },
+      "props": {
+        "items": [
+          {
+            "id": "i_one",
+            "title": "Fast",
+            "text": "Pay in under a minute, any time of day."
+          },
+          {
+            "id": "i_two",
+            "title": "Local",
+            "text": "Works with the banks and wallets you already use."
+          },
+          {
+            "id": "i_three",
+            "title": "Trusted",
+            "text": "Every payment gets a receipt you can share."
+          }
+        ]
+      }
+    },
+    {
+      "id": "b_heading",
+      "type": "heading",
+      "version": 1,
+      "visible": true,
+      "props": {
+        "text": "The details",
+        "level": 2
+      }
+    },
+    {
+      "id": "b_text",
+      "type": "text",
+      "version": 1,
+      "visible": true,
+      "props": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Dates, prices, who it's for and anything else people ask."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "b_button",
+      "type": "button",
+      "version": 1,
+      "visible": true,
+      "props": {
+        "label": "Get it now",
+        "url": "https://example.com/"
+      }
+    },
+    {
+      "id": "b_contact",
+      "type": "contact",
+      "version": 1,
+      "visible": true,
+      "props": {
+        "phone": "+251 911 000000",
+        "email": "hello@example.com"
+      }
+    },
+    {
+      "id": "b_share",
+      "type": "share",
+      "version": 1,
+      "visible": true,
+      "props": {
+        "label": "Share"
+      }
+    }
   ]
 }

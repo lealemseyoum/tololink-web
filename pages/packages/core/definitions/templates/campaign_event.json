@@ -2,21 +2,111 @@
   "template_id": "campaign_event",
   "page_type_id": "campaign",
   "name": "Event",
-  "description": "Date and venue up front, what to expect, then a register button and a Telegram group.",
-  "version": 1,
+  "description": "Berry gradient, date and venue up front, what to expect, then a register button and a Telegram group. In Amharic.",
+  "version": 2,
   "enabled": true,
-  "theme": { "appearance": "light", "primary": "#9D174D", "background": "#FDF2F8", "text": "#1F1F1F", "font": "noto_sans", "button": "filled", "radius": "pill" },
-  "layout": { "width": "wide", "spacing": "relaxed" },
-  "seo": { "title": "You're invited", "description": "", "og_image_asset_id": null, "noindex": false },
+  "theme": {
+    "appearance": "light",
+    "primary": "#9D174D",
+    "background": "#FDF2F8",
+    "text": "#1F1F1F",
+    "font": "noto_sans",
+    "button": "filled",
+    "radius": "pill",
+    "backdrop": {
+      "kind": "gradient",
+      "from": "#FDF2F8",
+      "to": "#FBCFE8",
+      "angle": 165
+    }
+  },
+  "layout": {
+    "width": "wide",
+    "spacing": "relaxed"
+  },
+  "seo": {
+    "title": "የጥበብ ምሽት",
+    "description": "",
+    "og_image_asset_id": null,
+    "noindex": false,
+    "language": "am"
+  },
   "blocks": [
-    { "id": "b_hero", "type": "hero", "version": 1, "visible": true, "props": { "tagline": "Saturday, 10:00", "headline": "Your event name", "text": "One line on what it is and who should come.", "alt": "", "cta_label": "Register", "cta_url": "https://example.com/register" } },
-    { "id": "b_features", "type": "features", "version": 1, "visible": true, "responsive": { "wide": { "columns": "3" } }, "props": { "items": [
-      { "id": "i_talks", "title": "Talks", "text": "Who's speaking and about what." },
-      { "id": "i_meet", "title": "Meet people", "text": "Who else will be there." },
-      { "id": "i_free", "title": "Free entry", "text": "Or the price, and what's included." }
-    ] } },
-    { "id": "b_location", "type": "location", "version": 1, "visible": true, "props": { "title": "Venue", "address": "Bole Road, Addis Ababa", "hours": "Saturday, 10:00 to 16:00", "link_label": "Open in maps" } },
-    { "id": "b_telegram", "type": "telegram", "version": 1, "visible": true, "props": { "action": "group", "label": "Join the event group on Telegram", "username": "@your_event" } },
-    { "id": "b_share", "type": "share", "version": 1, "visible": true, "props": { "label": "Invite a friend" } }
+    {
+      "id": "b_hero",
+      "type": "hero",
+      "version": 1,
+      "visible": true,
+      "props": {
+        "tagline": "ቅዳሜ ማታ 12:00",
+        "headline": "የጥበብ ምሽት",
+        "text": "ሙዚቃ፣ ግጥም እና ጥበብ በአንድ ምሽት። ሁሉም ሰው እንኳን ደህና መጣችሁ።",
+        "alt": "",
+        "cta_label": "ቦታ ያስይዙ",
+        "cta_url": "https://example.com/register"
+      }
+    },
+    {
+      "id": "b_features",
+      "type": "features",
+      "version": 1,
+      "visible": true,
+      "responsive": {
+        "wide": {
+          "columns": "3"
+        }
+      },
+      "props": {
+        "items": [
+          {
+            "id": "i_talks",
+            "title": "ሙዚቃ",
+            "text": "የቀጥታ ሙዚቃ ከአዲስ አበባ ባንዶች።"
+          },
+          {
+            "id": "i_meet",
+            "title": "ግጥም",
+            "text": "የግጥም ንባብ ከወጣት ገጣሚያን።"
+          },
+          {
+            "id": "i_free",
+            "title": "ምግብ እና ቡና",
+            "text": "ባህላዊ ምግብ እና የተፈጨ ቡና።"
+          }
+        ]
+      }
+    },
+    {
+      "id": "b_location",
+      "type": "location",
+      "version": 1,
+      "visible": true,
+      "props": {
+        "title": "ቦታ",
+        "address": "ቦሌ መንገድ፣ አዲስ አበባ",
+        "hours": "ቅዳሜ ከ12:00 እስከ 16:00",
+        "link_label": "በካርታ ክፈት"
+      }
+    },
+    {
+      "id": "b_telegram",
+      "type": "telegram",
+      "version": 1,
+      "visible": true,
+      "props": {
+        "action": "group",
+        "label": "የዝግጅቱን የቴሌግራም ቡድን ይቀላቀሉ",
+        "username": "@your_event"
+      }
+    },
+    {
+      "id": "b_share",
+      "type": "share",
+      "version": 1,
+      "visible": true,
+      "props": {
+        "label": "ለጓደኛ ያጋሩ"
+      }
+    }
   ]
 }

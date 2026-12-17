@@ -43,7 +43,7 @@ naming rules and the checklist for a new block. In short:
   | Global | `--page-primary` | `theme.primary` |
   | Global | `--page-on-primary` | Black or white, whichever reads on primary |
   | Global | `--page-background` | `theme.background`; the middle colour of a gradient backdrop |
-  | Global | `--page-backdrop` | Only with `theme.backdrop`: a `linear-gradient()`, or a picture under a cover of the background colour. pages.css draws it over the flat colour |
+  | Global | `--page-backdrop` | Only with `theme.backdrop`: a `linear-gradient()`, a built-in pattern, or a picture under a cover of the background colour. Patterns that tile also set `--page-backdrop-size` and `--page-backdrop-repeat`. pages.css draws it over the flat colour |
   | Global | `--page-text` | `theme.text` (AA on background) |
   | Global | `--page-muted` | Text mixed 75% into background (AA), for secondary text |
   | Global | `--page-link-color` | Primary if AA on background, else text |
@@ -59,13 +59,13 @@ naming rules and the checklist for a new block. In short:
 
   **Backdrop.** `theme.backdrop` is optional (absent: the flat colour, as every page made before it)
   and was added without a new `schema_version`, so a rollback still opens every page. It is a gradient
-  (two colours and an angle) or a picture (`image_asset_id`, whose key ends in `asset_id` so the host
+  (two colours and an angle), a pattern (an id from `BACKDROP_PATTERNS`, drawn in the primary colour) or a picture (`image_asset_id`, whose key ends in `asset_id` so the host
   publishes the file, and an `overlay` of 30 to 95%). The document never carries CSS: `themeVars()`
   builds it, takes the picture URL only from the host's asset map (http or https, quotes and
   brackets escaped, the largest resized copy up to 1600 px) and checks text contrast against every
   colour of a gradient. A gradient too wide for any text colour is reported by `textContrast()`
   and the editor says so; a picture is judged by its cover colour, so the editor suggests raising the cover.
-  Patterns, if added, would be a fixed list of ids that map to CSS in pages.css.
+  Patterns are a fixed list of ids that `PATTERNS` in theme.ts maps to CSS: no files, and a document can't name anything else.
 
   Section 2 of pages.css gives every variable a default, so the stylesheet works on its own.
   Predefined themes are `THEME_PRESETS` in `packages/core/src/tokens.ts`; a page stores the

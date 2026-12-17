@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures/fake-api';
+import type { FakeApi } from './fixtures/fake-api';
 
 test.beforeEach(({ api }) => {
   api.signedIn = true;
@@ -95,13 +96,20 @@ test('publishing with sample content asks first; Review opens the first sample b
   expect(api.pages[0]!.state).toBe('draft');
 });
 
-async function openDesignTab(page: Page) {
+/** Opens Design on a new Classic page, then switches its template background to a flat colour. */
+async function openDesignTab(page: Page, api: FakeApi) {
   await page.goto('/pages/new/setup?template=bio_classic');
   await page.getByLabel('Page name').fill('Abebe Shop');
   await page.getByRole('button', { name: 'Create page' }).click();
   await expect(page).toHaveURL(/\/pages\/p1\/build$/);
   await page.getByRole('tab', { name: 'Design' }).click();
   await expect(page.getByRole('heading', { name: 'Background' })).toBeVisible();
+  // Templates come with a background of their own.
+  await expect(page.getByRole('radio', { name: 'Gradient' })).toBeChecked();
+  await page.getByRole('radio', { name: 'Colour' }).click();
+  await expect
+    .poll(() => (api.pages[0]!.document as { theme: object }).theme)
+    .not.toHaveProperty('backdrop');
 }
 
 test('a gradient background is saved, and choosing Colour again removes it from the document', async ({
@@ -109,7 +117,7 @@ test('a gradient background is saved, and choosing Colour again removes it from 
   api,
 }) => {
   api.addWorkspace('Acme', ['editor']);
-  await openDesignTab(page);
+  await openDesignTab(page, api);
   const theme = () => (api.pages[0]!.document as { theme: Record<string, unknown> }).theme;
   const flat = { ...theme() };
   expect(flat).not.toHaveProperty('backdrop');
@@ -139,7 +147,7 @@ test('a picture background is uploaded, covered by the background colour, and ca
   api,
 }) => {
   api.addWorkspace('Acme', ['editor']);
-  await openDesignTab(page);
+  await openDesignTab(page, api);
   const backdrop = () =>
     (api.pages[0]!.document as { theme: { backdrop?: Record<string, unknown> } }).theme.backdrop;
 
@@ -168,7 +176,7 @@ test('a picture background is uploaded, covered by the background colour, and ca
 
 test('picking a colour preset puts the page back on a flat background', async ({ page, api }) => {
   api.addWorkspace('Acme', ['editor']);
-  await openDesignTab(page);
+  await openDesignTab(page, api);
   const theme = () => (api.pages[0]!.document as { theme: Record<string, unknown> }).theme;
   await page.getByRole('radio', { name: 'Gradient' }).click();
   await expect.poll(() => theme()['backdrop']).toBeTruthy();
@@ -178,6 +186,20 @@ test('picking a colour preset puts the page back on a flat background', async ({
     .click();
   await expect.poll(() => 'backdrop' in theme()).toBe(false);
   await expect(page.getByRole('radio', { name: 'Colour' })).toBeChecked();
+});
+
+test('a pattern is saved, and choosing Colour removes it', async ({ page, api }) => {
+  api.addWorkspace('Acme', ['editor']);
+  await openDesignTab(page, api);
+  const theme = () => (api.pages[0]!.document as { theme: Record<string, unknown> }).theme;
+  await page.getByRole('radio', { name: 'Pattern' }).click();
+  await page
+    .getByRole('group', { name: 'Pattern presets' })
+    .getByRole('button', { name: 'Grid' })
+    .click();
+  await expect.poll(() => theme()['backdrop']).toEqual({ kind: 'pattern', pattern: 'grid' });
+  await page.getByRole('radio', { name: 'Colour' }).click();
+  await expect.poll(() => theme()).not.toHaveProperty('backdrop');
 });
 
 test('the P shortcut opens the template picker', async ({ page, api }) => {
