@@ -1187,6 +1187,88 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/billing/checkout': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Checkout
+     * @description Start paying for one month or year of a plan in birr; send the customer to ``checkout_url``.
+     */
+    post: operations['checkout_api_v1_billing_checkout_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/billing/payments': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Payments
+     * @description The workspace's payments, newest first.
+     */
+    get: operations['list_payments_api_v1_billing_payments_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/billing/payments/{payment_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Payment
+     * @description One payment (as stored).
+     */
+    get: operations['get_payment_api_v1_billing_payments__payment_id__get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/billing/payments/{payment_id}/verify': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Verify Payment
+     * @description Ask the provider about a pending payment and grant the plan if it is paid. Safe to repeat.
+     *
+     *     The dashboard calls this when the customer comes back from the checkout page.
+     */
+    post: operations['verify_payment_api_v1_billing_payments__payment_id__verify_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/links': {
     parameters: {
       query?: never;
@@ -1457,6 +1539,198 @@ export interface paths {
     get: operations['qr_png_api_v1_qr_codes__qr_id__image_png_get'];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/pages/context': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Pages Context
+     * @description Pages used and allowed, branding, upload size, and whether the caller may edit.
+     */
+    get: operations['pages_context_api_v1_pages_context_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/pages/slug-available': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Slug Available
+     * @description Whether ``slug`` is a valid, free address (``page_id``: the page being renamed).
+     */
+    get: operations['slug_available_api_v1_pages_slug_available_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/pages': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Pages
+     * @description The workspace's pages, most recently changed first, with the images their drafts use.
+     */
+    get: operations['list_pages_api_v1_pages_get'];
+    put?: never;
+    /**
+     * Create Page
+     * @description Create a draft page (plan limit ``pages.max``).
+     */
+    post: operations['create_page_api_v1_pages_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/pages/{page_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Page
+     * @description One page.
+     */
+    get: operations['get_page_api_v1_pages__page_id__get'];
+    put?: never;
+    post?: never;
+    /**
+     * Delete Page
+     * @description Take the page offline and delete it with its images (its short links stay).
+     */
+    delete: operations['delete_page_api_v1_pages__page_id__delete'];
+    options?: never;
+    head?: never;
+    /**
+     * Update Page
+     * @description Rename a page or change its address (a published page moves to the new address).
+     */
+    patch: operations['update_page_api_v1_pages__page_id__patch'];
+    trace?: never;
+  };
+  '/api/v1/pages/{page_id}/session': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Page Session
+     * @description Everything the editor loads for a page.
+     */
+    get: operations['page_session_api_v1_pages__page_id__session_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/pages/{page_id}/draft': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Save Draft
+     * @description Save the draft (autosave); the live page changes only on publish.
+     */
+    put: operations['save_draft_api_v1_pages__page_id__draft_put'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/pages/{page_id}/publish': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Publish Page
+     * @description Publish the draft: outbound links become short links, then the page goes live.
+     */
+    post: operations['publish_page_api_v1_pages__page_id__publish_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/pages/{page_id}/unpublish': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Unpublish Page
+     * @description Take the page offline; the draft stays.
+     */
+    post: operations['unpublish_page_api_v1_pages__page_id__unpublish_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/pages/{page_id}/assets': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Upload Asset
+     * @description Upload an image (raw PNG, JPEG or WebP body) for the page.
+     */
+    post: operations['upload_asset_api_v1_pages__page_id__assets_post'];
     delete?: never;
     options?: never;
     head?: never;
@@ -1788,6 +2062,67 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/analytics/pages': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Page Views
+     * @description All views of each page (bots excluded), for the pages list; other workspaces' pages show 0.
+     */
+    get: operations['page_views_api_v1_analytics_pages_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/analytics/pages-summary': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Pages Summary
+     * @description Every page together: views, unique visitors, link clicks, click-through rate, taps, trend, top pages
+     *     and views by referrer, country and device type.
+     */
+    get: operations['pages_summary_api_v1_analytics_pages_summary_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/analytics/pages/{page_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Page Report
+     * @description A page: views, unique visitors, link clicks, click-through rate, taps, trend, links and view breakdowns.
+     */
+    get: operations['page_report_api_v1_analytics_pages__page_id__get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/exports': {
     parameters: {
       query?: never;
@@ -1846,67 +2181,6 @@ export interface paths {
      * @description The file of a ready export (409 ``export_pending`` / ``export_failed`` otherwise).
      */
     get: operations['download_export_api_v1_exports__export_id__download_get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/analytics/pages': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Page Views
-     * @description All views of each page (bots excluded), for the pages list; other workspaces' pages show 0.
-     */
-    get: operations['page_views_api_v1_analytics_pages_get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/analytics/pages/{page_id}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Page Report
-     * @description A page: views, unique visitors, link clicks, click-through rate, taps, trend, links and view breakdowns.
-     */
-    get: operations['page_report_api_v1_analytics_pages__page_id__get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/analytics/pages-summary': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Pages Summary
-     * @description Every page together: views, unique visitors, link clicks, click-through rate, taps, trend, top pages
-     *     and views by referrer, country and device type.
-     */
-    get: operations['pages_summary_api_v1_analytics_pages_summary_get'];
     put?: never;
     post?: never;
     delete?: never;
@@ -2041,6 +2315,20 @@ export interface components {
       rate_limit?: number | null;
     };
     /**
+     * AssetOut
+     * @description An uploaded image.
+     */
+    AssetOut: {
+      /** Asset Id */
+      asset_id: string;
+      /** Url */
+      url: string;
+      /** Width */
+      width: number;
+      /** Height */
+      height: number;
+    };
+    /**
      * CampaignIn
      * @description A new campaign. Only ``name`` is required.
      */
@@ -2168,6 +2456,37 @@ export interface components {
       new_password: string;
     };
     /**
+     * CheckoutIn
+     * @description Start paying for one period of a plan (in birr).
+     */
+    CheckoutIn: {
+      /**
+       * Plan
+       * @example pro
+       */
+      plan: string;
+      /**
+       * Billing Period
+       * @default month
+       * @enum {string}
+       */
+      billing_period?: 'month' | 'year';
+      /**
+       * Email
+       * @description Where the provider sends its receipt.
+       */
+      email?: string | null;
+    };
+    /**
+     * CheckoutOut
+     * @description The payment and the page to send the customer to.
+     */
+    CheckoutOut: {
+      payment: components['schemas']['PaymentOut'];
+      /** Checkout Url */
+      checkout_url: string;
+    };
+    /**
      * CodeIn
      * @description Body carrying a code.
      *
@@ -2177,6 +2496,27 @@ export interface components {
     CodeIn: {
       /** Code */
       code: string;
+    };
+    /**
+     * ContextOut
+     * @description Pages used and allowed in the workspace, and what the plan allows.
+     */
+    ContextOut: {
+      /** Used */
+      used: number;
+      /**
+       * Limit
+       * @description null = unlimited
+       */
+      limit: number | null;
+      /** Custom Branding */
+      custom_branding: boolean;
+      /** Upload Max Bytes */
+      upload_max_bytes: number;
+      /** Base Url */
+      base_url: string;
+      /** Can Edit */
+      can_edit: boolean;
     };
     /**
      * CountsOut
@@ -2195,12 +2535,24 @@ export interface components {
       unique_visitors: number;
     };
     /**
+     * DraftIn
+     * @description The editor's draft.
+     */
+    DraftIn: {
+      /** Document */
+      document: {
+        [key: string]: unknown;
+      };
+    };
+    /**
      * EntitlementsOut
-     * @description Resolved capabilities and limits (``null`` limit = unlimited).
+     * @description Resolved capabilities and limits (``null`` limit = unlimited); ``plan_until`` is when a paid plan ends.
      */
     EntitlementsOut: {
       /** Plan */
       plan: string | null;
+      /** Plan Until */
+      plan_until?: string | null;
       /** Capabilities */
       capabilities: {
         [key: string]: boolean;
@@ -2731,6 +3083,212 @@ export interface components {
       } | null;
     };
     /**
+     * PageIn
+     * @description A new page: its name, address and first document (made by the editor from a template).
+     */
+    PageIn: {
+      /** Title */
+      title: string;
+      /**
+       * Slug
+       * @description Address: 3 to 64 lowercase letters, digits, - and _
+       */
+      slug: string;
+      /**
+       * Document
+       * @description A tololink-pages page document
+       */
+      document: {
+        [key: string]: unknown;
+      };
+    };
+    /**
+     * PageOut
+     * @description A page as the dashboard lists it.
+     */
+    PageOut: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Title */
+      title: string;
+      /** Slug */
+      slug: string;
+      /** Page Type */
+      page_type: string;
+      /** @description draft, published, or changed (published with unpublished changes) */
+      state: components['schemas']['PageState'];
+      /**
+       * Url
+       * @description Public address (live only when published)
+       */
+      url: string;
+      /**
+       * Document
+       * @description The draft, for thumbnails
+       */
+      document: {
+        [key: string]: unknown;
+      };
+      /**
+       * Assets
+       * @description Image URLs the draft uses (list only)
+       */
+      assets?: {
+        [key: string]: string;
+      };
+      /**
+       * Version
+       * @description How many times the page was published
+       */
+      version: number;
+      /** Published At */
+      published_at: string | null;
+      /** Created By */
+      created_by: string | null;
+      /** Created At */
+      created_at: string | null;
+      /** Updated At */
+      updated_at: string | null;
+    };
+    /**
+     * PagePatch
+     * @description Fields to change; omitted fields stay.
+     */
+    PagePatch: {
+      /** Title */
+      title?: string | null;
+      /** Slug */
+      slug?: string | null;
+    };
+    /**
+     * PageReportOut
+     * @description A page's report. Sections:
+     *
+     *     * ``trend``: ``{"start", "views", "unique_visitors", "clicks"}`` per bucket, zeros included;
+     *     * ``links``: every short link of the page, ``{"value": <link id>, "url", "short_url", "clicks",
+     *       "unique_visitors"}``, most clicked first;
+     *     * views by ``referrers`` (``value`` ``null`` = direct or hidden), ``countries``, ``cities`` (with
+     *       ``country`` and ``region``), ``device_types``, ``operating_systems``, ``browsers`` and
+     *       ``utm_sources`` (from the page address): ``{"value", "views", "unique_visitors"}``.
+     *
+     *     The workspace's pages report (``/analytics/pages-summary``) has ``trend``, ``pages`` (``{"value":
+     *     <page id>, "title", "url", "views", "unique_visitors", "clicks"}``, pages with views or clicks only,
+     *     most viewed first), ``referrers``, ``countries`` and ``device_types``; ``meta.pages`` counts all pages.
+     */
+    PageReportOut: {
+      /**
+       * Page Id
+       * @description null for the workspace's pages report
+       */
+      page_id: string | null;
+      period: components['schemas']['PeriodOut'];
+      /** Filters */
+      filters: {
+        [key: string]: unknown;
+      };
+      totals: components['schemas']['PageTotalsOut'];
+      /** @description The period of equal length just before. */
+      previous?: components['schemas']['PageTotalsOut'] | null;
+      /**
+       * Change
+       * @description Change in percent (null: was 0).
+       */
+      change?: {
+        [key: string]: number | null;
+      } | null;
+      /** Sections */
+      sections?: {
+        [key: string]: {
+          [key: string]: unknown;
+        }[];
+      };
+      /** Meta */
+      meta?: {
+        [key: string]: unknown;
+      };
+    };
+    /**
+     * PageState
+     * @description Where a page stands: never published, live and unchanged, or live with unpublished changes.
+     * @enum {string}
+     */
+    PageState: 'draft' | 'published' | 'changed';
+    /**
+     * PageTotalsOut
+     * @description A page's numbers over the period.
+     *
+     *     ``views`` counts page loads that ran the page's script (bots and link previews rarely do);
+     *     ``clicks`` counts clicks and scans of the page's short links; ``ctr`` is clicks per view in
+     *     percent (``null`` without views); ``actions`` counts taps on phone, email, share and save-contact.
+     */
+    PageTotalsOut: {
+      /** Views */
+      views: number;
+      /** Unique Visitors */
+      unique_visitors: number;
+      /** Clicks */
+      clicks: number;
+      /** Ctr */
+      ctr: number | null;
+      /** Actions */
+      actions: {
+        [key: string]: number;
+      };
+    };
+    /**
+     * PageViewsOut
+     * @description All views of a page (bots excluded), for the pages list.
+     */
+    PageViewsOut: {
+      /** Page Id */
+      page_id: string;
+      /** Views */
+      views: number;
+      /** Unique Visitors */
+      unique_visitors: number;
+    };
+    /**
+     * PaymentOut
+     * @description A payment attempt.
+     */
+    PaymentOut: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Plan */
+      plan: string;
+      /** Billing Period */
+      billing_period: string;
+      /** Currency */
+      currency: string;
+      /**
+       * Amount Minor
+       * @description Santim (1 birr = 100).
+       */
+      amount_minor: number;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: 'pending' | 'paid' | 'failed' | 'review';
+      /** Method */
+      method: string | null;
+      /** Created At */
+      created_at: string | null;
+      /** Paid At */
+      paid_at: string | null;
+      /**
+       * Period End
+       * @description When the plan period this payment bought ends.
+       */
+      period_end: string | null;
+    };
+    /**
      * PeriodOut
      * @description The local dates a report covers (both included).
      */
@@ -2821,6 +3379,15 @@ export interface components {
       billing_period: string;
       /** Amount Minor */
       amount_minor: number;
+    };
+    /**
+     * PublishOut
+     * @description The page after publishing, and where it is live.
+     */
+    PublishOut: {
+      /** Url */
+      url: string;
+      page: components['schemas']['PageOut'];
     };
     /**
      * QrIn
@@ -3119,44 +3686,6 @@ export interface components {
       challenge_token?: string | null;
     };
     /**
-     * SessionOut
-     * @description One active session, as shown on a "your devices" page.
-     *
-     *     Attributes:
-     *         id: Session id (use it to revoke the session).
-     *         created_at: When the user signed in on that device.
-     *         last_seen_at: Last activity.
-     *         ip: IP address at sign-in.
-     *         user_agent: Browser user agent at sign-in.
-     *         aal: ``2`` if the sign-in used MFA.
-     *         current: ``True`` for the session making this request.
-     */
-    SessionOut: {
-      /**
-       * Id
-       * Format: uuid
-       */
-      id: string;
-      /**
-       * Created At
-       * Format: date-time
-       */
-      created_at: string;
-      /**
-       * Last Seen At
-       * Format: date-time
-       */
-      last_seen_at: string;
-      /** Ip */
-      ip: string | null;
-      /** User Agent */
-      user_agent: string | null;
-      /** Aal */
-      aal: number;
-      /** Current */
-      current: boolean;
-    };
-    /**
      * SettingsOut
      * @description Analytics settings of the workspace.
      */
@@ -3193,6 +3722,18 @@ export interface components {
        * @default false
        */
       remember?: boolean;
+    };
+    /**
+     * SlugOut
+     * @description Whether an address can be used.
+     */
+    SlugOut: {
+      /** Slug */
+      slug: string;
+      /** Available */
+      available: boolean;
+      /** Reason */
+      reason?: string | null;
     };
     /**
      * TemplateIn
@@ -3252,6 +3793,18 @@ export interface components {
        * Format: uuid
        */
       user_id: string;
+    };
+    /**
+     * UsageOut
+     * @description How much of a limit is used (``limit`` ``null`` = unlimited).
+     */
+    UsageOut: {
+      /** Key */
+      key: string;
+      /** Used */
+      used: number;
+      /** Limit */
+      limit: number | null;
     };
     /**
      * UtmIn
@@ -3386,6 +3939,44 @@ export interface components {
       token: string;
     };
     /**
+     * SessionOut
+     * @description One active session, as shown on a "your devices" page.
+     *
+     *     Attributes:
+     *         id: Session id (use it to revoke the session).
+     *         created_at: When the user signed in on that device.
+     *         last_seen_at: Last activity.
+     *         ip: IP address at sign-in.
+     *         user_agent: Browser user agent at sign-in.
+     *         aal: ``2`` if the sign-in used MFA.
+     *         current: ``True`` for the session making this request.
+     */
+    authkit__features__sessions__http_fastapi__SessionOut: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Last Seen At
+       * Format: date-time
+       */
+      last_seen_at: string;
+      /** Ip */
+      ip: string | null;
+      /** User Agent */
+      user_agent: string | null;
+      /** Aal */
+      aal: number;
+      /** Current */
+      current: boolean;
+    };
+    /**
      * TokenIn
      * @description Password grant body for ``POST /token``.
      *
@@ -3406,97 +3997,35 @@ export interface components {
       password: string;
     };
     /**
-     * PageReportOut
-     * @description A page's report. Sections:
-     *
-     *     * ``trend``: ``{"start", "views", "unique_visitors", "clicks"}`` per bucket, zeros included;
-     *     * ``links``: every short link of the page, ``{"value": <link id>, "url", "short_url", "clicks",
-     *       "unique_visitors"}``, most clicked first;
-     *     * views by ``referrers`` (``value`` ``null`` = direct or hidden), ``countries``, ``cities`` (with
-     *       ``country`` and ``region``), ``device_types``, ``operating_systems``, ``browsers`` and
-     *       ``utm_sources`` (from the page address): ``{"value", "views", "unique_visitors"}``.
-     *
-     *     The workspace's pages report (``/analytics/pages-summary``) has ``trend``, ``pages`` (``{"value":
-     *     <page id>, "title", "url", "views", "unique_visitors", "clicks"}``, pages with views or clicks only,
-     *     most viewed first), ``referrers``, ``countries`` and ``device_types``; ``meta.pages`` counts all pages.
+     * SessionOut
+     * @description What the editor loads (tololink-pages ``EditorSession``).
      */
-    PageReportOut: {
-      /**
-       * Page Id
-       * @description null for the workspace's pages report
-       */
-      page_id: string | null;
-      period: components['schemas']['PeriodOut'];
-      /** Filters */
-      filters: {
+    tololink__modules__pages__router__SessionOut: {
+      /** Document */
+      document: {
         [key: string]: unknown;
       };
-      totals: components['schemas']['PageTotalsOut'];
-      /** @description The period of equal length just before. */
-      previous?: components['schemas']['PageTotalsOut'] | null;
       /**
-       * Change
-       * @description Change in percent (null: was 0).
+       * Assets
+       * @description Public image URLs by asset id
        */
-      change?: {
-        [key: string]: number | null;
+      assets: {
+        [key: string]: string;
+      };
+      /**
+       * Page Url
+       * @description Null before the first publish
+       */
+      page_url: string | null;
+      /**
+       * Branding
+       * @description Show "Made with ToloLink"
+       */
+      branding: boolean;
+      /** Published Document */
+      published_document: {
+        [key: string]: unknown;
       } | null;
-      /** Sections */
-      sections?: {
-        [key: string]: {
-          [key: string]: unknown;
-        }[];
-      };
-      /** Meta */
-      meta?: {
-        [key: string]: unknown;
-      };
-    };
-    /**
-     * PageTotalsOut
-     * @description A page's numbers over the period.
-     *
-     *     ``views`` counts page loads that ran the page's script (bots and link previews rarely do);
-     *     ``clicks`` counts clicks and scans of the page's short links; ``ctr`` is clicks per view in
-     *     percent (``null`` without views); ``actions`` counts taps on phone, email, share and save-contact.
-     */
-    PageTotalsOut: {
-      /** Views */
-      views: number;
-      /** Unique Visitors */
-      unique_visitors: number;
-      /** Clicks */
-      clicks: number;
-      /** Ctr */
-      ctr: number | null;
-      /** Actions */
-      actions: {
-        [key: string]: number;
-      };
-    };
-    /**
-     * PageViewsOut
-     * @description All views of a page (bots excluded), for the pages list.
-     */
-    PageViewsOut: {
-      /** Page Id */
-      page_id: string;
-      /** Views */
-      views: number;
-      /** Unique Visitors */
-      unique_visitors: number;
-    };
-    /**
-     * UsageOut
-     * @description How much of a limit is used (``limit`` ``null`` = unlimited).
-     */
-    UsageOut: {
-      /** Key */
-      key: string;
-      /** Used */
-      used: number;
-      /** Limit */
-      limit: number | null;
     };
   };
   responses: never;
@@ -3657,7 +4186,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['SessionOut'][];
+          'application/json': components['schemas']['authkit__features__sessions__http_fastapi__SessionOut'][];
         };
       };
     };
@@ -5480,6 +6009,121 @@ export interface operations {
       };
     };
   };
+  checkout_api_v1_billing_checkout_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CheckoutIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CheckoutOut'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  list_payments_api_v1_billing_payments_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PaymentOut'][];
+        };
+      };
+    };
+  };
+  get_payment_api_v1_billing_payments__payment_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        payment_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PaymentOut'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  verify_payment_api_v1_billing_payments__payment_id__verify_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        payment_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PaymentOut'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
   list_links_api_v1_links_get: {
     parameters: {
       query?: {
@@ -6140,6 +6784,383 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  pages_context_api_v1_pages_context_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ContextOut'];
+        };
+      };
+    };
+  };
+  slug_available_api_v1_pages_slug_available_get: {
+    parameters: {
+      query: {
+        slug: string;
+        page_id?: string | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SlugOut'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  list_pages_api_v1_pages_get: {
+    parameters: {
+      query?: {
+        limit?: number;
+        offset?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PageOut'][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  create_page_api_v1_pages_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PageIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PageOut'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  get_page_api_v1_pages__page_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        page_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PageOut'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  delete_page_api_v1_pages__page_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        page_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  update_page_api_v1_pages__page_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        page_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PagePatch'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PageOut'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  page_session_api_v1_pages__page_id__session_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        page_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['tololink__modules__pages__router__SessionOut'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  save_draft_api_v1_pages__page_id__draft_put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        page_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['DraftIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PageOut'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  publish_page_api_v1_pages__page_id__publish_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        page_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PublishOut'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  unpublish_page_api_v1_pages__page_id__unpublish_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        page_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PageOut'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  upload_asset_api_v1_pages__page_id__assets_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        page_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'image/png': string;
+        'image/jpeg': string;
+        'image/webp': string;
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AssetOut'];
+        };
       };
       /** @description Validation Error */
       422: {
@@ -6948,6 +7969,132 @@ export interface operations {
       };
     };
   };
+  page_views_api_v1_analytics_pages_get: {
+    parameters: {
+      query: {
+        /** @description Page ids */
+        ids: string[];
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PageViewsOut'][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  pages_summary_api_v1_analytics_pages_summary_get: {
+    parameters: {
+      query?: {
+        interval?: 'hour' | 'day' | 'week' | 'month';
+        /** @description Rows per breakdown */
+        limit?: number;
+        /** @description Local days ending today, or custom */
+        period?: 'today' | '7d' | '30d' | '90d' | 'custom';
+        /** @description custom: first day (local) */
+        start?: string | null;
+        /** @description custom: last day (local), included */
+        end?: string | null;
+        /** @description IANA time zone; default: the workspace's */
+        tz?: string | null;
+        /** @description ISO 3166-1 alpha-2 */
+        country?: string | null;
+        device_type?: ('mobile' | 'desktop' | 'tablet' | 'other') | null;
+        /** @description Count crawlers too */
+        include_bots?: boolean;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PageReportOut'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  page_report_api_v1_analytics_pages__page_id__get: {
+    parameters: {
+      query?: {
+        interval?: 'hour' | 'day' | 'week' | 'month';
+        /** @description Rows per breakdown */
+        limit?: number;
+        /** @description Local days ending today, or custom */
+        period?: 'today' | '7d' | '30d' | '90d' | 'custom';
+        /** @description custom: first day (local) */
+        start?: string | null;
+        /** @description custom: last day (local), included */
+        end?: string | null;
+        /** @description IANA time zone; default: the workspace's */
+        tz?: string | null;
+        /** @description ISO 3166-1 alpha-2 */
+        country?: string | null;
+        device_type?: ('mobile' | 'desktop' | 'tablet' | 'other') | null;
+        /** @description Count crawlers too */
+        include_bots?: boolean;
+      };
+      header?: never;
+      path: {
+        page_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PageReportOut'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
   my_exports_api_v1_exports_get: {
     parameters: {
       query?: never;
@@ -7051,132 +8198,6 @@ export interface operations {
         content: {
           'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': unknown;
           'text/csv': unknown;
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  page_views_api_v1_analytics_pages_get: {
-    parameters: {
-      query: {
-        /** @description Page ids */
-        ids: string[];
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['PageViewsOut'][];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  page_report_api_v1_analytics_pages__page_id__get: {
-    parameters: {
-      query?: {
-        interval?: 'hour' | 'day' | 'week' | 'month';
-        /** @description Rows per breakdown */
-        limit?: number;
-        /** @description Local days ending today, or custom */
-        period?: 'today' | '7d' | '30d' | '90d' | 'custom';
-        /** @description custom: first day (local) */
-        start?: string | null;
-        /** @description custom: last day (local), included */
-        end?: string | null;
-        /** @description IANA time zone; default: the workspace's */
-        tz?: string | null;
-        /** @description ISO 3166-1 alpha-2 */
-        country?: string | null;
-        device_type?: ('mobile' | 'desktop' | 'tablet' | 'other') | null;
-        /** @description Count crawlers too */
-        include_bots?: boolean;
-      };
-      header?: never;
-      path: {
-        page_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['PageReportOut'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  pages_summary_api_v1_analytics_pages_summary_get: {
-    parameters: {
-      query?: {
-        interval?: 'hour' | 'day' | 'week' | 'month';
-        /** @description Rows per breakdown */
-        limit?: number;
-        /** @description Local days ending today, or custom */
-        period?: 'today' | '7d' | '30d' | '90d' | 'custom';
-        /** @description custom: first day (local) */
-        start?: string | null;
-        /** @description custom: last day (local), included */
-        end?: string | null;
-        /** @description IANA time zone; default: the workspace's */
-        tz?: string | null;
-        /** @description ISO 3166-1 alpha-2 */
-        country?: string | null;
-        device_type?: ('mobile' | 'desktop' | 'tablet' | 'other') | null;
-        /** @description Count crawlers too */
-        include_bots?: boolean;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['PageReportOut'];
         };
       };
       /** @description Validation Error */

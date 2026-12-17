@@ -220,16 +220,88 @@ test.describe('workspace', () => {
     await expect(page.getByTestId('api-key')).toContainText('Read links, Create and edit links');
   });
 
-  test('the plan page shows the plans and how to change', async ({ page, api }) => {
+  test('the plan page shows the plans with their birr prices', async ({ page, api }) => {
     api.signedIn = true;
     api.addWorkspace('Acme');
 
     await page.goto('/settings/workspace/plan');
     await expect(page.getByTestId('plan-name')).toHaveText('Free');
-    await expect(page.getByTestId('plan-card')).toContainText('Your plan');
-    await expect(page.getByTestId('billing-note')).toContainText(
-      "Paying online isn't available yet",
-    );
+    await expect(page.getByTestId('plan-card').first()).toContainText('Your plan');
+    const pro = page.getByTestId('plan-card').nth(1);
+    await expect(pro.getByTestId('plan-price')).toContainText('1,500.00');
+    await expect(pro.getByTestId('plan-price')).toContainText('/ month');
+    await page.getByTestId('period').getByText('Yearly').click();
+    await expect(pro.getByTestId('plan-price')).toContainText('15,000.00');
+    await expect(pro.getByTestId('upgrade')).toContainText('Upgrade for');
+    await expect(page.getByTestId('no-payments')).toBeVisible();
+  });
+
+  test('upgrading: pay on Chapa, come back, and the plan changes', async ({ page, api }) => {
+    api.signedIn = true;
+    api.addWorkspace('Acme');
+    api.chapaPendingFirst = 1;
+
+    await page.goto('/settings/workspace/plan');
+    await page.getByTestId('upgrade').click();
+
+    await expect(page).toHaveURL(/payment=/);
+    await expect(page.getByTestId('payment-return')).toHaveAttribute('data-status', 'paid', {
+      timeout: 15_000,
+    });
+    await expect(page.getByTestId('payment-message')).toContainText('Your Pro plan runs until');
+    await expect(page.getByTestId('plan-name')).toHaveText('Pro');
+    await expect(page.getByTestId('plan-until')).toContainText('Jan 17, 2027');
+    await expect(page.getByTestId('payment-status')).toHaveText('Paid');
+    // The running plan can be renewed, not swapped.
+    await expect(page.getByTestId('upgrade').first()).toContainText('Renew for');
+
+    await page.getByTestId('payment-dismiss').click();
+    await expect(page.getByTestId('payment-return')).toBeHidden();
+    await expect(page).not.toHaveURL(/payment=/);
+  });
+
+  test('a failed or mismatched payment changes nothing', async ({ page, api }) => {
+    api.signedIn = true;
+    api.addWorkspace('Acme');
+    api.chapaPays = 'failed';
+
+    await page.goto('/settings/workspace/plan');
+    await page.getByTestId('upgrade').click();
+    await expect(page.getByTestId('payment-return')).toHaveAttribute('data-status', 'failed');
+    await expect(page.getByTestId('payment-message')).toContainText('failed or was cancelled');
+    await expect(page.getByTestId('plan-name')).toHaveText('Free');
+    await expect(page.getByTestId('payment-status')).toHaveText('Failed');
+  });
+
+  test('when payments are not set up the page says so', async ({ page, api }) => {
+    api.signedIn = true;
+    api.addWorkspace('Acme');
+    api.checkoutFails = 503;
+
+    await page.goto('/settings/workspace/plan');
+    await page.getByTestId('upgrade').click();
+    await expect(page.getByTestId('billing-note')).toContainText("Paying online isn't available");
+  });
+
+  test('another plan running blocks paying for a different one; editors cannot pay', async ({
+    page,
+    api,
+  }) => {
+    api.signedIn = true;
+    const ws = api.addWorkspace('Acme');
+    api.plan = 'business';
+    api.planUntil = '2027-03-01T00:00:00Z';
+    await page.goto('/settings/workspace/plan');
+    await expect(page.getByTestId('upgrade')).toBeDisabled();
+    await expect(page.getByTestId('upgrade-blocked')).toContainText('runs until Mar 1, 2027');
+
+    api.plan = 'free';
+    api.planUntil = null;
+    ws.roles = ['editor'];
+    await page.reload();
+    await expect(page.getByTestId('upgrade')).toBeDisabled();
+    await expect(page.getByTestId('upgrade-admin')).toBeVisible();
+    await expect(page.getByTestId('payments')).toHaveCount(0);
   });
 });
 

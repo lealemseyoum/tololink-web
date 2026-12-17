@@ -1,12 +1,27 @@
 <template>
   <div class="grid gap-6">
+    <PaymentReturn />
+
     <section>
       <h2 class="mb-2 text-lg font-medium">Current plan</h2>
       <PlanSummary />
     </section>
 
     <section>
-      <h2 class="mb-2 text-lg font-medium">Plans</h2>
+      <div class="mb-2 flex flex-wrap items-center gap-4">
+        <h2 class="flex-1 text-lg font-medium">Plans</h2>
+        <ToggleGroup
+          v-model="period"
+          type="single"
+          variant="outline"
+          size="sm"
+          aria-label="Billing period"
+          data-test="period"
+        >
+          <ToggleGroupItem value="month">Monthly</ToggleGroupItem>
+          <ToggleGroupItem value="year">Yearly</ToggleGroupItem>
+        </ToggleGroup>
+      </div>
       <div class="grid gap-4 sm:grid-cols-2">
         <Card
           v-for="plan in plans.data.value ?? []"
@@ -20,8 +35,14 @@
               <div class="flex-1 text-lg font-medium">{{ plan.name }}</div>
               <Badge v-if="plan.code === current">Your plan</Badge>
             </div>
-            <div v-for="price in monthly(plan)" :key="price.currency" class="text-base">
-              {{ formatPrice(price.amount_minor, price.currency) }} / month
+            <div class="text-base" data-test="plan-price">
+              <template v-if="price(plan) === null">Not sold per {{ period }}</template>
+              <template v-else>
+                {{ formatPrice(price(plan)!) }}
+                <span v-if="price(plan)" class="text-muted-foreground text-sm">
+                  / {{ period }}
+                </span>
+              </template>
             </div>
           </CardContent>
           <ul class="text-sm">
@@ -34,46 +55,111 @@
               <span>{{ value ?? 'Unlimited' }}</span>
             </li>
           </ul>
+          <div v-if="buyable(plan)" class="px-4 pt-2">
+            <LoadingButton
+              class="w-full"
+              :loading="checkout.isPending.value && starting === plan.code"
+              :disabled="!isAdmin || blockedBy(plan) !== null"
+              data-test="upgrade"
+              @click="pay(plan)"
+            >
+              {{
+                plan.code === current && entitlements.data.value?.plan_until ? 'Renew' : 'Upgrade'
+              }}
+              for {{ formatPrice(price(plan)!) }}
+            </LoadingButton>
+            <p
+              v-if="blockedBy(plan)"
+              class="text-muted-foreground mt-1 text-xs"
+              data-test="upgrade-blocked"
+            >
+              {{ blockedBy(plan) }}
+            </p>
+            <p
+              v-else-if="!isAdmin"
+              class="text-muted-foreground mt-1 text-xs"
+              data-test="upgrade-admin"
+            >
+              Ask an owner or admin of this workspace to change the plan.
+            </p>
+          </div>
         </Card>
       </div>
-      <Alert class="mt-4" data-test="billing-note">
+      <Alert v-if="unavailable" class="mt-4" data-test="billing-note">
         <Info class="text-primary" />
         <AlertDescription>
-          Paying online isn't available yet. To change your workspace's plan, contact ToloLink and
-          we'll switch it for you.
+          Paying online isn't available right now. To change your workspace's plan, contact ToloLink
+          and we'll switch it for you.
         </AlertDescription>
       </Alert>
+      <p class="text-muted-foreground mt-4 text-xs">
+        You pay in birr on Chapa's page (Telebirr, bank or card). A payment covers one
+        {{ period }}; the plan returns to Free when it ends, and your links, QR codes and pages keep
+        working.
+      </p>
+    </section>
+
+    <section v-if="isAdmin">
+      <h2 class="mb-2 text-lg font-medium">Payments</h2>
+      <PaymentHistory />
     </section>
   </div>
 </template>
 
 <script setup lang="ts">
 import { Info } from '@lucide/vue';
+import { computed, ref } from 'vue';
 
+import { ApiError, errorMessage } from '@/api/errors';
+import type { Plan } from '@/api/types';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
-import { computed } from 'vue';
-
-import type { Plan } from '@/api/types';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import LoadingButton from '@/components/LoadingButton.vue';
 import { LIMIT_LABELS } from '@/features/billing/api';
+import PaymentHistory from '@/features/billing/components/PaymentHistory.vue';
+import PaymentReturn from '@/features/billing/components/PaymentReturn.vue';
 import PlanSummary from '@/features/billing/components/PlanSummary.vue';
-import { useEntitlements, usePlans } from '@/features/billing/queries';
+import { etbMinor, formatDate, formatPrice } from '@/features/billing/format';
+import { useCheckout, useEntitlements, usePlans } from '@/features/billing/queries';
+import { useCurrentWorkspace } from '@/features/workspaces/queries';
+import { notify } from '@/lib/dialogs';
 
 const plans = usePlans();
 const entitlements = useEntitlements();
+const checkout = useCheckout();
+const { can } = useCurrentWorkspace();
+const isAdmin = computed(() => can('admin'));
 const current = computed(() => entitlements.data.value?.plan ?? null);
+const period = ref<'month' | 'year'>('month');
+const starting = ref<string | null>(null);
+const unavailable = ref(false);
 
-function monthly(plan: Plan) {
-  return plan.prices.filter((p) => p.billing_period === 'month');
+const price = (plan: Plan) => etbMinor(plan, period.value);
+/** A plan with a birr price for this period (the free plan has none to pay). */
+const buyable = (plan: Plan) => (price(plan) ?? 0) > 0;
+
+/** Why paying for this plan is not possible now: another plan is still running. */
+function blockedBy(plan: Plan): string | null {
+  const e = entitlements.data.value;
+  if (!e?.plan_until || e.plan === plan.code) return null;
+  const running = plans.data.value?.find((p) => p.code === e.plan)?.name ?? e.plan;
+  return `Your ${running} plan runs until ${formatDate(e.plan_until)}. You can choose ${plan.name} after it ends.`;
 }
 
-function formatPrice(minor: number, currency: string): string {
-  if (minor === 0) return 'Free';
-  return new Intl.NumberFormat('en', {
-    style: 'currency',
-    currency,
-    maximumFractionDigits: 2,
-  }).format(minor / 100);
+function pay(plan: Plan) {
+  starting.value = plan.code;
+  checkout.mutate(
+    { plan: plan.code, billing_period: period.value },
+    {
+      // Chapa's page; it sends the customer back here with ?payment=<id>.
+      onSuccess: (c) => window.location.assign(c.checkout_url),
+      onError: (err) => {
+        if (err instanceof ApiError && err.status === 503) unavailable.value = true;
+        else notify({ type: 'negative', message: errorMessage(err) });
+      },
+    },
+  );
 }
 </script>

@@ -4,6 +4,9 @@
       <div class="text-muted-foreground text-sm font-medium">Plan</div>
       <Skeleton v-if="isLoading" class="h-5 w-2/5" />
       <div v-else class="text-lg font-medium" data-test="plan-name">{{ planName }}</div>
+      <div v-if="data?.plan_until" class="text-muted-foreground text-sm" data-test="plan-until">
+        Runs until {{ formatDate(data.plan_until) }}
+      </div>
     </div>
     <ul v-if="data" class="text-sm">
       <li
@@ -35,6 +38,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { computed } from 'vue';
 
 import { CAPABILITY_LABELS, LIMIT_LABELS } from '../api';
+import { formatDate } from '../format';
 import { useEntitlements, usePlans } from '../queries';
 
 const { data, isLoading } = useEntitlements();

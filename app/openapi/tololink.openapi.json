@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "ToloLink API",
-    "version": "0.1.0"
+    "version": "0.8.1"
   },
   "paths": {
     "/api/v1/auth/sign-out": {
@@ -172,7 +172,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/SessionOut"
+                    "$ref": "#/components/schemas/authkit__features__sessions__http_fastapi__SessionOut"
                   },
                   "type": "array",
                   "title": "Response List Sessions Api V1 Auth Me Sessions Get"
@@ -2674,6 +2674,162 @@
         }
       }
     },
+    "/api/v1/billing/checkout": {
+      "post": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Checkout",
+        "description": "Start paying for one month or year of a plan in birr; send the customer to ``checkout_url``.",
+        "operationId": "checkout_api_v1_billing_checkout_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckoutIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/billing/payments": {
+      "get": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "List Payments",
+        "description": "The workspace's payments, newest first.",
+        "operationId": "list_payments_api_v1_billing_payments_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PaymentOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Payments Api V1 Billing Payments Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/billing/payments/{payment_id}": {
+      "get": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Get Payment",
+        "description": "One payment (as stored).",
+        "operationId": "get_payment_api_v1_billing_payments__payment_id__get",
+        "parameters": [
+          {
+            "name": "payment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Payment Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/billing/payments/{payment_id}/verify": {
+      "post": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Verify Payment",
+        "description": "Ask the provider about a pending payment and grant the plan if it is paid. Safe to repeat.\n\nThe dashboard calls this when the customer comes back from the checkout page.",
+        "operationId": "verify_payment_api_v1_billing_payments__payment_id__verify_post",
+        "parameters": [
+          {
+            "name": "payment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Payment Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/links": {
       "post": {
         "tags": [
@@ -3711,6 +3867,573 @@
                 "schema": {
                   "$ref": "#/components/schemas/HTTPValidationError"
                 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pages/context": {
+      "get": {
+        "tags": [
+          "pages"
+        ],
+        "summary": "Pages Context",
+        "description": "Pages used and allowed, branding, upload size, and whether the caller may edit.",
+        "operationId": "pages_context_api_v1_pages_context_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContextOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pages/slug-available": {
+      "get": {
+        "tags": [
+          "pages"
+        ],
+        "summary": "Slug Available",
+        "description": "Whether ``slug`` is a valid, free address (``page_id``: the page being renamed).",
+        "operationId": "slug_available_api_v1_pages_slug_available_get",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "page_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Page Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SlugOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pages": {
+      "post": {
+        "tags": [
+          "pages"
+        ],
+        "summary": "Create Page",
+        "description": "Create a draft page (plan limit ``pages.max``).",
+        "operationId": "create_page_api_v1_pages_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PageIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "pages"
+        ],
+        "summary": "List Pages",
+        "description": "The workspace's pages, most recently changed first, with the images their drafts use.",
+        "operationId": "list_pages_api_v1_pages_get",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PageOut"
+                  },
+                  "title": "Response List Pages Api V1 Pages Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pages/{page_id}": {
+      "get": {
+        "tags": [
+          "pages"
+        ],
+        "summary": "Get Page",
+        "description": "One page.",
+        "operationId": "get_page_api_v1_pages__page_id__get",
+        "parameters": [
+          {
+            "name": "page_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Page Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "pages"
+        ],
+        "summary": "Update Page",
+        "description": "Rename a page or change its address (a published page moves to the new address).",
+        "operationId": "update_page_api_v1_pages__page_id__patch",
+        "parameters": [
+          {
+            "name": "page_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Page Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PagePatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "pages"
+        ],
+        "summary": "Delete Page",
+        "description": "Take the page offline and delete it with its images (its short links stay).",
+        "operationId": "delete_page_api_v1_pages__page_id__delete",
+        "parameters": [
+          {
+            "name": "page_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Page Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pages/{page_id}/session": {
+      "get": {
+        "tags": [
+          "pages"
+        ],
+        "summary": "Page Session",
+        "description": "Everything the editor loads for a page.",
+        "operationId": "page_session_api_v1_pages__page_id__session_get",
+        "parameters": [
+          {
+            "name": "page_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Page Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/tololink__modules__pages__router__SessionOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pages/{page_id}/draft": {
+      "put": {
+        "tags": [
+          "pages"
+        ],
+        "summary": "Save Draft",
+        "description": "Save the draft (autosave); the live page changes only on publish.",
+        "operationId": "save_draft_api_v1_pages__page_id__draft_put",
+        "parameters": [
+          {
+            "name": "page_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Page Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pages/{page_id}/publish": {
+      "post": {
+        "tags": [
+          "pages"
+        ],
+        "summary": "Publish Page",
+        "description": "Publish the draft: outbound links become short links, then the page goes live.",
+        "operationId": "publish_page_api_v1_pages__page_id__publish_post",
+        "parameters": [
+          {
+            "name": "page_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Page Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublishOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pages/{page_id}/unpublish": {
+      "post": {
+        "tags": [
+          "pages"
+        ],
+        "summary": "Unpublish Page",
+        "description": "Take the page offline; the draft stays.",
+        "operationId": "unpublish_page_api_v1_pages__page_id__unpublish_post",
+        "parameters": [
+          {
+            "name": "page_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Page Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pages/{page_id}/assets": {
+      "post": {
+        "tags": [
+          "pages"
+        ],
+        "summary": "Upload Asset",
+        "description": "Upload an image (raw PNG, JPEG or WebP body) for the page.",
+        "operationId": "upload_asset_api_v1_pages__page_id__assets_post",
+        "parameters": [
+          {
+            "name": "page_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Page Id"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "image/png": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "image/jpeg": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "image/webp": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
               }
             }
           }
@@ -6128,157 +6851,6 @@
         }
       }
     },
-    "/api/v1/exports": {
-      "get": {
-        "tags": [
-          "exports"
-        ],
-        "summary": "My Exports",
-        "description": "My exports in this workspace from the last 7 days, newest first.",
-        "operationId": "my_exports_api_v1_exports_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/ExportOut"
-                  },
-                  "type": "array",
-                  "title": "Response My Exports Api V1 Exports Get"
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "exports"
-        ],
-        "summary": "Request Export",
-        "description": "Ask for an export. It is built in the background: poll ``GET /exports/{id}`` until ``ready``.\n\n403 ``capability_missing`` when the plan has no export in this format.",
-        "operationId": "request_export_api_v1_exports_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ExportIn"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "202": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ExportOut"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/exports/{export_id}": {
-      "get": {
-        "tags": [
-          "exports"
-        ],
-        "summary": "Get Export",
-        "description": "One of my exports.",
-        "operationId": "get_export_api_v1_exports__export_id__get",
-        "parameters": [
-          {
-            "name": "export_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Export Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ExportOut"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/exports/{export_id}/download": {
-      "get": {
-        "tags": [
-          "exports"
-        ],
-        "summary": "Download Export",
-        "description": "The file of a ready export (409 ``export_pending`` / ``export_failed`` otherwise).",
-        "operationId": "download_export_api_v1_exports__export_id__download_get",
-        "parameters": [
-          {
-            "name": "export_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Export Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {},
-              "text/csv": {}
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/v1/analytics/pages": {
       "get": {
         "tags": [
@@ -6317,6 +6889,200 @@
                     "$ref": "#/components/schemas/PageViewsOut"
                   },
                   "title": "Response Page Views Api V1 Analytics Pages Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/pages-summary": {
+      "get": {
+        "tags": [
+          "analytics"
+        ],
+        "summary": "Pages Summary",
+        "description": "Every page together: views, unique visitors, link clicks, click-through rate, taps, trend, top pages\nand views by referrer, country and device type.",
+        "operationId": "pages_summary_api_v1_analytics_pages_summary_get",
+        "parameters": [
+          {
+            "name": "interval",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "hour",
+                "day",
+                "week",
+                "month"
+              ],
+              "type": "string",
+              "default": "day",
+              "title": "Interval"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 250,
+              "minimum": 1,
+              "description": "Rows per breakdown",
+              "default": 10,
+              "title": "Limit"
+            },
+            "description": "Rows per breakdown"
+          },
+          {
+            "name": "period",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "today",
+                "7d",
+                "30d",
+                "90d",
+                "custom"
+              ],
+              "type": "string",
+              "description": "Local days ending today, or custom",
+              "default": "30d",
+              "title": "Period"
+            },
+            "description": "Local days ending today, or custom"
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "custom: first day (local)",
+              "title": "Start"
+            },
+            "description": "custom: first day (local)"
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "custom: last day (local), included",
+              "title": "End"
+            },
+            "description": "custom: last day (local), included"
+          },
+          {
+            "name": "tz",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "IANA time zone; default: the workspace's",
+              "title": "Tz"
+            },
+            "description": "IANA time zone; default: the workspace's"
+          },
+          {
+            "name": "country",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 2
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "ISO 3166-1 alpha-2",
+              "title": "Country"
+            },
+            "description": "ISO 3166-1 alpha-2"
+          },
+          {
+            "name": "device_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "mobile",
+                    "desktop",
+                    "tablet",
+                    "other"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Device Type"
+            }
+          },
+          {
+            "name": "include_bots",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Count crawlers too",
+              "default": false,
+              "title": "Include Bots"
+            },
+            "description": "Count crawlers too"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageReportOut"
                 }
               }
             }
@@ -6538,174 +7304,90 @@
         }
       }
     },
-    "/api/v1/analytics/pages-summary": {
+    "/api/v1/exports": {
       "get": {
         "tags": [
-          "analytics"
+          "exports"
         ],
-        "summary": "Pages Summary",
-        "description": "Every page together: views, unique visitors, link clicks, click-through rate, taps, trend, top pages\nand views by referrer, country and device type.",
-        "operationId": "pages_summary_api_v1_analytics_pages_summary_get",
+        "summary": "My Exports",
+        "description": "My exports in this workspace from the last 7 days, newest first.",
+        "operationId": "my_exports_api_v1_exports_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ExportOut"
+                  },
+                  "type": "array",
+                  "title": "Response My Exports Api V1 Exports Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "exports"
+        ],
+        "summary": "Request Export",
+        "description": "Ask for an export. It is built in the background: poll ``GET /exports/{id}`` until ``ready``.\n\n403 ``capability_missing`` when the plan has no export in this format.",
+        "operationId": "request_export_api_v1_exports_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExportIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/exports/{export_id}": {
+      "get": {
+        "tags": [
+          "exports"
+        ],
+        "summary": "Get Export",
+        "description": "One of my exports.",
+        "operationId": "get_export_api_v1_exports__export_id__get",
         "parameters": [
           {
-            "name": "interval",
-            "in": "query",
-            "required": false,
+            "name": "export_id",
+            "in": "path",
+            "required": true,
             "schema": {
-              "enum": [
-                "hour",
-                "day",
-                "week",
-                "month"
-              ],
               "type": "string",
-              "default": "day",
-              "title": "Interval"
+              "format": "uuid",
+              "title": "Export Id"
             }
-          },
-          {
-            "name": "limit",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "maximum": 250,
-              "minimum": 1,
-              "description": "Rows per breakdown",
-              "default": 10,
-              "title": "Limit"
-            },
-            "description": "Rows per breakdown"
-          },
-          {
-            "name": "period",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "enum": [
-                "today",
-                "7d",
-                "30d",
-                "90d",
-                "custom"
-              ],
-              "type": "string",
-              "description": "Local days ending today, or custom",
-              "default": "30d",
-              "title": "Period"
-            },
-            "description": "Local days ending today, or custom"
-          },
-          {
-            "name": "start",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "format": "date"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "custom: first day (local)",
-              "title": "Start"
-            },
-            "description": "custom: first day (local)"
-          },
-          {
-            "name": "end",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "format": "date"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "custom: last day (local), included",
-              "title": "End"
-            },
-            "description": "custom: last day (local), included"
-          },
-          {
-            "name": "tz",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "maxLength": 64
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "IANA time zone; default: the workspace's",
-              "title": "Tz"
-            },
-            "description": "IANA time zone; default: the workspace's"
-          },
-          {
-            "name": "country",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "minLength": 2,
-                  "maxLength": 2
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "ISO 3166-1 alpha-2",
-              "title": "Country"
-            },
-            "description": "ISO 3166-1 alpha-2"
-          },
-          {
-            "name": "device_type",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "enum": [
-                    "mobile",
-                    "desktop",
-                    "tablet",
-                    "other"
-                  ],
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Device Type"
-            }
-          },
-          {
-            "name": "include_bots",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "boolean",
-              "description": "Count crawlers too",
-              "default": false,
-              "title": "Include Bots"
-            },
-            "description": "Count crawlers too"
           }
         ],
         "responses": {
@@ -6714,9 +7396,50 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PageReportOut"
+                  "$ref": "#/components/schemas/ExportOut"
                 }
               }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/exports/{export_id}/download": {
+      "get": {
+        "tags": [
+          "exports"
+        ],
+        "summary": "Download Export",
+        "description": "The file of a ready export (409 ``export_pending`` / ``export_failed`` otherwise).",
+        "operationId": "download_export_api_v1_exports__export_id__download_get",
+        "parameters": [
+          {
+            "name": "export_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Export Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {},
+              "text/csv": {}
             }
           },
           "422": {
@@ -7006,6 +7729,35 @@
         ],
         "title": "ApiKeyOut",
         "description": "An API key as listed to its owner (never includes the secret).\n\nAttributes:\n    id: Record id, used to revoke the key.\n    name: Label.\n    scopes: Granted permissions.\n    created_at: Creation time.\n    expires_at: Expiry, if any.\n    last_used_at: Last use, if any.\n    revoked_at: Revocation time, if revoked."
+      },
+      "AssetOut": {
+        "properties": {
+          "asset_id": {
+            "type": "string",
+            "title": "Asset Id"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "width": {
+            "type": "integer",
+            "title": "Width"
+          },
+          "height": {
+            "type": "integer",
+            "title": "Height"
+          }
+        },
+        "type": "object",
+        "required": [
+          "asset_id",
+          "url",
+          "width",
+          "height"
+        ],
+        "title": "AssetOut",
+        "description": "An uploaded image."
       },
       "CampaignIn": {
         "properties": {
@@ -7359,6 +8111,65 @@
         "title": "ChangePasswordIn",
         "description": "Password-change body.\n\nAttributes:\n    current_password: The user's current password.\n    new_password: The new password."
       },
+      "CheckoutIn": {
+        "properties": {
+          "plan": {
+            "type": "string",
+            "maxLength": 64,
+            "title": "Plan",
+            "examples": [
+              "pro"
+            ]
+          },
+          "billing_period": {
+            "type": "string",
+            "enum": [
+              "month",
+              "year"
+            ],
+            "title": "Billing Period",
+            "default": "month"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 50
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email",
+            "description": "Where the provider sends its receipt."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "plan"
+        ],
+        "title": "CheckoutIn",
+        "description": "Start paying for one period of a plan (in birr)."
+      },
+      "CheckoutOut": {
+        "properties": {
+          "payment": {
+            "$ref": "#/components/schemas/PaymentOut"
+          },
+          "checkout_url": {
+            "type": "string",
+            "title": "Checkout Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "payment",
+          "checkout_url"
+        ],
+        "title": "CheckoutOut",
+        "description": "The payment and the page to send the customer to."
+      },
       "CodeIn": {
         "properties": {
           "code": {
@@ -7374,6 +8185,53 @@
         ],
         "title": "CodeIn",
         "description": "Body carrying a code.\n\nAttributes:\n    code: 6-digit TOTP code (or, where accepted, a recovery code)."
+      },
+      "ContextOut": {
+        "properties": {
+          "used": {
+            "type": "integer",
+            "title": "Used"
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Limit",
+            "description": "null = unlimited"
+          },
+          "custom_branding": {
+            "type": "boolean",
+            "title": "Custom Branding"
+          },
+          "upload_max_bytes": {
+            "type": "integer",
+            "title": "Upload Max Bytes"
+          },
+          "base_url": {
+            "type": "string",
+            "title": "Base Url"
+          },
+          "can_edit": {
+            "type": "boolean",
+            "title": "Can Edit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "used",
+          "limit",
+          "custom_branding",
+          "upload_max_bytes",
+          "base_url",
+          "can_edit"
+        ],
+        "title": "ContextOut",
+        "description": "Pages used and allowed in the workspace, and what the plan allows."
       },
       "CountsOut": {
         "properties": {
@@ -7404,6 +8262,22 @@
         "title": "CountsOut",
         "description": "Clicks (``click`` channel), scans (QR codes, ``?r=qr``), their total, and unique visitors.\n\n``unique_visitors`` counts a visitor once per day; over several days it is the sum of daily unique visitors."
       },
+      "DraftIn": {
+        "properties": {
+          "document": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Document"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "document"
+        ],
+        "title": "DraftIn",
+        "description": "The editor's draft."
+      },
       "EntitlementsOut": {
         "properties": {
           "plan": {
@@ -7416,6 +8290,18 @@
               }
             ],
             "title": "Plan"
+          },
+          "plan_until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan Until"
           },
           "capabilities": {
             "additionalProperties": {
@@ -7446,7 +8332,7 @@
           "limits"
         ],
         "title": "EntitlementsOut",
-        "description": "Resolved capabilities and limits (``null`` limit = unlimited)."
+        "description": "Resolved capabilities and limits (``null`` limit = unlimited); ``plan_until`` is when a paid plan ends."
       },
       "ExportIn": {
         "properties": {
@@ -8754,6 +9640,444 @@
         "title": "OrgPatchIn",
         "description": "Body of ``PATCH /orgs/{id}``; omitted fields are unchanged."
       },
+      "PageIn": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 255,
+            "title": "Title"
+          },
+          "slug": {
+            "type": "string",
+            "maxLength": 64,
+            "title": "Slug",
+            "description": "Address: 3 to 64 lowercase letters, digits, - and _"
+          },
+          "document": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Document",
+            "description": "A tololink-pages page document"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "title",
+          "slug",
+          "document"
+        ],
+        "title": "PageIn",
+        "description": "A new page: its name, address and first document (made by the editor from a template)."
+      },
+      "PageOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "page_type": {
+            "type": "string",
+            "title": "Page Type"
+          },
+          "state": {
+            "$ref": "#/components/schemas/PageState",
+            "description": "draft, published, or changed (published with unpublished changes)"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url",
+            "description": "Public address (live only when published)"
+          },
+          "document": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Document",
+            "description": "The draft, for thumbnails"
+          },
+          "assets": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Assets",
+            "description": "Image URLs the draft uses (list only)"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version",
+            "description": "How many times the page was published"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "slug",
+          "page_type",
+          "state",
+          "url",
+          "document",
+          "version",
+          "published_at",
+          "created_by",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "PageOut",
+        "description": "A page as the dashboard lists it."
+      },
+      "PagePatch": {
+        "properties": {
+          "title": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 255
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "slug": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slug"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "PagePatch",
+        "description": "Fields to change; omitted fields stay."
+      },
+      "PageReportOut": {
+        "properties": {
+          "page_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page Id",
+            "description": "null for the workspace's pages report"
+          },
+          "period": {
+            "$ref": "#/components/schemas/PeriodOut"
+          },
+          "filters": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Filters"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/PageTotalsOut"
+          },
+          "previous": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PageTotalsOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The period of equal length just before."
+          },
+          "change": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Change",
+            "description": "Change in percent (null: was 0)."
+          },
+          "sections": {
+            "additionalProperties": {
+              "items": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Sections"
+          },
+          "meta": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "page_id",
+          "period",
+          "filters",
+          "totals"
+        ],
+        "title": "PageReportOut",
+        "description": "A page's report. Sections:\n\n* ``trend``: ``{\"start\", \"views\", \"unique_visitors\", \"clicks\"}`` per bucket, zeros included;\n* ``links``: every short link of the page, ``{\"value\": <link id>, \"url\", \"short_url\", \"clicks\",\n  \"unique_visitors\"}``, most clicked first;\n* views by ``referrers`` (``value`` ``null`` = direct or hidden), ``countries``, ``cities`` (with\n  ``country`` and ``region``), ``device_types``, ``operating_systems``, ``browsers`` and\n  ``utm_sources`` (from the page address): ``{\"value\", \"views\", \"unique_visitors\"}``.\n\nThe workspace's pages report (``/analytics/pages-summary``) has ``trend``, ``pages`` (``{\"value\":\n<page id>, \"title\", \"url\", \"views\", \"unique_visitors\", \"clicks\"}``, pages with views or clicks only,\nmost viewed first), ``referrers``, ``countries`` and ``device_types``; ``meta.pages`` counts all pages."
+      },
+      "PageState": {
+        "type": "string",
+        "enum": [
+          "draft",
+          "published",
+          "changed"
+        ],
+        "title": "PageState",
+        "description": "Where a page stands: never published, live and unchanged, or live with unpublished changes."
+      },
+      "PageTotalsOut": {
+        "properties": {
+          "views": {
+            "type": "integer",
+            "title": "Views"
+          },
+          "unique_visitors": {
+            "type": "integer",
+            "title": "Unique Visitors"
+          },
+          "clicks": {
+            "type": "integer",
+            "title": "Clicks"
+          },
+          "ctr": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ctr"
+          },
+          "actions": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Actions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "views",
+          "unique_visitors",
+          "clicks",
+          "ctr",
+          "actions"
+        ],
+        "title": "PageTotalsOut",
+        "description": "A page's numbers over the period.\n\n``views`` counts page loads that ran the page's script (bots and link previews rarely do);\n``clicks`` counts clicks and scans of the page's short links; ``ctr`` is clicks per view in\npercent (``null`` without views); ``actions`` counts taps on phone, email, share and save-contact."
+      },
+      "PageViewsOut": {
+        "properties": {
+          "page_id": {
+            "type": "string",
+            "title": "Page Id"
+          },
+          "views": {
+            "type": "integer",
+            "title": "Views"
+          },
+          "unique_visitors": {
+            "type": "integer",
+            "title": "Unique Visitors"
+          }
+        },
+        "type": "object",
+        "required": [
+          "page_id",
+          "views",
+          "unique_visitors"
+        ],
+        "title": "PageViewsOut",
+        "description": "All views of a page (bots excluded), for the pages list."
+      },
+      "PaymentOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "plan": {
+            "type": "string",
+            "title": "Plan"
+          },
+          "billing_period": {
+            "type": "string",
+            "title": "Billing Period"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "amount_minor": {
+            "type": "integer",
+            "title": "Amount Minor",
+            "description": "Santim (1 birr = 100)."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "paid",
+              "failed",
+              "review"
+            ],
+            "title": "Status"
+          },
+          "method": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Method"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "paid_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paid At"
+          },
+          "period_end": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period End",
+            "description": "When the plan period this payment bought ends."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "plan",
+          "billing_period",
+          "currency",
+          "amount_minor",
+          "status",
+          "method",
+          "created_at",
+          "paid_at",
+          "period_end"
+        ],
+        "title": "PaymentOut",
+        "description": "A payment attempt."
+      },
       "PeriodOut": {
         "properties": {
           "start": {
@@ -8959,6 +10283,24 @@
         ],
         "title": "PriceOut",
         "description": "A price in minor units (santim / cents)."
+      },
+      "PublishOut": {
+        "properties": {
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "page": {
+            "$ref": "#/components/schemas/PageOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "url",
+          "page"
+        ],
+        "title": "PublishOut",
+        "description": "The page after publishing, and where it is live."
       },
       "QrIn": {
         "properties": {
@@ -9606,67 +10948,6 @@
         "title": "SendIn",
         "description": "Body of ``POST /mfa/send``."
       },
-      "SessionOut": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Id"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Created At"
-          },
-          "last_seen_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Last Seen At"
-          },
-          "ip": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Ip"
-          },
-          "user_agent": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "User Agent"
-          },
-          "aal": {
-            "type": "integer",
-            "title": "Aal"
-          },
-          "current": {
-            "type": "boolean",
-            "title": "Current"
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "created_at",
-          "last_seen_at",
-          "ip",
-          "user_agent",
-          "aal",
-          "current"
-        ],
-        "title": "SessionOut",
-        "description": "One active session, as shown on a \"your devices\" page.\n\nAttributes:\n    id: Session id (use it to revoke the session).\n    created_at: When the user signed in on that device.\n    last_seen_at: Last activity.\n    ip: IP address at sign-in.\n    user_agent: Browser user agent at sign-in.\n    aal: ``2`` if the sign-in used MFA.\n    current: ``True`` for the session making this request."
-      },
       "SettingsOut": {
         "properties": {
           "time_zone": {
@@ -9709,6 +10990,36 @@
         ],
         "title": "SignInIn",
         "description": "Sign-in body.\n\nAttributes:\n    email: Account email.\n    password: Account password.\n    remember: Keep the user signed in for ``session_remember_ttl`` instead\n        of ``session_short_ttl``."
+      },
+      "SlugOut": {
+        "properties": {
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "available": {
+            "type": "boolean",
+            "title": "Available"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "slug",
+          "available"
+        ],
+        "title": "SlugOut",
+        "description": "Whether an address can be used."
       },
       "TemplateIn": {
         "properties": {
@@ -9833,6 +11144,37 @@
         ],
         "title": "TransferIn",
         "description": "New owner (must already be a member)."
+      },
+      "UsageOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "used": {
+            "type": "integer",
+            "title": "Used"
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Limit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "used",
+          "limit"
+        ],
+        "title": "UsageOut",
+        "description": "How much of a limit is used (``limit`` ``null`` = unlimited)."
       },
       "UtmIn": {
         "properties": {
@@ -10196,6 +11538,67 @@
         "title": "TokenIn",
         "description": "Body carrying an invitation token from the emailed link."
       },
+      "authkit__features__sessions__http_fastapi__SessionOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "last_seen_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Last Seen At"
+          },
+          "ip": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ip"
+          },
+          "user_agent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Agent"
+          },
+          "aal": {
+            "type": "integer",
+            "title": "Aal"
+          },
+          "current": {
+            "type": "boolean",
+            "title": "Current"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "created_at",
+          "last_seen_at",
+          "ip",
+          "user_agent",
+          "aal",
+          "current"
+        ],
+        "title": "SessionOut",
+        "description": "One active session, as shown on a \"your devices\" page.\n\nAttributes:\n    id: Session id (use it to revoke the session).\n    created_at: When the user signed in on that device.\n    last_seen_at: Last activity.\n    ip: IP address at sign-in.\n    user_agent: Browser user agent at sign-in.\n    aal: ``2`` if the sign-in used MFA.\n    current: ``True`` for the session making this request."
+      },
       "authkit__features__tokens__http_fastapi__TokenIn": {
         "properties": {
           "email": {
@@ -10219,9 +11622,22 @@
         "title": "TokenIn",
         "description": "Password grant body for ``POST /token``.\n\nAttributes:\n    email: Account email.\n    password: Account password."
       },
-      "PageReportOut": {
+      "tololink__modules__pages__router__SessionOut": {
         "properties": {
-          "page_id": {
+          "document": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Document"
+          },
+          "assets": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Assets",
+            "description": "Public image URLs by asset id"
+          },
+          "page_url": {
             "anyOf": [
               {
                 "type": "string"
@@ -10230,178 +11646,37 @@
                 "type": "null"
               }
             ],
-            "title": "Page Id",
-            "description": "null for the workspace's pages report"
+            "title": "Page Url",
+            "description": "Null before the first publish"
           },
-          "period": {
-            "$ref": "#/components/schemas/PeriodOut"
+          "branding": {
+            "type": "boolean",
+            "title": "Branding",
+            "description": "Show \"Made with ToloLink\""
           },
-          "filters": {
-            "additionalProperties": true,
-            "type": "object",
-            "title": "Filters"
-          },
-          "totals": {
-            "$ref": "#/components/schemas/PageTotalsOut"
-          },
-          "previous": {
+          "published_document": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/PageTotalsOut"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The period of equal length just before."
-          },
-          "change": {
-            "anyOf": [
-              {
-                "additionalProperties": {
-                  "anyOf": [
-                    {
-                      "type": "number"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Change",
-            "description": "Change in percent (null: was 0)."
-          },
-          "sections": {
-            "additionalProperties": {
-              "items": {
                 "additionalProperties": true,
                 "type": "object"
               },
-              "type": "array"
-            },
-            "type": "object",
-            "title": "Sections"
-          },
-          "meta": {
-            "additionalProperties": true,
-            "type": "object",
-            "title": "Meta"
-          }
-        },
-        "type": "object",
-        "required": [
-          "page_id",
-          "period",
-          "filters",
-          "totals"
-        ],
-        "title": "PageReportOut",
-        "description": "A page's report. Sections:\n\n* ``trend``: ``{\"start\", \"views\", \"unique_visitors\", \"clicks\"}`` per bucket, zeros included;\n* ``links``: every short link of the page, ``{\"value\": <link id>, \"url\", \"short_url\", \"clicks\",\n  \"unique_visitors\"}``, most clicked first;\n* views by ``referrers`` (``value`` ``null`` = direct or hidden), ``countries``, ``cities`` (with\n  ``country`` and ``region``), ``device_types``, ``operating_systems``, ``browsers`` and\n  ``utm_sources`` (from the page address): ``{\"value\", \"views\", \"unique_visitors\"}``.\n\nThe workspace's pages report (``/analytics/pages-summary``) has ``trend``, ``pages`` (``{\"value\":\n<page id>, \"title\", \"url\", \"views\", \"unique_visitors\", \"clicks\"}``, pages with views or clicks only,\nmost viewed first), ``referrers``, ``countries`` and ``device_types``; ``meta.pages`` counts all pages."
-      },
-      "PageTotalsOut": {
-        "properties": {
-          "views": {
-            "type": "integer",
-            "title": "Views"
-          },
-          "unique_visitors": {
-            "type": "integer",
-            "title": "Unique Visitors"
-          },
-          "clicks": {
-            "type": "integer",
-            "title": "Clicks"
-          },
-          "ctr": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
               {
                 "type": "null"
               }
             ],
-            "title": "Ctr"
-          },
-          "actions": {
-            "additionalProperties": {
-              "type": "integer"
-            },
-            "type": "object",
-            "title": "Actions"
+            "title": "Published Document"
           }
         },
         "type": "object",
         "required": [
-          "views",
-          "unique_visitors",
-          "clicks",
-          "ctr",
-          "actions"
+          "document",
+          "assets",
+          "page_url",
+          "branding",
+          "published_document"
         ],
-        "title": "PageTotalsOut",
-        "description": "A page's numbers over the period.\n\n``views`` counts page loads that ran the page's script (bots and link previews rarely do);\n``clicks`` counts clicks and scans of the page's short links; ``ctr`` is clicks per view in\npercent (``null`` without views); ``actions`` counts taps on phone, email, share and save-contact."
-      },
-      "PageViewsOut": {
-        "properties": {
-          "page_id": {
-            "type": "string",
-            "title": "Page Id"
-          },
-          "views": {
-            "type": "integer",
-            "title": "Views"
-          },
-          "unique_visitors": {
-            "type": "integer",
-            "title": "Unique Visitors"
-          }
-        },
-        "type": "object",
-        "required": [
-          "page_id",
-          "views",
-          "unique_visitors"
-        ],
-        "title": "PageViewsOut",
-        "description": "All views of a page (bots excluded), for the pages list."
-      },
-      "UsageOut": {
-        "properties": {
-          "key": {
-            "type": "string",
-            "title": "Key"
-          },
-          "used": {
-            "type": "integer",
-            "title": "Used"
-          },
-          "limit": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Limit"
-          }
-        },
-        "type": "object",
-        "required": [
-          "key",
-          "used",
-          "limit"
-        ],
-        "title": "UsageOut",
-        "description": "How much of a limit is used (``limit`` ``null`` = unlimited)."
+        "title": "SessionOut",
+        "description": "What the editor loads (tololink-pages ``EditorSession``)."
       }
     }
   }

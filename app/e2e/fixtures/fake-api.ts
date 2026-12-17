@@ -36,6 +36,17 @@ export class FakeApi {
   reportQueries: { report: string; params: URLSearchParams }[] = [];
   exportPolls = 0;
 
+  /** Paying for a plan (Chapa): the plan the workspace is on, when it ends, and the payments made. */
+  plan = 'free';
+  planUntil: string | null = null;
+  payments: Json[] = [];
+  /** HTTP status the next checkout answers instead of starting a payment (503 = payments not set up). */
+  checkoutFails: number | null = null;
+  /** What Chapa says when the page asks; `pending` is answered this many times first. */
+  chapaPays: 'paid' | 'failed' | 'review' = 'paid';
+  chapaPendingFirst = 0;
+  verifyCalls = 0;
+
   signedIn = false;
   email = 'ada@example.com';
   /** Entitlements of every workspace. */
@@ -473,7 +484,24 @@ export class FakeApi {
     }
     if (method === 'GET' && path === '/plans') {
       return this.json(route, 200, [
-        { code: 'free', name: 'Free', prices: [], capabilities: {}, limits: {} },
+        {
+          code: 'free',
+          name: 'Free',
+          prices: [],
+          capabilities: {},
+          limits: { 'links.per_month': 50 },
+        },
+        {
+          code: 'pro',
+          name: 'Pro',
+          prices: [
+            { currency: 'ETB', billing_period: 'month', amount_minor: 150_000 },
+            { currency: 'ETB', billing_period: 'year', amount_minor: 1_500_000 },
+            { currency: 'USD', billing_period: 'month', amount_minor: 2_500 },
+          ],
+          capabilities: { 'export.csv': true },
+          limits: { 'links.per_month': 3000 },
+        },
       ]);
     }
     if (!this.signedIn) return unauthenticated();
@@ -527,12 +555,14 @@ export class FakeApi {
       const id = (await req.headerValue('x-org-id')) ?? '';
       this.workspaceHeaders.push(id);
       return this.json(route, 200, {
-        plan: 'free',
+        plan: this.plan,
+        plan_until: this.planUntil,
         capabilities: this.capabilities,
         limits: this.limits,
       });
     }
     return (
+      this.handleBilling(route, method, path) ??
       this.handleSettings(route, method, path) ??
       this.handleLinksAndQr(route, method, path) ??
       this.json(route, 404, {
@@ -540,6 +570,65 @@ export class FakeApi {
         message: `No fake for ${method} ${path}`,
       })
     );
+  }
+
+  /** `POST /billing/checkout`, the payment list, and the return page's check of one payment. */
+  private handleBilling(route: Route, method: string, path: string): Promise<void> | null {
+    const req = route.request();
+    if (method === 'POST' && path === '/billing/checkout') {
+      if (this.checkoutFails) {
+        return this.json(route, this.checkoutFails, {
+          error: 'unavailable',
+          message: 'payments are not available',
+        });
+      }
+      const { plan, billing_period } = req.postDataJSON() as {
+        plan: string;
+        billing_period: string;
+      };
+      const id = `00000000-0000-4000-8000-${String(this.payments.length + 1).padStart(12, '0')}`;
+      const amount = billing_period === 'year' ? 1_500_000 : 150_000;
+      const payment = {
+        id,
+        plan,
+        billing_period,
+        currency: 'ETB',
+        amount_minor: amount,
+        status: 'pending',
+        method: null,
+        created_at: '2026-12-17T09:00:00Z',
+        paid_at: null,
+        period_end: null,
+      };
+      this.payments.unshift(payment);
+      // Chapa's page would be here; the customer comes straight back to the plan screen.
+      return this.json(route, 201, {
+        payment,
+        checkout_url: `/settings/workspace/plan?payment=${id}`,
+      });
+    }
+    if (method === 'GET' && path === '/billing/payments')
+      return this.json(route, 200, this.payments);
+    const m = /^\/billing\/payments\/([^/]+)\/verify$/.exec(path);
+    if (method === 'POST' && m) {
+      const payment = this.payments.find((p) => p.id === m[1]);
+      if (!payment)
+        return this.json(route, 404, { error: 'not_found', message: 'no such payment' });
+      this.verifyCalls += 1;
+      if (payment.status === 'pending' && this.verifyCalls > this.chapaPendingFirst) {
+        payment.status = this.chapaPays;
+        if (this.chapaPays === 'paid') {
+          payment.paid_at = '2026-12-17T09:01:00Z';
+          payment.method = 'telebirr';
+          payment.period_end =
+            payment.billing_period === 'year' ? '2027-12-17T09:01:00Z' : '2027-01-17T09:01:00Z';
+          this.plan = String(payment.plan);
+          this.planUntil = String(payment.period_end);
+        }
+      }
+      return this.json(route, 200, payment);
+    }
+    return null;
   }
 
   /** The members list starts with the signed-in user as Owner of every workspace. */
