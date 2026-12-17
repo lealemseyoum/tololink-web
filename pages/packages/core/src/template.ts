@@ -66,3 +66,36 @@ export function createBlank(pageTypeId: string, random?: () => number): PageDocu
     blocks,
   };
 }
+
+/**
+ * Template pictures. A template names the pictures that ship with the editor by ids that start
+ * with this prefix; the editor shows them in previews, and when a page is created it uploads
+ * them to the page and swaps in the real asset ids (see mapAssetIds). Real asset ids never
+ * start with it, so a page that kept one would simply have no picture.
+ */
+export const SAMPLE_ASSET_PREFIX = "tpl_";
+
+export function isSampleAssetId(id: unknown): id is string {
+  return typeof id === "string" && id.startsWith(SAMPLE_ASSET_PREFIX);
+}
+
+/**
+ * A copy of a document with every asset id (a string under a key ending in `asset_id`) passed
+ * through `change`: return the new id, or null to remove the picture.
+ */
+export function mapAssetIds<T>(value: T, change: (id: string) => string | null): T {
+  if (Array.isArray(value)) return value.map((v) => mapAssetIds(v, change)) as T;
+  if (value && typeof value === "object") {
+    const out: Record<string, unknown> = {};
+    for (const [key, v] of Object.entries(value)) out[key] = key.endsWith("asset_id") && typeof v === "string" ? change(v) : mapAssetIds(v, change);
+    return out as T;
+  }
+  return value;
+}
+
+/** The sample picture ids a document uses, each once. */
+export function sampleAssetIds(doc: unknown): string[] {
+  const found = new Set<string>();
+  mapAssetIds(doc, (id) => (isSampleAssetId(id) && found.add(id), id));
+  return [...found];
+}

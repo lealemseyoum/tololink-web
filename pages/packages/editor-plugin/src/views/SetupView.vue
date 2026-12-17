@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { PageDocument } from "@tololink-pages/blocks";
-import { createBlank, createFromTemplate, getCatalog, slugify } from "@tololink-pages/core";
+import { createBlank, createFromTemplate, getCatalog, isSampleAssetId, mapAssetIds, sampleAssetIds, slugify } from "@tololink-pages/core";
 import { ArrowLeft, ArrowRight, Loader2, X } from "@lucide/vue";
 import { computed, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
@@ -14,6 +14,7 @@ import { usePages } from "../config";
 import type { PagesContext } from "../contract";
 import { errorMessage } from "../notify";
 import { atLimit } from "../usage";
+import { loadSampleImages, sampleFile } from "../samples";
 
 /**
  * Step 2 of creating a page: name it and pick its address, with the chosen template previewed
@@ -62,6 +63,7 @@ const slugOk = ref(false);
 /** The address follows the name until the user edits it. */
 const slugTouched = ref(false);
 const creating = ref(false);
+const addingPictures = ref(false);
 const createError = ref("");
 
 watch(name, (value) => {
@@ -71,6 +73,26 @@ watch(name, (value) => {
 function onSlug(value: string): void {
   slugTouched.value = true;
   slug.value = value;
+}
+
+/** Uploads the template's pictures to the new page and saves the page with their real ids. Never throws. */
+async function addSamplePictures(pageId: string, document: PageDocument): Promise<void> {
+  const wanted = sampleAssetIds(document);
+  const editor = host.editorHost(pageId);
+  if (!wanted.length || !editor.upload) return;
+  try {
+    addingPictures.value = true;
+    const images = await loadSampleImages();
+    const upload = editor.upload.bind(editor);
+    const results = await Promise.allSettled(wanted.map(async (id) => [id, (await upload(sampleFile(images[id]!))).asset_id] as const));
+    const uploaded = new Map(results.flatMap((r) => (r.status === "fulfilled" ? [r.value] : [])));
+    if (!uploaded.size) return;
+    await editor.save(mapAssetIds(document, (id) => (isSampleAssetId(id) ? (uploaded.get(id) ?? null) : id)) as unknown as Record<string, unknown>);
+  } catch {
+    // The page exists without its sample pictures; the author can add their own.
+  } finally {
+    addingPictures.value = false;
+  }
 }
 
 async function create(): Promise<void> {
@@ -86,7 +108,11 @@ async function create(): Promise<void> {
   createError.value = "";
   try {
     const document = { ...d, seo: { ...d.seo, title: title.slice(0, 70) } };
-    const page = await host.create({ title, slug: slug.value, document: document as unknown as Record<string, unknown> });
+    // The template's sample pictures can't be stored until the page exists: create it without them,
+    // then upload them to it. A page that could not get its pictures is still a good page.
+    const withoutSamples = mapAssetIds(document, (id) => (isSampleAssetId(id) ? null : id));
+    const page = await host.create({ title, slug: slug.value, document: withoutSamples as unknown as Record<string, unknown> });
+    await addSamplePictures(page.id, document);
     void router.replace({ name: names.edit, params: { pageId: page.id, tab: "build" } });
   } catch (err) {
     createError.value = errorMessage(err);
@@ -128,7 +154,7 @@ async function create(): Promise<void> {
             <router-link :to="{ name: names.templates, query: pageType ? { type: pageType.type_id } : {} }"><ArrowLeft />Back</router-link>
           </Button>
           <Button type="submit" :disabled="blocked || !context || (name.trim() !== '' && !slugOk) || creating">
-            <Loader2 v-if="creating" class="animate-spin" />Create page<ArrowRight />
+            <Loader2 v-if="creating" class="animate-spin" />{{ addingPictures ? "Adding sample pictures…" : "Create page" }}<ArrowRight />
           </Button>
         </div>
       </form>

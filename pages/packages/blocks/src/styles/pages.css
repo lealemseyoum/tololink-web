@@ -281,7 +281,7 @@
 .pages-root .tp-hero__headline { font-size: clamp(1.75rem, 1.2rem + 2.5vw, 2rem); }
 .pages-root .tp-hero__body { max-width: 40rem; font-size: 1.05rem; color: var(--page-muted); }
 .pages-root .tp-hero__cta { width: auto; min-width: 12rem; }
-.pages-root .tp-hero__image { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--page-border-radius); }
+.pages-root .tp-hero__image { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: min(var(--page-border-radius), 24px); }
 
 /* Heading block: margin above separates it from the previous section. */
 .pages-root .tp-block.tp-heading { margin-top: 0.5rem; }
@@ -291,7 +291,7 @@
 .pages-root .tp-text :is(ul, ol) { padding-inline-start: 1.25rem; }
 
 /* Image: shape from .tp-image--1x1 | --4x3 | --16x9 (none = natural). */
-.pages-root .tp-image img { width: 100%; object-fit: cover; border-radius: var(--page-border-radius); }
+.pages-root .tp-image img { width: 100%; object-fit: cover; border-radius: min(var(--page-border-radius), 24px); }
 .pages-root .tp-image--1x1 img { aspect-ratio: 1 / 1; }
 .pages-root .tp-image--4x3 img { aspect-ratio: 4 / 3; }
 .pages-root .tp-image--16x9 img { aspect-ratio: 16 / 9; }

@@ -99,10 +99,12 @@ export function linkHref(env: BlockEnv, key: string, url: string): string | unde
 }
 
 /** The asset's URL, only when it is http(s). */
-export function assetUrl(env: Pick<BlockEnv, "assets">, assetId: string | null | undefined): string | undefined {
+export function assetUrl(env: Pick<BlockEnv, "assets"> & { mode?: RenderMode }, assetId: string | null | undefined): string | undefined {
   const ref = assetId ? env.assets[assetId] : undefined;
   const url = typeof ref === "string" ? ref : ref?.url;
-  return isHttpUrl(url) ? url : undefined;
+  if (isHttpUrl(url)) return url;
+  // The editor's own sample pictures are embedded in the editor, so previews (never published pages) accept them.
+  return env.mode === "preview" && typeof url === "string" && /^data:image\/(?:webp|png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(url) ? url : undefined;
 }
 
 export interface ImageAttrs {

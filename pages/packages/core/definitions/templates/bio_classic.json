@@ -3,7 +3,7 @@
   "page_type_id": "link_in_bio",
   "name": "Classic",
   "description": "Soft green gradient, your photo and name on top, then your links.",
-  "version": 2,
+  "version": 3,
   "enabled": true,
   "theme": {
     "appearance": "light",
@@ -37,6 +37,8 @@
       "version": 1,
       "visible": true,
       "props": {
+        "avatar_asset_id": "tpl_avatar_selam",
+        "cover_asset_id": "tpl_cover_dawn",
         "name": "Selam Tesfaye",
         "bio": "Photographer in Addis Ababa. Weddings, portraits and coffee ceremonies."
       }

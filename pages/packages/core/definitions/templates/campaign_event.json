@@ -3,7 +3,7 @@
   "page_type_id": "campaign",
   "name": "Event",
   "description": "Berry gradient, date and venue up front, what to expect, then a register button and a Telegram group. In Amharic.",
-  "version": 2,
+  "version": 3,
   "enabled": true,
   "theme": {
     "appearance": "light",
@@ -41,9 +41,10 @@
         "tagline": "ቅዳሜ ማታ 12:00",
         "headline": "የጥበብ ምሽት",
         "text": "ሙዚቃ፣ ግጥም እና ጥበብ በአንድ ምሽት። ሁሉም ሰው እንኳን ደህና መጣችሁ።",
-        "alt": "",
+        "alt": "ሙዚቀኛ በመድረክ ላይ",
         "cta_label": "ቦታ ያስይዙ",
-        "cta_url": "https://example.com/register"
+        "cta_url": "https://example.com/register",
+        "asset_id": "tpl_hero_event"
       }
     },
     {

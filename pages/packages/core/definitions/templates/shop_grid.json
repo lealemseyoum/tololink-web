@@ -3,7 +3,7 @@
   "page_type_id": "products_services",
   "name": "Shop grid",
   "description": "A warm sand gradient, your business on top, products in a grid, then how to reach you.",
-  "version": 2,
+  "version": 3,
   "enabled": true,
   "theme": {
     "appearance": "light",
@@ -38,7 +38,8 @@
       "visible": true,
       "props": {
         "name": "Tigist Handmade",
-        "bio": "Woven scarves, baskets and pottery from Addis Ababa."
+        "bio": "Woven scarves, baskets and pottery from Addis Ababa.",
+        "avatar_asset_id": "tpl_avatar_tigist"
       }
     },
     {
@@ -62,7 +63,8 @@
             "category": "Popular",
             "cta_label": "Order",
             "cta_url": "https://example.com/",
-            "visible": true
+            "visible": true,
+            "asset_id": "tpl_product_scarf"
           },
           {
             "id": "i_basket",
@@ -73,7 +75,8 @@
             "category": "Home",
             "cta_label": "Order",
             "cta_url": "https://example.com/",
-            "visible": true
+            "visible": true,
+            "asset_id": "tpl_product_basket"
           },
           {
             "id": "i_cups",
@@ -84,7 +87,8 @@
             "category": "Home",
             "cta_label": "Order",
             "cta_url": "https://example.com/",
-            "visible": true
+            "visible": true,
+            "asset_id": "tpl_product_cups"
           },
           {
             "id": "i_gift",
@@ -95,7 +99,8 @@
             "category": "Gifts",
             "cta_label": "Order",
             "cta_url": "https://example.com/",
-            "visible": true
+            "visible": true,
+            "asset_id": "tpl_product_gift"
           }
         ]
       }

@@ -162,3 +162,17 @@ describe("Telegram and WhatsApp buttons", () => {
     expect(html).not.toContain("tp-button");
   });
 });
+
+describe("embedded sample pictures", () => {
+  const dot = "data:image/webp;base64,UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA==";
+  it("show in previews but never on a published page", async () => {
+    const fx = structuredClone(fixtures["link-in-bio-basic"]!);
+    const profile = fx.doc.blocks.find((b) => b.type === "profile")!;
+    profile.props["avatar_asset_id"] = "tpl_avatar_x";
+    fx.context.assets["tpl_avatar_x"] = dot;
+    expect(await render(fx, "preview")).toContain(dot);
+    expect(await render(fx, "publish")).not.toContain(dot);
+    fx.context.assets["tpl_avatar_x"] = "data:text/html;base64,PHNjcmlwdD4=";
+    expect(await render(fx, "preview")).not.toContain("data:text/html");
+  });
+});

@@ -49,6 +49,10 @@ export class FakeApi {
   canEditPages = true;
   /** Images uploaded to pages so far; numbers the asset ids. */
   private uploads = 0;
+  /** Image uploads answer 500 while this is set (the page must still be created). */
+  failUploads = false;
+  /** Image files uploaded so far, as `<page id>:<file name>`. */
+  uploaded: string[] = [];
 
   // --- settings state ---
   emailDelivery = false;
@@ -813,7 +817,11 @@ export class FakeApi {
       });
     }
     if (method === 'POST' && action === 'assets') {
+      if (this.failUploads) return this.json(route, 500, { detail: 'storage is down' });
       this.uploads += 1;
+      this.uploaded.push(
+        `${String(page.id)}:${(route.request().postData() ?? '').match(/filename="([^"]+)"/)?.[1] ?? ''}`,
+      );
       const id = `a_up${this.uploads}`;
       return this.json(route, 201, {
         asset_id: id,

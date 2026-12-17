@@ -16,7 +16,10 @@ provide(blockEnvKey, {
   ...props.context,
   mode: props.mode,
   pageWidth: PAGE_WIDTHS[props.doc.layout.width] ?? PAGE_WIDTHS.narrow,
-  // A getter, so heading levels follow block edits in the editor preview.
+  // Getters, so the preview follows edits: new heading levels, and pictures that arrive after the page is shown.
+  get assets() {
+    return props.context.assets;
+  },
   get headingLevels() {
     return levels.value;
   },

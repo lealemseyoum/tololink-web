@@ -3,7 +3,7 @@
   "page_type_id": "business_card",
   "name": "Classic card",
   "description": "Navy and grid, your name, title and company, contact details and a prominent Save Contact button.",
-  "version": 2,
+  "version": 3,
   "enabled": true,
   "theme": {
     "appearance": "light",
@@ -38,7 +38,8 @@
         "name": "Hanna Bekele",
         "job_title": "Senior Accountant",
         "company": "Bekele & Partners",
-        "bio": "Tax and bookkeeping for small businesses."
+        "bio": "Tax and bookkeeping for small businesses.",
+        "avatar_asset_id": "tpl_avatar_hanna"
       }
     },
     {

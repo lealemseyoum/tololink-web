@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { PageView, type PageDocument, type RenderContext } from "@tololink-pages/blocks";
 import pagesCss from "@tololink-pages/blocks/styles/pages.css?inline";
-import { PREVIEW_WIDTHS } from "@tololink-pages/core";
+import { PREVIEW_WIDTHS, sampleAssetIds } from "@tololink-pages/core";
 import { computed, onMounted, ref } from "vue";
+import { useSampleAssets } from "../samples";
 
 /**
  * A small, non-interactive picture of a page: the real page rendered at phone width and scaled
@@ -29,7 +30,12 @@ onMounted(() => {
   root.value = mount;
 });
 
-const context = computed<RenderContext>(() => ({ url: "https://example.com/p/preview", links: {}, assets: props.assets, beaconUrl: null, branding: false }));
+// A template's own pictures are bundled with the editor; load them only when a preview uses one.
+const samples = useSamplesWhenNeeded();
+function useSamplesWhenNeeded() {
+  return computed(() => (sampleAssetIds(props.doc).length ? useSampleAssets().value : {}));
+}
+const context = computed<RenderContext>(() => ({ url: "https://example.com/p/preview", links: {}, assets: { ...samples.value, ...props.assets }, beaconUrl: null, branding: false }));
 </script>
 
 <template>

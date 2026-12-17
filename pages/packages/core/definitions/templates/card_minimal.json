@@ -3,7 +3,7 @@
   "page_type_id": "business_card",
   "name": "Minimal card",
   "description": "Quiet serif type on warm stone, outline buttons and your contact details up front.",
-  "version": 2,
+  "version": 3,
   "enabled": true,
   "theme": {
     "appearance": "light",
@@ -39,7 +39,8 @@
       "props": {
         "name": "Yonas Girma",
         "job_title": "Architect",
-        "company": "Girma Studio"
+        "company": "Girma Studio",
+        "avatar_asset_id": "tpl_avatar_yonas"
       }
     },
     {

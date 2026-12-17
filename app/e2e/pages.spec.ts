@@ -163,7 +163,11 @@ test('a picture background is uploaded, covered by the background colour, and ca
     mimeType: 'image/png',
     buffer: png,
   });
-  await expect.poll(backdrop).toEqual({ kind: 'image', image_asset_id: 'a_up1', overlay: 60 });
+  await expect.poll(backdrop).toMatchObject({
+    kind: 'image',
+    image_asset_id: expect.stringMatching(/^a_up\d+$/),
+    overlay: 60,
+  });
 
   await page.getByRole('slider', { name: /Cover/ }).fill('80');
   await expect.poll(() => backdrop()?.['overlay']).toBe(80);
@@ -312,4 +316,48 @@ test('deleting a page asks first, then removes it', async ({ page, api }) => {
   await page.getByRole('alertdialog').getByRole('button', { name: 'Delete page' }).click();
   await expect.poll(() => api.pages.length).toBe(0);
   await expect(page.getByText('Abebe Shop')).toHaveCount(0);
+});
+
+/** Every asset id in a document, i.e. every string under a key ending in asset_id. */
+function assetIds(value: unknown): string[] {
+  if (Array.isArray(value)) return value.flatMap(assetIds);
+  if (value && typeof value === 'object')
+    return Object.entries(value).flatMap(([k, v]) =>
+      k.endsWith('asset_id') && typeof v === 'string' ? [v] : assetIds(v),
+    );
+  return [];
+}
+
+test("a new page from a template gets the template's pictures uploaded to it", async ({
+  page,
+  api,
+}) => {
+  api.addWorkspace('Acme', ['editor']);
+  await page.goto('/pages/new/setup?template=shop_grid');
+  await page.getByLabel('Page name').fill('Tigist Handmade');
+  await page.getByRole('button', { name: 'Create page' }).click();
+  await expect(page).toHaveURL(/\/pages\/p1\/build$/);
+  // The shop's photo and its four products.
+  await expect.poll(() => api.uploaded.length).toBe(5);
+  const ids = () => assetIds(api.pages[0]!.document);
+  await expect.poll(() => ids().length).toBe(5);
+  expect(ids().every((id) => /^a_up\d+$/.test(id))).toBe(true);
+  expect(JSON.stringify(api.pages[0]!.document)).not.toContain('tpl_');
+});
+
+test('a page is still created, without its pictures, when the uploads fail', async ({
+  page,
+  api,
+}) => {
+  api.addWorkspace('Acme', ['editor']);
+  api.failUploads = true;
+  await page.goto('/pages/new/setup?template=bio_classic');
+  await page.getByLabel('Page name').fill('Selam');
+  await page.getByRole('button', { name: 'Create page' }).click();
+  await expect(page).toHaveURL(/\/pages\/p1\/build$/);
+  expect(api.pages).toHaveLength(1);
+  expect(assetIds(api.pages[0]!.document)).toEqual([]);
+  expect(JSON.stringify(api.pages[0]!.document)).not.toContain('tpl_');
+  // The editor still shows the sample avatar where the photo goes.
+  await expect(page.getByText('Selam Tesfaye').first()).toBeVisible();
 });

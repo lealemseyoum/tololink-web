@@ -3,7 +3,7 @@
   "page_type_id": "products_services",
   "name": "Café menu",
   "description": "Warm golden gradient, a welcome banner, your menu with prices, opening hours and a WhatsApp order button.",
-  "version": 2,
+  "version": 3,
   "enabled": true,
   "theme": {
     "appearance": "light",
@@ -40,7 +40,8 @@
         "tagline": "Open daily · በየቀኑ ክፍት",
         "headline": "Kaldi's Corner Café",
         "text": "Fresh buna roasted in-house, pastries and breakfast in the heart of the city.",
-        "alt": ""
+        "alt": "A steaming cup of coffee with coffee beans",
+        "asset_id": "tpl_hero_cafe"
       }
     },
     {

@@ -49,6 +49,17 @@ with a one-line description. The new block goes after the open one and opens.
 `sample: true` (an optional field of the block in the document). The first edit of a block
 clears it. Renderers ignore it.
 
+**Sample pictures**: templates show photos and illustrations, drawn by
+`packages/editor-plugin/scripts/sample-images.py` (original artwork, WebP, embedded in a chunk
+that loads only when a template with pictures is shown). A template names them with ids that
+start with `tpl_` (`SAMPLE_ASSET_PREFIX` in core); previews render them as `data:` images,
+which the renderer accepts in preview mode only. Pictures can only be stored once the page
+exists, so the setup step creates the page without them, uploads each one through
+`EditorHost.upload` (built from the bytes: the dashboard's CSP blocks `fetch()` of a data URL),
+and saves the document once with the real asset ids. A failed upload, or a host without
+uploads, leaves the page without that picture, never without the page. After editing a
+template's pictures, run the script and commit the images and `images.generated.ts`.
+
 ### Design
 
 Page-wide only; blocks never carry these settings: colour presets, colours, font, button style

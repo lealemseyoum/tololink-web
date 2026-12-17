@@ -3,7 +3,7 @@
   "page_type_id": "link_in_bio",
   "name": "Night",
   "description": "Dark and bold: a deep gradient, your Telegram channel and WhatsApp first, then your links.",
-  "version": 2,
+  "version": 3,
   "enabled": true,
   "theme": {
     "appearance": "dark",
@@ -38,7 +38,8 @@
       "visible": true,
       "props": {
         "name": "Dawit Alemu",
-        "bio": "Comedian and MC. Shows across Addis Ababa."
+        "bio": "Comedian and MC. Shows across Addis Ababa.",
+        "avatar_asset_id": "tpl_avatar_dawit"
       }
     },
     {

@@ -3,7 +3,7 @@
   "page_type_id": "campaign",
   "name": "Launch",
   "description": "Deep blue gradient, a big headline and button, three highlights, then details and contact.",
-  "version": 2,
+  "version": 3,
   "enabled": true,
   "theme": {
     "appearance": "dark",
@@ -45,9 +45,10 @@
         "tagline": "Launching 1 Meskerem",
         "headline": "Pay your bills from your phone",
         "text": "Electricity, water and airtime in one place. Fast, safe and in Amharic.",
-        "alt": "",
+        "alt": "A phone showing a paid bill",
         "cta_label": "Join the waiting list",
-        "cta_url": "https://example.com/"
+        "cta_url": "https://example.com/",
+        "asset_id": "tpl_hero_phone"
       }
     },
     {
