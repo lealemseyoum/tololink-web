@@ -4,6 +4,12 @@ Pages is released with tololink-web since the move: its tag `v<version>` makes t
 (editor bundled) and the renderer and web images at that version. Entries up to 0.2.0 are
 tololink-pages releases.
 
+## 0.11.0 - 2026-12-17
+
+- Pages list: the empty state now shows what a page is, with a card for each page type that opens the template picker on that type.
+- Editor: publishing a page that still has a template's sample content asks first; **Review sample content** opens the first such block.
+- The Digital business card page type has its own icon (it showed a question mark).
+
 ## 0.10.3 - 2026-12-16
 
 - Pages list: **Delete page** works again (the confirm dialog cleared the page before deleting it, so nothing happened).
