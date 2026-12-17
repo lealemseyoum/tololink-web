@@ -4,6 +4,13 @@ Pages is released with tololink-web since the move: its tag `v<version>` makes t
 (editor bundled) and the renderer and web images at that version. Entries up to 0.2.0 are
 tololink-pages releases.
 
+## 0.13.0 - 2026-12-17
+
+- Plan screen: pay for a plan in birr. Choose monthly or yearly, press **Upgrade** (or **Renew**) and pay on Chapa's page; coming back, the dashboard checks the payment and changes the plan. Only owners and admins can pay.
+- The plan shows when it ends ("Runs until ..."); after that the workspace goes back to Free, and your links, QR codes and pages keep working.
+- A **Payments** list shows every attempt with its status. A failed or cancelled payment changes nothing.
+- Needs the ToloLink backend 0.9.0 or newer.
+
 ## 0.12.2 - 2026-12-17
 
 - Links and QR Codes: an empty list is now a landing page like Pages has: what the feature is for, a button to create the first one, and cards to start (create, import, add a QR code or a page; or one card per QR type). Searches and filters with no result still show the list.
