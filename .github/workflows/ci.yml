@@ -119,6 +119,9 @@ jobs:
       - name: Unit tests
         run: npm test
 
+      - name: Homepage renderer (deploy/site-render.mjs)
+        run: node --test ../deploy/
+
       - name: Build
         run: npm run build
 

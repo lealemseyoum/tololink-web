@@ -45,17 +45,16 @@
     });
   });
 
-  var PRICES = {
-    month: { price: '1,500 ETB', note: 'Billed monthly' },
-    year: { price: '1,250 ETB', note: '15,000 ETB billed yearly' },
-  };
+  // The prices come from the HTML (deploy/site-render.mjs writes them from the plans in the database).
+  var priceEl = document.getElementById('pro-price');
+  var noteEl = document.getElementById('pro-note');
   var segs = Array.prototype.slice.call(document.querySelectorAll('.billing .seg'));
   segs.forEach(function (seg) {
     seg.addEventListener('click', function () {
       var period = seg.getAttribute('data-period');
       segs.forEach(function (s) { s.setAttribute('aria-pressed', s === seg ? 'true' : 'false'); });
-      document.querySelector('#pro-price strong').textContent = PRICES[period].price;
-      document.getElementById('pro-note').textContent = PRICES[period].note;
+      priceEl.querySelector('strong').textContent = priceEl.getAttribute('data-' + period);
+      noteEl.textContent = noteEl.getAttribute('data-' + period);
     });
   });
 })();

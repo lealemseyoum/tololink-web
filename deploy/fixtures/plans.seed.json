@@ -1,0 +1,72 @@
+[
+    {
+        "code": "free",
+        "name": "Free",
+        "prices": [
+            {
+                "currency": "ETB",
+                "billing_period": "month",
+                "amount_minor": 0
+            },
+            {
+                "currency": "USD",
+                "billing_period": "month",
+                "amount_minor": 0
+            }
+        ],
+        "capabilities": {
+            "export.xlsx": false,
+            "export.csv": false,
+            "api_keys": false,
+            "qr.logo": true,
+            "pages.custom_branding": false
+        },
+        "limits": {
+            "links.per_month": 50,
+            "qr.dynamic.max": 5,
+            "members.max": 1,
+            "analytics.history_days": 30,
+            "pages.max": 1
+        }
+    },
+    {
+        "code": "pro",
+        "name": "Pro",
+        "prices": [
+            {
+                "currency": "ETB",
+                "billing_period": "month",
+                "amount_minor": 150000
+            },
+            {
+                "currency": "ETB",
+                "billing_period": "year",
+                "amount_minor": 1500000
+            },
+            {
+                "currency": "USD",
+                "billing_period": "month",
+                "amount_minor": 2500
+            },
+            {
+                "currency": "USD",
+                "billing_period": "year",
+                "amount_minor": 25000
+            }
+        ],
+        "capabilities": {
+            "export.xlsx": true,
+            "export.csv": true,
+            "api_keys": true,
+            "qr.logo": true,
+            "pages.custom_branding": true
+        },
+        "limits": {
+            "links.per_month": 3000,
+            "qr.dynamic.max": 500,
+            "members.max": 10,
+            "analytics.history_days": 395,
+            "pages.max": 50
+        }
+    }
+]
