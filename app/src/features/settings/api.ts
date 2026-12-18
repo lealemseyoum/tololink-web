@@ -19,6 +19,21 @@ import type {
   WorkspaceRole,
 } from '@/api/types';
 
+// --- your data --------------------------------------------------------------------------
+
+/** Everything authkit and ToloLink hold about the signed-in person. Needs a recent sign-in. */
+export async function downloadMyData(): Promise<unknown> {
+  return unwrap(api.GET('/api/v1/auth/me/data'));
+}
+
+/** Erase the account. Needs a recent sign-in (and the second factor when it is on). */
+export async function deleteAccount(): Promise<void> {
+  await unwrap(api.POST('/api/v1/auth/me/delete', { body: { confirm: DELETE_PHRASE } }));
+}
+
+/** What authkit wants typed back before it erases an account. */
+export const DELETE_PHRASE = 'delete my account';
+
 // --- installation -----------------------------------------------------------------------
 
 export async function fetchInstance(): Promise<Instance> {

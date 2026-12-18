@@ -960,6 +960,48 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/auth/me/data': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * My Data
+     * @description Download everything stored about the caller (JSON; recent sign-in).
+     */
+    get: operations['my_data_api_v1_auth_me_data_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/me/delete': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Delete Me
+     * @description Delete the caller's account for good (recent sign-in; with MFA on, the sign-in must have used it).
+     *
+     *     409 if the user still owns an organisation alone.
+     */
+    post: operations['delete_me_api_v1_auth_me_delete_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/auth/billing/plans': {
     parameters: {
       query?: never;
@@ -2922,6 +2964,17 @@ export interface components {
       total: number;
       /** Unique Visitors */
       unique_visitors: number;
+    };
+    /**
+     * DeleteIn
+     * @description Body of ``POST /me/delete``: the user types the confirmation phrase.
+     */
+    DeleteIn: {
+      /**
+       * Confirm
+       * @constant
+       */
+      confirm: 'delete my account';
     };
     /**
      * DraftIn
@@ -6254,6 +6307,57 @@ export interface operations {
         content: {
           'application/json': components['schemas']['ActivityOut'][];
         };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  my_data_api_v1_auth_me_data_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+    };
+  };
+  delete_me_api_v1_auth_me_delete_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['DeleteIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Validation Error */
       422: {

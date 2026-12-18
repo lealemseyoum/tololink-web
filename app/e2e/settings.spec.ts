@@ -105,6 +105,29 @@ test.describe('account', () => {
     await expect(page.getByTestId('mfa-status')).toHaveText('On: authenticator app');
   });
 
+  test('downloading your data, and deleting the account', async ({ page, api }) => {
+    api.signedIn = true;
+    api.addWorkspace('Acme');
+
+    await page.goto('/settings/account/security');
+    const download = page.waitForEvent('download');
+    await page.getByTestId('download-data').click();
+    expect((await download).suggestedFilename()).toBe('my-tololink-data.json');
+
+    await page.getByTestId('delete-account').click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('textbox').fill('delete');
+    await dialog.getByRole('button', { name: 'Delete my account' }).click();
+    await expect(page.getByText('Type "delete my account" exactly')).toBeVisible();
+    expect(api.accountDeleted).toBeNull();
+
+    await page.getByTestId('delete-account').click();
+    await page.getByRole('dialog').getByRole('textbox').fill('delete my account');
+    await page.getByRole('dialog').getByRole('button', { name: 'Delete my account' }).click();
+    await expect(page).toHaveURL(/\/sign-in/);
+    expect(api.accountDeleted).toBe('delete my account');
+  });
+
   test('signing out another device', async ({ page, api }) => {
     api.signedIn = true;
     api.addWorkspace('Acme');

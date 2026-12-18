@@ -158,6 +158,11 @@
     </section>
 
     <RecoveryCodesDialog v-model="codesOpen" :codes="recoveryCodes" />
+
+    <section>
+      <h2 class="mb-2 text-lg font-medium">Your data</h2>
+      <YourDataCard />
+    </section>
   </div>
 </template>
 
@@ -178,6 +183,7 @@ import { computed, onBeforeUnmount, ref } from 'vue';
 import { ApiError, errorMessage } from '@/api/errors';
 import { isStepUp } from '@/features/auth/reauth';
 
+import YourDataCard from '../components/YourDataCard.vue';
 import RecoveryCodesDialog from '../components/RecoveryCodesDialog.vue';
 import type { TotpEnrollment } from '../api';
 import { useChangePassword, useMfa, useMfaMutations } from '../queries';

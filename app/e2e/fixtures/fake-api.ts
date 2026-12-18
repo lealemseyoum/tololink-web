@@ -50,6 +50,8 @@ export class FakeApi {
   private payment: Json | null = null;
 
   signedIn = false;
+  /** The phrase the dashboard sent to delete the account. */
+  accountDeleted: string | null = null;
   email = 'ada@example.com';
   /** Entitlements of every workspace. */
   capabilities: Record<string, boolean> = {
@@ -518,6 +520,13 @@ export class FakeApi {
         permissions: [],
         transport: 'cookie',
       });
+    }
+    if (method === 'GET' && path === '/auth/me/data')
+      return this.json(route, 200, { account: { email: this.email }, tololink: { links: [] } });
+    if (method === 'POST' && path === '/auth/me/delete') {
+      this.accountDeleted = (route.request().postDataJSON() as { confirm: string }).confirm;
+      this.signedIn = false;
+      return route.fulfill({ status: 204 });
     }
     if (method === 'POST' && path === '/auth/sign-out') {
       this.signedIn = false;
