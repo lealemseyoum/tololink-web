@@ -4,6 +4,11 @@ Pages is released with tololink-web since the move: its tag `v<version>` makes t
 (editor bundled) and the renderer and web images at that version. Entries up to 0.2.0 are
 tololink-pages releases.
 
+## 0.14.2 - 2026-12-18
+
+- Homepage (tololink.com): the text "paying online is coming soon" is replaced by how paying works, and **Choose Pro** now opens the plan page.
+- The homepage's prices, limits and plan comparison are filled in from the plans in the database when it is deployed (`deploy/site.sh`), so they cannot drift from what the app sells. `--offline` ships the numbers already in the page.
+
 ## 0.14.1 - 2026-12-18
 
 - Links, QR Codes, Pages and Campaigns now open the same way: a header, then (before you have created anything) a banner with a picture and cards to start from. Pages no longer sits in a narrow centered column; it fills the screen like the others.
