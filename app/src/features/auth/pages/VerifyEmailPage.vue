@@ -72,6 +72,12 @@ const busy = ref(false);
 
 onMounted(async () => {
   const token = typeof route.query.token === 'string' ? route.query.token : '';
+  if (!token) {
+    // Opened without a link (from the sign-in page): just ask for a new one.
+    problem.value = 'Enter the address you registered with and we will email you a new link.';
+    state.value = 'failed';
+    return;
+  }
   try {
     await verifyEmail(token);
     state.value = 'done';

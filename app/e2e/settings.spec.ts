@@ -329,6 +329,29 @@ test.describe('workspace', () => {
 });
 
 test.describe('email verification', () => {
+  test('a failed sign-in with email on reminds new accounts to confirm their address', async ({
+    page,
+    api,
+  }) => {
+    api.emailDelivery = true;
+    await page.goto('/sign-in');
+    await page.getByLabel('Email').fill(api.email);
+    await page.getByLabel('Password').fill('not the password');
+    await page.getByRole('button', { name: 'Sign in' }).click();
+    await expect(page.getByTestId('unverified-hint')).toContainText('confirmed your address');
+    await page.getByTestId('unverified-hint').getByRole('link').click();
+    await expect(page).toHaveURL(/\/verify-email$/);
+    await expect(page.getByTestId('invalid')).toContainText('Enter the address you registered');
+  });
+
+  test('without email a new account is told it needs activating', async ({ page }) => {
+    await page.goto('/register');
+    await page.getByTestId('email').fill('new@example.com');
+    await page.getByLabel('Password').fill('a long enough password');
+    await page.getByRole('button', { name: 'Create account' }).click();
+    await expect(page.getByTestId('no-email')).toContainText("can't send email yet");
+  });
+
   test('the emailed link confirms the address', async ({ page }) => {
     await page.goto('/verify-email?token=verify-token-0123456789');
     await expect(page.getByTestId('verified')).toBeVisible();
