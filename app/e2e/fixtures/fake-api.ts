@@ -112,6 +112,8 @@ export class FakeApi {
   revokedSessions: string[] = [];
   passwordChanges = 0;
   members: Json[] = [];
+  /** Bodies posted to authkit's ownership transfer. */
+  ownerTransfers: { user_id: string; previous_owner_roles: string[] }[] = [];
   invitations: Json[] = [];
   apiKeys: Json[] = [];
   timeZone = 'Africa/Addis_Ababa';
@@ -825,6 +827,17 @@ export class FakeApi {
         this.invitations = this.invitations.filter((i) => i.id !== m![1]);
         return route.fulfill({ status: 204 });
       }
+    }
+    if (/^\/auth\/orgs\/[\w-]+\/owner$/.test(path) && method === 'POST') {
+      const to = body() as { user_id: string; previous_owner_roles: string[] };
+      this.ownerTransfers.push(to);
+      const list = this.memberList();
+      const old = list.find((x) => (x.roles as string[]).includes('owner'));
+      const next = list.find((x) => x.user_id === to.user_id);
+      if (!old || !next) return this.json(route, 404, { detail: 'Not found.', code: 'not_found' });
+      old.roles = to.previous_owner_roles;
+      next.roles = [...(next.roles as string[]), 'owner'];
+      return route.fulfill({ status: 204 });
     }
     if ((m = /^\/auth\/orgs\/[\w-]+\/members\/([\w-]+)$/.exec(path))) {
       const member = this.memberList().find((x) => x.user_id === m![1]);

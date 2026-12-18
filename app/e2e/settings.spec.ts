@@ -220,6 +220,31 @@ test.describe('workspace', () => {
     await expect(page.getByTestId('member')).toHaveCount(1);
   });
 
+  test('making another member the owner uses authkit and demotes the caller to Admin', async ({
+    page,
+    api,
+  }) => {
+    api.signedIn = true;
+    api.addWorkspace('Acme');
+    api.members = [
+      { user_id: 'u1', email: api.email, display_name: 'Ada', roles: ['owner'], joined_at: null },
+      {
+        user_id: 'u2',
+        email: 'sam@example.com',
+        display_name: 'Sam',
+        roles: ['admin'],
+        joined_at: null,
+      },
+    ];
+
+    await page.goto('/settings/workspace/members');
+    await page.getByTestId('member-actions').last().click();
+    await page.getByTestId('member-transfer').click();
+    await page.getByRole('dialog').getByRole('button').last().click();
+    await expect(page.getByText('Ownership transferred')).toBeVisible();
+    expect(api.ownerTransfers).toEqual([{ user_id: 'u2', previous_owner_roles: ['admin'] }]);
+  });
+
   test('API keys need the plan, then show the secret once', async ({ page, api }) => {
     api.signedIn = true;
     api.addWorkspace('Acme');

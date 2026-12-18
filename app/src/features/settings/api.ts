@@ -173,12 +173,12 @@ export async function removeMember(workspaceId: string, userId: string): Promise
   );
 }
 
-/** Make another member the Owner; the caller becomes an Admin. */
+/** Make another member the Owner; the caller becomes an Admin (needs a recent sign-in). */
 export async function transferOwnership(workspaceId: string, userId: string): Promise<void> {
   await unwrap(
-    api.POST('/api/v1/workspaces/current/owner', {
-      ...inWorkspace(workspaceId),
-      body: { user_id: userId },
+    api.POST('/api/v1/auth/orgs/{org_id}/owner', {
+      params: { path: { org_id: workspaceId } },
+      body: { user_id: userId, previous_owner_roles: ['admin'] },
     }),
   );
 }

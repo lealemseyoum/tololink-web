@@ -1498,26 +1498,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/api/v1/workspaces/current/owner': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Transfer Ownership
-     * @description Hand the Owner role to another member; the caller becomes an Admin.
-     */
-    post: operations['transfer_ownership_api_v1_workspaces_current_owner_post'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   '/api/v1/workspaces/current/members': {
     parameters: {
       query?: never;
@@ -4411,17 +4391,6 @@ export interface components {
       time_zone: string;
     };
     /**
-     * TransferIn
-     * @description New owner (must already be a member).
-     */
-    TransferIn: {
-      /**
-       * User Id
-       * Format: uuid
-       */
-      user_id: string;
-    };
-    /**
      * UsageOut
      * @description How much of a limit is used (``limit`` ``null`` = unlimited).
      */
@@ -7121,37 +7090,6 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['WorkspaceOut'];
-        };
-      };
-    };
-  };
-  transfer_ownership_api_v1_workspaces_current_owner_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['TransferIn'];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
         };
       };
     };
