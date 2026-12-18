@@ -4,6 +4,10 @@ Pages is released with tololink-web since the move: its tag `v<version>` makes t
 (editor bundled) and the renderer and web images at that version. Entries up to 0.2.0 are
 tololink-pages releases.
 
+## 0.16.0 - 2026-12-18
+
+- Account → Security has **Your data**: download everything ToloLink and authkit hold about you (JSON), and delete your account (type the phrase; asks you to sign in again first; refused while you own a workspace). Needs ToloLink 0.11.0.
+
 ## 0.15.0 - 2026-12-18
 
 - Paying for a plan now goes through the backend's authkit billing (ToloLink 0.10.0): the plan page subscribes, then pays the invoice on Chapa; the return page follows the payment by id kept in this tab; payment history lists invoices. Needs ToloLink 0.10.0.

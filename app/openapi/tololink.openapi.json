@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "ToloLink API",
-    "version": "0.10.0"
+    "version": "0.11.0"
   },
   "paths": {
     "/api/v1/auth/sign-out": {
@@ -2363,6 +2363,61 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/me/data": {
+      "get": {
+        "tags": [
+          "privacy"
+        ],
+        "summary": "My Data",
+        "description": "Download everything stored about the caller (JSON; recent sign-in).",
+        "operationId": "my_data_api_v1_auth_me_data_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/me/delete": {
+      "post": {
+        "tags": [
+          "privacy"
+        ],
+        "summary": "Delete Me",
+        "description": "Delete the caller's account for good (recent sign-in; with MFA on, the sign-in must have used it).\n\n409 if the user still owns an organisation alone.",
+        "operationId": "delete_me_api_v1_auth_me_delete_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
           },
           "422": {
             "description": "Validation Error",
@@ -9108,6 +9163,21 @@
         ],
         "title": "CountsOut",
         "description": "Clicks (``click`` channel), scans (QR codes, ``?r=qr``), their total, and unique visitors.\n\n``unique_visitors`` counts a visitor once per day; over several days it is the sum of daily unique visitors."
+      },
+      "DeleteIn": {
+        "properties": {
+          "confirm": {
+            "type": "string",
+            "const": "delete my account",
+            "title": "Confirm"
+          }
+        },
+        "type": "object",
+        "required": [
+          "confirm"
+        ],
+        "title": "DeleteIn",
+        "description": "Body of ``POST /me/delete``: the user types the confirmation phrase."
       },
       "DraftIn": {
         "properties": {

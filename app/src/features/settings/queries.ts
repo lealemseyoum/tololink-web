@@ -5,6 +5,7 @@ import type { ApiKeyIn, Profile, WorkspaceRole } from '@/api/types';
 import { myWorkspacesKey } from '@/features/workspaces/queries';
 import { useWorkspaceStore, wsKey } from '@/features/workspaces/store';
 import { withReauth } from '@/features/auth/reauth';
+import { saveBlob } from '@/shared/saveBlob';
 
 import * as settings from './api';
 
@@ -42,6 +43,28 @@ export function useChangePassword() {
     mutationFn: ({ current, next }: { current: string; next: string }) =>
       withReauth(() => settings.changePassword(current, next)),
     onSuccess: () => qc.invalidateQueries({ queryKey: sessionsKey }),
+  });
+}
+
+/** Download the person's data as a JSON file. */
+export function useDownloadMyData() {
+  return useMutation({
+    mutationFn: async () => {
+      const data = await withReauth(settings.downloadMyData);
+      saveBlob(
+        new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }),
+        'my-tololink-data.json',
+      );
+    },
+  });
+}
+
+/** Erase the account; the caller then leaves for the sign-in page (the session is gone). */
+export function useDeleteAccount() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => withReauth(settings.deleteAccount),
+    onSuccess: () => qc.clear(),
   });
 }
 
