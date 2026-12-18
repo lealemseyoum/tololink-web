@@ -328,6 +328,22 @@ test.describe('workspace', () => {
   });
 });
 
+test.describe('email verification', () => {
+  test('the emailed link confirms the address', async ({ page }) => {
+    await page.goto('/verify-email?token=verify-token-0123456789');
+    await expect(page.getByTestId('verified')).toBeVisible();
+  });
+
+  test('an old link says so and offers a new one', async ({ page, api }) => {
+    await page.goto('/verify-email?token=used-already-0123456789');
+    await expect(page.getByTestId('invalid')).toContainText('not valid any more');
+    await page.getByTestId('email').fill('ada@example.com');
+    await page.getByTestId('resend').click();
+    await expect(page.getByTestId('resent')).toBeVisible();
+    expect(api.verificationResent).toBe('ada@example.com');
+  });
+});
+
 test.describe('invitations', () => {
   test('signed out: sign in, then accept', async ({ page, api }) => {
     api.addWorkspace('Acme');

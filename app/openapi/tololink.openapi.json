@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "ToloLink API",
-    "version": "0.11.0"
+    "version": "0.11.1"
   },
   "paths": {
     "/api/v1/auth/sign-out": {
@@ -3128,6 +3128,86 @@
         "responses": {
           "204": {
             "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/verify-email": {
+      "post": {
+        "tags": [
+          "email verification"
+        ],
+        "summary": "Verify Email",
+        "description": "Confirm an email address with the token from the verification link.\n\nThe frontend page at ``verify_email_path`` should POST the token here. The\ntoken is only consumed on POST, so email scanners that open the link (GET)\ncan't use it up. Returns 400 ``invalid_or_expired_token`` for bad links.",
+        "operationId": "verify_email_api_v1_auth_verify_email_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/verify-email/resend": {
+      "post": {
+        "tags": [
+          "email verification"
+        ],
+        "summary": "Resend",
+        "description": "Send a new verification link. Always 202, whether or not the address has an account.",
+        "operationId": "resend_api_v1_auth_verify_email_resend_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResendIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
           },
           "422": {
             "description": "Validation Error",
@@ -11928,6 +12008,21 @@
         "title": "ReportOut",
         "description": "A report. Each section is a list of rows:\n\n* breakdowns: ``{\"value\": ..., \"clicks\", \"scans\", \"total\", \"unique_visitors\"}``; ``value`` ``null`` means\n  unknown or not set (for referrers: direct or hidden). Link rows add ``short_url`` and ``title`` (or\n  ``deleted``); region and city rows add ``country`` (and ``region``).\n* campaign ``pages``: ``{\"value\": <page id>, \"title\", \"url\", \"published\", \"views\", \"unique_visitors\", \"clicks\"}``;\n  ``meta.pages`` has their ``count``, ``views``, ``unique_visitors``, ``actions``, ``clicks`` and ``ctr``.\n* trends (``trend``): ``{\"start\": <local time with offset>, \"clicks\", ...}``, one per bucket, zeros included."
       },
+      "ResendIn": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email"
+        ],
+        "title": "ResendIn",
+        "description": "Resend body.\n\nAttributes:\n    email: The address to send a new link to."
+      },
       "ResetIn": {
         "properties": {
           "token": {
@@ -12573,6 +12668,22 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "VerifyIn": {
+        "properties": {
+          "token": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 16,
+            "title": "Token"
+          }
+        },
+        "type": "object",
+        "required": [
+          "token"
+        ],
+        "title": "VerifyIn",
+        "description": "Verification body.\n\nAttributes:\n    token: The ``token`` query parameter from the emailed link."
       },
       "WorkspaceInvitationOut": {
         "properties": {

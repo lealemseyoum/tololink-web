@@ -27,6 +27,13 @@ export const authRoutes: RouteRecordRaw[] = [
     meta: { public: true, title: 'Choose a new password' },
   },
   {
+    // authkit's verify_email_path: the link in the address-verification email. Works signed in or out.
+    path: '/verify-email',
+    name: 'verify-email',
+    component: () => import('./pages/VerifyEmailPage.vue'),
+    meta: { public: true, title: 'Confirm your email' },
+  },
+  {
     // authkit's invite_path: the link in an invitation. Works signed in or out.
     path: '/accept-invite',
     name: 'accept-invite',
