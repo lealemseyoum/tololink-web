@@ -248,7 +248,7 @@ test.describe('workspace', () => {
     await expect(page.getByTestId('payment-return')).toHaveAttribute('data-status', 'paid', {
       timeout: 15_000,
     });
-    await expect(page.getByTestId('payment-message')).toContainText('Your Pro plan runs until');
+    await expect(page.getByTestId('payment-message')).toContainText('Your plan runs until');
     await expect(page.getByTestId('plan-name')).toHaveText('Pro');
     await expect(page.getByTestId('plan-until')).toContainText('Jan 17, 2027');
     await expect(page.getByTestId('payment-status')).toHaveText('Paid');
@@ -270,17 +270,17 @@ test.describe('workspace', () => {
     await expect(page.getByTestId('payment-return')).toHaveAttribute('data-status', 'failed');
     await expect(page.getByTestId('payment-message')).toContainText('failed or was cancelled');
     await expect(page.getByTestId('plan-name')).toHaveText('Free');
-    await expect(page.getByTestId('payment-status')).toHaveText('Failed');
+    await expect(page.getByTestId('payment-status')).toHaveText('Waiting'); // the invoice is still open
   });
 
   test('when payments are not set up the page says so', async ({ page, api }) => {
     api.signedIn = true;
     api.addWorkspace('Acme');
-    api.checkoutFails = 503;
+    api.noPaymentMethods = true;
 
     await page.goto('/settings/workspace/plan');
-    await page.getByTestId('upgrade').click();
     await expect(page.getByTestId('billing-note')).toContainText("Paying online isn't available");
+    await expect(page.getByTestId('upgrade')).toBeDisabled();
   });
 
   test('another plan running blocks paying for a different one; editors cannot pay', async ({

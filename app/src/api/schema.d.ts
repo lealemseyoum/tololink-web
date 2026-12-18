@@ -600,6 +600,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/auth/orgs/{org_id}/owner': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Transfer Ownership
+     * @description Hand the organisation to another member; the caller (an owner) keeps ``previous_owner_roles``.
+     */
+    post: operations['transfer_ownership_api_v1_auth_orgs__org_id__owner_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/auth/orgs/{org_id}/groups': {
     parameters: {
       query?: never;
@@ -940,6 +960,334 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/auth/billing/plans': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Plans
+     * @description Public plans and add-ons with prices (minor units), features and limits.
+     */
+    get: operations['plans_api_v1_auth_billing_plans_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/billing/subscription': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Subscription
+     * @description The customer's open subscription, or ``null``.
+     */
+    get: operations['subscription_api_v1_auth_billing_subscription_get'];
+    put?: never;
+    /**
+     * Subscribe
+     * @description Subscribe (``billing:manage`` in the organisation). 409 if a subscription exists.
+     */
+    post: operations['subscribe_api_v1_auth_billing_subscription_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/billing/entitlements': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Entitlements
+     * @description Features and limits in effect for the customer.
+     */
+    get: operations['entitlements_api_v1_auth_billing_entitlements_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/billing/usage': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Usage
+     * @description Current-period usage of every metered limit (``Catalog(meters=...)``).
+     */
+    get: operations['usage_api_v1_auth_billing_usage_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/billing/subscription/plan': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Change Plan
+     * @description Upgrade now or downgrade at the end of the period (``billing:manage``).
+     */
+    post: operations['change_plan_api_v1_auth_billing_subscription_plan_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/billing/subscription/addons': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Set Addons
+     * @description Replace add-on quantities (``billing:manage``).
+     */
+    put: operations['set_addons_api_v1_auth_billing_subscription_addons_put'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/billing/subscription/cancel': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Cancel
+     * @description Cancel at period end, or immediately (``billing:manage``).
+     */
+    post: operations['cancel_api_v1_auth_billing_subscription_cancel_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/billing/subscription/resume': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Resume
+     * @description Undo a scheduled cancellation (``billing:manage``).
+     */
+    post: operations['resume_api_v1_auth_billing_subscription_resume_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/billing/invoices': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Invoices
+     * @description The customer's invoices, newest first.
+     */
+    get: operations['invoices_api_v1_auth_billing_invoices_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/billing/checkout': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Checkout
+     * @description Pay the subscription's open invoice (issued if needed) with a payment method (``billing:manage``).
+     *
+     *     Returns the payment's ``next_action`` (redirect, phone prompt or instructions); once the
+     *     payment succeeds the invoice is settled and the subscription activated. ``return_url``
+     *     must be on one of the app's own origins, so the checkout can't be used as an open redirect.
+     */
+    post: operations['checkout_api_v1_auth_billing_checkout_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/payments/methods': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Methods
+     * @description Payment methods available for a currency (and amount).
+     */
+    get: operations['methods_api_v1_auth_payments_methods_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/payments/{payment_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Payment
+     * @description A payment of the caller's customer (user, or the organisation it acts in).
+     */
+    get: operations['get_payment_api_v1_auth_payments__payment_id__get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/payments/{payment_id}/refresh': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Refresh
+     * @description Check the payment with its platform now (e.g. while the payer approves a phone prompt).
+     */
+    post: operations['refresh_api_v1_auth_payments__payment_id__refresh_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/payments/{payment_id}/cancel': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Cancel
+     * @description Abandon a pending payment.
+     */
+    post: operations['cancel_api_v1_auth_payments__payment_id__cancel_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/payments/callback/{gateway}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Callback
+     * @description Called by a platform (or its redirect) after a payment; verifies it with the platform.
+     */
+    get: operations['callback_api_v1_auth_payments_callback__gateway__get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/payments/webhooks/{gateway}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Webhook
+     * @description A platform's notification. 400 if the signature is invalid.
+     */
+    post: operations['webhook_api_v1_auth_payments_webhooks__gateway__post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/auth/password/forgot': {
     parameters: {
       query?: never;
@@ -1181,88 +1529,6 @@ export interface paths {
     get: operations['usage_api_v1_workspaces_current_usage_get'];
     put?: never;
     post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/billing/checkout': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Checkout
-     * @description Start paying for one month or year of a plan in birr; send the customer to ``checkout_url``.
-     */
-    post: operations['checkout_api_v1_billing_checkout_post'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/billing/payments': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * List Payments
-     * @description The workspace's payments, newest first.
-     */
-    get: operations['list_payments_api_v1_billing_payments_get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/billing/payments/{payment_id}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Get Payment
-     * @description One payment (as stored).
-     */
-    get: operations['get_payment_api_v1_billing_payments__payment_id__get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/billing/payments/{payment_id}/verify': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Verify Payment
-     * @description Ask the provider about a pending payment and grant the plan if it is paid. Safe to repeat.
-     *
-     *     The dashboard calls this when the customer comes back from the checkout page.
-     */
-    post: operations['verify_payment_api_v1_billing_payments__payment_id__verify_post'];
     delete?: never;
     options?: never;
     head?: never;
@@ -2235,6 +2501,36 @@ export interface components {
       user_agent: string | null;
     };
     /**
+     * AddOnOut
+     * @description An add-on.
+     */
+    AddOnOut: {
+      /** Code */
+      code: string;
+      /** Name */
+      name: string;
+      /** Prices */
+      prices: components['schemas']['BillingPriceOut'][];
+      /** Features */
+      features: string[];
+      /** Limits */
+      limits: {
+        [key: string]: number;
+      };
+      /** Max Quantity */
+      max_quantity: number;
+    };
+    /**
+     * AddOnsIn
+     * @description Body of ``PUT /billing/subscription/addons``.
+     */
+    AddOnsIn: {
+      /** Addons */
+      addons: {
+        [key: string]: number;
+      };
+    };
+    /**
      * AllowedIpsIn
      * @description Body of ``PUT .../allowed-ips``: the networks the key works from; empty removes the restriction.
      */
@@ -2327,6 +2623,107 @@ export interface components {
       width: number;
       /** Height */
       height: number;
+    };
+    /**
+     * BillingCheckoutIn
+     * @description Body of ``POST /billing/checkout``.
+     */
+    BillingCheckoutIn: {
+      /** Method */
+      method: string;
+      /** Return Url */
+      return_url: string;
+      /** First Name */
+      first_name?: string | null;
+      /** Last Name */
+      last_name?: string | null;
+      /** Phone */
+      phone?: string | null;
+    };
+    /**
+     * BillingCheckoutOut
+     * @description The invoice and how to pay it.
+     */
+    BillingCheckoutOut: {
+      invoice: components['schemas']['InvoiceOut'];
+      /**
+       * Payment Id
+       * Format: uuid
+       */
+      payment_id: string;
+      /** Payment Status */
+      payment_status: string;
+      /** Next Action */
+      next_action: {
+        [key: string]: unknown;
+      };
+    };
+    /**
+     * BillingEntitlementsOut
+     * @description What the customer may use now.
+     */
+    BillingEntitlementsOut: {
+      /** Plan Code */
+      plan_code: string | null;
+      /** Status */
+      status: string | null;
+      /** Features */
+      features: string[];
+      /** Limits */
+      limits: {
+        [key: string]: number | null;
+      };
+    };
+    /**
+     * BillingPlanOut
+     * @description A public plan.
+     */
+    BillingPlanOut: {
+      /** Code */
+      code: string;
+      /** Name */
+      name: string;
+      /** Prices */
+      prices: components['schemas']['BillingPriceOut'][];
+      /** Features */
+      features: string[];
+      /** Limits */
+      limits: {
+        [key: string]: number | null;
+      };
+      /** Trial Days */
+      trial_days: number;
+      /** Rank */
+      rank: number;
+    };
+    /**
+     * BillingPriceOut
+     * @description A price.
+     */
+    BillingPriceOut: {
+      /** Currency */
+      currency: string;
+      /** Interval */
+      interval: string;
+      /** Amount */
+      amount: number;
+    };
+    /**
+     * BillingUsageOut
+     * @description Usage of one meter in the current period.
+     */
+    BillingUsageOut: {
+      /** Meter */
+      meter: string;
+      /** Used */
+      used: number;
+      /** Limit */
+      limit: number | null;
+      /**
+       * Period Start
+       * Format: date-time
+       */
+      period_start: string;
     };
     /**
      * CampaignIn
@@ -2436,6 +2833,29 @@ export interface components {
       ends_on?: string | null;
     };
     /**
+     * CancelIn
+     * @description Body of ``POST /billing/subscription/cancel``.
+     */
+    CancelIn: {
+      /**
+       * Immediately
+       * @default false
+       */
+      immediately?: boolean;
+    };
+    /**
+     * CatalogOut
+     * @description The public catalogue.
+     */
+    CatalogOut: {
+      /** Plans */
+      plans: components['schemas']['BillingPlanOut'][];
+      /** Addons */
+      addons: components['schemas']['AddOnOut'][];
+      /** Default Plan */
+      default_plan: string | null;
+    };
+    /**
      * ChangePasswordIn
      * @description Password-change body.
      *
@@ -2454,37 +2874,6 @@ export interface components {
        * Format: password
        */
       new_password: string;
-    };
-    /**
-     * CheckoutIn
-     * @description Start paying for one period of a plan (in birr).
-     */
-    CheckoutIn: {
-      /**
-       * Plan
-       * @example pro
-       */
-      plan: string;
-      /**
-       * Billing Period
-       * @default month
-       * @enum {string}
-       */
-      billing_period?: 'month' | 'year';
-      /**
-       * Email
-       * @description Where the provider sends its receipt.
-       */
-      email?: string | null;
-    };
-    /**
-     * CheckoutOut
-     * @description The payment and the page to send the customer to.
-     */
-    CheckoutOut: {
-      payment: components['schemas']['PaymentOut'];
-      /** Checkout Url */
-      checkout_url: string;
     };
     /**
      * CodeIn
@@ -2759,6 +3148,38 @@ export interface components {
       email: string;
       /** Roles */
       roles: string[];
+    };
+    /**
+     * InvoiceOut
+     * @description An invoice.
+     */
+    InvoiceOut: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Subscription Id
+       * Format: uuid
+       */
+      subscription_id: string;
+      /** Currency */
+      currency: string;
+      /** Amount */
+      amount: number;
+      /** Lines */
+      lines: {
+        [key: string]: unknown;
+      }[];
+      /** Status */
+      status: string;
+      /** Provider */
+      provider: string | null;
+      /** Created At */
+      created_at: string | null;
+      /** Paid At */
+      paid_at: string | null;
     };
     /**
      * LinkIn
@@ -3083,6 +3504,19 @@ export interface components {
       } | null;
     };
     /**
+     * OwnershipTransferIn
+     * @description Body of ``POST /orgs/{id}/owner``.
+     */
+    OwnershipTransferIn: {
+      /**
+       * User Id
+       * Format: uuid
+       */
+      user_id: string;
+      /** Previous Owner Roles */
+      previous_owner_roles: string[];
+    };
+    /**
      * PageIn
      * @description A new page: its name, address and first document (made by the editor from a template).
      */
@@ -3251,42 +3685,53 @@ export interface components {
       unique_visitors: number;
     };
     /**
-     * PaymentOut
-     * @description A payment attempt.
+     * PaymentMethodOut
+     * @description A payment method.
      */
-    PaymentOut: {
+    PaymentMethodOut: {
+      /** Method */
+      method: string;
+      /** Label */
+      label: string;
+      /** Refunds */
+      refunds: boolean;
+    };
+    /**
+     * PaymentStateOut
+     * @description A payment.
+     */
+    PaymentStateOut: {
       /**
        * Id
        * Format: uuid
        */
       id: string;
-      /** Plan */
-      plan: string;
-      /** Billing Period */
-      billing_period: string;
+      /** Amount */
+      amount: number;
       /** Currency */
       currency: string;
-      /**
-       * Amount Minor
-       * @description Santim (1 birr = 100).
-       */
-      amount_minor: number;
-      /**
-       * Status
-       * @enum {string}
-       */
-      status: 'pending' | 'paid' | 'failed' | 'review';
+      /** Status */
+      status: string;
       /** Method */
-      method: string | null;
+      method: string;
+      /** Purpose Type */
+      purpose_type: string;
+      /** Purpose Id */
+      purpose_id: string;
+      /** Next Action */
+      next_action: {
+        [key: string]: unknown;
+      };
+      /** Amount Received */
+      amount_received: number;
+      /** Amount Refunded */
+      amount_refunded: number;
+      /** Failure Code */
+      failure_code: string | null;
       /** Created At */
       created_at: string | null;
-      /** Paid At */
-      paid_at: string | null;
-      /**
-       * Period End
-       * @description When the plan period this payment bought ends.
-       */
-      period_end: string | null;
+      /** Succeeded At */
+      succeeded_at: string | null;
     };
     /**
      * PeriodOut
@@ -3347,6 +3792,14 @@ export interface components {
        * @description https URL
        */
       avatar_url?: string | null;
+    };
+    /**
+     * PlanIn
+     * @description Body of ``POST /billing/subscription/plan``.
+     */
+    PlanIn: {
+      /** Plan */
+      plan: string;
     };
     /**
      * PlanOut
@@ -3734,6 +4187,69 @@ export interface components {
       available: boolean;
       /** Reason */
       reason?: string | null;
+    };
+    /**
+     * SubscribeIn
+     * @description Body of ``POST /billing/subscription``.
+     */
+    SubscribeIn: {
+      /** Plan */
+      plan: string;
+      /** Currency */
+      currency: string;
+      /**
+       * Interval
+       * @default month
+       * @enum {string}
+       */
+      interval?: 'month' | 'year';
+      /**
+       * Addons
+       * @default {}
+       */
+      addons?: {
+        [key: string]: number;
+      };
+    };
+    /**
+     * SubscriptionOut
+     * @description A subscription.
+     */
+    SubscriptionOut: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Customer Type */
+      customer_type: string;
+      /**
+       * Customer Id
+       * Format: uuid
+       */
+      customer_id: string;
+      /** Plan Code */
+      plan_code: string;
+      /** Status */
+      status: string;
+      /** Currency */
+      currency: string;
+      /** Interval */
+      interval: string;
+      /** Addons */
+      addons: {
+        [key: string]: number;
+      };
+      /** Current Period Start */
+      current_period_start: string | null;
+      /** Current Period End */
+      current_period_end: string | null;
+      /** Trial End */
+      trial_end: string | null;
+      /** Cancel At Period End */
+      cancel_at_period_end: boolean;
+      /** Scheduled Plan Code */
+      scheduled_plan_code: string | null;
     };
     /**
      * TemplateIn
@@ -4986,6 +5502,39 @@ export interface operations {
       };
     };
   };
+  transfer_ownership_api_v1_auth_orgs__org_id__owner_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['OwnershipTransferIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
   groups_api_v1_auth_orgs__org_id__groups_get: {
     parameters: {
       query?: never;
@@ -5717,6 +6266,478 @@ export interface operations {
       };
     };
   };
+  plans_api_v1_auth_billing_plans_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CatalogOut'];
+        };
+      };
+    };
+  };
+  subscription_api_v1_auth_billing_subscription_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SubscriptionOut'] | null;
+        };
+      };
+    };
+  };
+  subscribe_api_v1_auth_billing_subscription_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SubscribeIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SubscriptionOut'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  entitlements_api_v1_auth_billing_entitlements_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['BillingEntitlementsOut'];
+        };
+      };
+    };
+  };
+  usage_api_v1_auth_billing_usage_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['BillingUsageOut'][];
+        };
+      };
+    };
+  };
+  change_plan_api_v1_auth_billing_subscription_plan_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PlanIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SubscriptionOut'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  set_addons_api_v1_auth_billing_subscription_addons_put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AddOnsIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SubscriptionOut'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  cancel_api_v1_auth_billing_subscription_cancel_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CancelIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SubscriptionOut'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  resume_api_v1_auth_billing_subscription_resume_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SubscriptionOut'];
+        };
+      };
+    };
+  };
+  invoices_api_v1_auth_billing_invoices_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['InvoiceOut'][];
+        };
+      };
+    };
+  };
+  checkout_api_v1_auth_billing_checkout_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['BillingCheckoutIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['BillingCheckoutOut'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  methods_api_v1_auth_payments_methods_get: {
+    parameters: {
+      query: {
+        currency: string;
+        amount?: number | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PaymentMethodOut'][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  get_payment_api_v1_auth_payments__payment_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        payment_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PaymentStateOut'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  refresh_api_v1_auth_payments__payment_id__refresh_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        payment_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PaymentStateOut'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  cancel_api_v1_auth_payments__payment_id__cancel_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        payment_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PaymentStateOut'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  callback_api_v1_auth_payments_callback__gateway__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        gateway: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  webhook_api_v1_auth_payments_webhooks__gateway__post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        gateway: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
   forgot_api_v1_auth_password_forgot_post: {
     parameters: {
       query?: never;
@@ -6005,121 +7026,6 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['UsageOut'][];
-        };
-      };
-    };
-  };
-  checkout_api_v1_billing_checkout_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['CheckoutIn'];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['CheckoutOut'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  list_payments_api_v1_billing_payments_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['PaymentOut'][];
-        };
-      };
-    };
-  };
-  get_payment_api_v1_billing_payments__payment_id__get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        payment_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['PaymentOut'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  verify_payment_api_v1_billing_payments__payment_id__verify_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        payment_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['PaymentOut'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
         };
       };
     };

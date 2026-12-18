@@ -1,6 +1,15 @@
-/** Plans, what the current workspace's plan allows, and paying for a plan in birr (Chapa, ADR 0013). */
+/** Plans, what the current workspace's plan allows, and paying for a plan in birr (authkit's billing and Chapa, ADR 0014). */
 import { api, inWorkspace, unwrap } from '@/api/client';
-import type { Checkout, CheckoutIn, Entitlements, Payment, Plan, Usage } from '@/api/types';
+import type {
+  BillingCheckout,
+  Entitlements,
+  Invoice,
+  PaymentMethod,
+  PaymentState,
+  Plan,
+  Subscription,
+  Usage,
+} from '@/api/types';
 
 export async function fetchPlans(): Promise<Plan[]> {
   return unwrap(api.GET('/api/v1/plans'));
@@ -15,22 +24,79 @@ export async function fetchUsage(workspaceId: string): Promise<Usage[]> {
   return unwrap(api.GET('/api/v1/workspaces/current/usage', inWorkspace(workspaceId)));
 }
 
-/** Start paying for one month or year of a plan; send the browser to the returned `checkout_url`. */
-export async function createCheckout(workspaceId: string, body: CheckoutIn): Promise<Checkout> {
-  return unwrap(api.POST('/api/v1/billing/checkout', { ...inWorkspace(workspaceId), body }));
+/** What the workspace is subscribed to (`null`: nothing, it is on the default plan). */
+export async function fetchSubscription(workspaceId: string): Promise<Subscription | null> {
+  return unwrap(api.GET('/api/v1/auth/billing/subscription', inWorkspace(workspaceId)));
 }
 
-export async function fetchPayments(workspaceId: string): Promise<Payment[]> {
-  return unwrap(api.GET('/api/v1/billing/payments', inWorkspace(workspaceId)));
+export async function subscribe(
+  workspaceId: string,
+  plan: string,
+  interval: 'month' | 'year',
+): Promise<Subscription> {
+  return unwrap(
+    api.POST('/api/v1/auth/billing/subscription', {
+      ...inWorkspace(workspaceId),
+      body: { plan, currency: 'ETB', interval },
+    }),
+  );
+}
+
+/** Switch a subscription that is still waiting for its first payment to another plan. */
+export async function changePlan(workspaceId: string, plan: string): Promise<Subscription> {
+  return unwrap(
+    api.POST('/api/v1/auth/billing/subscription/plan', {
+      ...inWorkspace(workspaceId),
+      body: { plan },
+    }),
+  );
+}
+
+/** End a subscription at once (only used for one that was never paid). */
+export async function cancelNow(workspaceId: string): Promise<Subscription> {
+  return unwrap(
+    api.POST('/api/v1/auth/billing/subscription/cancel', {
+      ...inWorkspace(workspaceId),
+      body: { immediately: true },
+    }),
+  );
+}
+
+/** Pay the subscription's open invoice with Chapa; the answer says where to send the browser. */
+export async function startPayment(
+  workspaceId: string,
+  returnUrl: string,
+): Promise<BillingCheckout> {
+  return unwrap(
+    api.POST('/api/v1/auth/billing/checkout', {
+      ...inWorkspace(workspaceId),
+      body: { method: 'chapa', return_url: returnUrl },
+    }),
+  );
+}
+
+/** The workspace's invoices, newest first. */
+export async function fetchInvoices(workspaceId: string): Promise<Invoice[]> {
+  return unwrap(api.GET('/api/v1/auth/billing/invoices', inWorkspace(workspaceId)));
+}
+
+/** The ways to pay in birr; empty when the server has no payment provider configured. */
+export async function fetchPaymentMethods(): Promise<PaymentMethod[]> {
+  return unwrap(
+    api.GET('/api/v1/auth/payments/methods', { params: { query: { currency: 'ETB' } } }),
+  );
 }
 
 /**
- * Ask the server to check a payment with Chapa; it grants the plan when Chapa confirms.
+ * Ask the server to check a payment with Chapa; it activates the plan when Chapa confirms.
  * Safe to repeat (the return page polls it while the payment is pending).
  */
-export async function verifyPayment(workspaceId: string, paymentId: string): Promise<Payment> {
+export async function refreshPayment(
+  workspaceId: string,
+  paymentId: string,
+): Promise<PaymentState> {
   return unwrap(
-    api.POST('/api/v1/billing/payments/{payment_id}/verify', {
+    api.POST('/api/v1/auth/payments/{payment_id}/refresh', {
       ...inWorkspace(workspaceId),
       params: { path: { payment_id: paymentId } },
     }),

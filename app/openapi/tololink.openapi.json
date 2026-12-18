@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "ToloLink API",
-    "version": "0.8.1"
+    "version": "0.10.0"
   },
   "paths": {
     "/api/v1/auth/sign-out": {
@@ -1213,6 +1213,53 @@
         }
       }
     },
+    "/api/v1/auth/orgs/{org_id}/owner": {
+      "post": {
+        "tags": [
+          "organisations"
+        ],
+        "summary": "Transfer Ownership",
+        "description": "Hand the organisation to another member; the caller (an owner) keeps ``previous_owner_roles``.",
+        "operationId": "transfer_ownership_api_v1_auth_orgs__org_id__owner_post",
+        "parameters": [
+          {
+            "name": "org_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Org Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OwnershipTransferIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/auth/orgs/{org_id}/groups": {
       "get": {
         "tags": [
@@ -2330,6 +2377,641 @@
         }
       }
     },
+    "/api/v1/auth/billing/plans": {
+      "get": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Plans",
+        "description": "Public plans and add-ons with prices (minor units), features and limits.",
+        "operationId": "plans_api_v1_auth_billing_plans_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/billing/subscription": {
+      "get": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Subscription",
+        "description": "The customer's open subscription, or ``null``.",
+        "operationId": "subscription_api_v1_auth_billing_subscription_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/SubscriptionOut"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Subscription Api V1 Auth Billing Subscription Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Subscribe",
+        "description": "Subscribe (``billing:manage`` in the organisation). 409 if a subscription exists.",
+        "operationId": "subscribe_api_v1_auth_billing_subscription_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubscribeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubscriptionOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/billing/entitlements": {
+      "get": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Entitlements",
+        "description": "Features and limits in effect for the customer.",
+        "operationId": "entitlements_api_v1_auth_billing_entitlements_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingEntitlementsOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/billing/usage": {
+      "get": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Usage",
+        "description": "Current-period usage of every metered limit (``Catalog(meters=...)``).",
+        "operationId": "usage_api_v1_auth_billing_usage_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BillingUsageOut"
+                  },
+                  "type": "array",
+                  "title": "Response Usage Api V1 Auth Billing Usage Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/billing/subscription/plan": {
+      "post": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Change Plan",
+        "description": "Upgrade now or downgrade at the end of the period (``billing:manage``).",
+        "operationId": "change_plan_api_v1_auth_billing_subscription_plan_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubscriptionOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/billing/subscription/addons": {
+      "put": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Set Addons",
+        "description": "Replace add-on quantities (``billing:manage``).",
+        "operationId": "set_addons_api_v1_auth_billing_subscription_addons_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddOnsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubscriptionOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/billing/subscription/cancel": {
+      "post": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Cancel",
+        "description": "Cancel at period end, or immediately (``billing:manage``).",
+        "operationId": "cancel_api_v1_auth_billing_subscription_cancel_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubscriptionOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/billing/subscription/resume": {
+      "post": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Resume",
+        "description": "Undo a scheduled cancellation (``billing:manage``).",
+        "operationId": "resume_api_v1_auth_billing_subscription_resume_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubscriptionOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/billing/invoices": {
+      "get": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Invoices",
+        "description": "The customer's invoices, newest first.",
+        "operationId": "invoices_api_v1_auth_billing_invoices_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/InvoiceOut"
+                  },
+                  "type": "array",
+                  "title": "Response Invoices Api V1 Auth Billing Invoices Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/billing/checkout": {
+      "post": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Checkout",
+        "description": "Pay the subscription's open invoice (issued if needed) with a payment method (``billing:manage``).\n\nReturns the payment's ``next_action`` (redirect, phone prompt or instructions); once the\npayment succeeds the invoice is settled and the subscription activated. ``return_url``\nmust be on one of the app's own origins, so the checkout can't be used as an open redirect.",
+        "operationId": "checkout_api_v1_auth_billing_checkout_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BillingCheckoutIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingCheckoutOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/payments/methods": {
+      "get": {
+        "tags": [
+          "payments"
+        ],
+        "summary": "Methods",
+        "description": "Payment methods available for a currency (and amount).",
+        "operationId": "methods_api_v1_auth_payments_methods_get",
+        "parameters": [
+          {
+            "name": "currency",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 3,
+              "title": "Currency"
+            }
+          },
+          {
+            "name": "amount",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Amount"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PaymentMethodOut"
+                  },
+                  "title": "Response Methods Api V1 Auth Payments Methods Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/payments/{payment_id}": {
+      "get": {
+        "tags": [
+          "payments"
+        ],
+        "summary": "Get Payment",
+        "description": "A payment of the caller's customer (user, or the organisation it acts in).",
+        "operationId": "get_payment_api_v1_auth_payments__payment_id__get",
+        "parameters": [
+          {
+            "name": "payment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Payment Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentStateOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/payments/{payment_id}/refresh": {
+      "post": {
+        "tags": [
+          "payments"
+        ],
+        "summary": "Refresh",
+        "description": "Check the payment with its platform now (e.g. while the payer approves a phone prompt).",
+        "operationId": "refresh_api_v1_auth_payments__payment_id__refresh_post",
+        "parameters": [
+          {
+            "name": "payment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Payment Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentStateOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/payments/{payment_id}/cancel": {
+      "post": {
+        "tags": [
+          "payments"
+        ],
+        "summary": "Cancel",
+        "description": "Abandon a pending payment.",
+        "operationId": "cancel_api_v1_auth_payments__payment_id__cancel_post",
+        "parameters": [
+          {
+            "name": "payment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Payment Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentStateOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/payments/callback/{gateway}": {
+      "get": {
+        "tags": [
+          "payments"
+        ],
+        "summary": "Callback",
+        "description": "Called by a platform (or its redirect) after a payment; verifies it with the platform.",
+        "operationId": "callback_api_v1_auth_payments_callback__gateway__get",
+        "parameters": [
+          {
+            "name": "gateway",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Gateway"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/payments/webhooks/{gateway}": {
+      "post": {
+        "tags": [
+          "payments"
+        ],
+        "summary": "Webhook",
+        "description": "A platform's notification. 400 if the signature is invalid.",
+        "operationId": "webhook_api_v1_auth_payments_webhooks__gateway__post",
+        "parameters": [
+          {
+            "name": "gateway",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Gateway"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/auth/password/forgot": {
       "post": {
         "tags": [
@@ -2667,162 +3349,6 @@
                   },
                   "type": "array",
                   "title": "Response Usage Api V1 Workspaces Current Usage Get"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/billing/checkout": {
-      "post": {
-        "tags": [
-          "billing"
-        ],
-        "summary": "Checkout",
-        "description": "Start paying for one month or year of a plan in birr; send the customer to ``checkout_url``.",
-        "operationId": "checkout_api_v1_billing_checkout_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CheckoutIn"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CheckoutOut"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/billing/payments": {
-      "get": {
-        "tags": [
-          "billing"
-        ],
-        "summary": "List Payments",
-        "description": "The workspace's payments, newest first.",
-        "operationId": "list_payments_api_v1_billing_payments_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/PaymentOut"
-                  },
-                  "type": "array",
-                  "title": "Response List Payments Api V1 Billing Payments Get"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/billing/payments/{payment_id}": {
-      "get": {
-        "tags": [
-          "billing"
-        ],
-        "summary": "Get Payment",
-        "description": "One payment (as stored).",
-        "operationId": "get_payment_api_v1_billing_payments__payment_id__get",
-        "parameters": [
-          {
-            "name": "payment_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Payment Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaymentOut"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/billing/payments/{payment_id}/verify": {
-      "post": {
-        "tags": [
-          "billing"
-        ],
-        "summary": "Verify Payment",
-        "description": "Ask the provider about a pending payment and grant the plan if it is paid. Safe to repeat.\n\nThe dashboard calls this when the customer comes back from the checkout page.",
-        "operationId": "verify_payment_api_v1_billing_payments__payment_id__verify_post",
-        "parameters": [
-          {
-            "name": "payment_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Payment Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaymentOut"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -7545,6 +8071,71 @@
         "title": "ActivityOut",
         "description": "One security event as shown to the user (metadata and request id are omitted).\n\nAttributes:\n    event: Event name, e.g. ``\"auth.signin.success\"``.\n    occurred_at: When it happened.\n    ip: Client IP address, if known.\n    user_agent: Client ``User-Agent``, if known."
       },
+      "AddOnOut": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "prices": {
+            "items": {
+              "$ref": "#/components/schemas/BillingPriceOut"
+            },
+            "type": "array",
+            "title": "Prices"
+          },
+          "features": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Features"
+          },
+          "limits": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Limits"
+          },
+          "max_quantity": {
+            "type": "integer",
+            "title": "Max Quantity"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "prices",
+          "features",
+          "limits",
+          "max_quantity"
+        ],
+        "title": "AddOnOut",
+        "description": "An add-on."
+      },
+      "AddOnsIn": {
+        "properties": {
+          "addons": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Addons"
+          }
+        },
+        "type": "object",
+        "required": [
+          "addons"
+        ],
+        "title": "AddOnsIn",
+        "description": "Body of ``PUT /billing/subscription/addons``."
+      },
       "AllowedIpsIn": {
         "properties": {
           "networks": {
@@ -7758,6 +8349,272 @@
         ],
         "title": "AssetOut",
         "description": "An uploaded image."
+      },
+      "BillingCheckoutIn": {
+        "properties": {
+          "method": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 1,
+            "title": "Method"
+          },
+          "return_url": {
+            "type": "string",
+            "maxLength": 2048,
+            "minLength": 1,
+            "title": "Return Url"
+          },
+          "first_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Name"
+          },
+          "last_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Name"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 32
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          }
+        },
+        "type": "object",
+        "required": [
+          "method",
+          "return_url"
+        ],
+        "title": "BillingCheckoutIn",
+        "description": "Body of ``POST /billing/checkout``."
+      },
+      "BillingCheckoutOut": {
+        "properties": {
+          "invoice": {
+            "$ref": "#/components/schemas/InvoiceOut"
+          },
+          "payment_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Payment Id"
+          },
+          "payment_status": {
+            "type": "string",
+            "title": "Payment Status"
+          },
+          "next_action": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Next Action"
+          }
+        },
+        "type": "object",
+        "required": [
+          "invoice",
+          "payment_id",
+          "payment_status",
+          "next_action"
+        ],
+        "title": "BillingCheckoutOut",
+        "description": "The invoice and how to pay it."
+      },
+      "BillingEntitlementsOut": {
+        "properties": {
+          "plan_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan Code"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "features": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Features"
+          },
+          "limits": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Limits"
+          }
+        },
+        "type": "object",
+        "required": [
+          "plan_code",
+          "status",
+          "features",
+          "limits"
+        ],
+        "title": "BillingEntitlementsOut",
+        "description": "What the customer may use now."
+      },
+      "BillingPlanOut": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "prices": {
+            "items": {
+              "$ref": "#/components/schemas/BillingPriceOut"
+            },
+            "type": "array",
+            "title": "Prices"
+          },
+          "features": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Features"
+          },
+          "limits": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Limits"
+          },
+          "trial_days": {
+            "type": "integer",
+            "title": "Trial Days"
+          },
+          "rank": {
+            "type": "integer",
+            "title": "Rank"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "prices",
+          "features",
+          "limits",
+          "trial_days",
+          "rank"
+        ],
+        "title": "BillingPlanOut",
+        "description": "A public plan."
+      },
+      "BillingPriceOut": {
+        "properties": {
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "interval": {
+            "type": "string",
+            "title": "Interval"
+          },
+          "amount": {
+            "type": "integer",
+            "title": "Amount"
+          }
+        },
+        "type": "object",
+        "required": [
+          "currency",
+          "interval",
+          "amount"
+        ],
+        "title": "BillingPriceOut",
+        "description": "A price."
+      },
+      "BillingUsageOut": {
+        "properties": {
+          "meter": {
+            "type": "string",
+            "title": "Meter"
+          },
+          "used": {
+            "type": "integer",
+            "title": "Used"
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Limit"
+          },
+          "period_start": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Period Start"
+          }
+        },
+        "type": "object",
+        "required": [
+          "meter",
+          "used",
+          "limit",
+          "period_start"
+        ],
+        "title": "BillingUsageOut",
+        "description": "Usage of one meter in the current period."
       },
       "CampaignIn": {
         "properties": {
@@ -8086,6 +8943,55 @@
         "title": "CampaignPatch",
         "description": "Fields to change; omitted fields stay, ``null`` clears (except ``name``)."
       },
+      "CancelIn": {
+        "properties": {
+          "immediately": {
+            "type": "boolean",
+            "title": "Immediately",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "CancelIn",
+        "description": "Body of ``POST /billing/subscription/cancel``."
+      },
+      "CatalogOut": {
+        "properties": {
+          "plans": {
+            "items": {
+              "$ref": "#/components/schemas/BillingPlanOut"
+            },
+            "type": "array",
+            "title": "Plans"
+          },
+          "addons": {
+            "items": {
+              "$ref": "#/components/schemas/AddOnOut"
+            },
+            "type": "array",
+            "title": "Addons"
+          },
+          "default_plan": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Default Plan"
+          }
+        },
+        "type": "object",
+        "required": [
+          "plans",
+          "addons",
+          "default_plan"
+        ],
+        "title": "CatalogOut",
+        "description": "The public catalogue."
+      },
       "ChangePasswordIn": {
         "properties": {
           "current_password": {
@@ -8110,65 +9016,6 @@
         ],
         "title": "ChangePasswordIn",
         "description": "Password-change body.\n\nAttributes:\n    current_password: The user's current password.\n    new_password: The new password."
-      },
-      "CheckoutIn": {
-        "properties": {
-          "plan": {
-            "type": "string",
-            "maxLength": 64,
-            "title": "Plan",
-            "examples": [
-              "pro"
-            ]
-          },
-          "billing_period": {
-            "type": "string",
-            "enum": [
-              "month",
-              "year"
-            ],
-            "title": "Billing Period",
-            "default": "month"
-          },
-          "email": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 50
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Email",
-            "description": "Where the provider sends its receipt."
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "plan"
-        ],
-        "title": "CheckoutIn",
-        "description": "Start paying for one period of a plan (in birr)."
-      },
-      "CheckoutOut": {
-        "properties": {
-          "payment": {
-            "$ref": "#/components/schemas/PaymentOut"
-          },
-          "checkout_url": {
-            "type": "string",
-            "title": "Checkout Url"
-          }
-        },
-        "type": "object",
-        "required": [
-          "payment",
-          "checkout_url"
-        ],
-        "title": "CheckoutOut",
-        "description": "The payment and the page to send the customer to."
       },
       "CodeIn": {
         "properties": {
@@ -8778,6 +9625,89 @@
         ],
         "title": "InviteIn",
         "description": "Body of ``POST /orgs/{id}/invitations``."
+      },
+      "InvoiceOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "subscription_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Subscription Id"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "amount": {
+            "type": "integer",
+            "title": "Amount"
+          },
+          "lines": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Lines"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "paid_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paid At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "subscription_id",
+          "currency",
+          "amount",
+          "lines",
+          "status",
+          "provider",
+          "created_at",
+          "paid_at"
+        ],
+        "title": "InvoiceOut",
+        "description": "An invoice."
       },
       "LinkIn": {
         "properties": {
@@ -9640,6 +10570,31 @@
         "title": "OrgPatchIn",
         "description": "Body of ``PATCH /orgs/{id}``; omitted fields are unchanged."
       },
+      "OwnershipTransferIn": {
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          },
+          "previous_owner_roles": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Previous Owner Roles"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id",
+          "previous_owner_roles"
+        ],
+        "title": "OwnershipTransferIn",
+        "description": "Body of ``POST /orgs/{id}/owner``."
+      },
       "PageIn": {
         "properties": {
           "title": {
@@ -9979,41 +10934,75 @@
         "title": "PageViewsOut",
         "description": "All views of a page (bots excluded), for the pages list."
       },
-      "PaymentOut": {
+      "PaymentMethodOut": {
+        "properties": {
+          "method": {
+            "type": "string",
+            "title": "Method"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "refunds": {
+            "type": "boolean",
+            "title": "Refunds"
+          }
+        },
+        "type": "object",
+        "required": [
+          "method",
+          "label",
+          "refunds"
+        ],
+        "title": "PaymentMethodOut",
+        "description": "A payment method."
+      },
+      "PaymentStateOut": {
         "properties": {
           "id": {
             "type": "string",
             "format": "uuid",
             "title": "Id"
           },
-          "plan": {
-            "type": "string",
-            "title": "Plan"
-          },
-          "billing_period": {
-            "type": "string",
-            "title": "Billing Period"
+          "amount": {
+            "type": "integer",
+            "title": "Amount"
           },
           "currency": {
             "type": "string",
             "title": "Currency"
           },
-          "amount_minor": {
-            "type": "integer",
-            "title": "Amount Minor",
-            "description": "Santim (1 birr = 100)."
-          },
           "status": {
             "type": "string",
-            "enum": [
-              "pending",
-              "paid",
-              "failed",
-              "review"
-            ],
             "title": "Status"
           },
           "method": {
+            "type": "string",
+            "title": "Method"
+          },
+          "purpose_type": {
+            "type": "string",
+            "title": "Purpose Type"
+          },
+          "purpose_id": {
+            "type": "string",
+            "title": "Purpose Id"
+          },
+          "next_action": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Next Action"
+          },
+          "amount_received": {
+            "type": "integer",
+            "title": "Amount Received"
+          },
+          "amount_refunded": {
+            "type": "integer",
+            "title": "Amount Refunded"
+          },
+          "failure_code": {
             "anyOf": [
               {
                 "type": "string"
@@ -10022,7 +11011,7 @@
                 "type": "null"
               }
             ],
-            "title": "Method"
+            "title": "Failure Code"
           },
           "created_at": {
             "anyOf": [
@@ -10036,7 +11025,7 @@
             ],
             "title": "Created At"
           },
-          "paid_at": {
+          "succeeded_at": {
             "anyOf": [
               {
                 "type": "string",
@@ -10046,37 +11035,27 @@
                 "type": "null"
               }
             ],
-            "title": "Paid At"
-          },
-          "period_end": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date-time"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Period End",
-            "description": "When the plan period this payment bought ends."
+            "title": "Succeeded At"
           }
         },
         "type": "object",
         "required": [
           "id",
-          "plan",
-          "billing_period",
+          "amount",
           "currency",
-          "amount_minor",
           "status",
           "method",
+          "purpose_type",
+          "purpose_id",
+          "next_action",
+          "amount_received",
+          "amount_refunded",
+          "failure_code",
           "created_at",
-          "paid_at",
-          "period_end"
+          "succeeded_at"
         ],
-        "title": "PaymentOut",
-        "description": "A payment attempt."
+        "title": "PaymentStateOut",
+        "description": "A payment."
       },
       "PeriodOut": {
         "properties": {
@@ -10209,6 +11188,22 @@
         "type": "object",
         "title": "PersonProfile",
         "description": "Default profile schema. Apps pass their own (often a subclass) to ``Profiles(schema=...)``.\n\nEvery field is optional. ``phone`` here is contact data the user typed, not\na verified identifier."
+      },
+      "PlanIn": {
+        "properties": {
+          "plan": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Plan"
+          }
+        },
+        "type": "object",
+        "required": [
+          "plan"
+        ],
+        "title": "PlanIn",
+        "description": "Body of ``POST /billing/subscription/plan``."
       },
       "PlanOut": {
         "properties": {
@@ -11020,6 +12015,156 @@
         ],
         "title": "SlugOut",
         "description": "Whether an address can be used."
+      },
+      "SubscribeIn": {
+        "properties": {
+          "plan": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Plan"
+          },
+          "currency": {
+            "type": "string",
+            "maxLength": 3,
+            "minLength": 3,
+            "title": "Currency"
+          },
+          "interval": {
+            "type": "string",
+            "enum": [
+              "month",
+              "year"
+            ],
+            "title": "Interval",
+            "default": "month"
+          },
+          "addons": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Addons",
+            "default": {}
+          }
+        },
+        "type": "object",
+        "required": [
+          "plan",
+          "currency"
+        ],
+        "title": "SubscribeIn",
+        "description": "Body of ``POST /billing/subscription``."
+      },
+      "SubscriptionOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "customer_type": {
+            "type": "string",
+            "title": "Customer Type"
+          },
+          "customer_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Customer Id"
+          },
+          "plan_code": {
+            "type": "string",
+            "title": "Plan Code"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "interval": {
+            "type": "string",
+            "title": "Interval"
+          },
+          "addons": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Addons"
+          },
+          "current_period_start": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Period Start"
+          },
+          "current_period_end": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Period End"
+          },
+          "trial_end": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trial End"
+          },
+          "cancel_at_period_end": {
+            "type": "boolean",
+            "title": "Cancel At Period End"
+          },
+          "scheduled_plan_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scheduled Plan Code"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "customer_type",
+          "customer_id",
+          "plan_code",
+          "status",
+          "currency",
+          "interval",
+          "addons",
+          "current_period_start",
+          "current_period_end",
+          "trial_end",
+          "cancel_at_period_end",
+          "scheduled_plan_code"
+        ],
+        "title": "SubscriptionOut",
+        "description": "A subscription."
       },
       "TemplateIn": {
         "properties": {
