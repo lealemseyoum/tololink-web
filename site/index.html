@@ -52,8 +52,8 @@
 
       <ul class="free-line" aria-label="Your free plan includes">
         <li class="free-title">Your free plan includes:</li>
-        <li>50 short links a month</li>
-        <li>5 dynamic QR codes</li>
+        <li><span data-plan="free" data-show="limit:links.per_month">50</span> short links a month</li>
+        <li><span data-plan="free" data-show="limit:qr.dynamic.max">5</span> dynamic QR codes</li>
         <li>Unlimited clicks and scans</li>
         <li>No ads on your links</li>
       </ul>
@@ -151,21 +151,21 @@
       <div class="billing" role="group" aria-label="Billing period">
         <button type="button" class="seg" aria-pressed="true" data-period="month">Pay monthly</button>
         <button type="button" class="seg" aria-pressed="false" data-period="year">Pay yearly</button>
-        <span class="save">2 months free yearly</span>
+        <span class="save" data-plan="pro" data-show="save:year">2 months free yearly</span>
       </div>
 
       <div class="plans">
         <article class="plan">
           <h3>Free</h3>
           <p class="muted">Everything to get started</p>
-          <p class="price"><strong>0 ETB</strong><span>/month</span></p>
+          <p class="price"><strong data-plan="free" data-show="price:month">0 ETB</strong><span>/month</span></p>
           <p class="muted small">Free forever</p>
           <a class="btn btn-outline" href="https://app.tololink.com/register">Get started</a>
           <ul class="ticks">
-            <li><b>50</b> short links a month</li>
-            <li><b>5</b> dynamic QR codes</li>
-            <li><b>1</b> page</li>
-            <li><b>30 days</b> of click and scan data</li>
+            <li><b data-plan="free" data-show="limit:links.per_month">50</b> short links a month</li>
+            <li><b data-plan="free" data-show="limit:qr.dynamic.max">5</b> dynamic QR codes</li>
+            <li><b data-plan="free" data-show="limit:pages.max">1</b> page</li>
+            <li><b data-plan="free" data-show="days:analytics.history_days">30 days</b> of click and scan data</li>
             <li>Custom back-halves and campaigns</li>
             <li>Logos on QR codes</li>
             <li>Unlimited clicks and scans, no ads</li>
@@ -175,22 +175,22 @@
           <p class="badge">Recommended</p>
           <h3>Pro</h3>
           <p class="muted">For teams and growing brands</p>
-          <p class="price" id="pro-price"><strong>1,500 ETB</strong><span>/month</span></p>
-          <p class="muted small" id="pro-note">Billed monthly</p>
-          <a class="btn btn-primary" href="https://app.tololink.com/settings/plan">Choose Pro</a>
+          <p class="price" id="pro-price" data-plan="pro" data-fill="data-month=price:month data-year=price:year-per-month" data-month="1,500 ETB" data-year="1,250 ETB"><strong data-plan="pro" data-show="price:month">1,500 ETB</strong><span>/month</span></p>
+          <p class="muted small" id="pro-note" data-plan="pro" data-fill="data-month=note:month data-year=note:year" data-month="Billed monthly" data-year="15,000 ETB billed yearly" data-show="note:month">Billed monthly</p>
+          <a class="btn btn-primary" href="https://app.tololink.com/settings/workspace/plan">Choose Pro</a>
           <ul class="ticks">
             <li>Everything in Free, plus:</li>
-            <li><b>3,000</b> short links a month</li>
-            <li><b>500</b> dynamic QR codes</li>
-            <li><b>50</b> pages without the ToloLink footer</li>
-            <li><b>13 months</b> of click and scan data</li>
-            <li>Up to <b>10</b> team members</li>
+            <li><b data-plan="pro" data-show="limit:links.per_month">3,000</b> short links a month</li>
+            <li><b data-plan="pro" data-show="limit:qr.dynamic.max">500</b> dynamic QR codes</li>
+            <li><b data-plan="pro" data-show="limit:pages.max">50</b> pages without the ToloLink footer</li>
+            <li><b data-plan="pro" data-show="days:analytics.history_days">13 months</b> of click and scan data</li>
+            <li>Up to <b data-plan="pro" data-show="limit:members.max">10</b> team members</li>
             <li>Excel and CSV exports</li>
             <li>API keys</li>
           </ul>
         </article>
       </div>
-      <p class="center muted small">Paying online is coming soon. Until then, sign up and contact us from the Plan page to move to Pro.</p>
+      <p class="center muted small">Pay online in birr on Chapa's secure page, with Telebirr, a bank account or a card. A payment covers one month or one year, and your links keep working if you do not renew.</p>
       <details class="compare" id="compare">
         <summary>Compare all features</summary>
         <div class="table-wrap">
@@ -199,26 +199,26 @@
             <thead><tr><th scope="col">Feature</th><th scope="col">Free</th><th scope="col">Pro</th></tr></thead>
             <tbody>
               <tr class="group"><th scope="rowgroup" colspan="3">Short links</th></tr>
-              <tr><th scope="row">New short links a month</th><td>50</td><td>3,000</td></tr>
+              <tr><th scope="row">New short links a month</th><td data-plan="free" data-show="limit:links.per_month">50</td><td data-plan="pro" data-show="limit:links.per_month">3,000</td></tr>
               <tr><th scope="row">Custom back-halves</th><td>✓</td><td>✓</td></tr>
               <tr><th scope="row">Edit the destination after sharing</th><td>✓</td><td>✓</td></tr>
               <tr><th scope="row">Tags and UTM values</th><td>✓</td><td>✓</td></tr>
               <tr><th scope="row">Import from another shortener (CSV)</th><td>✓</td><td>✓</td></tr>
               <tr class="group"><th scope="rowgroup" colspan="3">QR codes</th></tr>
-              <tr><th scope="row">Dynamic (editable, tracked) QR codes</th><td>5</td><td>500</td></tr>
+              <tr><th scope="row">Dynamic (editable, tracked) QR codes</th><td data-plan="free" data-show="limit:qr.dynamic.max">5</td><td data-plan="pro" data-show="limit:qr.dynamic.max">500</td></tr>
               <tr><th scope="row">Static QR codes (Wi-Fi, text, contact...)</th><td>Unlimited</td><td>Unlimited</td></tr>
-              <tr><th scope="row">Colours and logos</th><td>✓</td><td>✓</td></tr>
+              <tr><th scope="row">Colours and logos</th><td data-plan="free" data-show="cap:qr.logo">✓</td><td data-plan="pro" data-show="cap:qr.logo">✓</td></tr>
               <tr><th scope="row">PNG and SVG downloads</th><td>✓</td><td>✓</td></tr>
               <tr class="group"><th scope="rowgroup" colspan="3">Pages and campaigns</th></tr>
-              <tr><th scope="row">Pages</th><td>1</td><td>50</td></tr>
-              <tr><th scope="row">Pages without the "Made with ToloLink" footer</th><td>–</td><td>✓</td></tr>
+              <tr><th scope="row">Pages</th><td data-plan="free" data-show="limit:pages.max">1</td><td data-plan="pro" data-show="limit:pages.max">50</td></tr>
+              <tr><th scope="row">Pages without the "Made with ToloLink" footer</th><td data-plan="free" data-show="cap:pages.custom_branding">–</td><td data-plan="pro" data-show="cap:pages.custom_branding">✓</td></tr>
               <tr><th scope="row">Campaigns with one combined report</th><td>✓</td><td>✓</td></tr>
               <tr class="group"><th scope="rowgroup" colspan="3">Analytics and team</th></tr>
               <tr><th scope="row">Clicks, scans, locations, devices, sources</th><td>✓</td><td>✓</td></tr>
-              <tr><th scope="row">History kept</th><td>30 days</td><td>13 months</td></tr>
-              <tr><th scope="row">Excel and CSV exports</th><td>–</td><td>✓</td></tr>
-              <tr><th scope="row">Team members</th><td>1</td><td>10</td></tr>
-              <tr><th scope="row">API keys</th><td>–</td><td>✓</td></tr>
+              <tr><th scope="row">History kept</th><td data-plan="free" data-show="days:analytics.history_days">30 days</td><td data-plan="pro" data-show="days:analytics.history_days">13 months</td></tr>
+              <tr><th scope="row">Excel and CSV exports</th><td data-plan="free" data-show="cap:export.xlsx">–</td><td data-plan="pro" data-show="cap:export.xlsx">✓</td></tr>
+              <tr><th scope="row">Team members</th><td data-plan="free" data-show="limit:members.max">1</td><td data-plan="pro" data-show="limit:members.max">10</td></tr>
+              <tr><th scope="row">API keys</th><td data-plan="free" data-show="cap:api_keys">–</td><td data-plan="pro" data-show="cap:api_keys">✓</td></tr>
               <tr><th scope="row">Ads on your links</th><td>Never</td><td>Never</td></tr>
             </tbody>
           </table>
@@ -243,12 +243,12 @@
   <section class="section" id="faq">
     <div class="wrap narrow">
       <h2 class="center">Frequently asked questions</h2>
-      <details><summary>Is ToloLink free?</summary><p>Yes. The Free plan gives you 50 short links a month, 5 dynamic QR codes and 30 days of analytics, with no ads and no credit card.</p></details>
+      <details><summary>Is ToloLink free?</summary><p>Yes. The Free plan gives you <span data-plan="free" data-show="limit:links.per_month">50</span> short links a month, <span data-plan="free" data-show="limit:qr.dynamic.max">5</span> dynamic QR codes and <span data-plan="free" data-show="days:analytics.history_days">30 days</span> of analytics, with no ads and no credit card.</p></details>
       <details><summary>Are ToloLink links safe to open?</summary><p>Destinations are checked before a link is created, and anyone can report a link for abuse so it can be blocked.</p></details>
       <details><summary>Can I change where a QR code leads after printing it?</summary><p>Yes. Website QR codes hold a short link, so you can change its destination at any time without reprinting.</p></details>
       <details><summary>Do people need an account to open my links?</summary><p>No. Anyone can open a ToloLink link or scan a code. Only you need an account to create and track them.</p></details>
       <details><summary>What is a ToloLink page?</summary><p>A simple mobile page, like a link in bio or a menu, that you build from blocks in the dashboard. Share its address or put it behind a QR code, and see how many people visit.</p></details>
-      <details><summary>Can I pay in birr?</summary><p>Yes. Plans are priced in birr. Paying online is coming soon.</p></details>
+      <details><summary>Can I pay in birr?</summary><p>Yes. Plans are priced in birr, and you pay online on Chapa's page with Telebirr, a bank account or a card.</p></details>
     </div>
   </section>
 
