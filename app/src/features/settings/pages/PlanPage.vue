@@ -59,7 +59,7 @@
             <LoadingButton
               class="w-full"
               :loading="checkout.isPending.value && starting === plan.code"
-              :disabled="!isAdmin || blockedBy(plan) !== null"
+              :disabled="!isAdmin || unavailable || blockedBy(plan) !== null"
               data-test="upgrade"
               @click="pay(plan)"
             >
@@ -94,8 +94,8 @@
       </Alert>
       <p class="text-muted-foreground mt-4 text-xs">
         You pay in birr on Chapa's page (Telebirr, bank or card). A payment covers one
-        {{ period }}; the plan returns to Free when it ends, and your links, QR codes and pages keep
-        working.
+        {{ period }}; you can renew in the last days of it, and the plan returns to Free when it
+        ends, and your links, QR codes and pages keep working.
       </p>
     </section>
 
@@ -110,7 +110,7 @@
 import { Info } from '@lucide/vue';
 import { computed, ref } from 'vue';
 
-import { ApiError, errorMessage } from '@/api/errors';
+import { errorMessage } from '@/api/errors';
 import type { Plan } from '@/api/types';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
@@ -122,7 +122,13 @@ import PaymentHistory from '@/features/billing/components/PaymentHistory.vue';
 import PaymentReturn from '@/features/billing/components/PaymentReturn.vue';
 import PlanSummary from '@/features/billing/components/PlanSummary.vue';
 import { etbMinor, formatDate, formatPrice } from '@/features/billing/format';
-import { useCheckout, useEntitlements, usePlans } from '@/features/billing/queries';
+import {
+  useCheckout,
+  useEntitlements,
+  usePaymentMethods,
+  usePlans,
+  useSubscription,
+} from '@/features/billing/queries';
 import { useCurrentWorkspace } from '@/features/workspaces/queries';
 import { notify } from '@/lib/dialogs';
 
@@ -134,15 +140,24 @@ const isAdmin = computed(() => can('admin'));
 const current = computed(() => entitlements.data.value?.plan ?? null);
 const period = ref<'month' | 'year'>('month');
 const starting = ref<string | null>(null);
-const unavailable = ref(false);
+const methods = usePaymentMethods();
+/** No payment provider is configured on the server: nothing can be bought online. */
+const unavailable = computed(() => methods.isSuccess.value && !methods.data.value?.length);
 
 const price = (plan: Plan) => etbMinor(plan, period.value);
 /** A plan with a birr price for this period (the free plan has none to pay). */
 const buyable = (plan: Plan) => (price(plan) ?? 0) > 0;
 
 /** Why paying for this plan is not possible now: another plan is still running. */
+const subscription = useSubscription(() => isAdmin.value);
+
 function blockedBy(plan: Plan): string | null {
   const e = entitlements.data.value;
+  const sub = subscription.data.value;
+  if (e?.plan_until && e.plan === plan.code && sub && sub.interval !== period.value) {
+    // authkit renews the subscription as it was bought; another period starts after it ends.
+    return `This plan is paid ${sub.interval === 'year' ? 'yearly' : 'monthly'}. Switch the period above back to renew it.`;
+  }
   if (!e?.plan_until || e.plan === plan.code) return null;
   const running = plans.data.value?.find((p) => p.code === e.plan)?.name ?? e.plan;
   return `Your ${running} plan runs until ${formatDate(e.plan_until)}. You can choose ${plan.name} after it ends.`;
@@ -151,14 +166,11 @@ function blockedBy(plan: Plan): string | null {
 function pay(plan: Plan) {
   starting.value = plan.code;
   checkout.mutate(
-    { plan: plan.code, billing_period: period.value },
+    { plan: plan.code, interval: period.value },
     {
-      // Chapa's page; it sends the customer back here with ?payment=<id>.
-      onSuccess: (c) => window.location.assign(c.checkout_url),
-      onError: (err) => {
-        if (err instanceof ApiError && err.status === 503) unavailable.value = true;
-        else notify({ type: 'negative', message: errorMessage(err) });
-      },
+      // Chapa's page; it sends the customer back here with ?payment=return.
+      onSuccess: (started) => window.location.assign(started.url),
+      onError: (err) => notify({ type: 'negative', message: errorMessage(err) }),
     },
   );
 }

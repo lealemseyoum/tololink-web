@@ -36,16 +36,18 @@ export class FakeApi {
   reportQueries: { report: string; params: URLSearchParams }[] = [];
   exportPolls = 0;
 
-  /** Paying for a plan (Chapa): the plan the workspace is on, when it ends, and the payments made. */
+  /** Paying for a plan (authkit billing + Chapa): the plan the workspace is on, when it ends, its invoices. */
   plan = 'free';
   planUntil: string | null = null;
-  payments: Json[] = [];
-  /** HTTP status the next checkout answers instead of starting a payment (503 = payments not set up). */
-  checkoutFails: number | null = null;
-  /** What Chapa says when the page asks; `pending` is answered this many times first. */
+  invoices: Json[] = [];
+  private subscription: Json | null = null;
+  /** The server has no payment provider: no payment methods are offered. */
+  noPaymentMethods = false;
+  /** What Chapa says when the page asks; `processing` is answered this many times first. */
   chapaPays: 'paid' | 'failed' | 'review' = 'paid';
   chapaPendingFirst = 0;
   verifyCalls = 0;
+  private payment: Json | null = null;
 
   signedIn = false;
   email = 'ada@example.com';
@@ -572,61 +574,83 @@ export class FakeApi {
     );
   }
 
-  /** `POST /billing/checkout`, the payment list, and the return page's check of one payment. */
+  /** authkit's billing and payment routes: the subscription, its invoice, and the return page's refresh. */
   private handleBilling(route: Route, method: string, path: string): Promise<void> | null {
     const req = route.request();
-    if (method === 'POST' && path === '/billing/checkout') {
-      if (this.checkoutFails) {
-        return this.json(route, this.checkoutFails, {
-          error: 'unavailable',
-          message: 'payments are not available',
-        });
-      }
-      const { plan, billing_period } = req.postDataJSON() as {
-        plan: string;
-        billing_period: string;
-      };
-      const id = `00000000-0000-4000-8000-${String(this.payments.length + 1).padStart(12, '0')}`;
-      const amount = billing_period === 'year' ? 1_500_000 : 150_000;
-      const payment = {
+    if (method === 'GET' && path === '/auth/payments/methods')
+      return this.json(
+        route,
+        200,
+        this.noPaymentMethods ? [] : [{ method: 'chapa', label: 'Chapa', refunds: true }],
+      );
+    if (method === 'GET' && path === '/auth/billing/subscription')
+      return this.json(route, 200, this.subscription);
+    if (method === 'POST' && path === '/auth/billing/subscription') {
+      const { plan, interval } = req.postDataJSON() as { plan: string; interval: string };
+      this.subscription = { plan_code: plan, interval, status: 'pending', currency: 'ETB' };
+      return this.json(route, 201, this.subscription);
+    }
+    if (method === 'POST' && path === '/auth/billing/subscription/plan') {
+      const { plan } = req.postDataJSON() as { plan: string };
+      this.subscription = { ...this.subscription, plan_code: plan };
+      return this.json(route, 200, this.subscription);
+    }
+    if (method === 'POST' && path === '/auth/billing/subscription/cancel') {
+      this.subscription = null;
+      return this.json(route, 200, { status: 'canceled' });
+    }
+    if (method === 'POST' && path === '/auth/billing/checkout') {
+      const interval = this.subscription?.interval === 'year' ? 'year' : 'month';
+      const id = `00000000-0000-4000-8000-${String(this.invoices.length + 1).padStart(12, '0')}`;
+      const invoice = {
         id,
-        plan,
-        billing_period,
+        subscription_id: id,
         currency: 'ETB',
-        amount_minor: amount,
-        status: 'pending',
-        method: null,
+        amount: interval === 'year' ? 1_500_000 : 150_000,
+        lines: [{ description: `Pro (${interval})`, amount: 150_000, quantity: 1 }],
+        status: 'open',
+        provider: 'chapa',
         created_at: '2026-12-17T09:00:00Z',
         paid_at: null,
-        period_end: null,
       };
-      this.payments.unshift(payment);
+      this.invoices.unshift(invoice);
+      this.payment = { id, status: 'created', failure_code: null, invoice };
       // Chapa's page would be here; the customer comes straight back to the plan screen.
-      return this.json(route, 201, {
-        payment,
-        checkout_url: `/settings/workspace/plan?payment=${id}`,
+      return this.json(route, 200, {
+        invoice,
+        payment_id: id,
+        payment_status: 'created',
+        next_action: { type: 'redirect', url: '/settings/workspace/plan?payment=return' },
       });
     }
-    if (method === 'GET' && path === '/billing/payments')
-      return this.json(route, 200, this.payments);
-    const m = /^\/billing\/payments\/([^/]+)\/verify$/.exec(path);
-    if (method === 'POST' && m) {
-      const payment = this.payments.find((p) => p.id === m[1]);
-      if (!payment)
-        return this.json(route, 404, { error: 'not_found', message: 'no such payment' });
+    if (method === 'GET' && path === '/auth/billing/invoices')
+      return this.json(route, 200, this.invoices);
+    if (method === 'POST' && /^\/auth\/payments\/[^/]+\/refresh$/.test(path) && this.payment) {
+      const payment = this.payment;
       this.verifyCalls += 1;
-      if (payment.status === 'pending' && this.verifyCalls > this.chapaPendingFirst) {
-        payment.status = this.chapaPays;
+      if (payment.status === 'created' && this.verifyCalls > this.chapaPendingFirst) {
         if (this.chapaPays === 'paid') {
-          payment.paid_at = '2026-12-17T09:01:00Z';
-          payment.method = 'telebirr';
-          payment.period_end =
-            payment.billing_period === 'year' ? '2027-12-17T09:01:00Z' : '2027-01-17T09:01:00Z';
-          this.plan = String(payment.plan);
-          this.planUntil = String(payment.period_end);
+          const invoice = payment.invoice as Json;
+          payment.status = 'succeeded';
+          invoice.status = 'paid';
+          invoice.paid_at = '2026-12-17T09:01:00Z';
+          this.plan = 'pro';
+          this.planUntil =
+            this.subscription?.interval === 'year'
+              ? '2027-12-17T09:01:00Z'
+              : '2027-01-17T09:01:00Z';
+        } else if (this.chapaPays === 'failed') {
+          payment.status = 'failed';
+        } else {
+          payment.status = 'processing';
+          payment.failure_code = 'amount_mismatch';
         }
       }
-      return this.json(route, 200, payment);
+      return this.json(route, 200, {
+        id: payment.id,
+        status: payment.status,
+        failure_code: payment.failure_code,
+      });
     }
     return null;
   }

@@ -4,6 +4,12 @@ Pages is released with tololink-web since the move: its tag `v<version>` makes t
 (editor bundled) and the renderer and web images at that version. Entries up to 0.2.0 are
 tololink-pages releases.
 
+## 0.15.0 - 2026-12-18
+
+- Paying for a plan now goes through the backend's authkit billing (ToloLink 0.10.0): the plan page subscribes, then pays the invoice on Chapa; the return page follows the payment by id kept in this tab; payment history lists invoices. Needs ToloLink 0.10.0.
+- Renewing is refused for another plan or period than the running subscription (the server invoices it as bought); the plan page says so.
+- Chapa's webhook address changed to `/api/v1/auth/payments/webhooks/chapa` (backend setting in Chapa's dashboard, see the ToloLink 0.10.0 notes).
+
 ## 0.14.2 - 2026-12-18
 
 - Homepage (tololink.com): the text "paying online is coming soon" is replaced by how paying works, and **Choose Pro** now opens the plan page.

@@ -4,31 +4,31 @@
       <TableHeader>
         <TableRow>
           <TableHead>Date</TableHead>
-          <TableHead>Plan</TableHead>
+          <TableHead>For</TableHead>
           <TableHead class="text-right">Amount</TableHead>
           <TableHead>Status</TableHead>
-          <TableHead>Plan until</TableHead>
+          <TableHead>Paid on</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
-        <TableRow v-if="payments.isLoading.value">
+        <TableRow v-if="invoices.isLoading.value">
           <TableCell colspan="5"><Skeleton class="h-4 w-full" /></TableCell>
         </TableRow>
-        <TableRow v-else-if="!(payments.data.value ?? []).length">
+        <TableRow v-else-if="!shown.length">
           <TableCell colspan="5" class="text-muted-foreground" data-test="no-payments">
             No payments yet.
           </TableCell>
         </TableRow>
-        <TableRow v-for="p in payments.data.value ?? []" :key="p.id" data-test="payment">
-          <TableCell>{{ formatDate(p.created_at) }}</TableCell>
-          <TableCell> {{ planName(p.plan) }}, 1 {{ p.billing_period }} </TableCell>
-          <TableCell class="text-right">{{ formatPrice(p.amount_minor, p.currency) }}</TableCell>
+        <TableRow v-for="i in shown" :key="i.id" data-test="payment">
+          <TableCell>{{ formatDate(i.created_at) }}</TableCell>
+          <TableCell>{{ i.lines.map((l) => l.description).join(', ') }}</TableCell>
+          <TableCell class="text-right">{{ formatPrice(i.amount, i.currency) }}</TableCell>
           <TableCell>
-            <Badge :variant="STATUS[p.status].variant" data-test="payment-status">
-              {{ STATUS[p.status].label }}
+            <Badge :variant="statusOf(i).variant" data-test="payment-status">
+              {{ statusOf(i).label }}
             </Badge>
           </TableCell>
-          <TableCell>{{ p.status === 'paid' ? formatDate(p.period_end) : '' }}</TableCell>
+          <TableCell>{{ i.status === 'paid' ? formatDate(i.paid_at) : '' }}</TableCell>
         </TableRow>
       </TableBody>
     </Table>
@@ -36,6 +36,8 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue';
+
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -47,22 +49,19 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import type { Payment } from '@/api/types';
+import type { Invoice } from '@/api/types';
 
 import { formatDate, formatPrice } from '../format';
-import { usePayments, usePlans } from '../queries';
+import { useInvoices } from '../queries';
 
-const payments = usePayments();
-const plans = usePlans();
-const planName = (code: string) => plans.data.value?.find((p) => p.code === code)?.name ?? code;
+const invoices = useInvoices();
+/** Replaced invoices ("void") were never asked of the customer; they are not worth showing. */
+const shown = computed(() => (invoices.data.value ?? []).filter((i) => i.status !== 'void'));
 
-const STATUS: Record<
-  Payment['status'],
-  { label: string; variant: 'default' | 'secondary' | 'destructive' | 'outline' }
-> = {
-  paid: { label: 'Paid', variant: 'default' },
-  pending: { label: 'Waiting', variant: 'secondary' },
-  failed: { label: 'Failed', variant: 'outline' },
-  review: { label: 'Needs a look', variant: 'destructive' },
-};
+type Variant = 'default' | 'secondary' | 'destructive' | 'outline';
+function statusOf(i: Invoice): { label: string; variant: Variant } {
+  return i.status === 'paid'
+    ? { label: 'Paid', variant: 'default' }
+    : { label: 'Waiting', variant: 'secondary' };
+}
 </script>
