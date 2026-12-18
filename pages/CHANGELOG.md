@@ -4,6 +4,12 @@ Pages is released with tololink-web since the move: its tag `v<version>` makes t
 (editor bundled) and the renderer and web images at that version. Entries up to 0.2.0 are
 tololink-pages releases.
 
+## 0.14.0 - 2026-12-18
+
+- Home has a new look: a welcome header, tiles for links this month, dynamic QR codes, Pages and engagements over 7 days, shortcuts to create things, and a plan card.
+- The plan card shows your plan and usage. On Free, owners and admins get an **Upgrade** button right on Home, and a hint about what the next plan gives once a limit is almost used. On a paid plan it shows when the plan ends and a **Renew** button.
+- When a plan limit or a locked feature stops you (a new link, QR code, Page, team member, API key, export or QR logo), an upgrade dialog says what you reached, what the next plan gives and its price in birr. Members who can't change the plan are told to ask an owner or admin.
+
 ## 0.13.0 - 2026-12-17
 
 - Plan screen: pay for a plan in birr. Choose monthly or yearly, press **Upgrade** (or **Renew**) and pay on Chapa's page; coming back, the dashboard checks the payment and changes the plan. Only owners and admins can pay.
