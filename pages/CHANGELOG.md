@@ -4,6 +4,10 @@ Pages is released with tololink-web since the move: its tag `v<version>` makes t
 (editor bundled) and the renderer and web images at that version. Entries up to 0.2.0 are
 tololink-pages releases.
 
+## 0.17.0 - 2026-12-18
+
+- Address verification: the **/verify-email** page that the confirmation email links to (with a form to send a new link), a reminder on the sign-in page, and sign-up text that says when email isn't set up. Sign-in now needs a confirmed address (ToloLink 0.12.0; existing accounts count as confirmed).
+
 ## 0.16.0 - 2026-12-18
 
 - Account → Security has **Your data**: download everything ToloLink and authkit hold about you (JSON), and delete your account (type the phrase; asks you to sign in again first; refused while you own a workspace). Needs ToloLink 0.11.0.

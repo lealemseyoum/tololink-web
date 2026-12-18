@@ -70,6 +70,16 @@
       <Alert v-if="error" variant="destructive" data-test="error">
         <AlertDescription>{{ error }}</AlertDescription>
       </Alert>
+      <div
+        v-if="forgotHint && instance.data.value?.email_delivery"
+        class="text-muted-foreground text-sm"
+        data-test="unverified-hint"
+      >
+        New account? You can sign in once you've confirmed your address with the link we emailed.
+        <router-link class="text-primary hover:underline" :to="{ name: 'verify-email' }"
+          >Send it again</router-link
+        >
+      </div>
 
       <LoadingButton type="submit" :loading="signInMutation.isPending.value" data-test="submit">
         Sign in

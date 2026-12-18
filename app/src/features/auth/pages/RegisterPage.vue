@@ -5,8 +5,9 @@
         Check <strong>{{ email }}</strong> for an email from ToloLink to confirm your address, then
         sign in.
       </p>
-      <p v-else>
-        Your account is ready. Sign in with <strong>{{ email }}</strong> and your password.
+      <p v-else data-test="no-email">
+        Your account is created, but ToloLink can't send email yet, so it can't be confirmed and you
+        can't sign in. Ask ToloLink support to activate <strong>{{ email }}</strong>.
       </p>
       <Button as-child><router-link :to="signInLink">Go to sign in</router-link></Button>
     </div>
