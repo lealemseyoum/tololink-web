@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Writes the homepage (site/) with its plan numbers taken from the plans in the database.
 //
-//   node deploy/site-render.mjs <outdir> [--offline]
+//   node deploy/site-render.mjs <outdir> [--offline | --plans <plans.json>]
 //
 // The homepage stays plain static files; this runs when it is deployed (deploy/site.sh), reads the
 // public plans list (GET <api>/api/v1/plans) and fills the elements marked in index.html:
@@ -15,7 +15,8 @@
 //   data-fill="data-month=price:month data-year=price:year-per-month"
 //                    sets those attributes (site.js swaps them in when the price switch is pressed)
 //
-// Node must trust the API certificate: NODE_USE_SYSTEM_CA=1 uses the system store (private mode).
+// Without --plans it fetches the list itself, which needs Node to trust the API certificate. deploy/site.sh
+// fetches it with curl instead (it trusts the private-mode certificate in the system store; Node does not).
 // The text already in the HTML is the fallback (`--offline` ships it as is). A marked element whose
 // plan or value is missing from the API fails the render, so a half-filled page is never deployed.
 import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -102,23 +103,28 @@ export function renderHtml(html, plans) {
 }
 
 async function plansFrom(api) {
-  const res = await fetch(`${api.replace(/\/$/, '')}/api/v1/plans`, { signal: AbortSignal.timeout(15_000) });
+  const url = `${api.replace(/\/$/, '')}/api/v1/plans`;
+  const res = await fetch(url, { signal: AbortSignal.timeout(15_000) }).catch((err) => {
+    throw new Error(`could not reach ${url}: ${err.cause?.message ?? err.message}`);
+  });
   if (!res.ok) throw new Error(`GET /api/v1/plans answered ${res.status}`);
   return res.json();
 }
 
 async function main() {
   const [out, ...flags] = process.argv.slice(2);
-  if (!out) throw new Error('usage: site-render.mjs <outdir> [--offline]');
+  if (!out) throw new Error('usage: site-render.mjs <outdir> [--offline | --plans <plans.json>]');
   const site = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'site');
   await mkdir(out, { recursive: true });
   await cp(site, out, { recursive: true });
   if (flags.includes('--offline')) return console.log('site-render: offline, the numbers in the HTML are kept');
+  const given = flags.indexOf('--plans');
   const api = process.env.TOLOLINK_API_URL ?? 'https://api.tololink.com';
-  const plans = await plansFrom(api);
+  const plans =
+    given >= 0 ? JSON.parse(await readFile(flags[given + 1], 'utf8')) : await plansFrom(api);
   const file = path.join(out, 'index.html');
   await writeFile(file, renderHtml(await readFile(file, 'utf8'), plans));
-  console.log(`site-render: filled from ${api} (${plans.map((p) => p.code).join(', ')})`);
+  console.log(`site-render: filled from ${given >= 0 ? 'the plans file' : api} (${plans.map((p) => p.code).join(', ')})`);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

@@ -17,10 +17,18 @@ cd "$(dirname "$0")/.."
 
 command -v node >/dev/null || { echo "site.sh: node is needed (it fills in the plan numbers)" >&2; exit 1; }
 built="$(mktemp -d)"
-trap 'rm -rf "$built"' EXIT
+trap 'rm -rf "$built" "$built.plans.json"' EXIT
 echo "==> filling in the plan numbers"
-# Node trusts its own CA list; the private-mode certificate is in the system store (like curl).
-NODE_USE_SYSTEM_CA=1 node deploy/site-render.mjs "$built" "$@"
+if [[ "${1:-}" == "--offline" ]]; then
+    node deploy/site-render.mjs "$built" --offline
+else
+    # curl, not Node, fetches the list: curl trusts the private-mode certificate in the system store.
+    api="${TOLOLINK_API_URL:-https://api.tololink.com}"
+    curl -fsS --max-time 20 "${api%/}/api/v1/plans" -o "$built.plans.json" \
+        || { echo "site.sh: could not read the plans from $api (use --offline to ship the numbers already in the page)" >&2; exit 1; }
+    node deploy/site-render.mjs "$built" --plans "$built.plans.json"
+    rm -f "$built.plans.json"
+fi
 
 staging="tololink-site-$$"
 echo "==> shipping the site to $HOST:~/$staging"
