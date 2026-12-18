@@ -1374,6 +1374,50 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/auth/verify-email': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Verify Email
+     * @description Confirm an email address with the token from the verification link.
+     *
+     *     The frontend page at ``verify_email_path`` should POST the token here. The
+     *     token is only consumed on POST, so email scanners that open the link (GET)
+     *     can't use it up. Returns 400 ``invalid_or_expired_token`` for bad links.
+     */
+    post: operations['verify_email_api_v1_auth_verify_email_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/verify-email/resend': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Resend
+     * @description Send a new verification link. Always 202, whether or not the address has an account.
+     */
+    post: operations['resend_api_v1_auth_verify_email_resend_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/health': {
     parameters: {
       query?: never;
@@ -4145,6 +4189,20 @@ export interface components {
       };
     };
     /**
+     * ResendIn
+     * @description Resend body.
+     *
+     *     Attributes:
+     *         email: The address to send a new link to.
+     */
+    ResendIn: {
+      /**
+       * Email
+       * Format: email
+       */
+      email: string;
+    };
+    /**
      * ResetIn
      * @description Reset body.
      *
@@ -4425,6 +4483,17 @@ export interface components {
       input?: unknown;
       /** Context */
       ctx?: Record<string, never>;
+    };
+    /**
+     * VerifyIn
+     * @description Verification body.
+     *
+     *     Attributes:
+     *         token: The ``token`` query parameter from the emailed link.
+     */
+    VerifyIn: {
+      /** Token */
+      token: string;
     };
     /**
      * WorkspaceInvitationOut
@@ -6894,6 +6963,72 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  verify_email_api_v1_auth_verify_email_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['VerifyIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  resend_api_v1_auth_verify_email_resend_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ResendIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
       };
       /** @description Validation Error */
       422: {

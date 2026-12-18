@@ -50,6 +50,8 @@ export class FakeApi {
   private payment: Json | null = null;
 
   signedIn = false;
+  /** The address the verify-email page asked a new link for. */
+  verificationResent: string | null = null;
   /** The phrase the dashboard sent to delete the account. */
   accountDeleted: string | null = null;
   email = 'ada@example.com';
@@ -468,6 +470,22 @@ export class FakeApi {
     }
     if (method === 'GET' && path === '/instance') {
       return this.json(route, 200, { version: '0.1.0', email_delivery: this.emailDelivery });
+    }
+    if (method === 'POST' && path === '/auth/verify-email') {
+      const { token } = req.postDataJSON() as { token: string };
+      if (token !== 'verify-token-0123456789') {
+        return this.json(route, 400, {
+          detail: 'Invalid or expired link.',
+          code: 'invalid_or_expired_token',
+        });
+      }
+      return this.json(route, 200, { verified: true });
+    }
+    if (method === 'POST' && path === '/auth/verify-email/resend') {
+      this.verificationResent = (req.postDataJSON() as { email: string }).email;
+      return this.json(route, 202, {
+        detail: "If that address needs verifying, we've sent a new link.",
+      });
     }
     if (method === 'POST' && path === '/auth/invitations/preview') {
       const { token } = req.postDataJSON() as { token: string };

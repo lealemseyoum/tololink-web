@@ -48,3 +48,13 @@ export async function resetPassword(token: string, newPassword: string): Promise
     api.POST('/api/v1/auth/password/reset', { body: { token, new_password: newPassword } }),
   );
 }
+
+/** Confirm the address with the token from the emailed link (only a POST uses it up, so mail scanners can't). */
+export async function verifyEmail(token: string): Promise<void> {
+  await unwrap(api.POST('/api/v1/auth/verify-email', { body: { token } }));
+}
+
+/** Email a new verification link. Always accepted, whether or not the address has an account. */
+export async function resendVerification(email: string): Promise<void> {
+  await unwrap(api.POST('/api/v1/auth/verify-email/resend', { body: { email } }));
+}
