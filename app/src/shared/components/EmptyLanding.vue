@@ -1,6 +1,7 @@
 <template>
   <section class="grid gap-8 py-2" :aria-labelledby="titleId" data-test="empty">
     <div
+      data-test="empty-banner"
       class="bg-primary/5 border-border grid items-center gap-8 overflow-hidden rounded-2xl border p-6 sm:p-10 md:grid-cols-[minmax(0,1fr)_auto]"
     >
       <div class="grid max-w-md justify-items-start gap-4">
@@ -52,6 +53,10 @@ import type { RouteLocationRaw } from 'vue-router';
  * action and a picture), then cards that start the common ways of using it. The same shape as
  * the Pages list's empty state. Without `cards` and `action` it is just the explanation, for
  * people who can't create anything.
+ *
+ * One landing for every product screen: Links, QR Codes and Campaigns use this component, and Pages
+ * (a separate package, `PagesEmptyState.vue`) repeats these exact sizes: banner radius 16px and
+ * padding 24/40px, title 24/30px bold, cards in 1/2/3 columns. Change one, change both.
  */
 export interface EmptyCard {
   key: string;

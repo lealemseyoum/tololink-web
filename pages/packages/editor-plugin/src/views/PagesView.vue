@@ -127,9 +127,9 @@ async function confirmRemove(): Promise<void> {
 </script>
 
 <template>
-  <div class="tlp-root pages-list p-4 sm:p-6">
-    <div class="mb-6 flex flex-wrap items-center gap-y-2">
-      <h1 class="ed-page-title flex-1">Pages</h1>
+  <div class="tlp-root pages-list p-4">
+    <div class="mb-4 flex flex-wrap items-center gap-2">
+      <h1 class="pages-list__title flex-1">Pages</h1>
       <span v-if="usageLabel(context)" class="usage mr-4" :class="{ 'usage--full': full }">{{ usageLabel(context) }}</span>
       <Button v-if="canEdit && !full" as-child>
         <router-link :to="{ name: names.templates }"><Plus />Create page</router-link>
@@ -218,7 +218,9 @@ async function confirmRemove(): Promise<void> {
 </template>
 
 <style scoped>
-.pages-list { max-width: 1040px; margin: 0 auto; color: var(--ed-text); }
+.pages-list { color: var(--ed-text); }
+/* Same header as Links, QR Codes and Campaigns (the dashboard's PageHeader): 24px, medium weight. */
+.pages-list__title { margin: 0; font-size: 1.5rem; line-height: 2rem; font-weight: 500; }
 .search { max-width: 360px; }
 .usage { font-size: 0.875rem; color: var(--ed-muted); white-space: nowrap; }
 .usage--full { color: var(--destructive, #c10015); font-weight: 600; }

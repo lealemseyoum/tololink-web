@@ -1,20 +1,21 @@
 <template>
   <div class="p-4">
-    <div class="mb-4 flex items-center gap-2">
-      <h1 class="flex-1 text-2xl font-medium">Links</h1>
-      <Button
-        v-if="can('editor')"
-        as-child
-        variant="ghost"
-        class="text-primary"
-        data-test="import-links"
-      >
-        <router-link :to="{ name: 'links-import' }"><FileUp /> Import</router-link>
-      </Button>
-      <Button v-if="can('editor')" as-child data-test="create-link">
-        <router-link :to="{ name: 'link-create' }"><Plus /> Create link</router-link>
-      </Button>
-    </div>
+    <PageHeader title="Links">
+      <template #actions>
+        <Button
+          v-if="can('editor')"
+          as-child
+          variant="ghost"
+          class="text-primary"
+          data-test="import-links"
+        >
+          <router-link :to="{ name: 'links-import' }"><FileUp /> Import</router-link>
+        </Button>
+        <Button v-if="can('editor')" as-child data-test="create-link">
+          <router-link :to="{ name: 'link-create' }"><Plus /> Create link</router-link>
+        </Button>
+      </template>
+    </PageHeader>
 
     <EmptyLanding
       v-if="firstRun"
@@ -226,6 +227,7 @@ import { useCurrentWorkspace } from '@/features/workspaces/queries';
 import { copyText } from '@/shared/clipboard';
 import EmptyLanding, { type EmptyCard } from '@/shared/components/EmptyLanding.vue';
 import EndOfList from '@/shared/components/EndOfList.vue';
+import PageHeader from '@/shared/components/PageHeader.vue';
 import LinkArt from '@/shared/components/LinkArt.vue';
 import { saveBlob } from '@/shared/saveBlob';
 

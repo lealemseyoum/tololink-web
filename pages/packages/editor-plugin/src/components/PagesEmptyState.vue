@@ -25,8 +25,8 @@ const heading = computed(() => (props.canEdit ? "One page for everything you sha
 </script>
 
 <template>
-  <section class="empty" aria-labelledby="empty-title">
-    <div class="empty__hero">
+  <section class="empty" aria-labelledby="empty-title" data-test="empty">
+    <div class="empty__hero" data-test="empty-banner">
       <div class="empty__copy">
         <h2 id="empty-title" class="empty__title">{{ heading }}</h2>
         <p class="ed-muted empty__lead">
@@ -58,24 +58,36 @@ const heading = computed(() => (props.canEdit ? "One page for everything you sha
 </template>
 
 <style scoped>
-.empty { display: grid; gap: 32px; padding-block: 8px 24px; }
-.empty__hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 32px; padding: 32px clamp(16px, 4vw, 40px); border: 1px solid var(--ed-border); border-radius: 20px; background: var(--ed-primary-soft); overflow: hidden; }
-.empty__copy { display: grid; gap: 16px; justify-items: start; max-width: 460px; }
-.empty__title { margin: 0; font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.2; font-weight: 700; }
+/*
+ * The same landing as the dashboard's EmptyLanding (Links, QR Codes, Campaigns): a banner with the
+ * art, then "start" cards. Sizes are copied from it on purpose; change one, change both.
+ */
+.empty { display: grid; gap: 32px; padding-block: 8px; }
+.empty__hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 32px; padding: 24px; border: 1px solid var(--ed-border); border-radius: 16px; background: var(--ed-primary-soft); overflow: hidden; }
+.empty__copy { display: grid; gap: 16px; justify-items: start; max-width: 448px; }
+.empty__title { margin: 0; font-size: 1.5rem; line-height: 1.25; font-weight: 700; }
 .empty__lead { margin: 0; }
 .empty__showcase { position: relative; width: 340px; height: 340px; }
 .empty__phone { position: absolute; top: 0; border-radius: 14px; box-shadow: 0 10px 30px rgba(20, 30, 60, 0.18); }
 .empty__phone--0 { left: 0; top: 8px; transform: rotate(-5deg); }
 .empty__phone--1 { right: 0; top: 28px; transform: rotate(4deg); }
-.empty__sub { margin: 0; font-size: 1.05rem; font-weight: 700; }
-.empty__cards { list-style: none; margin: -16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
-.use-case { display: grid; grid-template-columns: auto 1fr; grid-template-areas: "icon text" "go go"; gap: 4px 12px; height: 100%; padding: 16px; border: 1px solid var(--ed-border); border-radius: 14px; background: var(--ed-card); color: inherit; text-decoration: none; transition: border-color 0.15s ease, box-shadow 0.15s ease; }
-.use-case:hover { border-color: var(--ed-primary); box-shadow: 0 4px 16px rgba(20, 30, 60, 0.1); }
-.use-case__icon { grid-area: icon; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--ed-primary-soft); color: var(--ed-primary); }
+.empty__sub { margin: 0 0 -16px; font-size: 1rem; line-height: 1.5; font-weight: 700; }
+.empty__cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: 12px; }
+.use-case { display: grid; grid-template-columns: auto 1fr; grid-template-areas: "icon text" "go go"; gap: 4px 12px; height: 100%; padding: 16px; border: 1px solid var(--ed-border); border-radius: 12px; background: var(--ed-card); color: inherit; text-decoration: none; transition: border-color 0.15s ease, box-shadow 0.15s ease; }
+.use-case:hover { border-color: var(--ed-primary); box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1); }
+.use-case__icon { grid-area: icon; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 8px; background: var(--ed-primary-soft); color: var(--ed-primary); }
 .use-case__text { grid-area: text; display: flex; flex-direction: column; gap: 2px; }
 .use-case__name { font-weight: 700; }
-.use-case__desc { font-size: 0.85rem; color: var(--ed-muted); }
+.use-case__desc { font-size: 0.875rem; line-height: 1.25rem; color: var(--ed-muted); }
 .use-case__go { grid-area: go; display: inline-flex; align-items: center; gap: 4px; margin-top: 8px; font-size: 0.875rem; font-weight: 600; color: var(--ed-primary); }
+@media (min-width: 640px) {
+  .empty__hero { padding: 40px; }
+  .empty__title { font-size: 1.875rem; line-height: 2.25rem; }
+  .empty__cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .empty__cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 @media (max-width: 799px) {
   .empty__hero { grid-template-columns: 1fr; }
   .empty__showcase { display: none; }

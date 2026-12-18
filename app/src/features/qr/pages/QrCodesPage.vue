@@ -1,13 +1,16 @@
 <template>
   <div class="p-4">
-    <div class="mb-4 flex items-center">
-      <h1 class="flex-1 text-2xl font-medium">QR Codes</h1>
-      <Button v-if="can('editor')" as-child data-test="create-qr">
-        <router-link :to="{ name: 'qr-create', query: linkId != null ? { link_id: linkId } : {} }">
-          <Plus /> Create QR code
-        </router-link>
-      </Button>
-    </div>
+    <PageHeader title="QR Codes">
+      <template #actions>
+        <Button v-if="can('editor')" as-child data-test="create-qr">
+          <router-link
+            :to="{ name: 'qr-create', query: linkId != null ? { link_id: linkId } : {} }"
+          >
+            <Plus /> Create QR code
+          </router-link>
+        </Button>
+      </template>
+    </PageHeader>
 
     <EmptyLanding
       v-if="firstRun"
@@ -149,6 +152,7 @@ import AddToCampaignDialog from '@/features/campaigns/components/AddToCampaignDi
 import { useCurrentWorkspace } from '@/features/workspaces/queries';
 import { useWorkspaceStore } from '@/features/workspaces/store';
 
+import PageHeader from '@/shared/components/PageHeader.vue';
 import EmptyLanding, { type EmptyCard } from '@/shared/components/EmptyLanding.vue';
 import EndOfList from '@/shared/components/EndOfList.vue';
 import QrArt from '@/shared/components/QrArt.vue';

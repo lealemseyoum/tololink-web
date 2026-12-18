@@ -29,7 +29,7 @@ test('create a campaign and add a link, a QR code and a page', async ({ page, ap
 
   await page.goto('/');
   await page.getByRole('link', { name: 'Campaigns' }).click();
-  await expect(page.getByTestId('campaigns-empty')).toBeVisible();
+  await expect(page.getByTestId('empty')).toBeVisible();
 
   await page.getByTestId('create-campaign').click();
   await page.getByTestId('campaign-name').fill('Meskel sale');
@@ -144,4 +144,44 @@ test('delete a campaign from its page', async ({ page, api }) => {
   await page.getByRole('button', { name: 'Delete', exact: true }).click();
   await expect(page).toHaveURL(/\/campaigns$/);
   expect(api.campaigns).toHaveLength(0);
+});
+
+test('the Campaigns landing offers ideas that open the create dialog filled in', async ({
+  page,
+  api,
+}) => {
+  api.addWorkspace('Acme', ['editor']);
+  await page.goto('/campaigns');
+  await expect(page.getByRole('heading', { level: 2 })).toContainText(
+    'See how everything you share performs together',
+  );
+  await expect(page.getByTestId('empty').locator('a')).toHaveCount(6);
+
+  await page.getByTestId('empty-card-sale').click();
+  await expect(page.getByTestId('campaign-name')).toHaveValue('Holiday sale');
+  await expect(page.getByTestId('campaign-description')).toHaveValue(
+    'Offers and posters for the sale.',
+  );
+  await expect(page).toHaveURL(/\/campaigns$/);
+
+  await page.getByTestId('save').click();
+  await expect(page).toHaveURL(/\/campaigns\/[\w-]+$/);
+  expect(api.campaigns[0]).toMatchObject({ name: 'Holiday sale' });
+});
+
+test('the first-campaign button opens an empty dialog; viewers only get the explanation', async ({
+  page,
+  api,
+}) => {
+  const ws = api.addWorkspace('Acme', ['editor']);
+  await page.goto('/campaigns');
+  await page.getByTestId('empty-create').click();
+  await expect(page.getByTestId('campaign-name')).toHaveValue('');
+  await page.getByRole('button', { name: 'Cancel' }).click();
+
+  ws.roles = ['viewer'];
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText('No campaigns yet');
+  await expect(page.getByTestId('empty-create')).toHaveCount(0);
+  await expect(page.getByTestId('empty').locator('a')).toHaveCount(0);
 });

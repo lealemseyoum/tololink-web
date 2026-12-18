@@ -84,7 +84,12 @@ import {
 } from '../form';
 import { useCampaignMutations } from '../queries';
 
-const props = defineProps<{ modelValue: boolean; campaign?: Campaign | null }>();
+const props = defineProps<{
+  modelValue: boolean;
+  campaign?: Campaign | null;
+  /** For a new campaign: the name and description to start with. */
+  preset?: { name: string; description: string } | null;
+}>();
 const emit = defineEmits<{ 'update:modelValue': [boolean]; saved: [Campaign] }>();
 
 const mutations = useCampaignMutations();
@@ -96,7 +101,9 @@ watch(
   () => props.modelValue,
   (open) => {
     if (!open) return;
-    form.value = props.campaign ? formFromCampaign(props.campaign) : emptyCampaignForm();
+    form.value = props.campaign
+      ? formFromCampaign(props.campaign)
+      : { ...emptyCampaignForm(), ...props.preset };
     error.value = '';
   },
   { immediate: true },

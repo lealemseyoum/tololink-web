@@ -1,20 +1,34 @@
 <template>
   <div class="p-4">
-    <div class="mb-4 flex items-center">
-      <div class="flex-1">
-        <h1 class="text-2xl font-medium">Campaigns</h1>
-        <div class="text-muted-foreground text-sm">
-          Group links, QR codes and pages, and see how they do together.
-        </div>
-      </div>
-      <Button v-if="can('editor')" data-test="create-campaign" @click="openCreate">
-        <Plus /> Create campaign
-      </Button>
-    </div>
+    <PageHeader
+      title="Campaigns"
+      subtitle="Group links, QR codes and pages, and see how they do together."
+    >
+      <template #actions>
+        <Button v-if="can('editor')" data-test="create-campaign" @click="openCreate()">
+          <Plus /> Create campaign
+        </Button>
+      </template>
+    </PageHeader>
 
     <Alert v-if="campaigns.isError.value" variant="destructive">
       <AlertDescription>{{ errorMessage(campaigns.error.value) }}</AlertDescription>
     </Alert>
+
+    <EmptyLanding
+      v-else-if="firstRun"
+      :title="can('editor') ? 'See how everything you share performs together' : 'No campaigns yet'"
+      :lead="landingLead"
+      cards-title="Start with an idea"
+      :cards="can('editor') ? landingCards : []"
+    >
+      <template #action>
+        <Button v-if="can('editor')" size="lg" data-test="empty-create" @click="openCreate()">
+          Create your first campaign <ArrowRight />
+        </Button>
+      </template>
+      <template #art><CampaignArt /></template>
+    </EmptyLanding>
 
     <Card v-else class="gap-0 divide-y py-0 shadow-none">
       <template v-if="campaigns.isLoading.value">
@@ -22,14 +36,6 @@
           <Skeleton class="h-4 w-full" /><Skeleton class="h-4 w-2/5" />
         </div>
       </template>
-      <div
-        v-else-if="!items.length"
-        class="text-muted-foreground flex flex-col items-center p-6 text-center"
-        data-test="campaigns-empty"
-      >
-        <Megaphone class="mb-2 size-10" />
-        <div>{{ emptyText }}</div>
-      </div>
       <div
         v-for="c in items"
         :key="c.id"
@@ -80,15 +86,20 @@
       </div>
     </Card>
 
-    <CampaignFormDialog v-model="dialogOpen" :campaign="editing" @saved="onSaved" />
+    <CampaignFormDialog
+      v-model="dialogOpen"
+      :campaign="editing"
+      :preset="preset"
+      @saved="onSaved"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
 import {
+  ArrowRight,
   Globe,
   Link as LinkIcon,
-  Megaphone,
   MoreVertical,
   Pencil,
   Plus,
@@ -107,14 +118,19 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Skeleton } from '@/components/ui/skeleton';
 import { confirmDialog, notify } from '@/lib/dialogs';
-import { computed, ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { computed, ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 
 import { errorMessage } from '@/api/errors';
 import type { Campaign } from '@/api/types';
 import { useCurrentWorkspace } from '@/features/workspaces/queries';
 
+import CampaignArt from '@/shared/components/CampaignArt.vue';
+import EmptyLanding, { type EmptyCard } from '@/shared/components/EmptyLanding.vue';
+import PageHeader from '@/shared/components/PageHeader.vue';
+
 import CampaignFormDialog from '../components/CampaignFormDialog.vue';
+import { CAMPAIGN_PRESETS, presetByKey, type CampaignPreset } from '../presets';
 import { campaignStatus, dateRange, localToday, STATUS_LABELS } from '../form';
 import { STATUS_CLASSES, plural } from '../display';
 import { useCampaignMutations, useCampaigns } from '../queries';
@@ -125,11 +141,20 @@ const campaigns = useCampaigns();
 const mutations = useCampaignMutations();
 const items = computed(() => campaigns.data.value ?? []);
 const today = localToday();
-const emptyText = computed(() =>
+const firstRun = computed(() => !campaigns.isLoading.value && !items.value.length);
+const landingLead = computed(() =>
   can('editor')
-    ? 'No campaigns yet. Create one to group links, QR codes and pages.'
-    : 'No campaigns yet.',
+    ? 'A campaign groups the links, QR codes and pages of one effort, such as a launch, a sale or an event, so you can see their results side by side.'
+    : 'Your workspace has no campaigns yet. Ask an editor to create the first one.',
 );
+const landingCards: EmptyCard[] = CAMPAIGN_PRESETS.map((p) => ({
+  key: p.key,
+  title: p.title,
+  text: p.text,
+  icon: p.icon,
+  to: { name: 'campaigns', query: { start: p.key } },
+  cta: 'Start one',
+}));
 
 const dialogOpen = ref(false);
 const editing = ref<Campaign | null>(null);
@@ -138,10 +163,25 @@ function open(c: Campaign) {
   void router.push({ name: 'campaign-details', params: { id: c.id } });
 }
 
-function openCreate() {
+const preset = ref<CampaignPreset | null>(null);
+function openCreate(from: CampaignPreset | null = null) {
   editing.value = null;
+  preset.value = from;
   dialogOpen.value = true;
 }
+
+// A "start with an idea" card links here with ?start=<idea>: open the dialog filled in.
+const route = useRoute();
+watch(
+  () => route.query.start,
+  (key) => {
+    const p = presetByKey(key);
+    if (!p || !can('editor')) return;
+    openCreate(p);
+    void router.replace({ query: { ...route.query, start: undefined } });
+  },
+  { immediate: true },
+);
 
 function openEdit(c: Campaign) {
   editing.value = c;
