@@ -4,6 +4,11 @@ Pages is released with tololink-web since the move: its tag `v<version>` makes t
 (editor bundled) and the renderer and web images at that version. Entries up to 0.2.0 are
 tololink-pages releases.
 
+## 0.14.1 - 2026-12-18
+
+- Links, QR Codes, Pages and Campaigns now open the same way: a header, then (before you have created anything) a banner with a picture and cards to start from. Pages no longer sits in a narrow centered column; it fills the screen like the others.
+- Campaigns has a proper first screen: a banner and six ideas (product launch, sale, event, print, social media, partners). Each opens the new-campaign form already filled in.
+
 ## 0.14.0 - 2026-12-18
 
 - Home has a new look: a welcome header, tiles for links this month, dynamic QR codes, Pages and engagements over 7 days, shortcuts to create things, and a plan card.
