@@ -180,7 +180,7 @@ export function useMemberMutations() {
       onSuccess: refresh,
     }),
     transfer: useMutation({
-      mutationFn: (userId: string) => settings.transferOwnership(ws(), userId),
+      mutationFn: (userId: string) => withReauth(() => settings.transferOwnership(ws(), userId)),
       onSuccess: refresh,
     }),
     invite: useMutation({
