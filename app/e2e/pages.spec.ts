@@ -391,7 +391,7 @@ test('a published page has a QR code to preview, colour and download', async ({ 
 
   await page.getByRole('button', { name: 'QR code for Abebe Shop' }).click();
   const dialog = page.getByRole('dialog');
-  await expect(dialog.getByText('Scanning it opens https://tolink.et/p/abebe-shop')).toBeVisible();
+  await expect(dialog.getByText('Scanning it opens https://goto.et/abebe-shop')).toBeVisible();
   await expect(dialog.getByRole('img', { name: 'QR code for Abebe Shop' })).toBeVisible();
   await expect(dialog.getByText(/QR codes you already printed stop working/)).toBeVisible();
 

@@ -97,7 +97,7 @@ publish. A site's `assets_url` (default `base_url + "_assets/"`) is where `<root
 served. Themes can also pick the device font, which loads nothing.
 
 Sites are configured when Pages is deployed (`PAGES_SITES`, e.g.
-`{"tolink":{"base_url":"https://tolink.et/p/","name":"ToloLink","favicon_url":"https://tolink.et/favicon.png"}}`;
+`{"tolink":{"base_url":"https://goto.et/","name":"ToloLink","favicon_url":"https://goto.et/favicon.png"}}`;
 `name` becomes `og:site_name` and `favicon_url` the pages' icon, both optional);
 `deploy/nginx/pages-site.conf` serves one.
 
@@ -141,7 +141,7 @@ address (or a map link the user gives) instead of embedding a map.
 Only the renderer runs on a server: `tololink-web-renderer`, built from this folder's
 `Dockerfile` and pushed by tololink-web's release (tag `v<version>`) at the dashboard's version.
 ToloLink's backend calls its HTTP API to publish; it writes static files that host nginx serves at
-`tolink.et/p/` with `deploy/nginx/pages-site.conf`, which the image carries with the CSP hash
+`goto.et/` with `deploy/nginx/pages-site.conf`, which the image carries with the CSP hash
 filled in. ToloLink's `deploy/prod/deploy.sh --web <version>` deploys it with the dashboard.
 
 Why a server-side renderer: published pages must be rendered on the server from documents it has

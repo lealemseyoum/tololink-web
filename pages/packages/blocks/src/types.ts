@@ -8,7 +8,7 @@ export { SCHEMA_VERSION } from "@tololink-pages/core";
  * fill it; in the editor preview, the editor fills it.
  */
 export interface RenderContext {
-  /** Public URL of the page, e.g. https://tolink.et/p/abebe */
+  /** Public URL of the page, e.g. https://goto.et/abebe */
   url: string;
   /** Host-provided replacements for outbound links, keyed as extractLinks() keys them. */
   links: Record<string, string>;

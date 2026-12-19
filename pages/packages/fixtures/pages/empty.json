@@ -29,10 +29,10 @@
     "blocks": []
   },
   "context": {
-    "url": "https://tolink.et/p/empty",
+    "url": "https://goto.et/empty",
     "links": {},
     "assets": {},
-    "beaconUrl": "https://tolink.et/p/_e",
+    "beaconUrl": "https://goto.et/_e",
     "branding": true
   },
   "expect": {

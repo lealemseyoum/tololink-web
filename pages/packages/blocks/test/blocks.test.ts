@@ -180,7 +180,7 @@ describe("images", () => {
 
 describe("URLs in blocks", () => {
   const env = (overrides: Partial<BlockEnv> = {}): BlockEnv => ({
-    url: "https://tolink.et/p/a",
+    url: "https://goto.et/a",
     links: {},
     assets: {},
     beaconUrl: null,

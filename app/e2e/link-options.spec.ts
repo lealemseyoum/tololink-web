@@ -39,15 +39,15 @@ test('a product code checks the GTIN and shows its print size', async ({ page, a
   await page.getByTestId('save').click();
 
   const card = page.getByTestId('qr-card');
-  await expect(card).toContainText('gs1.tolink.et/01/09506000134352/10/LOT7');
+  await expect(card).toContainText('gs1.et/01/09506000134352/10/LOT7');
   await expect(card.getByTestId('print-size')).toHaveText('Print 14 mm or wider');
   expect(api.links[0]).toMatchObject({ destination: 'https://shop.example.et/coffee' });
 });
 
 test('a product link without a code gets a product code again', async ({ page, api }) => {
-  const link = api.addLink({ kind: 'gs1', short_url: 'https://gs1.tolink.et/01/09506000134352' });
+  const link = api.addLink({ kind: 'gs1', short_url: 'https://gs1.et/01/09506000134352' });
   await page.goto(`/qr-codes/new?link_id=${link.id as number}`);
-  await expect(page.getByTestId('product-link')).toContainText('gs1.tolink.et/01/09506000134352');
+  await expect(page.getByTestId('product-link')).toContainText('gs1.et/01/09506000134352');
   await expect(page.getByTestId('content-gtin')).toHaveCount(0);
   await page.getByTestId('save').click();
   await expect(page.getByTestId('qr-card')).toHaveCount(1);

@@ -121,9 +121,9 @@ describe('createToloLinkPagesHost', () => {
   it('saves the draft before publishing, and uploads raw bytes', async () => {
     const f = fakeFetch({
       'PUT /api/v1/pages/p1/draft': () => json({ id: 'p1' }),
-      'POST /api/v1/pages/p1/publish': () => json({ url: 'https://tolink.et/p/abebe', page: {} }),
+      'POST /api/v1/pages/p1/publish': () => json({ url: 'https://goto.et/abebe', page: {} }),
       'POST /api/v1/pages/p1/assets': () =>
-        json({ asset_id: 'a1', url: 'https://tolink.et/p/_media/x.png', width: 1, height: 1 }, 201),
+        json({ asset_id: 'a1', url: 'https://goto.et/_media/x.png', width: 1, height: 1 }, 201),
       'GET /api/v1/pages/p1/session': () =>
         json({ document: {}, assets: {}, page_url: null, branding: true }),
     });
@@ -131,7 +131,7 @@ describe('createToloLinkPagesHost', () => {
     const editor = host.editorHost('p1');
 
     await expect(editor.publish({ blocks: [] })).resolves.toEqual({
-      url: 'https://tolink.et/p/abebe',
+      url: 'https://goto.et/abebe',
     });
     expect(f.calls.map((c) => `${c.init.method} ${c.url}`)).toEqual([
       'PUT /api/v1/pages/p1/draft',
@@ -141,7 +141,7 @@ describe('createToloLinkPagesHost', () => {
     const file = new File([new Uint8Array([1, 2])], 'a.png', { type: 'image/png' });
     await expect(editor.upload!(file)).resolves.toEqual({
       asset_id: 'a1',
-      url: 'https://tolink.et/p/_media/x.png',
+      url: 'https://goto.et/_media/x.png',
     });
     expect(f.calls[2]!.init.headers).toMatchObject({ 'Content-Type': 'image/png' });
 
@@ -252,7 +252,7 @@ describe('pages summary helpers', () => {
         {
           value: 'p1',
           title: 'Abebe',
-          url: 'https://tolink.et/p/abebe',
+          url: 'https://goto.et/abebe',
           views: 9,
           unique_visitors: 7,
           clicks: 3,

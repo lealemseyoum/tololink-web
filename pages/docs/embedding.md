@@ -153,7 +153,7 @@ pages-renderer:
   command: ["serve", "--port", "8090"]
   environment:
     PAGES_ROOT: /srv/pages
-    PAGES_SITES: '{"tolink":{"base_url":"https://tolink.et/p/","name":"ToloLink"}}'
+    PAGES_SITES: '{"tolink":{"base_url":"https://goto.et/","name":"ToloLink"}}'
     # PAGES_API_TOKEN: optional; then send "Authorization: Bearer <token>"
   volumes: [pages:/srv/pages]
   networks: [private]   # never publish this port
@@ -181,7 +181,7 @@ The operations are the engine contract in the [README](../README.md#contract). E
 
 Each request is logged as one line (method, path, status, time). The server is stateless; the
 pages volume is its only state, read by host nginx, which serves
-`/p/`. Publishing the same slug again replaces the page atomically; old renders are kept for
+the site address. Publishing the same slug again replaces the page atomically; old renders are kept for
 rollback ([delivery.md](delivery.md)).
 
 Locally: `docker compose --profile api up --build renderer-api` serves it on

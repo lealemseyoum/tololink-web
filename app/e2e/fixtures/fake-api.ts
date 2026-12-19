@@ -289,7 +289,7 @@ export class FakeApi {
           pages: pages.map((pg) => ({
             value: pg.id,
             title: pg.title,
-            url: `https://tolink.et/p/${pg.slug as string}`,
+            url: `https://goto.et/${pg.slug as string}`,
             published: pg.state !== 'draft',
             views: 40,
             unique_visitors: 30,
@@ -375,7 +375,7 @@ export class FakeApi {
           200,
           this.pages
             .filter((pg) => this.pageCampaign.get(pg.id as string) === c.id)
-            .map((pg) => ({ ...pg, url: `https://tolink.et/p/${pg.slug as string}` })),
+            .map((pg) => ({ ...pg, url: `https://goto.et/${pg.slug as string}` })),
         );
       if (method === 'POST') {
         for (const id of body().page_ids as string[]) this.pageCampaign.set(id, c.id as string);
@@ -935,14 +935,14 @@ export class FakeApi {
   ): Promise<void> | null {
     if (!path.startsWith('/pages')) return null;
     const now = () => new Date().toISOString();
-    const summary = (p: Json) => ({ ...p, url: `https://tolink.et/p/${p.slug as string}` });
+    const summary = (p: Json) => ({ ...p, url: `https://goto.et/${p.slug as string}` });
     if (method === 'GET' && path === '/pages/context') {
       return this.json(route, 200, {
         used: this.pages.length,
         limit: this.limits['pages.max'] ?? 1,
         custom_branding: false,
         upload_max_bytes: 5242880,
-        base_url: 'https://tolink.et/p/',
+        base_url: 'https://goto.et/',
         can_edit: this.canEditPages,
       });
     }
@@ -982,7 +982,7 @@ export class FakeApi {
       return this.json(route, 200, {
         document: page.document,
         assets: {},
-        page_url: page.published_document ? `https://tolink.et/p/${page.slug as string}` : null,
+        page_url: page.published_document ? `https://goto.et/${page.slug as string}` : null,
         branding: true,
         published_document: page.published_document,
       });
@@ -998,7 +998,7 @@ export class FakeApi {
       page.state = 'published';
       page.version = (page.version as number) + 1;
       return this.json(route, 200, {
-        url: `https://tolink.et/p/${page.slug as string}`,
+        url: `https://goto.et/${page.slug as string}`,
         page: summary(page),
       });
     }
@@ -1011,7 +1011,7 @@ export class FakeApi {
       const id = `a_up${this.uploads}`;
       return this.json(route, 201, {
         asset_id: id,
-        url: `https://tolink.et/p-assets/test/${id}.png`,
+        url: `https://goto.et/p-assets/test/${id}.png`,
         width: 1200,
         height: 800,
       });
@@ -1138,7 +1138,7 @@ export class FakeApi {
             {
               value: 'p1',
               title: 'Abebe',
-              url: 'https://tolink.et/p/abebe',
+              url: 'https://goto.et/abebe',
               views: 100,
               unique_visitors: 80,
               clicks: 40,
@@ -1146,7 +1146,7 @@ export class FakeApi {
             {
               value: 'p2',
               title: 'Shop',
-              url: 'https://tolink.et/p/shop',
+              url: 'https://goto.et/shop',
               views: 20,
               unique_visitors: 10,
               clicks: 8,
@@ -1247,8 +1247,8 @@ export class FakeApi {
         if (b.type === 'gs1_digital_link') {
           const content = b.content as Record<string, string>;
           const code = `01/${content.gtin!.padStart(14, '0')}${content.lot ? `/10/${content.lot}` : ''}`;
-          Object.assign(link, { kind: 'gs1', back_half: code, domain: 'gs1.tolink.et' });
-          link.short_url = encoded = `https://gs1.tolink.et/${code}`;
+          Object.assign(link, { kind: 'gs1', back_half: code, domain: 'gs1.et' });
+          link.short_url = encoded = `https://gs1.et/${code}`;
         }
       }
       const { link: _l, ...fields } = b;

@@ -117,7 +117,7 @@ const upload = computed(() =>
 );
 
 const context = computed<RenderContext>(() => ({
-  url: session.value?.page_url ?? "https://example.com/p/preview",
+  url: session.value?.page_url ?? "https://example.com/preview",
   links: {},
   assets: assets.value,
   beaconUrl: null,

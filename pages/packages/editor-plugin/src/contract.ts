@@ -97,7 +97,7 @@ export interface PagesContext {
   custom_branding: boolean;
   /** Largest image upload, bytes. */
   upload_max_bytes: number;
-  /** Where pages are published, slug appended, e.g. "https://tolink.et/p/". */
+  /** Where pages are published, slug appended, e.g. "https://goto.et/". */
   base_url: string;
   /** The signed-in member may create, edit, publish and delete pages. */
   can_edit: boolean;

@@ -9,7 +9,7 @@ const vcfHref = `${env.url.replace(/\/+$/, "")}/contact.vcf`;
 
 <template>
   <!-- contact.vcf is written next to index.html at publish (core's buildVCard). The link is
-       absolute because the page itself is served without a trailing slash (/p/<slug>). -->
+       absolute because the page itself is served without a trailing slash (/<slug>). -->
   <a class="tp-button tp-button--primary" :href="vcfHref" download data-track="save_contact" :data-key="block.id">
     {{ block.props.label }}
   </a>

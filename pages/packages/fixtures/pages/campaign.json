@@ -22,10 +22,10 @@
     ]
   },
   "context": {
-    "url": "https://tolink.et/p/meskel-sale",
+    "url": "https://goto.et/meskel-sale",
     "links": { "b_hero": "https://tolink.et/s1", "b_products/i_bundle": "https://tolink.et/s2", "b_button": "https://tolink.et/s3" },
-    "assets": { "a_hero": { "url": "https://tolink.et/p-assets/ws2/a_hero-1600.webp", "width": 1600, "height": 1200 } },
-    "beaconUrl": "https://tolink.et/p/_e",
+    "assets": { "a_hero": { "url": "https://goto.et/p-assets/ws2/a_hero-1600.webp", "width": 1600, "height": 1200 } },
+    "beaconUrl": "https://goto.et/_e",
     "branding": false
   },
   "valid": true,

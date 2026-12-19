@@ -15,7 +15,7 @@
  *                                              of PAGES_SITES, without beacons (test servers)
  *
  * Config: PAGES_ROOT (default ./out), PAGES_RENDER_BUILD (default dev),
- * PAGES_SITES as JSON, default {"local":{"base_url":"http://localhost:8080/p/"}}.
+ * PAGES_SITES as JSON, default {"local":{"base_url":"http://localhost:8080/"}}.
  * serve also reads PAGES_API_TOKEN (optional bearer token) and PORT / HOST.
  */
 import { fixtures } from "@tololink-pages/fixtures";
@@ -28,7 +28,7 @@ async function stdinJson(): Promise<unknown> {
   return JSON.parse(Buffer.concat(chunks).toString("utf8"));
 }
 
-const sites = JSON.parse(process.env["PAGES_SITES"] ?? '{"local":{"base_url":"http://localhost:8080/p/"}}');
+const sites = JSON.parse(process.env["PAGES_SITES"] ?? '{"local":{"base_url":"http://localhost:8080/"}}');
 const engine = createEngine({
   root: process.env["PAGES_ROOT"] ?? "./out",
   build: process.env["PAGES_RENDER_BUILD"] ?? "dev",
@@ -88,7 +88,7 @@ try {
       // from PAGES_SITES, so links and the stylesheet point at that server, and no beacons.
       const target = site
         ? createEngine({ root, build: process.env["PAGES_RENDER_BUILD"] ?? "dev", sites })
-        : createEngine({ root, build: "dev", sites: { local: { base_url: "http://localhost:8080/p/" } } });
+        : createEngine({ root, build: "dev", sites: { local: { base_url: "http://localhost:8080/" } } });
       for (const n of names) {
         const fx = fixtures[n]!;
         const ctx = fx.context as { links: Record<string, string>; assets: Record<string, string>; beaconUrl: string | null; branding: boolean };

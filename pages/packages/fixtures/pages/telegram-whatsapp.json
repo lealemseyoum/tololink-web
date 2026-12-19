@@ -180,13 +180,13 @@
     ]
   },
   "context": {
-    "url": "https://tolink.et/p/meron",
+    "url": "https://goto.et/meron",
     "links": {
       "b_tg_channel": "https://tolink.et/m1",
       "b_wa_chat": "https://tolink.et/m2"
     },
     "assets": {},
-    "beaconUrl": "https://tolink.et/p/_e",
+    "beaconUrl": "https://goto.et/_e",
     "branding": true
   },
   "valid": true,

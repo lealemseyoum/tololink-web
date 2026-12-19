@@ -35,9 +35,9 @@ A browser downloads only the fonts a page uses (`unicode-range` and the page's f
 
 | Path | Cache-Control | Why |
 |---|---|---|
-| `/p/<slug>` (HTML) | `public, max-age=60` | A republish shows within a minute |
-| `/p/<slug>/contact.vcf` | `public, max-age=60` | Same as the page |
-| `/p/_assets/*` (CSS, fonts) | `public, max-age=31536000, immutable` | Names change with content |
+| `/<slug>` (HTML) | `public, max-age=60` | A republish shows within a minute |
+| `/<slug>/contact.vcf` | `public, max-age=60` | Same as the page |
+| `/_assets/*` (CSS, fonts) | `public, max-age=31536000, immutable` | Names change with content |
 
 Compression: Caddy in front compresses with zstd and gzip; nginx also gzips HTML, CSS and
 vCards for deployments without Caddy. woff2 is already compressed.
@@ -55,7 +55,7 @@ CSP: `style-src 'self' 'unsafe-inline'`. `'self'` allows the shared stylesheet;
   output only when the host republishes them (README: "Republish after a renderer change").
   HTML and stylesheet move together, so a page never gets HTML that its CSS doesn't know.
 - **Cache invalidation** is never needed for assets: a new file has a new name. HTML expires
-  after 60 s; with a CDN in front, purge `/p/<slug>` on publish.
+  after 60 s; with a CDN in front, purge `/<slug>` on publish.
 - **Cleanup**: old stylesheets are about 12 KB each and fonts change only with a dependency
   update, so nothing deletes them. To reclaim space, delete files no live render references
   (`grep -rho 'pages\.[0-9a-f]*\.css' <root>/pages`).

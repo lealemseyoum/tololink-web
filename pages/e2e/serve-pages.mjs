@@ -8,7 +8,7 @@ import { join, resolve } from "node:path";
 import { createEngine, PAGE_SCRIPT_CSP_HASH } from "../apps/renderer/dist/index.js";
 
 const port = Number(process.argv[2] ?? 4174);
-const base = `http://localhost:${port}/p/`;
+const base = `http://localhost:${port}/`;
 const root = await mkdtemp(join(tmpdir(), "pages-e2e-"));
 const engine = createEngine({ root, build: "e2e", sites: { test: { base_url: base } } });
 
@@ -44,22 +44,22 @@ createServer(async (req, res) => {
     res.end(body);
   };
   try {
-    if (url.pathname === "/p/_e" && req.method === "POST") {
+    if (url.pathname === "/_e" && req.method === "POST") {
       let body = "";
       for await (const chunk of req) body += chunk;
       beacons.push(JSON.parse(body));
       return send(204, "text/plain", "");
     }
     if (url.pathname === "/__beacons") return send(200, "application/json", JSON.stringify(beacons));
-    let m = url.pathname.match(/^\/p\/_test-assets\/([a-z0-9_]+)\.svg$/i);
+    let m = url.pathname.match(/^\/_test-assets\/([a-z0-9_]+)\.svg$/i);
     if (m) return send(200, "image/svg+xml", svg(m[1]));
-    m = url.pathname.match(/^\/p\/_assets\/(fonts\/[a-z0-9.-]+\.woff2)$/);
+    m = url.pathname.match(/^\/_assets\/(fonts\/[a-z0-9.-]+\.woff2)$/);
     if (m) return send(200, "font/woff2", await readFile(join(root, "assets", m[1])), { "Cache-Control": "public, max-age=31536000, immutable" });
-    m = url.pathname.match(/^\/p\/_assets\/(pages\.[0-9a-f]{10}\.css)$/);
+    m = url.pathname.match(/^\/_assets\/(pages\.[0-9a-f]{10}\.css)$/);
     if (m) return send(200, "text/css; charset=utf-8", await readFile(join(root, "assets", m[1])), { "Cache-Control": "public, max-age=31536000, immutable" });
-    m = url.pathname.match(/^\/p\/([a-z0-9][a-z0-9_-]{1,62}[a-z0-9])\/?$/);
+    m = url.pathname.match(/^\/([a-z0-9][a-z0-9_-]{1,62}[a-z0-9])\/?$/);
     if (m) return send(200, "text/html; charset=utf-8", await readFile(join(root, "sites", "test", m[1], "index.html")), { "Content-Security-Policy": CSP });
-    m = url.pathname.match(/^\/p\/([a-z0-9][a-z0-9_-]{1,62}[a-z0-9])\/contact\.vcf$/);
+    m = url.pathname.match(/^\/([a-z0-9][a-z0-9_-]{1,62}[a-z0-9])\/contact\.vcf$/);
     if (m) return send(200, "text/vcard; charset=utf-8", await readFile(join(root, "sites", "test", m[1], "contact.vcf")));
     send(404, "text/plain", "not found");
   } catch {
