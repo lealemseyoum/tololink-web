@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "ToloLink API",
-    "version": "0.12.1"
+    "version": "0.13.0"
   },
   "paths": {
     "/api/v1/auth/sign-out": {
@@ -3606,6 +3606,48 @@
         }
       }
     },
+    "/api/v1/links/bulk": {
+      "post": {
+        "tags": [
+          "links"
+        ],
+        "summary": "Create Links",
+        "description": "Create up to 1,000 links (request body at most 1 MB). Each link succeeds or fails on its own.\n\nThe answer is 200 with one result per link, in order, even when some or all failed. Every link counts\nagainst the hourly and monthly limits like ``POST /links``; links beyond a limit fail.",
+        "operationId": "create_links_api_v1_links_bulk_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/links/{link_id}": {
       "get": {
         "tags": [
@@ -4668,6 +4710,102 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pages/{page_id}/qr": {
+      "get": {
+        "tags": [
+          "pages"
+        ],
+        "summary": "Page Qr",
+        "description": "A QR code of the published page's address (SVG for print, or PNG).\n\nNothing is stored and no plan limit applies. The code carries `utm_source=qr`, so the page's views\nfrom scans show under that source in its report. If the page's address is changed, codes already\nprinted stop working.",
+        "operationId": "page_qr_api_v1_pages__page_id__qr_get",
+        "parameters": [
+          {
+            "name": "page_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Page Id"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(svg|png)$",
+              "default": "svg",
+              "title": "Format"
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 4096,
+              "minimum": 1,
+              "description": "PNG width in pixels (rounded down to whole modules)",
+              "default": 1024,
+              "title": "Size"
+            },
+            "description": "PNG width in pixels (rounded down to whole modules)"
+          },
+          {
+            "name": "dark",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Module colour, #rrggbb",
+              "default": "#000000",
+              "title": "Dark"
+            },
+            "description": "Module colour, #rrggbb"
+          },
+          {
+            "name": "light",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Background colour, #rrggbb; contrast with `dark` at least 4.5:1",
+              "default": "#ffffff",
+              "title": "Light"
+            },
+            "description": "Background colour, #rrggbb; contrast with `dark` at least 4.5:1"
+          },
+          {
+            "name": "download",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Download"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
           },
           "422": {
             "description": "Validation Error",
@@ -8716,6 +8854,112 @@
         "title": "BillingUsageOut",
         "description": "Usage of one meter in the current period."
       },
+      "BulkError": {
+        "properties": {
+          "error": {
+            "type": "string",
+            "title": "Error"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "error",
+          "message"
+        ],
+        "title": "BulkError",
+        "description": "Why a link was not created; the same ``error`` codes and messages as ``POST /links``."
+      },
+      "BulkIn": {
+        "properties": {
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/LinkIn"
+            },
+            "type": "array",
+            "maxItems": 1000,
+            "minItems": 1,
+            "title": "Links"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "links"
+        ],
+        "title": "BulkIn",
+        "description": "Links to create in one request."
+      },
+      "BulkItem": {
+        "properties": {
+          "index": {
+            "type": "integer",
+            "title": "Index"
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status",
+            "description": "201, or the status `POST /links` would answer"
+          },
+          "link": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LinkOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BulkError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "index",
+          "status"
+        ],
+        "title": "BulkItem",
+        "description": "The result of the link at ``index`` (from 0) of the request: ``link`` or ``error``."
+      },
+      "BulkOut": {
+        "properties": {
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/BulkItem"
+            },
+            "type": "array",
+            "title": "Results"
+          },
+          "created": {
+            "type": "integer",
+            "title": "Created"
+          },
+          "failed": {
+            "type": "integer",
+            "title": "Failed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "results",
+          "created",
+          "failed"
+        ],
+        "title": "BulkOut",
+        "description": "One result per link, in the request's order."
+      },
       "CampaignIn": {
         "properties": {
           "name": {
@@ -9902,6 +10146,51 @@
             ],
             "title": "Expires At",
             "description": "After this time the link stops redirecting."
+          },
+          "ios_destination": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2048
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ios Destination",
+            "description": "Where iPhone and iPad visitors go instead: a Universal Link, App Link or store page (http or https). The link's UTM values are added to it too."
+          },
+          "android_destination": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2048
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Android Destination",
+            "description": "Where Android visitors go instead: a Universal Link, App Link or store page (http or https). The link's UTM values are added to it too."
+          },
+          "forward_query": {
+            "type": "boolean",
+            "title": "Forward Query",
+            "description": "Add the visit's query parameters to the destination: `tolink.et/abc?order=7` opens `...?order=7`. Parameters the destination already has, and the link's UTM values, win.",
+            "default": false
+          },
+          "external_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "External Id",
+            "description": "Your own reference, such as a recipient or order number. Not unique."
           }
         },
         "additionalProperties": false,
@@ -9934,7 +10223,8 @@
             "type": "string",
             "enum": [
               "generated",
-              "alias"
+              "alias",
+              "gs1"
             ],
             "title": "Kind"
           },
@@ -10001,6 +10291,43 @@
             "type": "boolean",
             "title": "Blocked"
           },
+          "ios_destination": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ios Destination"
+          },
+          "android_destination": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Android Destination"
+          },
+          "forward_query": {
+            "type": "boolean",
+            "title": "Forward Query"
+          },
+          "external_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "External Id"
+          },
           "created_by": {
             "anyOf": [
               {
@@ -10054,6 +10381,10 @@
           "archived",
           "archived_at",
           "blocked",
+          "ios_destination",
+          "android_destination",
+          "forward_query",
+          "external_id",
           "created_by",
           "created_at",
           "updated_at"
@@ -10164,6 +10495,56 @@
               }
             ],
             "title": "Expires At"
+          },
+          "ios_destination": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2048
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ios Destination",
+            "description": "`null` removes it."
+          },
+          "android_destination": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2048
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Android Destination",
+            "description": "`null` removes it."
+          },
+          "forward_query": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Forward Query",
+            "description": "Add the visit's query parameters to the destination: `tolink.et/abc?order=7` opens `...?order=7`. Parameters the destination already has, and the link's UTM values, win."
+          },
+          "external_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "External Id"
           }
         },
         "additionalProperties": false,
@@ -11454,7 +11835,7 @@
             "additionalProperties": true,
             "type": "object",
             "title": "Content",
-            "description": "Static types only:\n* `wifi`: `ssid`, `password`, `security` (`WPA`, `WEP`, `nopass`), `hidden`\n* `vcard`: `first_name`, `last_name`, `organization`, `job_title`, `phone`, `mobile`, `email`, `website`\n* `phone`: `number`\n* `sms`: `number`, `message`\n* `email`: `address`, `subject`, `body`\n* `text`: `text`"
+            "description": "Static types, and `gs1_digital_link`:\n* `wifi`: `ssid`, `password`, `security` (`WPA`, `WEP`, `nopass`), `hidden`\n* `vcard`: `first_name`, `last_name`, `organization`, `job_title`, `phone`, `mobile`, `email`, `website`\n* `phone`: `number`\n* `sms`: `number`, `message`\n* `email`: `address`, `subject`, `body`\n* `text`: `text`\n* `gs1_digital_link`: `gtin` (8, 12, 13 or 14 digits), `lot`, `serial`, `expiry` (`YYYY-MM-DD`); never changes"
           },
           "dark": {
             "type": "string",
@@ -11482,7 +11863,7 @@
           "type"
         ],
         "title": "QrIn",
-        "description": "A new QR code.\n\nWebsite (`url`, dynamic): give `link_id` of an existing link, or `link` to create the short link in the\nsame step. Other types (static): give `content`."
+        "description": "A new QR code.\n\nWebsite (`url`, dynamic): give `link_id` of an existing link, or `link` to create the short link in the\nsame step. Product (`gs1_digital_link`, dynamic): give `content` with the GTIN and `link` with the destination\n(without `back_half`), or `link_id` of a product link that has no QR code. Other types (static): give `content`."
       },
       "QrOut": {
         "properties": {
@@ -11658,7 +12039,7 @@
               }
             ],
             "title": "Content",
-            "description": "Static types only:\n* `wifi`: `ssid`, `password`, `security` (`WPA`, `WEP`, `nopass`), `hidden`\n* `vcard`: `first_name`, `last_name`, `organization`, `job_title`, `phone`, `mobile`, `email`, `website`\n* `phone`: `number`\n* `sms`: `number`, `message`\n* `email`: `address`, `subject`, `body`\n* `text`: `text`"
+            "description": "Static types, and `gs1_digital_link`:\n* `wifi`: `ssid`, `password`, `security` (`WPA`, `WEP`, `nopass`), `hidden`\n* `vcard`: `first_name`, `last_name`, `organization`, `job_title`, `phone`, `mobile`, `email`, `website`\n* `phone`: `number`\n* `sms`: `number`, `message`\n* `email`: `address`, `subject`, `body`\n* `text`: `text`\n* `gs1_digital_link`: `gtin` (8, 12, 13 or 14 digits), `lot`, `serial`, `expiry` (`YYYY-MM-DD`); never changes"
           },
           "dark": {
             "anyOf": [
@@ -11709,10 +12090,11 @@
           "phone",
           "sms",
           "email",
-          "text"
+          "text",
+          "gs1_digital_link"
         ],
         "title": "QrType",
-        "description": "The seven QR types of the MVP: one dynamic, six static."
+        "description": "Two dynamic types (website, product) and six static ones."
       },
       "RefreshIn": {
         "properties": {

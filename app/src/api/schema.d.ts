@@ -1625,6 +1625,29 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/links/bulk': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Create Links
+     * @description Create up to 1,000 links (request body at most 1 MB). Each link succeeds or fails on its own.
+     *
+     *     The answer is 200 with one result per link, in order, even when some or all failed. Every link counts
+     *     against the hourly and monthly limits like ``POST /links``; links beyond a limit fail.
+     */
+    post: operations['create_links_api_v1_links_bulk_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/links/{link_id}': {
     parameters: {
       query?: never;
@@ -1935,6 +1958,30 @@ export interface paths {
      * @description Create a draft page (plan limit ``pages.max``).
      */
     post: operations['create_page_api_v1_pages_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/pages/{page_id}/qr': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Page Qr
+     * @description A QR code of the published page's address (SVG for print, or PNG).
+     *
+     *     Nothing is stored and no plan limit applies. The code carries `utm_source=qr`, so the page's views
+     *     from scans show under that source in its report. If the page's address is changed, codes already
+     *     printed stop working.
+     */
+    get: operations['page_qr_api_v1_pages__page_id__qr_get'];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -2792,6 +2839,51 @@ export interface components {
       period_start: string;
     };
     /**
+     * BulkError
+     * @description Why a link was not created; the same ``error`` codes and messages as ``POST /links``.
+     */
+    BulkError: {
+      /** Error */
+      error: string;
+      /** Message */
+      message: string;
+    };
+    /**
+     * BulkIn
+     * @description Links to create in one request.
+     */
+    BulkIn: {
+      /** Links */
+      links: components['schemas']['LinkIn'][];
+    };
+    /**
+     * BulkItem
+     * @description The result of the link at ``index`` (from 0) of the request: ``link`` or ``error``.
+     */
+    BulkItem: {
+      /** Index */
+      index: number;
+      /**
+       * Status
+       * @description 201, or the status `POST /links` would answer
+       */
+      status: number;
+      link?: components['schemas']['LinkOut'] | null;
+      error?: components['schemas']['BulkError'] | null;
+    };
+    /**
+     * BulkOut
+     * @description One result per link, in the request's order.
+     */
+    BulkOut: {
+      /** Results */
+      results: components['schemas']['BulkItem'][];
+      /** Created */
+      created: number;
+      /** Failed */
+      failed: number;
+    };
+    /**
      * CampaignIn
      * @description A new campaign. Only ``name`` is required.
      */
@@ -3288,6 +3380,27 @@ export interface components {
        * @description After this time the link stops redirecting.
        */
       expires_at?: string | null;
+      /**
+       * Ios Destination
+       * @description Where iPhone and iPad visitors go instead: a Universal Link, App Link or store page (http or https). The link's UTM values are added to it too.
+       */
+      ios_destination?: string | null;
+      /**
+       * Android Destination
+       * @description Where Android visitors go instead: a Universal Link, App Link or store page (http or https). The link's UTM values are added to it too.
+       */
+      android_destination?: string | null;
+      /**
+       * Forward Query
+       * @description Add the visit's query parameters to the destination: `tolink.et/abc?order=7` opens `...?order=7`. Parameters the destination already has, and the link's UTM values, win.
+       * @default false
+       */
+      forward_query?: boolean;
+      /**
+       * External Id
+       * @description Your own reference, such as a recipient or order number. Not unique.
+       */
+      external_id?: string | null;
     };
     /**
      * LinkOut
@@ -3306,7 +3419,7 @@ export interface components {
        * Kind
        * @enum {string}
        */
-      kind: 'generated' | 'alias';
+      kind: 'generated' | 'alias' | 'gs1';
       /**
        * Destination
        * @description As entered.
@@ -3330,6 +3443,14 @@ export interface components {
       archived_at: string | null;
       /** Blocked */
       blocked: boolean;
+      /** Ios Destination */
+      ios_destination: string | null;
+      /** Android Destination */
+      android_destination: string | null;
+      /** Forward Query */
+      forward_query: boolean;
+      /** External Id */
+      external_id: string | null;
       /** Created By */
       created_by: string | null;
       /** Created At */
@@ -3363,6 +3484,23 @@ export interface components {
       utm_template_id?: string | null;
       /** Expires At */
       expires_at?: string | null;
+      /**
+       * Ios Destination
+       * @description `null` removes it.
+       */
+      ios_destination?: string | null;
+      /**
+       * Android Destination
+       * @description `null` removes it.
+       */
+      android_destination?: string | null;
+      /**
+       * Forward Query
+       * @description Add the visit's query parameters to the destination: `tolink.et/abc?order=7` opens `...?order=7`. Parameters the destination already has, and the link's UTM values, win.
+       */
+      forward_query?: boolean | null;
+      /** External Id */
+      external_id?: string | null;
     };
     /**
      * MeOut
@@ -3924,7 +4062,8 @@ export interface components {
      * @description A new QR code.
      *
      *     Website (`url`, dynamic): give `link_id` of an existing link, or `link` to create the short link in the
-     *     same step. Other types (static): give `content`.
+     *     same step. Product (`gs1_digital_link`, dynamic): give `content` with the GTIN and `link` with the destination
+     *     (without `back_half`), or `link_id` of a product link that has no QR code. Other types (static): give `content`.
      */
     QrIn: {
       type: components['schemas']['QrType'];
@@ -3935,13 +4074,14 @@ export interface components {
       link?: components['schemas']['LinkIn'] | null;
       /**
        * Content
-       * @description Static types only:
+       * @description Static types, and `gs1_digital_link`:
        *     * `wifi`: `ssid`, `password`, `security` (`WPA`, `WEP`, `nopass`), `hidden`
        *     * `vcard`: `first_name`, `last_name`, `organization`, `job_title`, `phone`, `mobile`, `email`, `website`
        *     * `phone`: `number`
        *     * `sms`: `number`, `message`
        *     * `email`: `address`, `subject`, `body`
        *     * `text`: `text`
+       *     * `gs1_digital_link`: `gtin` (8, 12, 13 or 14 digits), `lot`, `serial`, `expiry` (`YYYY-MM-DD`); never changes
        */
       content?: {
         [key: string]: unknown;
@@ -4032,13 +4172,14 @@ export interface components {
       title?: string | null;
       /**
        * Content
-       * @description Static types only:
+       * @description Static types, and `gs1_digital_link`:
        *     * `wifi`: `ssid`, `password`, `security` (`WPA`, `WEP`, `nopass`), `hidden`
        *     * `vcard`: `first_name`, `last_name`, `organization`, `job_title`, `phone`, `mobile`, `email`, `website`
        *     * `phone`: `number`
        *     * `sms`: `number`, `message`
        *     * `email`: `address`, `subject`, `body`
        *     * `text`: `text`
+       *     * `gs1_digital_link`: `gtin` (8, 12, 13 or 14 digits), `lot`, `serial`, `expiry` (`YYYY-MM-DD`); never changes
        */
       content?: {
         [key: string]: unknown;
@@ -4052,10 +4193,10 @@ export interface components {
     };
     /**
      * QrType
-     * @description The seven QR types of the MVP: one dynamic, six static.
+     * @description Two dynamic types (website, product) and six static ones.
      * @enum {string}
      */
-    QrType: 'url' | 'wifi' | 'vcard' | 'phone' | 'sms' | 'email' | 'text';
+    QrType: 'url' | 'wifi' | 'vcard' | 'phone' | 'sms' | 'email' | 'text' | 'gs1_digital_link';
     /**
      * RefreshIn
      * @description Body carrying a refresh token.
@@ -7277,6 +7418,39 @@ export interface operations {
       };
     };
   };
+  create_links_api_v1_links_bulk_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['BulkIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['BulkOut'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
   get_link_api_v1_links__link_id__get: {
     parameters: {
       query?: never;
@@ -7984,6 +8158,44 @@ export interface operations {
         content: {
           'application/json': components['schemas']['PageOut'];
         };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  page_qr_api_v1_pages__page_id__qr_get: {
+    parameters: {
+      query?: {
+        format?: string;
+        /** @description PNG width in pixels (rounded down to whole modules) */
+        size?: number;
+        /** @description Module colour, #rrggbb */
+        dark?: string;
+        /** @description Background colour, #rrggbb; contrast with `dark` at least 4.5:1 */
+        light?: string;
+        download?: boolean;
+      };
+      header?: never;
+      path: {
+        page_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Validation Error */
       422: {

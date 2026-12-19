@@ -16,6 +16,17 @@ export function deviceLabel(row: BreakdownRow): string {
   return v.charAt(0).toUpperCase() + v.slice(1);
 }
 
+const DESTINATIONS: Record<string, string> = {
+  default: 'Destination URL',
+  ios: 'iPhone and iPad destination',
+  android: 'Android destination',
+};
+
+/** Which of a link's destinations visitors were sent to. */
+export function destinationLabel(row: BreakdownRow): string {
+  return DESTINATIONS[String(row.value)] ?? 'Unknown';
+}
+
 export function placeLabel(row: BreakdownRow): string {
   const name = row.value === null ? 'Unknown' : String(row.value);
   const parts = [name, row.region, row.country ? countryName(row.country) : null].filter(Boolean);

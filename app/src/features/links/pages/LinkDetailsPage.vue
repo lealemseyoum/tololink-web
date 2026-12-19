@@ -56,6 +56,12 @@
                   data.destination
                 }}</a>
               </div>
+              <div v-for="d in platformDestinations" :key="d.label" :data-test="d.test">
+                <div class="text-muted-foreground text-xs">{{ d.label }}</div>
+                <a :href="d.url" target="_blank" rel="noopener" class="block truncate">{{
+                  d.url
+                }}</a>
+              </div>
               <div class="flex flex-wrap gap-8">
                 <div>
                   <div class="text-muted-foreground text-xs">Tags</div>
@@ -73,6 +79,14 @@
                 <div v-if="data.expires_at">
                   <div class="text-muted-foreground text-xs">Expires</div>
                   <div>{{ formatDate(data.expires_at) }}</div>
+                </div>
+                <div v-if="data.forward_query" data-test="details-forward">
+                  <div class="text-muted-foreground text-xs">Parameters</div>
+                  <div>Passed to the destination</div>
+                </div>
+                <div v-if="data.external_id">
+                  <div class="text-muted-foreground text-xs">Your reference</div>
+                  <div>{{ data.external_id }}</div>
                 </div>
                 <div v-if="data.archived || data.blocked">
                   <div class="text-muted-foreground text-xs">Status</div>
@@ -161,6 +175,14 @@
             :loading="geography.isLoading.value"
             :label="placeLabel"
           />
+          <BreakdownCard
+            v-if="platformDestinations.length"
+            title="Destination served"
+            test-id="details-destinations"
+            :rows="rows(devices.data.value, 'destinations')"
+            :loading="devices.isLoading.value"
+            :label="destinationLabel"
+          />
         </div>
       </template>
     </div>
@@ -193,7 +215,12 @@ import {
   type Interval,
   type ReportFilters,
 } from '@/features/analytics/filters';
-import { deviceLabel, placeLabel, referrerLabel } from '@/features/analytics/labels';
+import {
+  destinationLabel,
+  deviceLabel,
+  placeLabel,
+  referrerLabel,
+} from '@/features/analytics/labels';
 import { useReport } from '@/features/analytics/queries';
 import { countryName, rows, trend } from '@/features/analytics/rows';
 import QrImage from '@/features/qr/components/QrImage.vue';
@@ -225,6 +252,13 @@ const link = useLink(id);
 const data = computed(() => link.data.value ?? null);
 const heading = computed(() =>
   data.value ? data.value.title || displayUrl(data.value.short_url) : '',
+);
+
+const platformDestinations = computed(() =>
+  [
+    { label: 'iPhone and iPad', url: data.value?.ios_destination, test: 'details-ios' },
+    { label: 'Android', url: data.value?.android_destination, test: 'details-android' },
+  ].filter((d): d is { label: string; url: string; test: string } => !!d.url),
 );
 
 const qrs = useQrCodes(() => ({ linkId: id.value }));

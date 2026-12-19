@@ -24,7 +24,8 @@
         v-else
         #default="{ id, invalid }"
         :label="f.required ? f.label : `${f.label} (optional)`"
-        :error="errors[f.key]"
+        :error="problem(f)"
+        :hint="f.hint"
       >
         <Textarea
           v-if="f.kind === 'textarea'"
@@ -65,23 +66,36 @@ import { computed } from 'vue';
 
 import type { QrType } from '@/api/types';
 
-import { CONTENT_FIELDS } from '../content';
+import { CONTENT_FIELDS, type ContentField } from '../content';
 
-const props = defineProps<{ type: Exclude<QrType, 'url'> }>();
+const props = defineProps<{ type: Exclude<QrType, 'url'>; only?: string[] }>();
 const model = defineModel<Record<string, string | boolean>>({ required: true });
-const fields = computed(() => CONTENT_FIELDS[props.type]);
+const fields = computed(() =>
+  CONTENT_FIELDS[props.type].filter((f) => !props.only || props.only.includes(f.key)),
+);
 const { errors, validate: check } = useValidation();
 
-/** Checks the required fields; shows a message under each empty one. */
+/**
+ * The message under a field: after a failed check the current problem, so it goes away once fixed;
+ * before that only a GTIN that is long enough to judge.
+ */
+function problem(f: ContentField): string | undefined {
+  if (!f.check) return errors[f.key];
+  const value = String(model.value[f.key] ?? '').trim();
+  if (errors[f.key]) return f.required || value ? f.check(value) : '';
+  const judge = f.key === 'gtin' ? value.replace(/\D/g, '').length >= 12 : value !== '';
+  return judge ? f.check(value) : '';
+}
+
+/** Checks the fields; shows a message under each one that is empty or wrong. */
 function validate(): boolean {
   return check(
     Object.fromEntries(
-      fields.value
-        .filter((f) => f.required)
-        .map((f) => [
-          f.key,
-          !String(model.value[f.key] ?? '').trim() && `Enter the ${f.label.toLowerCase()}`,
-        ]),
+      fields.value.map((f) => {
+        const value = String(model.value[f.key] ?? '').trim();
+        if (f.check) return [f.key, f.required || value ? f.check(value) : ''];
+        return [f.key, !!f.required && !value && `Enter the ${f.label.toLowerCase()}`];
+      }),
     ),
   );
 }

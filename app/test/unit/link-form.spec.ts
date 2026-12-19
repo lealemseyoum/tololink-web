@@ -25,6 +25,10 @@ const link: Link = {
   archived: false,
   archived_at: null,
   blocked: false,
+  ios_destination: null,
+  android_destination: null,
+  forward_query: false,
+  external_id: null,
   created_by: null,
   created_at: '2026-12-01T10:00:00Z',
   updated_at: null,
@@ -61,6 +65,35 @@ describe('toCreateBody', () => {
       utm: { source: 'telegram', medium: null, campaign: null, term: null, content: null },
     });
     expect(body.expires_at).toBe(new Date('2030-01-02T03:04').toISOString());
+  });
+});
+
+describe('phone destinations and parameter passing', () => {
+  it('are sent when set, and cleared with null', () => {
+    const form = {
+      ...emptyForm(),
+      destination: 'a.et',
+      iosDestination: 'i.et',
+      forwardQuery: true,
+    };
+    expect(toCreateBody(form)).toEqual({
+      destination: 'https://a.et',
+      ios_destination: 'https://i.et',
+      forward_query: true,
+    });
+    const saved: Link = { ...link, ios_destination: 'https://i.et', forward_query: true };
+    expect(toPatch(formFromLink(saved), saved)).toEqual({});
+    const edited = {
+      ...formFromLink(saved),
+      iosDestination: '',
+      androidDestination: 'b.et',
+      forwardQuery: false,
+    };
+    expect(toPatch(edited, saved)).toEqual({
+      ios_destination: null,
+      android_destination: 'https://b.et',
+      forward_query: false,
+    });
   });
 });
 

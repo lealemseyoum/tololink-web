@@ -129,6 +129,13 @@
         :loading="devices.isLoading.value"
         :label="(r) => languageName(r.value as string | null)"
       />
+      <BreakdownCard
+        title="Destination served"
+        test-id="destinations"
+        :rows="rows(devices.data.value, 'destinations')"
+        :loading="devices.isLoading.value"
+        :label="destinationLabel"
+      />
     </div>
 
     <PagesSummary v-else-if="tab === 'pages'" :filters="filters" />
@@ -176,7 +183,7 @@ import {
   type ReportFilters,
 } from '../filters';
 import { useReport } from '../queries';
-import { deviceLabel, placeLabel, referrerLabel } from '../labels';
+import { destinationLabel, deviceLabel, placeLabel, referrerLabel } from '../labels';
 import { countryName, languageName, rows, trend, type BreakdownRow } from '../rows';
 
 const route = useRoute();

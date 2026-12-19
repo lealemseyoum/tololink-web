@@ -1,0 +1,72 @@
+import { expect, test } from './fixtures/fake-api';
+
+test.beforeEach(({ api }) => {
+  api.signedIn = true;
+  api.addWorkspace('Acme', ['editor']);
+});
+
+test('a link with phone destinations and parameter passing', async ({ page, api }) => {
+  await page.goto('/links/new');
+  await page.getByTestId('destination').fill('shop.example.et/order');
+  await page.getByTestId('mobile-destinations').click();
+  await page.getByTestId('ios-destination').fill('apps.apple.com/app/id1');
+  await page.getByTestId('forward-query').click();
+  await page.getByText('UTM parameters').click();
+  await page.getByTestId('utm-sms').click();
+  await page.getByTestId('save').click();
+
+  await expect(page.getByTestId('details-ios')).toContainText('https://apps.apple.com/app/id1');
+  await expect(page.getByTestId('details-android')).toHaveCount(0);
+  await expect(page.getByTestId('details-forward')).toBeVisible();
+  expect(api.links[0]).toMatchObject({
+    ios_destination: 'https://apps.apple.com/app/id1',
+    forward_query: true,
+    utm: { source: 'sms', medium: 'sms' },
+  });
+});
+
+test('a product code checks the GTIN and shows its print size', async ({ page, api }) => {
+  await page.goto('/qr-codes/new');
+  await page.getByRole('button', { name: 'Product (GS1)' }).click();
+  await page.getByTestId('save').click();
+  await expect(page.getByText('Enter the GTIN')).toBeVisible();
+  await page.getByTestId('content-gtin').fill('9506000134353');
+  await expect(page.getByText('last digit')).toBeVisible();
+  await page.getByTestId('content-gtin').fill('9506000134352');
+  await expect(page.getByText('last digit')).toHaveCount(0);
+  await page.getByTestId('content-lot').fill('LOT7');
+  await page.getByTestId('qr-destination').fill('shop.example.et/coffee');
+  await page.getByTestId('save').click();
+
+  const card = page.getByTestId('qr-card');
+  await expect(card).toContainText('gs1.tolink.et/01/09506000134352/10/LOT7');
+  await expect(card.getByTestId('print-size')).toHaveText('Print 14 mm or wider');
+  expect(api.links[0]).toMatchObject({ destination: 'https://shop.example.et/coffee' });
+});
+
+test('a product link without a code gets a product code again', async ({ page, api }) => {
+  const link = api.addLink({ kind: 'gs1', short_url: 'https://gs1.tolink.et/01/09506000134352' });
+  await page.goto(`/qr-codes/new?link_id=${link.id as number}`);
+  await expect(page.getByTestId('product-link')).toContainText('gs1.tolink.et/01/09506000134352');
+  await expect(page.getByTestId('content-gtin')).toHaveCount(0);
+  await page.getByTestId('save').click();
+  await expect(page.getByTestId('qr-card')).toHaveCount(1);
+  expect(api.qrCodes[0]).toMatchObject({ type: 'gs1_digital_link', link_id: link.id });
+});
+
+test('a large import goes in batches and its results can be downloaded', async ({ page, api }) => {
+  api.limits['links.per_month'] = 3000;
+  const rows = Array.from({ length: 230 }, (_, i) => `https://shop.example.et/${i},r${i}`);
+  await page.goto('/links/import');
+  await page.getByTestId('import-file').setInputFiles({
+    name: 'sms.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from(['long_url,external_id', ...rows].join('\n')),
+  });
+  await page.getByTestId('import-start').click();
+  await expect(page.getByTestId('import-summary')).toHaveText('230 links imported.');
+  expect(api.bulkSizes).toEqual([100, 100, 30]);
+  const download = page.waitForEvent('download');
+  await page.getByTestId('import-download').click();
+  expect((await download).suggestedFilename()).toBe('sms-results.csv');
+});

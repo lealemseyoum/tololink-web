@@ -134,6 +134,31 @@ export class FakeApi {
     return w;
   }
 
+  /** Links in each bulk request, in order. */
+  bulkSizes: number[] = [];
+
+  /** The backend's rules for a new link: its answer, or why it was refused. */
+  private createLink(b: Json): { status: number; link?: Json; error?: Json } {
+    for (const name of ['destination', 'ios_destination', 'android_destination']) {
+      if (b[name] != null && !/^https?:\/\//.test(b[name] as string)) {
+        const message = `${name} must start with http:// or https://`;
+        return { status: 422, error: { error: 'scheme_not_allowed', message } };
+      }
+    }
+    if (b.back_half && this.links.some((l) => l.back_half === b.back_half)) {
+      return { status: 409, error: { error: 'conflict', message: 'this back-half is taken' } };
+    }
+    const max = this.limits['links.per_month'];
+    if (max != null && this.links.length >= max) {
+      const message = `Your plan allows ${max} new links a month.`;
+      const detail = { key: 'links.per_month', limit: max };
+      return { status: 403, error: { error: 'limit_reached', message, detail } };
+    }
+    const { utm_template_id: _t, ...fields } = b;
+    void _t;
+    return { status: 201, link: this.addLink(fields) };
+  }
+
   addLink(fields: Json = {}): Json {
     const id = this.nextLinkId++;
     const back = (fields.back_half as string | undefined) ?? `abc${id}xyz`;
@@ -152,6 +177,10 @@ export class FakeApi {
       archived: false,
       archived_at: null,
       blocked: false,
+      ios_destination: null,
+      android_destination: null,
+      forward_query: false,
+      external_id: null,
       created_by: 'u1',
       created_at: new Date().toISOString(),
       updated_at: null,
@@ -185,7 +214,7 @@ export class FakeApi {
       updated_at: new Date().toISOString(),
       ...fields,
     };
-    qr.dynamic = qr.type === 'url';
+    qr.dynamic = qr.type === 'url' || qr.type === 'gs1_digital_link';
     this.qrCodes.unshift(qr);
     return qr;
   }
@@ -1168,27 +1197,15 @@ export class FakeApi {
       return this.json(route, 200, { links, next_before: null });
     }
     if (path === '/links' && method === 'POST') {
-      const b = body();
-      if (!/^https?:\/\//.test(b.destination as string)) {
-        return this.json(route, 422, {
-          error: 'scheme_not_allowed',
-          message: 'destination must start with http:// or https://',
-        });
-      }
-      if (b.back_half && this.links.some((l) => l.back_half === b.back_half)) {
-        return this.json(route, 409, { error: 'conflict', message: 'this back-half is taken' });
-      }
-      const max = this.limits['links.per_month'];
-      if (max != null && this.links.length >= max) {
-        return this.json(route, 403, {
-          error: 'limit_reached',
-          message: `Your plan allows ${max} new links a month.`,
-          detail: { key: 'links.per_month', limit: max },
-        });
-      }
-      const { utm_template_id: _t, ...fields } = b;
-      void _t;
-      return this.json(route, 201, this.addLink(fields));
+      const { status, ...answer } = this.createLink(body());
+      return this.json(route, status, answer.link ?? answer.error!);
+    }
+    if (path === '/links/bulk' && method === 'POST') {
+      const bodies = body().links as Json[];
+      this.bulkSizes.push(bodies.length);
+      const results = bodies.map((b, index) => ({ index, ...this.createLink(b) }));
+      const created = results.filter((r) => r.link).length;
+      return this.json(route, 200, { results, created, failed: results.length - created });
     }
     if ((m = /^\/links\/(\d+)(\/archive|\/unarchive)?$/.exec(path))) {
       const link = this.links.find((l) => l.id === Number(m![1]));
@@ -1227,6 +1244,12 @@ export class FakeApi {
         const link = this.addLink(b.link as Json);
         linkId = link.id as number;
         encoded = `${link.short_url as string}?r=qr`;
+        if (b.type === 'gs1_digital_link') {
+          const content = b.content as Record<string, string>;
+          const code = `01/${content.gtin!.padStart(14, '0')}${content.lot ? `/10/${content.lot}` : ''}`;
+          Object.assign(link, { kind: 'gs1', back_half: code, domain: 'gs1.tolink.et' });
+          link.short_url = encoded = `https://gs1.tolink.et/${code}`;
+        }
       }
       const { link: _l, ...fields } = b;
       void _l;

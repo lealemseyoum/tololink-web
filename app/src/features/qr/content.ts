@@ -2,21 +2,28 @@
  * What each QR type holds and how the form edits it (pure, unit-tested).
  *
  * Website QR codes are dynamic: they hold a ToloLink short link, so the
- * destination can change after printing. The other types are static: their
+ * destination can change after printing. Product codes are dynamic too, but the
+ * link's address is made from the product's GTIN. The other types are static: their
  * `content` is encoded into the symbol itself (fields per the backend's `QrIn`).
  */
 import type { QrIn, QrType } from '@/api/types';
 
+import { gs1ValueProblem, gtinProblem } from './gs1';
+
 export interface ContentField {
   key: string;
   label: string;
-  kind?: 'text' | 'textarea' | 'email' | 'tel' | 'password' | 'select' | 'toggle';
+  kind?: 'text' | 'textarea' | 'email' | 'tel' | 'password' | 'date' | 'select' | 'toggle';
   options?: { label: string; value: string }[];
   required?: boolean;
+  hint?: string;
+  /** What is wrong with the value, or `''`. */
+  check?: (value: string) => string;
 }
 
 export const QR_TYPES: { value: QrType; label: string; icon: string }[] = [
   { value: 'url', label: 'Website', icon: 'language' },
+  { value: 'gs1_digital_link', label: 'Product (GS1)', icon: 'barcode' },
   { value: 'wifi', label: 'Wi-Fi', icon: 'wifi' },
   { value: 'vcard', label: 'Contact card', icon: 'contact_page' },
   { value: 'phone', label: 'Phone call', icon: 'call' },
@@ -35,6 +42,18 @@ export const QR_TYPE_ICON = Object.fromEntries(QR_TYPES.map((t) => [t.value, t.i
 >;
 
 export const CONTENT_FIELDS: Record<Exclude<QrType, 'url'>, ContentField[]> = {
+  gs1_digital_link: [
+    {
+      key: 'gtin',
+      label: 'GTIN',
+      required: true,
+      hint: "The 8, 12, 13 or 14 digits under the product's barcode",
+      check: gtinProblem,
+    },
+    { key: 'lot', label: 'Batch or lot number', check: gs1ValueProblem },
+    { key: 'serial', label: 'Serial number', check: gs1ValueProblem },
+    { key: 'expiry', label: 'Expiry date', kind: 'date' },
+  ],
   wifi: [
     { key: 'ssid', label: 'Network name (SSID)', required: true },
     {
@@ -166,7 +185,15 @@ export function toQrIn(form: NewQrForm, normalizeUrl: (v: string) => string): Qr
   };
   const title = form.title.trim();
   if (title) body.title = title;
-  if (form.type === 'url') {
+  if (form.type === 'gs1_digital_link') {
+    body.content = cleanContent(form.content);
+    if (form.linkMode === 'existing') {
+      body.link_id = form.linkId; // the link says which product it is
+    } else {
+      body.link = { destination: normalizeUrl(form.destination) };
+      if (title) body.link.title = title;
+    }
+  } else if (form.type === 'url') {
     if (form.linkMode === 'existing') {
       body.link_id = form.linkId;
     } else {

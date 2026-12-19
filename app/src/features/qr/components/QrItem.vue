@@ -25,6 +25,17 @@
         <Badge v-if="qr.dynamic" variant="outline" class="border-primary text-primary"
           >Dynamic</Badge
         >
+        <Tooltip v-if="print">
+          <TooltipTrigger as-child>
+            <Badge variant="outline" data-test="print-size"
+              >Print {{ print.min }} mm or wider</Badge
+            >
+          </TooltipTrigger>
+          <TooltipContent
+            >Width with the white border. GS1 recommends {{ print.target }} mm for this
+            code.</TooltipContent
+          >
+        </Tooltip>
         <Badge v-if="qr.has_logo" variant="outline">Logo</Badge>
         <Tooltip v-if="qr.designation">
           <TooltipTrigger as-child>
@@ -97,6 +108,8 @@
 <script setup lang="ts">
 import { BarChart3, ChevronDown, Copy, Download, Megaphone, Pencil, Trash2 } from '@lucide/vue';
 
+import { computed } from 'vue';
+
 import IconButton from '@/components/IconButton.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -114,10 +127,14 @@ import { displayUrl, formatDate } from '@/shared/format';
 
 import type { ImageFormat } from '../api';
 import { QR_TYPE_LABEL } from '../content';
+import { printSize } from '../gs1';
 import { QR_TYPE_ICONS } from './icons';
 import QrImage from './QrImage.vue';
 
-defineProps<{ qr: Qr; canEdit: boolean }>();
+const props = defineProps<{ qr: Qr; canEdit: boolean }>();
+const print = computed(() =>
+  props.qr.type === 'gs1_digital_link' ? printSize(props.qr.designation) : null,
+);
 const emit = defineEmits<{
   edit: [Qr];
   delete: [Qr];

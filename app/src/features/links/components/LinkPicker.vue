@@ -36,7 +36,12 @@ import { displayUrl } from '@/shared/format';
 import { getLink, listLinks } from '../api';
 
 const props = withDefaults(
-  defineProps<{ modelValue: number | null; pickerLabel?: string; error?: string }>(),
+  defineProps<{
+    modelValue: number | null;
+    pickerLabel?: string;
+    error?: string;
+    noProducts?: boolean;
+  }>(),
   { pickerLabel: 'Short link', error: '' },
 );
 const emit = defineEmits<{ 'update:modelValue': [number | null] }>();
@@ -71,7 +76,7 @@ function search(text: string) {
   if (!store.currentId) return;
   loading.value = true;
   listLinks(store.currentId, { q: text.trim() })
-    .then((page) => (links.value = page.links))
+    .then((page) => (links.value = page.links.filter((l) => !props.noProducts || l.kind !== 'gs1')))
     .catch(() => undefined)
     .finally(() => (loading.value = false));
 }

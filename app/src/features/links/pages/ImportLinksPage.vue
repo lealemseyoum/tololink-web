@@ -6,8 +6,9 @@
       </Button>
       <h1 class="mt-2 text-2xl font-medium">Import links</h1>
       <p class="text-muted-foreground mt-1 mb-4 text-sm">
-        Moving from another shortener? Upload its CSV export. Each row becomes a ToloLink link with
-        the same destination, title and tags. Your old short links keep working where they are.
+        Make many links at once from a CSV file, for example one per SMS recipient, or bring the
+        export of another shortener. Each row becomes a ToloLink link. Short links you have
+        elsewhere keep working where they are.
       </p>
 
       <Card class="mb-4 shadow-none">
@@ -36,8 +37,10 @@
           </FormField>
           <div class="text-muted-foreground text-xs">
             The first line names the columns. ToloLink looks for the long URL (for example
-            <code>long_url</code>), the short link (<code>link</code>), <code>title</code> and
-            <code>tags</code>.
+            <code>long_url</code>), the short link (<code>link</code>), <code>title</code>,
+            <code>tags</code>, <code>external_id</code> (your own reference),
+            <code>ios_destination</code> and <code>android_destination</code>. Only the long URL is
+            needed.
           </div>
           <Alert v-if="parseError" variant="destructive" data-test="import-error">
             <AlertDescription>{{ parseError }}</AlertDescription>
@@ -136,6 +139,9 @@
         </ul>
         <div class="flex justify-end gap-2 p-4">
           <Button variant="ghost" @click="reset">Import another file</Button>
+          <Button variant="outline" data-test="import-download" @click="downloadResults">
+            <Download /> Download results
+          </Button>
           <Button as-child><router-link :to="{ name: 'links' }">View links</router-link></Button>
         </div>
       </Card>
@@ -144,7 +150,7 @@
 </template>
 
 <script setup lang="ts">
-import { ArrowLeft, X } from '@lucide/vue';
+import { ArrowLeft, Download, X } from '@lucide/vue';
 
 import FormField from '@/components/FormField.vue';
 import LoadingButton from '@/components/LoadingButton.vue';
@@ -166,14 +172,21 @@ import { computed, ref } from 'vue';
 
 import { useEntitlements } from '@/features/billing/queries';
 import { useCurrentWorkspace } from '@/features/workspaces/queries';
+import { saveBlob } from '@/shared/saveBlob';
 
-import { readImport, runImport, type ImportResult, type ParsedImport } from '../importCsv';
+import {
+  readImport,
+  resultsCsv,
+  runImport,
+  type ImportResult,
+  type ParsedImport,
+} from '../importCsv';
 import { useLinkMutations } from '../queries';
 
 const PREVIEW = 20;
 
 const { can } = useCurrentWorkspace();
-const { create } = useLinkMutations();
+const { createMany } = useLinkMutations();
 const entitlements = useEntitlements();
 const limit = computed(() => entitlements.data.value?.limits['links.per_month'] ?? null);
 
@@ -221,12 +234,19 @@ async function start() {
     result.value = await runImport(
       parsed.value.rows,
       keepBackHalf.value,
-      (body) => create.mutateAsync(body),
+      (bodies) => createMany.mutateAsync(bodies),
       (n) => (done.value = n),
     );
   } finally {
     running.value = false;
   }
+}
+
+function downloadResults() {
+  if (!parsed.value || !result.value) return;
+  const csv = resultsCsv(parsed.value.rows, result.value);
+  const name = file.value?.name.replace(/\.csv$/i, '') || 'links';
+  saveBlob(new Blob([csv], { type: 'text/csv;charset=utf-8' }), `${name}-results.csv`);
 }
 
 const summary = computed(() => {

@@ -15,6 +15,11 @@ export interface LinkForm {
   utmTemplateId: string | null;
   /** `<input type="datetime-local">` value, local time; `''` for no expiry. */
   expiresAt: string;
+  /** Where iPhone/iPad and Android visitors go instead; `''` for the destination itself. */
+  iosDestination: string;
+  androidDestination: string;
+  /** Add the visit's query parameters to the destination. */
+  forwardQuery: boolean;
 }
 
 /** Add `https://` when the user typed a bare host such as `example.com/page`. */
@@ -34,6 +39,9 @@ export function emptyForm(): LinkForm {
     utm: emptyUtm(),
     utmTemplateId: null,
     expiresAt: '',
+    iosDestination: '',
+    androidDestination: '',
+    forwardQuery: false,
   };
 }
 
@@ -48,6 +56,9 @@ export function formFromLink(link: Link): LinkForm {
     utm,
     utmTemplateId: null,
     expiresAt: isoToLocalInput(link.expires_at),
+    iosDestination: link.ios_destination ?? '',
+    androidDestination: link.android_destination ?? '',
+    forwardQuery: link.forward_query,
   };
 }
 
@@ -69,6 +80,11 @@ export function toCreateBody(form: LinkForm): LinkIn {
   if (form.utmTemplateId) body.utm_template_id = form.utmTemplateId;
   const expires = localInputToIso(form.expiresAt);
   if (expires) body.expires_at = expires;
+  const ios = normalizeDestination(form.iosDestination);
+  if (ios) body.ios_destination = ios;
+  const android = normalizeDestination(form.androidDestination);
+  if (android) body.android_destination = android;
+  if (form.forwardQuery) body.forward_query = true;
   return body;
 }
 
@@ -86,6 +102,11 @@ export function toPatch(form: LinkForm, original: Link): LinkPatch {
   if (UTM_FIELDS.some((f) => form.utm[f].trim() !== before.utm[f])) patch.utm = utmBody(form.utm);
   if (form.utmTemplateId) patch.utm_template_id = form.utmTemplateId;
   if (form.expiresAt !== before.expiresAt) patch.expires_at = localInputToIso(form.expiresAt);
+  const ios = normalizeDestination(form.iosDestination);
+  if (ios !== before.iosDestination) patch.ios_destination = ios || null;
+  const android = normalizeDestination(form.androidDestination);
+  if (android !== before.androidDestination) patch.android_destination = android || null;
+  if (form.forwardQuery !== before.forwardQuery) patch.forward_query = form.forwardQuery;
   return patch;
 }
 
