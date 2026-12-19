@@ -7,6 +7,7 @@ import { myWorkspacesQuery } from '@/features/workspaces/queries';
 import { useWorkspaceStore } from '@/features/workspaces/store';
 
 import { resolveNavigation } from './guard';
+import { reloadWhenStale } from './stale';
 import routes from './routes';
 
 declare module 'vue-router' {
@@ -34,6 +35,8 @@ export function createAppRouter(store: Pinia) {
       reconcileWorkspace: (ids) => workspaces.reconcile(ids),
     });
   });
+
+  router.onError((err, to) => reloadWhenStale(err, to.fullPath));
 
   router.afterEach((to) => {
     document.title = to.meta.title ? `${to.meta.title} · ToloLink` : 'ToloLink';

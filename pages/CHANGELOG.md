@@ -4,6 +4,10 @@ Pages is released with tololink-web since the move: its tag `v<version>` makes t
 (editor bundled) and the renderer and web images at that version. Entries up to 0.2.0 are
 tololink-pages releases.
 
+## 0.20.2 - 2026-12-19
+
+- A dashboard tab that was open during a deploy loads the new version at the next click. Before, the click did nothing, because the old version's files were gone.
+
 ## 0.20.1 - 2026-12-19
 
 Found while checking 0.20.0 in production. Works with ToloLink 0.15.0.
