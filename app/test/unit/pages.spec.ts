@@ -32,6 +32,49 @@ function fakeFetch(answers: Record<string, () => Response>) {
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 
+describe('page QR codes', () => {
+  const image = (type: string) => () =>
+    new Response(new Blob(['x'], { type }), { status: 200, headers: { 'Content-Type': type } });
+
+  it('asks for the image with the workspace header and only the options given', async () => {
+    const f = fakeFetch({ 'GET /api/v1/pages/p%201/qr': image('image/svg+xml') });
+    const blob = await pagesApi('ws1', f.impl).qr('p 1', { format: 'svg' });
+    expect(blob.type).toBe('image/svg+xml');
+    expect(f.calls[0]!.url).toBe('/api/v1/pages/p%201/qr?format=svg');
+    expect(f.calls[0]!.init.headers).toMatchObject({ 'X-Org-Id': 'ws1' });
+
+    const g = fakeFetch({ 'GET /api/v1/pages/p1/qr': image('image/png') });
+    await pagesApi('ws1', g.impl).qr('p1', { format: 'png', size: 1024, dark: '#1d4ed8' });
+    const params = new URL(g.calls[0]!.url, 'https://x').searchParams;
+    expect(Object.fromEntries(params)).toEqual({ format: 'png', size: '1024', dark: '#1d4ed8' });
+  });
+
+  it('turns the answer for an unpublished page into an ApiError', async () => {
+    const f = fakeFetch({
+      'GET /api/v1/pages/p1/qr': () =>
+        json(
+          { error: 'page_not_published', message: 'publish the page before making its QR code' },
+          409,
+        ),
+    });
+    const err = await pagesApi('ws1', f.impl)
+      .qr('p1', { format: 'svg' })
+      .catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(ApiError);
+    expect((err as ApiError).code).toBe('page_not_published');
+  });
+
+  it('is on the host, and failures reach onError', async () => {
+    const f = fakeFetch({
+      'GET /api/v1/pages/p1/qr': () => json({ error: 'not_found', message: 'no such page' }, 404),
+    });
+    const onError = vi.fn();
+    const host = createToloLinkPagesHost({ api: () => pagesApi('ws1', f.impl), onError });
+    await expect(host.qrCode!('p1', { format: 'svg' })).rejects.toBeInstanceOf(ApiError);
+    expect(onError).toHaveBeenCalledOnce();
+  });
+});
+
 describe('pagesApi', () => {
   it('sends the workspace header and JSON bodies', async () => {
     const f = fakeFetch({ 'POST /api/v1/pages': () => json({ id: 'p1' }, 201) });

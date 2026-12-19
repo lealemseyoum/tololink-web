@@ -361,3 +361,63 @@ test('a page is still created, without its pictures, when the uploads fail', asy
   // The editor still shows the sample avatar where the photo goes.
   await expect(page.getByText('Selam Tesfaye').first()).toBeVisible();
 });
+
+function seedPage(api: FakeApi, state: 'draft' | 'published') {
+  api.pages.push({
+    id: 'p1',
+    title: 'Abebe Shop',
+    slug: 'abebe-shop',
+    page_type: 'link_in_bio',
+    state,
+    version: state === 'published' ? 1 : 0,
+    document: { schema_version: 1, page_type: { id: 'link_in_bio', version: 1 }, blocks: [] },
+    published_document: state === 'published' ? {} : null,
+    updated_at: new Date().toISOString(),
+  });
+}
+
+test('a published page has a QR code to preview, colour and download', async ({ page, api }) => {
+  api.addWorkspace('Acme', ['editor']);
+  seedPage(api, 'published');
+  await page.goto('/pages');
+
+  await page.getByRole('button', { name: 'QR code for Abebe Shop' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByText('Scanning it opens https://tolink.et/p/abebe-shop')).toBeVisible();
+  await expect(dialog.getByTestId('page-qr-preview').getByRole('img')).toBeVisible();
+  await expect(dialog.getByText(/QR codes you already printed stop working/)).toBeVisible();
+
+  // A colour asks for a new image in that colour.
+  await dialog.getByRole('radio', { name: 'Blue' }).check();
+  await expect.poll(() => api.qrRequests.at(-1)).toContain('dark=%231d4ed8');
+
+  const svg = page.waitForEvent('download');
+  await dialog.getByRole('button', { name: 'SVG (for print)' }).click();
+  expect((await svg).suggestedFilename()).toBe('abebe-shop-qr.svg');
+
+  const png = page.waitForEvent('download');
+  await dialog.getByRole('button', { name: 'PNG', exact: true }).click();
+  expect((await png).suggestedFilename()).toBe('abebe-shop-qr.png');
+  expect(api.qrRequests.at(-1)).toContain('format=png');
+  expect(api.qrRequests.at(-1)).toContain('size=1024');
+});
+
+test('the QR code is in the menu of a published page, not of a draft', async ({ page, api }) => {
+  api.addWorkspace('Acme', ['viewer']);
+  seedPage(api, 'published');
+  await page.goto('/pages');
+  await page.getByRole('button', { name: 'More actions for Abebe Shop' }).click();
+  await expect(page.getByRole('menuitem', { name: 'QR code' })).toBeVisible();
+  await page.getByRole('menuitem', { name: 'QR code' }).click();
+  await expect(page.getByRole('dialog').getByRole('heading', { name: 'QR code' })).toBeVisible();
+});
+
+test('a draft page has no QR code yet', async ({ page, api }) => {
+  api.addWorkspace('Acme', ['editor']);
+  seedPage(api, 'draft');
+  await page.goto('/pages');
+  await expect(page.getByText('Abebe Shop')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'QR code for Abebe Shop' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'More actions for Abebe Shop' }).click();
+  await expect(page.getByRole('menuitem', { name: 'QR code' })).toHaveCount(0);
+});

@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import type { PageDocument } from "@tololink-pages/blocks";
 import { getCatalog, migrate } from "@tololink-pages/core";
-import { Ellipsis, Eye, Info, Link as LinkIcon, Loader2, Palette, Pencil, PencilLine, Plus, CloudOff, Search, Trash2, TrendingUp, ArrowUpCircle } from "@lucide/vue";
+import { Ellipsis, Eye, Info, Link as LinkIcon, Loader2, Palette, Pencil, PencilLine, Plus, QrCode, CloudOff, Search, Trash2, TrendingUp, ArrowUpCircle } from "@lucide/vue";
 import { computed, onMounted, ref, shallowRef } from "vue";
 import PageThumbnail from "../components/PageThumbnail.vue";
 import PagesEmptyState from "../components/PagesEmptyState.vue";
 import PublishBadge from "../components/PublishBadge.vue";
+import QrDialog from "../components/QrDialog.vue";
 import RenameDialog from "../components/RenameDialog.vue";
 import { usePages } from "../config";
 import type { PagesContext, PageSummary } from "../contract";
@@ -29,6 +30,8 @@ const loadError = ref("");
 const search = ref("");
 const renaming = ref<PageSummary | null>(null);
 const renameOpen = ref(false);
+const qrPage = ref<PageSummary | null>(null);
+const qrOpen = ref(false);
 
 const typeName = (id: string) => catalog.page_types.find((t) => t.type_id === id)?.name ?? id;
 const canEdit = computed(() => context.value?.can_edit ?? false);
@@ -76,6 +79,11 @@ function replace(page: PageSummary): void {
 
 function upgrade(): void {
   host.upgrade?.("pages.max");
+}
+
+function showQr(page: PageSummary): void {
+  qrPage.value = page;
+  qrOpen.value = true;
 }
 
 function rename(page: PageSummary): void {
@@ -176,6 +184,7 @@ async function confirmRemove(): Promise<void> {
             <Button v-if="canEdit" variant="ghost" size="icon" :aria-label="`Design ${p.title}`" as-child>
               <router-link :to="{ name: names.edit, params: { pageId: p.id, tab: 'design' } }"><Palette /></router-link>
             </Button>
+            <Button v-if="host.qrCode && p.state !== 'draft'" variant="ghost" size="icon" :aria-label="`QR code for ${p.title}`" @click="showQr(p)"><QrCode /></Button>
             <DropdownMenu>
               <DropdownMenuTrigger as-child>
                 <Button variant="ghost" size="icon" :aria-label="`More actions for ${p.title}`"><Ellipsis /></Button>
@@ -185,6 +194,7 @@ async function confirmRemove(): Promise<void> {
                   <router-link :to="host.analyticsRoute(p.id)"><TrendingUp />Analytics</router-link>
                 </DropdownMenuItem>
                 <DropdownMenuItem v-if="p.state !== 'draft'" @select="copyLink(p)"><LinkIcon />Copy link</DropdownMenuItem>
+                <DropdownMenuItem v-if="host.qrCode && p.state !== 'draft'" @select="showQr(p)"><QrCode />QR code</DropdownMenuItem>
                 <template v-if="canEdit">
                   <DropdownMenuItem @select="rename(p)"><PencilLine />Rename</DropdownMenuItem>
                   <DropdownMenuItem v-if="p.state !== 'draft'" @select="unpublish(p)"><CloudOff />Unpublish</DropdownMenuItem>
@@ -200,6 +210,7 @@ async function confirmRemove(): Promise<void> {
       <p v-else class="ed-muted mt-6 text-center text-xs">That's all your pages.</p>
     </template>
 
+    <QrDialog v-model="qrOpen" :page="qrPage" />
     <RenameDialog v-model="renameOpen" :page="renaming" :base-url="context?.base_url ?? ''" @saved="replace" />
 
     <AlertDialog v-model:open="deleteOpen">

@@ -62,7 +62,7 @@ async function save(): Promise<void> {
           <template #default="{ id }"><Input :id="id" v-model="title" autofocus :maxlength="70" /></template>
         </FieldBox>
         <SlugField v-model="slug" v-model:valid="slugOk" :base-url="baseUrl" :page-id="page?.id" />
-        <p v-if="slugChanged && page?.state !== 'draft'" class="ed-muted mb-0 text-xs">The page moves to the new address; the old one stops working.</p>
+        <p v-if="slugChanged && page?.state !== 'draft'" class="ed-muted mb-0 text-xs">The page moves to the new address; the old one stops working, and so do QR codes you already printed.</p>
         <Alert v-if="error" variant="destructive" role="alert">{{ error }}</Alert>
         <DialogFooter>
           <Button type="button" variant="ghost" @click="open = false">Cancel</Button>

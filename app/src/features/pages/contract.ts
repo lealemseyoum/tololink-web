@@ -12,6 +12,7 @@ export type {
   PageState,
   PageSummary,
   PublishOutcome,
+  QrCodeOptions,
   SlugCheck,
   UploadedAsset,
 } from '@tololink-pages/editor-plugin';
