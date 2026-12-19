@@ -90,6 +90,18 @@ describe('readImport', () => {
     });
   });
 
+  it('takes a back-half column as written and names the columns it does not use', () => {
+    const csv =
+      'destination,back_half,link,Created\na.et,meskel-sale,https://bit.ly/x,1\nb.et,,bit.ly/y,1\nc.et,ሰላም,,1\nd.et,' +
+      'x'.repeat(65);
+    const parsed = readImport(csv);
+    expect(parsed.rows.map((r) => r.backHalf)).toEqual(['meskel-sale', 'y', 'ሰላም']);
+    expect(parsed.skipped).toEqual([
+      { line: 5, reason: 'The back-half is longer than 64 characters' },
+    ]);
+    expect(parsed.unused).toEqual(['Created']);
+  });
+
   it('explains a file without a long URL column', () => {
     expect(readImport('name,link\na,b').error).toMatch(/long URL column/);
     expect(readImport('').error).toBe('The file is empty.');

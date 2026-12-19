@@ -84,6 +84,10 @@
                   <div class="text-muted-foreground text-xs">Parameters</div>
                   <div>Passed to the destination</div>
                 </div>
+                <div v-if="utm.length" data-test="details-utm">
+                  <div class="text-muted-foreground text-xs">UTM</div>
+                  <div v-for="[field, value] in utm" :key="field">{{ field }} = {{ value }}</div>
+                </div>
                 <div v-if="Object.keys(data.params).length" data-test="details-params">
                   <div class="text-muted-foreground text-xs">Custom parameters</div>
                   <div v-for="(value, name) in data.params" :key="name">
@@ -238,6 +242,7 @@ import { copyText } from '@/shared/clipboard';
 import { displayUrl, formatDate } from '@/shared/format';
 
 import LinkFormDialog from '../components/LinkFormDialog.vue';
+import { UTM_FIELDS } from '../form';
 import { useLink } from '../queries';
 
 const PERIOD_OPTIONS = [
@@ -258,6 +263,10 @@ const link = useLink(id);
 const data = computed(() => link.data.value ?? null);
 const heading = computed(() =>
   data.value ? data.value.title || displayUrl(data.value.short_url) : '',
+);
+
+const utm = computed(() =>
+  UTM_FIELDS.map((f) => [f, data.value?.utm[f] ?? ''] as const).filter(([, v]) => v),
 );
 
 const platformDestinations = computed(() =>
