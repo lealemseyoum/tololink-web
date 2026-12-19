@@ -141,7 +141,7 @@
     <PagesSummary v-else-if="tab === 'pages'" :filters="filters" />
 
     <div v-else class="grid gap-4 md:grid-cols-2">
-      <template v-for="s in UTM_SECTIONS" :key="s.key">
+      <template v-for="s in utmSections" :key="s.key">
         <BreakdownCard
           :title="s.title"
           :test-id="`utm-${s.key}`"
@@ -150,6 +150,13 @@
           :label="(r) => (r.value === null ? 'Not set' : String(r.value))"
         />
       </template>
+      <BreakdownCard
+        title="Custom parameters"
+        test-id="utm-params"
+        :rows="rows(utm.data.value, 'params')"
+        :loading="utm.isLoading.value"
+        :label="paramLabel"
+      />
     </div>
   </div>
 </template>
@@ -183,7 +190,14 @@ import {
   type ReportFilters,
 } from '../filters';
 import { useReport } from '../queries';
-import { destinationLabel, deviceLabel, placeLabel, referrerLabel } from '../labels';
+import {
+  destinationLabel,
+  deviceLabel,
+  paramLabel,
+  placeLabel,
+  referrerLabel,
+  shownUtm,
+} from '../labels';
 import { countryName, languageName, rows, trend, type BreakdownRow } from '../rows';
 
 const route = useRoute();
@@ -236,13 +250,7 @@ const linkLabel = computed(() => {
   return link.data.value.title || displayUrl(link.data.value.short_url);
 });
 
-const UTM_SECTIONS = [
-  { key: 'source', title: 'Sources' },
-  { key: 'medium', title: 'Mediums' },
-  { key: 'campaign', title: 'Campaigns' },
-  { key: 'term', title: 'Terms' },
-  { key: 'content', title: 'Content' },
-];
+const utmSections = computed(() => shownUtm((key) => rows(utm.data.value, key)));
 
 function linkRowLabel(row: BreakdownRow): string {
   if (row.deleted) return `Deleted link #${String(row.value)}`;

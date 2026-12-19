@@ -5,11 +5,11 @@
  * spacing ignored: the long URL ("long_url", "Long URL", "destination", "url",
  * "original url"), the short link ("link", "short link", "short_url", "bitlink")
  * whose path becomes the back-half, "title", "tags", "external_id", "ios_destination"
- * and "android_destination".
+ * and "android_destination", any UTM field ("utm_source"), and "param:<name>" for custom parameters.
  */
 import type { BulkItem, Link, LinkIn } from '@/api/types';
 
-import { normalizeDestination } from './form';
+import { normalizeDestination, UTM_FIELDS, type UtmField } from './form';
 
 /** Parse CSV text (RFC 4180: quoted fields, doubled quotes, CRLF or LF). */
 export function parseCsv(text: string): string[][] {
@@ -80,6 +80,8 @@ export interface ImportRow {
   externalId: string;
   ios: string;
   android: string;
+  utm: Partial<Record<UtmField, string>>;
+  params: Record<string, string>;
 }
 
 export interface ParsedImport {
@@ -129,11 +131,23 @@ export function readImport(text: string): ParsedImport {
       error: 'No long URL column found. The first line needs a column such as "long_url".',
     };
   }
+  // Parameter names keep their case and their "_".
+  const raw = header.map((h) => h.trim());
+  const utmColumn = (f: UtmField) =>
+    raw.findIndex((h) => h.toLowerCase().replace(/[\s-]+/g, '_') === `utm_${f}`);
+  const utmColumns = UTM_FIELDS.map((f) => [f, utmColumn(f)] as const).filter(([, i]) => i >= 0);
+  const paramColumns = raw
+    .map((h, i) => [/^param:\s*(\S+)$/i.exec(h)?.[1] ?? '', i] as const)
+    .filter(([name]) => name);
   const rows: ImportRow[] = [];
   const skipped: ParsedImport['skipped'] = [];
   lines.forEach((cells, i) => {
     const line = i + 2;
     const cell = (col: Column) => (index[col] >= 0 ? (cells[index[col]] ?? '').trim() : '');
+    const filled = <K extends string>(columns: readonly (readonly [K, number])[]) =>
+      Object.fromEntries(
+        columns.map(([k, at]) => [k, (cells[at] ?? '').trim()]).filter(([, v]) => v),
+      );
     const destination = cell('destination');
     if (!destination) {
       skipped.push({ line, reason: 'No long URL' });
@@ -148,6 +162,8 @@ export function readImport(text: string): ParsedImport {
       externalId: cell('externalId').slice(0, 100),
       ios: cell('ios'),
       android: cell('android'),
+      utm: filled(utmColumns),
+      params: filled(paramColumns),
     });
   });
   return { rows, skipped, error: null };
@@ -161,6 +177,8 @@ export function importBody(row: ImportRow, keepBackHalf: boolean): LinkIn {
   if (row.externalId) body.external_id = row.externalId;
   if (row.ios) body.ios_destination = normalizeDestination(row.ios);
   if (row.android) body.android_destination = normalizeDestination(row.android);
+  if (Object.keys(row.utm).length) body.utm = row.utm;
+  if (Object.keys(row.params).length) body.params = row.params;
   if (keepBackHalf && row.backHalf) body.back_half = row.backHalf;
   return body;
 }

@@ -28,6 +28,13 @@ function guarded<T>(onError: HostOptions['onError'], call: () => Promise<T>): Pr
   });
 }
 
+/** The server's reasons against a page address, in words. */
+const SLUG_REASONS: Record<string, string> = {
+  slug_taken: 'Another page has this address. Choose another one.',
+  slug_reserved: 'This address is reserved. If it is your name or brand, contact us.',
+  slug_premium: 'This address is premium. Paid plans include premium names.',
+};
+
 export function editorHostFor(options: HostOptions, pageId: string): EditorHost {
   const { api, onError } = options;
   return {
@@ -69,7 +76,12 @@ export function createToloLinkPagesHost(options: HostOptions): PagesHost {
     create: (input) => guarded(onError, () => api().create(input)),
     rename: (id, changes) => guarded(onError, () => api().update(id, changes)),
     remove: (id) => guarded(onError, () => api().remove(id)),
-    checkSlug: (slug, pageId) => guarded(onError, () => api().slugAvailable(slug, pageId)),
+    checkSlug: async (slug, pageId) => {
+      const answer = await guarded(onError, () => api().slugAvailable(slug, pageId));
+      return answer.available
+        ? answer
+        : { ...answer, reason: SLUG_REASONS[answer.reason] ?? answer.reason };
+    },
     unpublish: (id) => guarded(onError, () => api().unpublish(id)),
     qrCode: (id, qr) => guarded(onError, () => api().qr(id, qr)),
     editorHost: (id) => editorHostFor(options, id),

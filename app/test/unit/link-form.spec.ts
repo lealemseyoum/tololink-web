@@ -7,8 +7,21 @@ import {
   isExpired,
   normalizeDestination,
   toCreateBody,
+  paramProblem,
   toPatch,
 } from '@/features/links/form';
+
+const noUtm = {
+  source: null,
+  medium: null,
+  campaign: null,
+  term: null,
+  content: null,
+  id: null,
+  source_platform: null,
+  creative_format: null,
+  marketing_tactic: null,
+};
 
 const link: Link = {
   id: 7,
@@ -20,7 +33,8 @@ const link: Link = {
   long_url: 'https://shop.example.et/sale?utm_source=telegram',
   title: 'Meskel sale',
   tags: ['promo'],
-  utm: { source: 'telegram', medium: null, campaign: null, term: null, content: null },
+  utm: { ...noUtm, source: 'telegram' },
+  params: {},
   expires_at: null,
   archived: false,
   archived_at: null,
@@ -62,7 +76,7 @@ describe('toCreateBody', () => {
       title: 'የመስቀል ቅናሽ',
       back_half: 'meskel',
       tags: ['promo'],
-      utm: { source: 'telegram', medium: null, campaign: null, term: null, content: null },
+      utm: { ...noUtm, source: 'telegram' },
     });
     expect(body.expires_at).toBe(new Date('2030-01-02T03:04').toISOString());
   });
@@ -109,7 +123,7 @@ describe('toPatch', () => {
     form.expiresAt = '2030-01-02T03:04';
     expect(toPatch(form, link)).toEqual({
       title: null,
-      utm: { source: 'telegram', medium: 'social', campaign: null, term: null, content: null },
+      utm: { ...noUtm, source: 'telegram', medium: 'social' },
       expires_at: new Date('2030-01-02T03:04').toISOString(),
     });
   });
@@ -127,5 +141,32 @@ describe('isExpired', () => {
     expect(isExpired({ ...link, expires_at: '2026-12-03T00:00:00Z' }, now)).toBe(true);
     expect(isExpired({ ...link, expires_at: '2026-12-05T00:00:00Z' }, now)).toBe(false);
     expect(isExpired(link, now)).toBe(false);
+  });
+});
+
+describe('custom parameters', () => {
+  const row = (name: string, value = '') => ({ name, value });
+
+  it('are sent by name; without a value as null, without a name not at all', () => {
+    const form = emptyForm();
+    form.destination = 'https://example.com';
+    form.params = [row(' ref ', ' P7 '), row('gclid'), row('')];
+    expect(toCreateBody(form).params).toEqual({ ref: 'P7', gclid: null });
+  });
+
+  it('are in a patch only when they changed', () => {
+    const tagged = { ...link, params: { b: '1', a: null } };
+    const form = formFromLink(tagged);
+    form.params.reverse();
+    expect(toPatch(form, tagged)).toEqual({});
+    form.params = [];
+    expect(toPatch(form, tagged)).toEqual({ params: {} });
+  });
+
+  it('have checked names', () => {
+    const rows = [row('ref'), row('utm_Source'), row('a b'), row('REF'), row('', 'x'), row('')];
+    const problems = rows.map((_, i) => paramProblem(rows, i));
+    expect(problems.map(Boolean)).toEqual([false, true, true, true, true, false]);
+    expect(paramProblem([row('items[0].id')], 0)).toBe('');
   });
 });

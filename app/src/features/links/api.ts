@@ -75,3 +75,28 @@ export async function deleteLink(ws: string, id: number): Promise<void> {
 export async function listUtmTemplates(ws: string): Promise<UtmTemplate[]> {
   return unwrap(api.GET('/api/v1/utm-templates', inWorkspace(ws)));
 }
+
+export type UtmTemplateIn = components['schemas']['TemplateIn'];
+
+export async function createUtmTemplate(ws: string, body: UtmTemplateIn): Promise<UtmTemplate> {
+  return unwrap(api.POST('/api/v1/utm-templates', { ...inWorkspace(ws), body }));
+}
+
+export async function deleteUtmTemplate(ws: string, id: string): Promise<void> {
+  await unwrap(
+    api.DELETE('/api/v1/utm-templates/{template_id}', {
+      ...inWorkspace(ws),
+      params: { path: { template_id: id } },
+    }),
+  );
+}
+
+/** Whether the workspace may use a back-half (blocked, reserved and premium names). */
+export async function checkName(
+  ws: string,
+  name: string,
+): Promise<components['schemas']['NameOut']> {
+  return unwrap(
+    api.GET('/api/v1/names/check', { ...inWorkspace(ws), params: { query: { name } } }),
+  );
+}

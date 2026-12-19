@@ -84,6 +84,12 @@
                   <div class="text-muted-foreground text-xs">Parameters</div>
                   <div>Passed to the destination</div>
                 </div>
+                <div v-if="Object.keys(data.params).length" data-test="details-params">
+                  <div class="text-muted-foreground text-xs">Custom parameters</div>
+                  <div v-for="(value, name) in data.params" :key="name">
+                    {{ name }}<template v-if="value !== null"> = {{ value }}</template>
+                  </div>
+                </div>
                 <div v-if="data.external_id">
                   <div class="text-muted-foreground text-xs">Your reference</div>
                   <div>{{ data.external_id }}</div>

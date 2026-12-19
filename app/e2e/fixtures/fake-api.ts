@@ -25,6 +25,7 @@ const SVG =
 
 export class FakeApi {
   links: Json[] = [];
+  utmTemplates: Json[] = [];
   qrCodes: Json[] = [];
   pages: Json[] = [];
   /** The query strings of the page QR codes asked for so far (`?format=svg&dark=...`). */
@@ -145,6 +146,11 @@ export class FakeApi {
         return { status: 422, error: { error: 'scheme_not_allowed', message } };
       }
     }
+    if (b.params && this.capabilities['links.custom_params'] === false) {
+      const detail = { key: 'links.custom_params' };
+      const message = 'your plan has no custom parameters';
+      return { status: 403, error: { error: 'capability_missing', message, detail } };
+    }
     if (b.back_half && this.links.some((l) => l.back_half === b.back_half)) {
       return { status: 409, error: { error: 'conflict', message: 'this back-half is taken' } };
     }
@@ -172,7 +178,18 @@ export class FakeApi {
       long_url: 'https://example.com',
       title: null,
       tags: [],
-      utm: { source: null, medium: null, campaign: null, term: null, content: null },
+      utm: {
+        source: null,
+        medium: null,
+        campaign: null,
+        term: null,
+        content: null,
+        id: null,
+        source_platform: null,
+        creative_format: null,
+        marketing_tactic: null,
+      },
+      params: {},
       expires_at: null,
       archived: false,
       archived_at: null,
@@ -949,6 +966,8 @@ export class FakeApi {
     if (method === 'GET' && path === '/pages/slug-available') {
       const slug = (url.searchParams.get('slug') ?? '').toLowerCase();
       const taken = this.pages.some((p) => p.slug === slug);
+      if (slug === 'jobs')
+        return this.json(route, 200, { slug, available: false, reason: 'slug_premium' });
       return this.json(
         route,
         200,
@@ -1111,7 +1130,21 @@ export class FakeApi {
     const body = () => (req.postDataJSON() ?? {}) as Json;
     let m: RegExpMatchArray | null;
 
-    if (method === 'GET' && path === '/utm-templates') return this.json(route, 200, []);
+    if (method === 'GET' && path === '/names/check') {
+      const name = url.searchParams.get('name')!;
+      const allowed = name !== 'telebirr';
+      const message = allowed
+        ? null
+        : `"${name}" is reserved. If it is your name or brand, contact us`;
+      return this.json(route, 200, { name, allowed, reason: allowed ? null : 'reserved', message });
+    }
+    if (method === 'GET' && path === '/utm-templates')
+      return this.json(route, 200, this.utmTemplates);
+    if (method === 'POST' && path === '/utm-templates') {
+      const template = { ...body(), id: crypto.randomUUID(), created_at: new Date().toISOString() };
+      this.utmTemplates.push(template);
+      return this.json(route, 201, template);
+    }
 
     const pages = this.handlePages(route, method, path, url, body);
     if (pages) return pages;

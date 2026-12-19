@@ -119,4 +119,10 @@ export const CAPABILITY_LABELS: Record<string, string> = {
   api_keys: 'API keys',
   'qr.logo': 'Logos on QR codes',
   'pages.custom_branding': 'Pages without "Made with ToloLink"',
+  'names.premium': 'Premium back-halves and page addresses',
+  'links.bulk': 'Links from a CSV file',
+  'links.mobile_destinations': 'iPhone and Android destinations',
+  'links.forward_query': 'Pass parameters to the destination',
+  'links.custom_params': 'Custom parameters',
+  'qr.gs1': 'Product (GS1) QR codes',
 };
