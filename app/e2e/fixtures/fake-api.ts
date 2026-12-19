@@ -27,6 +27,8 @@ export class FakeApi {
   links: Json[] = [];
   qrCodes: Json[] = [];
   pages: Json[] = [];
+  /** The query strings of the page QR codes asked for so far (`?format=svg&dark=...`). */
+  qrRequests: string[] = [];
   campaigns: Json[] = [];
   /** Campaign id of each link and page in one. */
   linkCampaign = new Map<number, string>();
@@ -943,7 +945,7 @@ export class FakeApi {
       this.pages.push(page);
       return this.json(route, 201, summary(page));
     }
-    const m = /^\/pages\/([\w-]+)(\/(session|draft|publish|unpublish|assets))?$/.exec(path);
+    const m = /^\/pages\/([\w-]+)(\/(session|draft|publish|unpublish|assets|qr))?$/.exec(path);
     const page = m ? this.pages.find((p) => p.id === m[1]) : undefined;
     if (!m || !page) return this.json(route, 404, { error: 'not_found', message: 'no such page' });
     const action = m[3];
@@ -983,6 +985,20 @@ export class FakeApi {
         url: `https://tolink.et/p-assets/test/${id}.png`,
         width: 1200,
         height: 800,
+      });
+    }
+    if (method === 'GET' && action === 'qr') {
+      if (!page.published_document)
+        return this.json(route, 409, {
+          error: 'page_not_published',
+          message: 'publish the page before making its QR code',
+        });
+      this.qrRequests.push(url.search);
+      const dark = url.searchParams.get('dark') ?? '#000000';
+      return route.fulfill({
+        status: 200,
+        contentType: url.searchParams.get('format') === 'png' ? 'image/png' : 'image/svg+xml',
+        body: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#fff"/><path d="M1 1h3v3H1zM6 1h3v3H6zM1 6h3v3H1z" fill="${dark}"/></svg>`,
       });
     }
     if (method === 'GET' && !action) return this.json(route, 200, summary(page));
@@ -1050,7 +1066,7 @@ export class FakeApi {
         device_types: [views('mobile', 105), views('desktop', 15)],
         operating_systems: [],
         browsers: [],
-        utm_sources: [views('instagram', 60)],
+        utm_sources: [views(null, 70), views('qr', 35), views('instagram', 15)],
       },
       meta: {
         interval: 'day',

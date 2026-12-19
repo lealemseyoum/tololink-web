@@ -132,4 +132,15 @@ export interface PagesHost {
    * "Analytics" item to the page's menu. Omit to hide it.
    */
   analyticsRoute?(id: string): string | { name: string; params?: Record<string, string> };
+  /**
+   * A QR code image of a published page's address (SVG for print, or PNG; `size` is the PNG's width in
+   * pixels, `dark` the module colour as `#rrggbb`). Adds "QR code" to the page's menu. Omit to hide it.
+   */
+  qrCode?(id: string, options: QrCodeOptions): Promise<Blob>;
+}
+
+export interface QrCodeOptions {
+  format: "svg" | "png";
+  size?: number;
+  dark?: string;
 }

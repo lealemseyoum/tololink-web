@@ -5,6 +5,12 @@ export function referrerLabel(row: BreakdownRow): string {
   return row.value === null ? 'Direct or unknown' : String(row.value);
 }
 
+/** A page view's `utm_source`; a page's own QR code carries `qr` (tololink ADR 0015). */
+export function sourceLabel(row: BreakdownRow): string {
+  if (row.value === null) return 'No source tag';
+  return row.value === 'qr' ? 'QR code' : String(row.value);
+}
+
 export function deviceLabel(row: BreakdownRow): string {
   const v = row.value === null ? 'Unknown' : String(row.value);
   return v.charAt(0).toUpperCase() + v.slice(1);

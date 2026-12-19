@@ -10,6 +10,7 @@ import { ApiError, toApiError } from '@/api/errors';
 
 import type {
   EditorSession,
+  QrCodeOptions,
   NewPageInput,
   PageDocument,
   PagesContext,
@@ -55,6 +56,30 @@ export async function pagesRequest<T>(
   return (await response.json()) as T;
 }
 
+/** A QR code image of a page (the response body as a Blob), with the same error handling as `pagesRequest`. */
+export async function pagesImage(
+  ws: string,
+  path: string,
+  query: Record<string, string>,
+  fetchImpl: typeof fetch = fetch,
+): Promise<Blob> {
+  let response: Response;
+  try {
+    response = await fetchImpl(`${BASE}${path}?${new URLSearchParams(query).toString()}`, {
+      method: 'GET',
+      headers: { [WORKSPACE_HEADER]: ws },
+      credentials: 'same-origin',
+    });
+  } catch {
+    throw new ApiError(0, 'network_error', 'Cannot reach the server. Check your connection.');
+  }
+  if (!response.ok) {
+    const data: unknown = await response.json().catch(() => null);
+    throw toApiError(response.status, data);
+  }
+  return await response.blob();
+}
+
 export interface PagesApi {
   context(): Promise<PagesContext>;
   list(): Promise<PageSummary[]>;
@@ -68,6 +93,8 @@ export interface PagesApi {
   publish(id: string): Promise<{ url: string; page: PageSummary }>;
   unpublish(id: string): Promise<PageSummary>;
   upload(id: string, file: Blob): Promise<UploadedAsset & { width: number; height: number }>;
+  /** The QR code of a published page (`GET /pages/{id}/qr`). */
+  qr(id: string, options: QrCodeOptions): Promise<Blob>;
 }
 
 /** The pages API of workspace `ws`. */
@@ -90,5 +117,16 @@ export function pagesApi(ws: string, fetchImpl: typeof fetch = fetch): PagesApi 
     publish: (pageId) => call(`${id(pageId)}/publish`, { method: 'POST' }),
     unpublish: (pageId) => call(`${id(pageId)}/unpublish`, { method: 'POST' }),
     upload: (pageId, file) => call(`${id(pageId)}/assets`, { method: 'POST', body: file }),
+    qr: (pageId, options) =>
+      pagesImage(
+        ws,
+        `${id(pageId)}/qr`,
+        {
+          format: options.format,
+          ...(options.size ? { size: String(options.size) } : {}),
+          ...(options.dark ? { dark: options.dark } : {}),
+        },
+        fetchImpl,
+      ),
   };
 }

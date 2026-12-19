@@ -4,6 +4,10 @@ Pages is released with tololink-web since the move: its tag `v<version>` makes t
 (editor bundled) and the renderer and web images at that version. Entries up to 0.2.0 are
 tololink-pages releases.
 
+## 0.18.0 - 2026-12-19
+
+- **QR code for a page**: a QR button on each published page of the Pages list (and "QR code" in its menu) opens a preview with a few colours and SVG (for print) or PNG downloads. The code holds the page's address with `utm_source=qr`, so scans count as views in the page's analytics, in the new **Sources** card as "QR code". Renaming a published page now also warns that printed QR codes stop working. Needs ToloLink 0.13.0 (ADR 0015).
+
 ## 0.17.0 - 2026-12-18
 
 - Address verification: the **/verify-email** page that the confirmation email links to (with a form to send a new link), a reminder on the sign-in page, and sign-up text that says when email isn't set up. Sign-in now needs a confirmed address (ToloLink 0.12.0; existing accounts count as confirmed).

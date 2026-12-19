@@ -81,6 +81,14 @@
             :label="referrerLabel"
           />
           <BreakdownCard
+            title="Sources"
+            test-id="page-sources"
+            measure-label="Views"
+            :rows="pageRows(data, 'utm_sources')"
+            :loading="report.isLoading.value"
+            :label="sourceLabel"
+          />
+          <BreakdownCard
             title="Locations"
             test-id="page-countries"
             measure-label="Views"
@@ -137,7 +145,7 @@ import { errorMessage } from '@/api/errors';
 import BreakdownCard from '@/features/analytics/components/BreakdownCard.vue';
 import TrendChart from '@/features/analytics/components/TrendChart.vue';
 import { defaultInterval, DEFAULT_FILTERS, type Interval } from '@/features/analytics/filters';
-import { deviceLabel, placeLabel, referrerLabel } from '@/features/analytics/labels';
+import { deviceLabel, placeLabel, referrerLabel, sourceLabel } from '@/features/analytics/labels';
 import { countryName, type BreakdownRow } from '@/features/analytics/rows';
 import { useWorkspaceStore, wsKey } from '@/features/workspaces/store';
 import { displayUrl } from '@/shared/format';

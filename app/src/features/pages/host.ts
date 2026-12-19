@@ -71,6 +71,7 @@ export function createToloLinkPagesHost(options: HostOptions): PagesHost {
     remove: (id) => guarded(onError, () => api().remove(id)),
     checkSlug: (slug, pageId) => guarded(onError, () => api().slugAvailable(slug, pageId)),
     unpublish: (id) => guarded(onError, () => api().unpublish(id)),
+    qrCode: (id, qr) => guarded(onError, () => api().qr(id, qr)),
     editorHost: (id) => editorHostFor(options, id),
     ...(options.upgrade ? { upgrade: options.upgrade } : {}),
     ...(options.analyticsRoute ? { analyticsRoute: options.analyticsRoute } : {}),
