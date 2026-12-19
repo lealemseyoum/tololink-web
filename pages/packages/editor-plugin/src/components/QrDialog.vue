@@ -109,10 +109,10 @@ async function copyLink(): Promise<void> {
     <DialogContent class="tlp-root qr-dialog">
       <DialogHeader>
         <DialogTitle>QR code</DialogTitle>
-        <DialogDescription v-if="page">Scanning it opens {{ page.url }}. Visits from scans show in the page's analytics under the source "qr".</DialogDescription>
+        <DialogDescription v-if="page">Scanning it opens {{ page.url }}. Scans count as views in the page's analytics, under Sources.</DialogDescription>
       </DialogHeader>
 
-      <div class="qr-dialog__preview" data-testid="page-qr-preview">
+      <div class="qr-dialog__preview">
         <Loader2 v-if="loading && !preview" class="size-8 animate-spin text-primary" role="status" aria-label="Making the QR code" />
         <img v-else-if="preview" :src="preview" :alt="`QR code for ${page?.title ?? 'the page'}`" width="224" height="224" />
       </div>

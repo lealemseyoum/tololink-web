@@ -1066,7 +1066,7 @@ export class FakeApi {
         device_types: [views('mobile', 105), views('desktop', 15)],
         operating_systems: [],
         browsers: [],
-        utm_sources: [views('instagram', 60)],
+        utm_sources: [views(null, 70), views('qr', 35), views('instagram', 15)],
       },
       meta: {
         interval: 'day',

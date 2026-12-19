@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures/fake-api';
 import type { FakeApi } from './fixtures/fake-api';
@@ -246,6 +248,7 @@ test("a page's menu opens its analytics, and the list shows its views", async ({
   await expect(page.getByTestId('kpi-views').getByTestId('kpi-change')).toContainText('+20%');
   await expect(page.getByTestId('breakdown-page-links')).toContainText('shop.et/menu');
   await expect(page.getByTestId('breakdown-page-referrers')).toContainText('www.instagram.com');
+  await expect(page.getByTestId('breakdown-page-sources')).toContainText('QR code');
   await expect(page.getByTestId('breakdown-page-taps')).toContainText('Share');
 
   await page.getByTestId('page-period').getByRole('button', { name: '7 days' }).click();
@@ -370,7 +373,12 @@ function seedPage(api: FakeApi, state: 'draft' | 'published') {
     page_type: 'link_in_bio',
     state,
     version: state === 'published' ? 1 : 0,
-    document: { schema_version: 1, page_type: { id: 'link_in_bio', version: 1 }, blocks: [] },
+    document: JSON.parse(
+      readFileSync(
+        new URL('../../pages/packages/fixtures/pages/link-in-bio-basic.json', import.meta.url),
+        'utf8',
+      ),
+    ) as object,
     published_document: state === 'published' ? {} : null,
     updated_at: new Date().toISOString(),
   });
@@ -384,7 +392,7 @@ test('a published page has a QR code to preview, colour and download', async ({ 
   await page.getByRole('button', { name: 'QR code for Abebe Shop' }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByText('Scanning it opens https://tolink.et/p/abebe-shop')).toBeVisible();
-  await expect(dialog.getByTestId('page-qr-preview').getByRole('img')).toBeVisible();
+  await expect(dialog.getByRole('img', { name: 'QR code for Abebe Shop' })).toBeVisible();
   await expect(dialog.getByText(/QR codes you already printed stop working/)).toBeVisible();
 
   // A colour asks for a new image in that colour.
