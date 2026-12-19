@@ -70,7 +70,7 @@ describe("Telegram addresses", () => {
     expect(telegramUrl({ action: "group", username: "@addis_homes_chat" })).toBe("https://t.me/addis_homes_chat");
     expect(telegramUrl({ action: "bot", username: "AddisHomesBot", start: "bole_3br" })).toBe("https://t.me/AddisHomesBot?start=bole_3br");
     expect(telegramUrl({ action: "invite", invite_link: "t.me/joinchat/AbCdEf123456" })).toBe("https://t.me/+AbCdEf123456");
-    expect(telegramUrl({ action: "share", message: "ቤት" }, "https://goto.et/abebe")).toBe("https://t.me/share/url?url=https%3A%2F%2Ftolink.et%2Fp%2Fabebe&text=%E1%89%A4%E1%89%B5");
+    expect(telegramUrl({ action: "share", message: "ቤት" }, "https://goto.et/abebe")).toBe("https://t.me/share/url?url=https%3A%2F%2Fgoto.et%2Fabebe&text=%E1%89%A4%E1%89%B5");
   });
 });
 
@@ -83,7 +83,7 @@ describe("WhatsApp addresses", () => {
     expect(whatsappUrl({ action: "catalog", phone: "+251911234567" })).toBe("https://wa.me/c/251911234567");
     expect(whatsappUrl({ action: "channel", invite_link: "whatsapp.com/channel/0029VaAbCdEfGhIjKlMn" })).toBe("https://whatsapp.com/channel/0029VaAbCdEfGhIjKlMn");
     expect(whatsappUrl({ action: "group", invite_link: "https://chat.whatsapp.com/AbCdEfGhIj123" })).toBe("https://chat.whatsapp.com/AbCdEfGhIj123");
-    expect(whatsappUrl({ action: "share", message: "Look:" }, "https://goto.et/abebe")).toBe("https://wa.me/?text=Look%3A%20https%3A%2F%2Ftolink.et%2Fp%2Fabebe");
+    expect(whatsappUrl({ action: "share", message: "Look:" }, "https://goto.et/abebe")).toBe("https://wa.me/?text=Look%3A%20https%3A%2F%2Fgoto.et%2Fabebe");
     expect(whatsappInviteUrl("https://chat.whatsapp.com/AbCdEfGhIj123", "channel")).toBeNull();
   });
 });

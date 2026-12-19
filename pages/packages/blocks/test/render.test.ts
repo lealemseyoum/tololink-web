@@ -150,7 +150,7 @@ describe("Telegram and WhatsApp buttons", () => {
     await expect(render(fx, "publish")).rejects.toBeInstanceOf(MissingLinkError);
     fx.doc.blocks = fx.doc.blocks.filter((b) => b.id === "b_prof" || b.id === "b_tg_share");
     const html = await render(fx, "publish");
-    expect(html).toContain('href="https://t.me/share/url?url=https%3A%2F%2Ftolink.et%2Fp%2Fmeron&amp;text=Homes%20for%20rent%20in%20Addis"');
+    expect(html).toContain('href="https://t.me/share/url?url=https%3A%2F%2Fgoto.et%2Fmeron&amp;text=Homes%20for%20rent%20in%20Addis"');
     expect(html).toContain('data-track="share" data-key="b_tg_share"');
   });
 
