@@ -4,6 +4,10 @@ Pages is released with tololink-web since the move: its tag `v<version>` makes t
 (editor bundled) and the renderer and web images at that version. Entries up to 0.2.0 are
 tololink-pages releases.
 
+## 0.18.1 - 2026-12-19
+
+- The dashboard has a ToloLink browser icon (a placeholder design) instead of the framework's default one.
+
 ## 0.18.0 - 2026-12-19
 
 - **QR code for a page**: a QR button on each published page of the Pages list (and "QR code" in its menu) opens a preview with a few colours and SVG (for print) or PNG downloads. The code holds the page's address with `utm_source=qr`, so scans count as views in the page's analytics, in the new **Sources** card as "QR code". Renaming a published page now also warns that printed QR codes stop working. Needs ToloLink 0.13.0 (ADR 0015).
