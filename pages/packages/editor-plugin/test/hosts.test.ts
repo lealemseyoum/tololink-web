@@ -9,13 +9,13 @@ const doc = (template = "card_classic") => createFromTemplate(template) as unkno
 
 describe("local PagesHost", () => {
   it("creates, lists, renames and removes pages", async () => {
-    const host = createLocalPagesHost({ storage: memoryStorage(), baseUrl: "https://example.com/p/" });
+    const host = createLocalPagesHost({ storage: memoryStorage(), baseUrl: "https://example.com/" });
     const page = await host.create({ title: "My card", slug: "my-card", document: doc() });
-    expect(page).toMatchObject({ title: "My card", slug: "my-card", url: "https://example.com/p/my-card", page_type: "business_card", state: "draft", version: 0 });
+    expect(page).toMatchObject({ title: "My card", slug: "my-card", url: "https://example.com/my-card", page_type: "business_card", state: "draft", version: 0 });
     expect(await host.list()).toEqual([expect.objectContaining({ id: page.id, title: "My card" })]);
 
     const renamed = await host.rename(page.id, { title: "Work card", slug: "work" });
-    expect(renamed).toMatchObject({ title: "Work card", slug: "work", url: "https://example.com/p/work" });
+    expect(renamed).toMatchObject({ title: "Work card", slug: "work", url: "https://example.com/work" });
 
     await host.remove(page.id);
     expect(await host.list()).toEqual([]);
@@ -34,8 +34,8 @@ describe("local PagesHost", () => {
   });
 
   it("reports the context and enforces the page limit", async () => {
-    const host = createLocalPagesHost({ storage: memoryStorage(), limit: 1, uploadMaxBytes: 1000, baseUrl: "https://x.test/p/" });
-    expect(await host.getContext()).toEqual({ used: 0, limit: 1, custom_branding: false, upload_max_bytes: 1000, base_url: "https://x.test/p/", can_edit: true });
+    const host = createLocalPagesHost({ storage: memoryStorage(), limit: 1, uploadMaxBytes: 1000, baseUrl: "https://x.test/" });
+    expect(await host.getContext()).toEqual({ used: 0, limit: 1, custom_branding: false, upload_max_bytes: 1000, base_url: "https://x.test/", can_edit: true });
     await host.create({ title: "One", slug: "one", document: doc() });
     expect((await host.getContext()).used).toBe(1);
     await expect(host.create({ title: "Two", slug: "two", document: doc() })).rejects.toThrow(/allows 1/);
@@ -65,8 +65,8 @@ describe("local PagesHost", () => {
     const storage = memoryStorage();
     const d = doc("bio_classic") as { seo: { title: string } };
     storage.setItem("tololink-pages:page:abc123", JSON.stringify({ document: { ...d, seo: { ...d.seo, title: "Old page" } }, assets: {}, updated_at: "2026-12-01T00:00:00Z", published: null }));
-    const [page] = await createLocalPagesHost({ storage, baseUrl: "https://x.test/p/" }).list();
-    expect(page).toMatchObject({ id: "abc123", title: "Old page", slug: "abc123", url: "https://x.test/p/abc123" });
+    const [page] = await createLocalPagesHost({ storage, baseUrl: "https://x.test/" }).list();
+    expect(page).toMatchObject({ id: "abc123", title: "Old page", slug: "abc123", url: "https://x.test/abc123" });
   });
 
   it("refuses images over the upload limit", async () => {

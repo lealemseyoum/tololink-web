@@ -11,7 +11,7 @@ const doc = fixtures["link-in-bio-basic"]!.doc as Record<string, unknown>;
 
 async function start(token: string | null = null) {
   const root = await mkdtemp(join(tmpdir(), "pages-http-"));
-  const engine = createEngine({ root, build: "test-build", sites: { tolink: { base_url: "https://tolink.test/p/" } } });
+  const engine = createEngine({ root, build: "test-build", sites: { tolink: { base_url: "https://goto.test/" } } });
   const server = createHttpServer(engine, { token, build: "test-build" });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
@@ -72,7 +72,7 @@ describe("renderer HTTP API", () => {
       assets: {},
       options: { branding: true },
     });
-    expect(published).toMatchObject({ status: 200, body: { url: "https://tolink.test/p/abebe", build: "test-build" } });
+    expect(published).toMatchObject({ status: 200, body: { url: "https://goto.test/abebe", build: "test-build" } });
     expect(existsSync(join(api.root, "sites", "tolink", "abebe"))).toBe(true);
 
     expect(await api.call("POST", "/v1/unpublish", { site: "tolink", slug: "abebe" })).toEqual({ status: 204, body: null });

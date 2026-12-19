@@ -98,16 +98,16 @@
     ]
   },
   "context": {
-    "url": "https://tolink.et/p/abebe",
+    "url": "https://goto.et/abebe",
     "links": {
       "b_links/i_shop": "https://tolink.et/k3x9a",
       "b_links/i_blog": "https://tolink.et/m2p7q",
       "b_cta": "https://tolink.et/z8w1c"
     },
     "assets": {
-      "a_avatar": "https://tolink.et/p-assets/ws1/a_avatar-480.webp"
+      "a_avatar": "https://goto.et/p-assets/ws1/a_avatar-480.webp"
     },
-    "beaconUrl": "https://tolink.et/p/_e",
+    "beaconUrl": "https://goto.et/_e",
     "branding": true
   },
   "expect": {

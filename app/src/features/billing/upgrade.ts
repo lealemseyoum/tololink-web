@@ -55,6 +55,21 @@ const FEATURES: Record<string, Feature> = {
   api_keys: { title: 'API keys are on paid plans', offer: null },
   'qr.logo': { title: 'Logos in QR codes are on paid plans', offer: null },
   'pages.custom_branding': { title: 'Custom branding is on paid plans', offer: null },
+  'names.premium': { title: 'This name is premium', offer: null },
+  'links.bulk': { title: 'Importing links is on paid plans', offer: null },
+  'links.mobile_destinations': {
+    title: 'iPhone and Android destinations are on paid plans',
+    offer: null,
+  },
+  'links.forward_query': { title: 'Passing parameters is on paid plans', offer: null },
+  'links.custom_params': { title: 'Custom parameters are on paid plans', offer: null },
+  'links.utm_templates': { title: 'UTM templates are on paid plans', offer: null },
+  'pages.analytics': { title: 'Page analytics are on paid plans', offer: null },
+  'campaigns.max': {
+    title: "You've reached your campaigns limit",
+    offer: (n) => count(n, 'campaigns'),
+  },
+  'qr.gs1': { title: 'Product QR codes are on paid plans', offer: null },
 };
 
 export function promptTitle(key: string | null): string {

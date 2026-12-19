@@ -24,17 +24,17 @@
     ]
   },
   "context": {
-    "url": "https://tolink.et/p/tsehay",
+    "url": "https://goto.et/tsehay",
     "links": {
       "b_products/i_yirga": "https://tolink.et/c0f1",
       "b_products/i_sidamo": "https://tolink.et/c0f2",
       "b_location": "https://tolink.et/c0f3"
     },
     "assets": {
-      "a_logo": "https://tolink.et/p-assets/ws2/a_logo-240.webp",
-      "a_beans": { "url": "https://tolink.et/p-assets/ws2/a_beans-1200.webp", "width": 1200, "height": 900, "variants": [{ "url": "https://tolink.et/p-assets/ws2/a_beans-480.webp", "width": 480 }] }
+      "a_logo": "https://goto.et/p-assets/ws2/a_logo-240.webp",
+      "a_beans": { "url": "https://goto.et/p-assets/ws2/a_beans-1200.webp", "width": 1200, "height": 900, "variants": [{ "url": "https://goto.et/p-assets/ws2/a_beans-480.webp", "width": 480 }] }
     },
-    "beaconUrl": "https://tolink.et/p/_e",
+    "beaconUrl": "https://goto.et/_e",
     "branding": true
   },
   "valid": true,

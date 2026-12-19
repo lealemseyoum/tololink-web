@@ -4,7 +4,7 @@
 #   - runs the full CI (lint, types, unit tests, build, end-to-end tests),
 #   - builds app/dist/spa and pushes it as a files-only image, tags x.y.z and x.y,
 #   - pushes Pages' renderer at the same version: ghcr.io/lealemseyoum/tololink-web-renderer (the
-#     HTTP API the backend publishes through; it also carries host nginx's /p/ config),
+#     HTTP API the backend publishes through; it also carries host nginx's page config),
 #   - creates the GitHub Release.
 # Deploy both from the tololink repository: deploy/prod/deploy.sh --web <x.y.z>.
 name: Release

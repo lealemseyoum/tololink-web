@@ -1,19 +1,24 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
+import { refDebounced } from '@vueuse/core';
 import { computed, type MaybeRefOrGetter, toValue } from 'vue';
 
 import type { LinkIn, LinkPatch } from '@/api/types';
 import { useWorkspaceStore, wsKey } from '@/features/workspaces/store';
 
 import {
+  checkName,
   createLink,
   createLinks,
+  createUtmTemplate,
   deleteLink,
+  deleteUtmTemplate,
   getLink,
   listLinks,
   listUtmTemplates,
   setArchived,
   updateLink,
   type LinkFilters,
+  type UtmTemplateIn,
 } from './api';
 
 const linksKey = (ws: string | null) => wsKey(ws, 'links');
@@ -92,5 +97,40 @@ export function useUtmTemplates() {
     queryFn: () => listUtmTemplates(store.currentId!),
     enabled: computed(() => !!store.currentId),
     staleTime: 5 * 60_000,
+  });
+}
+
+export function useTemplateMutations() {
+  const store = useWorkspaceStore();
+  const qc = useQueryClient();
+  const onSuccess = () =>
+    qc.invalidateQueries({ queryKey: wsKey(store.currentId, 'utm-templates') });
+  return {
+    save: useMutation({
+      mutationFn: (body: UtmTemplateIn) => createUtmTemplate(store.currentId!, body),
+      onSuccess,
+    }),
+    remove: useMutation({
+      mutationFn: (id: string) => deleteUtmTemplate(store.currentId!, id),
+      onSuccess,
+    }),
+  };
+}
+
+/** Why the workspace can't use a back-half, a moment after typing stops; `''` when it can. */
+export function useNameCheck(name: MaybeRefOrGetter<string>) {
+  const store = useWorkspaceStore();
+  const current = computed(() => toValue(name).trim().toLowerCase());
+  const settled = refDebounced(current, 400);
+  const query = useQuery({
+    queryKey: computed(() => [...wsKey(store.currentId, 'names'), settled.value]),
+    queryFn: () => checkName(store.currentId!, settled.value),
+    enabled: computed(() => !!store.currentId && settled.value.length >= 3),
+    staleTime: 60_000,
+    retry: false,
+  });
+  return computed(() => {
+    const answer = settled.value === current.value ? query.data.value : undefined;
+    return answer && !answer.allowed ? (answer.message ?? '') : '';
   });
 }

@@ -49,7 +49,7 @@ describe("TololinkPages plugin", () => {
   });
 
   it("shows the host's pages, the plan usage and the limit state", async () => {
-    const host = createLocalPagesHost({ storage: memoryStorage(), limit: 1, baseUrl: "https://tolink.test/p/" });
+    const host = createLocalPagesHost({ storage: memoryStorage(), limit: 1, baseUrl: "https://goto.test/" });
     await host.create({ title: "Abebe's links", slug: "abebe", document: (await import("@tololink-pages/core")).createFromTemplate("bio_classic") as unknown as Record<string, unknown> });
     const { inLayout, fullScreen } = pagesRoutes();
     const router = createRouter({ history: createMemoryHistory(), routes: [{ path: "/", children: [...inLayout, ...fullScreen] }] });
@@ -64,7 +64,7 @@ describe("TololinkPages plugin", () => {
     const text = wrapper.text();
     expect(wrapper.find(".tlp-root").exists()).toBe(true);
     expect(text).toContain("Abebe's links");
-    expect(text).toContain("https://tolink.test/p/abebe");
+    expect(text).toContain("https://goto.test/abebe");
     expect(text).toContain("1 of 1 page used");
     expect(text).toContain("You've used all 1 pages");
     expect(text).not.toContain("Create page");

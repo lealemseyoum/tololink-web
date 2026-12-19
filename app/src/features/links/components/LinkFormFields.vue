@@ -15,7 +15,7 @@
       #default="{ id, invalid }"
       label="Custom back-half (optional)"
       :hint="editing ? 'The back-half of a link never changes.' : 'Leave empty for a random one.'"
-      :error="fieldError('back_half')"
+      :error="backHalfError"
     >
       <Input
         :id="id"
@@ -64,12 +64,12 @@
       </div>
     </FormField>
 
-    <Collapsible :default-open="hasAnyUtm" class="rounded-md border">
+    <Collapsible :default-open="hasAnyUtm || model.params.length > 0" class="rounded-md border">
       <CollapsibleTrigger as-child>
         <button type="button" class="flex w-full items-center gap-2 p-3 text-left text-sm">
           <Tag class="size-4" />
           <span class="flex-1">
-            <span class="block font-medium">UTM parameters</span>
+            <span class="block font-medium">UTM and custom parameters</span>
             <span v-if="utmSummary" class="text-muted-foreground block text-xs">{{
               utmSummary
             }}</span>
@@ -107,6 +107,17 @@
             >
               <X />
             </Button>
+            <Button
+              v-if="model.utmTemplateId != null"
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Delete template"
+              data-test="utm-template-delete"
+              @click="deleteTemplate"
+            >
+              <Trash2 />
+            </Button>
           </div>
         </FormField>
         <Button
@@ -120,9 +131,35 @@
         >
           <MessageSquare /> Fill for SMS
         </Button>
-        <FormField v-for="f in UTM_FIELDS" :key="f" #default="{ id }" :label="`utm_${f}`">
+        <FormField v-for="f in shownUtm" :key="f" #default="{ id }" :label="`utm_${f}`">
           <Input :id="id" v-model="model.utm[f]" maxlength="255" :data-test="`utm-${f}`" />
         </FormField>
+        <Button
+          v-if="!moreUtm"
+          type="button"
+          variant="ghost"
+          size="sm"
+          class="text-primary justify-self-start"
+          data-test="utm-more"
+          @click="moreUtm = true"
+        >
+          More UTM fields
+        </Button>
+        <div class="mt-1 flex items-center gap-2 text-sm font-medium">
+          Custom parameters <PlanBadge capability="links.custom_params" />
+        </div>
+        <ParamsEditor v-model="model.params" />
+        <Button
+          v-if="hasAnyUtm || model.params.length"
+          type="button"
+          variant="outline"
+          size="sm"
+          class="justify-self-start"
+          data-test="utm-template-save"
+          @click="saveTemplate"
+        >
+          <Save /> Save as a template
+        </Button>
       </CollapsibleContent>
     </Collapsible>
 
@@ -135,7 +172,9 @@
         >
           <Smartphone class="size-4" />
           <span class="flex-1">
-            <span class="block font-medium">iPhone and Android destinations</span>
+            <span class="flex items-center gap-2 font-medium"
+              >iPhone and Android destinations <PlanBadge capability="links.mobile_destinations"
+            /></span>
             <span class="text-muted-foreground block text-xs"
               >Send phones to your app or its store page</span
             >
@@ -181,7 +220,9 @@
 
     <label class="flex items-center gap-3 rounded-md border p-3 text-sm">
       <span class="flex-1">
-        <span class="block font-medium">Pass parameters to the destination</span>
+        <span class="flex items-center gap-2 font-medium"
+          >Pass parameters to the destination <PlanBadge capability="links.forward_query"
+        /></span>
         <span class="text-muted-foreground block text-xs">
           Add <code>?order=7</code> to the short link and the destination gets it too. Parameters
           the destination already has stay as they are.
@@ -193,7 +234,7 @@
 </template>
 
 <script setup lang="ts">
-import { ChevronDown, MessageSquare, Smartphone, Tag, X } from '@lucide/vue';
+import { ChevronDown, MessageSquare, Save, Smartphone, Tag, Trash2, X } from '@lucide/vue';
 import { computed, ref } from 'vue';
 
 import type { ApiError } from '@/api/errors';
@@ -210,15 +251,69 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
+import PlanBadge from '@/features/billing/components/PlanBadge.vue';
+import { confirmDialog, notify } from '@/lib/dialogs';
+import { errorMessage } from '@/api/errors';
 
-import { UTM_FIELDS, type LinkForm } from '../form';
-import { useUtmTemplates } from '../queries';
+import {
+  BASIC_UTM,
+  MORE_UTM,
+  paramProblem,
+  paramsBody,
+  UTM_FIELDS,
+  utmBody,
+  type LinkForm,
+} from '../form';
+import { useNameCheck, useTemplateMutations, useUtmTemplates } from '../queries';
+import ParamsEditor from './ParamsEditor.vue';
 
 const model = defineModel<LinkForm>({ required: true });
 const props = defineProps<{ editing?: boolean; apiError?: ApiError | null }>();
 
 const templatesQuery = useUtmTemplates();
 const templates = computed(() => templatesQuery.data.value ?? []);
+
+const moreUtm = ref(MORE_UTM.some((f) => model.value.utm[f]));
+const shownUtm = computed(() => (moreUtm.value ? UTM_FIELDS : BASIC_UTM));
+const { save, remove } = useTemplateMutations();
+
+async function run(action: Promise<unknown>, done: string) {
+  try {
+    await action;
+    notify({ type: 'positive', message: done });
+  } catch (err) {
+    notify({ type: 'negative', message: errorMessage(err) });
+  }
+}
+
+function saveTemplate() {
+  confirmDialog({
+    title: 'Save as a template',
+    message: 'Use these values on other links in one step.',
+    prompt: { label: 'Name', isValid: (v) => v.trim() !== '' && v.length <= 100 },
+    ok: { label: 'Save' },
+  }).onOk((name) => {
+    const body = { name, utm: utmBody(model.value.utm), params: paramsBody(model.value.params) };
+    void run(save.mutateAsync(body), 'Template saved');
+  });
+}
+
+function deleteTemplate() {
+  const id = model.value.utmTemplateId;
+  if (id == null) return;
+  confirmDialog({
+    title: 'Delete this template?',
+    message: 'Links that used it keep their values.',
+    ok: { label: 'Delete', destructive: true },
+  }).onOk(() => {
+    model.value.utmTemplateId = null;
+    void run(remove.mutateAsync(id), 'Template deleted');
+  });
+}
+
+/** Blocked, reserved and premium names are told while typing; the server decides on save. */
+const nameCheck = useNameCheck(() => (props.editing ? '' : model.value.backHalf));
+const backHalfError = computed(() => fieldError('back_half') || nameCheck.value || undefined);
 
 const hasAnyUtm = computed(() => UTM_FIELDS.some((f) => model.value.utm[f]));
 const utmSummary = computed(() =>
@@ -254,7 +349,9 @@ const destinationError = computed(() => localError.value || fieldError('destinat
 /** Checks the required fields; shows the message under the field. */
 function validate(): boolean {
   localError.value = model.value.destination.trim() ? '' : 'Enter the long URL';
-  return !localError.value;
+  return (
+    !localError.value && !model.value.params.some((_, i) => paramProblem(model.value.params, i))
+  );
 }
 defineExpose({ validate });
 </script>

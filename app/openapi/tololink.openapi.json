@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "ToloLink API",
-    "version": "0.13.0"
+    "version": "0.15.0"
   },
   "paths": {
     "/api/v1/auth/sign-out": {
@@ -3456,6 +3456,65 @@
         }
       }
     },
+    "/api/v1/names/check": {
+      "get": {
+        "tags": [
+          "names"
+        ],
+        "summary": "Check Name",
+        "description": "Whether the current workspace may choose ``name`` for a link or a page.",
+        "operationId": "check_name_api_v1_names_check_get",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "title": "Name"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "link",
+                "page"
+              ],
+              "type": "string",
+              "default": "link",
+              "title": "Kind"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NameOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/links": {
       "post": {
         "tags": [
@@ -4569,7 +4628,7 @@
           "pages"
         ],
         "summary": "Slug Available",
-        "description": "Whether ``slug`` is a valid, free address (``page_id``: the page being renamed).",
+        "description": "Whether ``slug`` is a valid, free address the workspace may use (``page_id``: the page being renamed).",
         "operationId": "slug_available_api_v1_pages_slug_available_get",
         "parameters": [
           {
@@ -6774,7 +6833,7 @@
           "analytics"
         ],
         "summary": "Utm",
-        "description": "Breakdowns by UTM source, medium, campaign, term and content.",
+        "description": "Breakdowns by each of the nine UTM values (`source` ... `marketing_tactic`) and custom parameters (`params`).",
         "operationId": "utm_api_v1_analytics_utm_get",
         "parameters": [
           {
@@ -10121,6 +10180,27 @@
               }
             ]
           },
+          "params": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 255
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Params",
+            "description": "Custom parameters by name, at most 10. A value is added to the destination, like a UTM value. `null` adds nothing: the parameter is then only counted in analytics when a visit passes it on (`forward_query`).",
+            "examples": [
+              {
+                "ref": "partner-7"
+              }
+            ]
+          },
           "utm_template_id": {
             "anyOf": [
               {
@@ -10132,7 +10212,7 @@
               }
             ],
             "title": "Utm Template Id",
-            "description": "Fills the UTM fields not given in `utm`."
+            "description": "Fills the UTM fields not given in `utm` and the parameters not in `params`."
           },
           "expires_at": {
             "anyOf": [
@@ -10236,7 +10316,7 @@
           "long_url": {
             "type": "string",
             "title": "Long Url",
-            "description": "Where the link redirects: the destination with the UTM values."
+            "description": "Where the link redirects: the destination with the UTM values and custom parameters."
           },
           "title": {
             "anyOf": [
@@ -10258,6 +10338,20 @@
           },
           "utm": {
             "$ref": "#/components/schemas/UtmOut"
+          },
+          "params": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Params"
           },
           "expires_at": {
             "anyOf": [
@@ -10377,6 +10471,7 @@
           "title",
           "tags",
           "utm",
+          "params",
           "expires_at",
           "archived",
           "archived_at",
@@ -10472,6 +10567,29 @@
               }
             ]
           },
+          "params": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 255
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Params",
+            "description": "Custom parameters by name, at most 10. A value is added to the destination, like a UTM value. `null` adds nothing: the parameter is then only counted in analytics when a visit passes it on (`forward_query`)."
+          },
           "utm_template_id": {
             "anyOf": [
               {
@@ -10550,7 +10668,7 @@
         "additionalProperties": false,
         "type": "object",
         "title": "LinkPatch",
-        "description": "Fields to change; omitted fields stay. `utm` replaces all five values. The back-half never changes."
+        "description": "Fields to change; omitted fields stay. `utm` and `params` replace the whole set. The back-half never changes."
       },
       "MeOut": {
         "properties": {
@@ -10816,6 +10934,52 @@
         ],
         "title": "MyOrgOut",
         "description": "An organisation the caller belongs to, with their roles in it."
+      },
+      "NameOut": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "allowed": {
+            "type": "boolean",
+            "title": "Allowed"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "reserved",
+                  "premium"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason",
+            "description": "Why not, when `allowed` is false."
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "allowed"
+        ],
+        "title": "NameOut",
+        "description": "Whether the workspace may use a name (not whether it is still free)."
       },
       "OrgApiKeyOut": {
         "properties": {
@@ -11350,7 +11514,7 @@
           "totals"
         ],
         "title": "PageReportOut",
-        "description": "A page's report. Sections:\n\n* ``trend``: ``{\"start\", \"views\", \"unique_visitors\", \"clicks\"}`` per bucket, zeros included;\n* ``links``: every short link of the page, ``{\"value\": <link id>, \"url\", \"short_url\", \"clicks\",\n  \"unique_visitors\"}``, most clicked first;\n* views by ``referrers`` (``value`` ``null`` = direct or hidden), ``countries``, ``cities`` (with\n  ``country`` and ``region``), ``device_types``, ``operating_systems``, ``browsers`` and\n  ``utm_sources`` (from the page address): ``{\"value\", \"views\", \"unique_visitors\"}``.\n\nThe workspace's pages report (``/analytics/pages-summary``) has ``trend``, ``pages`` (``{\"value\":\n<page id>, \"title\", \"url\", \"views\", \"unique_visitors\", \"clicks\"}``, pages with views or clicks only,\nmost viewed first), ``referrers``, ``countries`` and ``device_types``; ``meta.pages`` counts all pages."
+        "description": "A page's report. Sections:\n\n* ``trend``: ``{\"start\", \"views\", \"unique_visitors\", \"clicks\"}`` per bucket, zeros included;\n* ``links``: every short link of the page, ``{\"value\": <link id>, \"url\", \"short_url\", \"clicks\",\n  \"unique_visitors\"}``, most clicked first;\n* views by ``referrers`` (``value`` ``null`` = direct or hidden), ``countries``, ``cities`` (with\n  ``country`` and ``region``), ``device_types``, ``operating_systems``, ``browsers`` and\n  each UTM value of the page address (``utm_sources``, ``utm_mediums``, ``utm_campaigns``, ``utm_terms``,\n  ``utm_contents``, ``utm_ids``, ``utm_source_platforms``, ``utm_creative_formats``,\n  ``utm_marketing_tactics``): ``{\"value\", \"views\", \"unique_visitors\"}``.\n\nThe workspace's pages report (``/analytics/pages-summary``) has ``trend``, ``pages`` (``{\"value\":\n<page id>, \"title\", \"url\", \"views\", \"unique_visitors\", \"clicks\"}``, pages with views or clicks only,\nmost viewed first), ``referrers``, ``countries`` and ``device_types``; ``meta.pages`` counts all pages."
       },
       "PageState": {
         "type": "string",
@@ -12353,7 +12517,7 @@
           "totals"
         ],
         "title": "ReportOut",
-        "description": "A report. Each section is a list of rows:\n\n* breakdowns: ``{\"value\": ..., \"clicks\", \"scans\", \"total\", \"unique_visitors\"}``; ``value`` ``null`` means\n  unknown or not set (for referrers: direct or hidden). Link rows add ``short_url`` and ``title`` (or\n  ``deleted``); region and city rows add ``country`` (and ``region``).\n* campaign ``pages``: ``{\"value\": <page id>, \"title\", \"url\", \"published\", \"views\", \"unique_visitors\", \"clicks\"}``;\n  ``meta.pages`` has their ``count``, ``views``, ``unique_visitors``, ``actions``, ``clicks`` and ``ctr``.\n* trends (``trend``): ``{\"start\": <local time with offset>, \"clicks\", ...}``, one per bucket, zeros included."
+        "description": "A report. Each section is a list of rows:\n\n* breakdowns: ``{\"value\": ..., \"clicks\", \"scans\", \"total\", \"unique_visitors\"}``; ``value`` ``null`` means\n  unknown or not set (for referrers: direct or hidden). Link rows add ``short_url`` and ``title`` (or\n  ``deleted``); region and city rows add ``country`` (and ``region``); custom parameter rows (``params``)\n  add the parameter's ``name``.\n* campaign ``pages``: ``{\"value\": <page id>, \"title\", \"url\", \"published\", \"views\", \"unique_visitors\", \"clicks\"}``;\n  ``meta.pages`` has their ``count``, ``views``, ``unique_visitors``, ``actions``, ``clicks`` and ``ctr``.\n* trends (``trend``): ``{\"start\": <local time with offset>, \"clicks\", ...}``, one per bucket, zeros included."
       },
       "ResendIn": {
         "properties": {
@@ -12690,6 +12854,22 @@
           },
           "utm": {
             "$ref": "#/components/schemas/UtmIn"
+          },
+          "params": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 255
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Params",
+            "description": "Custom parameters by name, at most 10. A value is added to the destination, like a UTM value. `null` adds nothing: the parameter is then only counted in analytics when a visit passes it on (`forward_query`)."
           }
         },
         "additionalProperties": false,
@@ -12715,6 +12895,20 @@
           "utm": {
             "$ref": "#/components/schemas/UtmOut"
           },
+          "params": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Params"
+          },
           "created_at": {
             "anyOf": [
               {
@@ -12733,6 +12927,7 @@
           "id",
           "name",
           "utm",
+          "params",
           "created_at"
         ],
         "title": "TemplateOut",
@@ -12761,6 +12956,28 @@
                 "type": "null"
               }
             ]
+          },
+          "params": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 255
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Params"
           }
         },
         "additionalProperties": false,
@@ -12885,12 +13102,64 @@
               }
             ],
             "title": "Content"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 255
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id",
+            "description": "Campaign id, as in your ads account."
+          },
+          "source_platform": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 255
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Platform",
+            "description": "Such as `meta ads manager`."
+          },
+          "creative_format": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 255
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Creative Format",
+            "description": "Such as `video`."
+          },
+          "marketing_tactic": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 255
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Marketing Tactic",
+            "description": "Such as `remarketing`."
           }
         },
         "additionalProperties": false,
         "type": "object",
         "title": "UtmIn",
-        "description": "UTM values (saved in lowercase)."
+        "description": "UTM values: the nine Google Analytics knows (saved in lowercase, except `id`)."
       },
       "UtmOut": {
         "properties": {
@@ -12948,6 +13217,50 @@
               }
             ],
             "title": "Content"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "source_platform": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Platform"
+          },
+          "creative_format": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Creative Format"
+          },
+          "marketing_tactic": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Marketing Tactic"
           }
         },
         "type": "object",
@@ -12956,7 +13269,11 @@
           "medium",
           "campaign",
           "term",
-          "content"
+          "content",
+          "id",
+          "source_platform",
+          "creative_format",
+          "marketing_tactic"
         ],
         "title": "UtmOut",
         "description": "UTM values of a link or template."

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const BASE = "http://localhost:4174/p/";
+const BASE = "http://localhost:4174/";
 const SLUGS = ["link-in-bio-basic", "business-card", "amharic", "products", "campaign", "telegram-whatsapp"];
 
 for (const slug of SLUGS) {
@@ -15,7 +15,7 @@ for (const slug of SLUGS) {
     // One shared stylesheet, applied; no framework or editor code; at most the one inline script.
     const sheets = requests.filter((u) => u.endsWith(".css"));
     expect(sheets).toHaveLength(1);
-    expect(sheets[0]).toMatch(/\/p\/_assets\/pages\.[0-9a-f]{10}\.css$/);
+    expect(sheets[0]).toMatch(/\/_assets\/pages\.[0-9a-f]{10}\.css$/);
     expect(await page.locator(".pages-root").evaluate((el) => getComputedStyle(el).display)).toBe("block");
     expect(await page.locator(".pages-root__main").evaluate((el) => getComputedStyle(el).display)).toBe("flex");
     expect(requests.filter((u) => /\.m?js(\?|$)/.test(u))).toEqual([]);

@@ -63,12 +63,12 @@
     ]
   },
   "context": {
-    "url": "https://tolink.et/p/buna",
+    "url": "https://goto.et/buna",
     "links": {
       "b_cta": "https://tolink.et/q4r5s"
     },
     "assets": {},
-    "beaconUrl": "https://tolink.et/p/_e",
+    "beaconUrl": "https://goto.et/_e",
     "branding": false
   },
   "expect": {

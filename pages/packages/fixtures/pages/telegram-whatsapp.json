@@ -180,13 +180,13 @@
     ]
   },
   "context": {
-    "url": "https://tolink.et/p/meron",
+    "url": "https://goto.et/meron",
     "links": {
       "b_tg_channel": "https://tolink.et/m1",
       "b_wa_chat": "https://tolink.et/m2"
     },
     "assets": {},
-    "beaconUrl": "https://tolink.et/p/_e",
+    "beaconUrl": "https://goto.et/_e",
     "branding": true
   },
   "valid": true,
@@ -200,7 +200,7 @@
       "https://whatsapp.com/channel/0029VaMeronHomes01",
       "https://wa.me/251911234567",
       "https://t.me/meron_homes",
-      "https://t.me/share/url?url=https%3A%2F%2Ftolink.et%2Fp%2Fmeron&amp;text=Homes%20for%20rent%20in%20Addis",
+      "https://t.me/share/url?url=https%3A%2F%2Fgoto.et%2Fmeron&amp;text=Homes%20for%20rent%20in%20Addis",
       "tp-button tp-button--app tp-button--telegram",
       "tp-button tp-button--app tp-button--whatsapp",
       "Join the buyers&#39;"

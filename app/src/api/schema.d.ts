@@ -1601,6 +1601,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/names/check': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Check Name
+     * @description Whether the current workspace may choose ``name`` for a link or a page.
+     */
+    get: operations['check_name_api_v1_names_check_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/links': {
     parameters: {
       query?: never;
@@ -1929,7 +1949,7 @@ export interface paths {
     };
     /**
      * Slug Available
-     * @description Whether ``slug`` is a valid, free address (``page_id``: the page being renamed).
+     * @description Whether ``slug`` is a valid, free address the workspace may use (``page_id``: the page being renamed).
      */
     get: operations['slug_available_api_v1_pages_slug_available_get'];
     put?: never;
@@ -2366,7 +2386,7 @@ export interface paths {
     };
     /**
      * Utm
-     * @description Breakdowns by UTM source, medium, campaign, term and content.
+     * @description Breakdowns by each of the nine UTM values (`source` ... `marketing_tactic`) and custom parameters (`params`).
      */
     get: operations['utm_api_v1_analytics_utm_get'];
     put?: never;
@@ -3371,8 +3391,18 @@ export interface components {
       tags?: string[];
       utm?: components['schemas']['UtmIn'] | null;
       /**
+       * Params
+       * @description Custom parameters by name, at most 10. A value is added to the destination, like a UTM value. `null` adds nothing: the parameter is then only counted in analytics when a visit passes it on (`forward_query`).
+       * @example {
+       *       "ref": "partner-7"
+       *     }
+       */
+      params?: {
+        [key: string]: string | null;
+      };
+      /**
        * Utm Template Id
-       * @description Fills the UTM fields not given in `utm`.
+       * @description Fills the UTM fields not given in `utm` and the parameters not in `params`.
        */
       utm_template_id?: string | null;
       /**
@@ -3427,7 +3457,7 @@ export interface components {
       destination: string;
       /**
        * Long Url
-       * @description Where the link redirects: the destination with the UTM values.
+       * @description Where the link redirects: the destination with the UTM values and custom parameters.
        */
       long_url: string;
       /** Title */
@@ -3435,6 +3465,10 @@ export interface components {
       /** Tags */
       tags: string[];
       utm: components['schemas']['UtmOut'];
+      /** Params */
+      params: {
+        [key: string]: string | null;
+      };
       /** Expires At */
       expires_at: string | null;
       /** Archived */
@@ -3470,7 +3504,7 @@ export interface components {
     };
     /**
      * LinkPatch
-     * @description Fields to change; omitted fields stay. `utm` replaces all five values. The back-half never changes.
+     * @description Fields to change; omitted fields stay. `utm` and `params` replace the whole set. The back-half never changes.
      */
     LinkPatch: {
       /** Destination */
@@ -3480,6 +3514,13 @@ export interface components {
       /** Tags */
       tags?: string[] | null;
       utm?: components['schemas']['UtmIn'] | null;
+      /**
+       * Params
+       * @description Custom parameters by name, at most 10. A value is added to the destination, like a UTM value. `null` adds nothing: the parameter is then only counted in analytics when a visit passes it on (`forward_query`).
+       */
+      params?: {
+        [key: string]: string | null;
+      } | null;
       /** Utm Template Id */
       utm_template_id?: string | null;
       /** Expires At */
@@ -3621,6 +3662,23 @@ export interface components {
       created_at: string | null;
       /** Roles */
       roles: string[];
+    };
+    /**
+     * NameOut
+     * @description Whether the workspace may use a name (not whether it is still free).
+     */
+    NameOut: {
+      /** Name */
+      name: string;
+      /** Allowed */
+      allowed: boolean;
+      /**
+       * Reason
+       * @description Why not, when `allowed` is false.
+       */
+      reason?: ('reserved' | 'premium') | null;
+      /** Message */
+      message?: string | null;
     };
     /**
      * OrgApiKeyOut
@@ -3821,7 +3879,9 @@ export interface components {
      *       "unique_visitors"}``, most clicked first;
      *     * views by ``referrers`` (``value`` ``null`` = direct or hidden), ``countries``, ``cities`` (with
      *       ``country`` and ``region``), ``device_types``, ``operating_systems``, ``browsers`` and
-     *       ``utm_sources`` (from the page address): ``{"value", "views", "unique_visitors"}``.
+     *       each UTM value of the page address (``utm_sources``, ``utm_mediums``, ``utm_campaigns``, ``utm_terms``,
+     *       ``utm_contents``, ``utm_ids``, ``utm_source_platforms``, ``utm_creative_formats``,
+     *       ``utm_marketing_tactics``): ``{"value", "views", "unique_visitors"}``.
      *
      *     The workspace's pages report (``/analytics/pages-summary``) has ``trend``, ``pages`` (``{"value":
      *     <page id>, "title", "url", "views", "unique_visitors", "clicks"}``, pages with views or clicks only,
@@ -4275,7 +4335,8 @@ export interface components {
      *
      *     * breakdowns: ``{"value": ..., "clicks", "scans", "total", "unique_visitors"}``; ``value`` ``null`` means
      *       unknown or not set (for referrers: direct or hidden). Link rows add ``short_url`` and ``title`` (or
-     *       ``deleted``); region and city rows add ``country`` (and ``region``).
+     *       ``deleted``); region and city rows add ``country`` (and ``region``); custom parameter rows (``params``)
+     *       add the parameter's ``name``.
      *     * campaign ``pages``: ``{"value": <page id>, "title", "url", "published", "views", "unique_visitors", "clicks"}``;
      *       ``meta.pages`` has their ``count``, ``views``, ``unique_visitors``, ``actions``, ``clicks`` and ``ctr``.
      *     * trends (``trend``): ``{"start": <local time with offset>, "clicks", ...}``, one per bucket, zeros included.
@@ -4494,6 +4555,13 @@ export interface components {
        */
       name: string;
       utm: components['schemas']['UtmIn'];
+      /**
+       * Params
+       * @description Custom parameters by name, at most 10. A value is added to the destination, like a UTM value. `null` adds nothing: the parameter is then only counted in analytics when a visit passes it on (`forward_query`).
+       */
+      params?: {
+        [key: string]: string | null;
+      };
     };
     /**
      * TemplateOut
@@ -4508,6 +4576,10 @@ export interface components {
       /** Name */
       name: string;
       utm: components['schemas']['UtmOut'];
+      /** Params */
+      params: {
+        [key: string]: string | null;
+      };
       /** Created At */
       created_at: string | null;
     };
@@ -4519,6 +4591,10 @@ export interface components {
       /** Name */
       name?: string | null;
       utm?: components['schemas']['UtmIn'] | null;
+      /** Params */
+      params?: {
+        [key: string]: string | null;
+      } | null;
     };
     /**
      * TimeZoneIn
@@ -4545,7 +4621,7 @@ export interface components {
     };
     /**
      * UtmIn
-     * @description UTM values (saved in lowercase).
+     * @description UTM values: the nine Google Analytics knows (saved in lowercase, except `id`).
      */
     UtmIn: {
       /**
@@ -4564,6 +4640,26 @@ export interface components {
       term?: string | null;
       /** Content */
       content?: string | null;
+      /**
+       * Id
+       * @description Campaign id, as in your ads account.
+       */
+      id?: string | null;
+      /**
+       * Source Platform
+       * @description Such as `meta ads manager`.
+       */
+      source_platform?: string | null;
+      /**
+       * Creative Format
+       * @description Such as `video`.
+       */
+      creative_format?: string | null;
+      /**
+       * Marketing Tactic
+       * @description Such as `remarketing`.
+       */
+      marketing_tactic?: string | null;
     };
     /**
      * UtmOut
@@ -4580,6 +4676,14 @@ export interface components {
       term: string | null;
       /** Content */
       content: string | null;
+      /** Id */
+      id: string | null;
+      /** Source Platform */
+      source_platform: string | null;
+      /** Creative Format */
+      creative_format: string | null;
+      /** Marketing Tactic */
+      marketing_tactic: string | null;
     };
     /** ValidationError */
     ValidationError: {
@@ -7344,6 +7448,38 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['UsageOut'][];
+        };
+      };
+    };
+  };
+  check_name_api_v1_names_check_get: {
+    parameters: {
+      query: {
+        name: string;
+        kind?: 'link' | 'page';
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['NameOut'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
         };
       };
     };

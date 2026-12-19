@@ -4,6 +4,17 @@ Pages is released with tololink-web since the move: its tag `v<version>` makes t
 (editor bundled) and the renderer and web images at that version. Entries up to 0.2.0 are
 tololink-pages releases.
 
+## 0.20.0 - 2026-12-19
+
+Needs ToloLink 0.15.0 (ADRs 0017 to 0019); deploy both together.
+
+- **Pages are at `goto.et/<name>`**, without `/p/`; product codes are at `gs1.et`. The renderer image's nginx config serves pages from the root of their domain, so it must only be included by the pages' own site. Old page addresses stop working.
+- **Link form**: the four other UTM fields of Google Analytics (`utm_id`, `utm_source_platform`, `utm_creative_format`, `utm_marketing_tactic`), up to 10 custom parameters, and saving or deleting templates. Blocked, reserved and premium back-halves are told while typing.
+- **Analytics**: the other UTM values once they were used, and custom parameters; a page's analytics show every UTM value of its address.
+- **Import** reads UTM columns and `param:<name>` columns. A reserved or premium back-half is reported, never replaced by a random one.
+- Features the workspace's plan doesn't have are marked "Paid plans". Which plan has what comes from the server.
+- The page address field says in words why an address can't be used.
+
 ## 0.19.0 - 2026-12-19
 
 Needs ToloLink 0.14.0 (ADR 0016).

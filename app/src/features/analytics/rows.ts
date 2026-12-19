@@ -16,6 +16,8 @@ export interface BreakdownRow extends Counts {
   deleted?: boolean;
   country?: string | null;
   region?: string | null;
+  /** Custom parameter rows: the parameter's name. */
+  name?: string;
 }
 
 export interface TrendPoint extends Counts {

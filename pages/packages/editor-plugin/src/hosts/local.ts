@@ -11,7 +11,7 @@ import { publishState } from "../state";
 export interface LocalPagesHostOptions {
   /** Default: window.localStorage. Pass an in-memory Storage for tests. */
   storage?: Storage;
-  /** Shown as the page address prefix. Default: "<origin>/p/". */
+  /** Shown as the page address prefix. Default: "<origin>/". */
   baseUrl?: string;
   /** Pages allowed (null: unlimited, the default), to try the limit states. */
   limit?: number | null;
@@ -36,7 +36,7 @@ const PREFIX = "tololink-pages:page:";
 
 export function createLocalPagesHost(options: LocalPagesHostOptions = {}): PagesHost {
   const storage = options.storage ?? window.localStorage;
-  const baseUrl = options.baseUrl ?? (typeof location === "undefined" ? "http://localhost/p/" : `${location.origin}/p/`);
+  const baseUrl = options.baseUrl ?? (typeof location === "undefined" ? "http://localhost/" : `${location.origin}/`);
   const uploadMax = options.uploadMaxBytes ?? 2_000_000;
 
   const read = (id: string): Stored | null => {

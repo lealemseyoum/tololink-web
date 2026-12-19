@@ -23,10 +23,10 @@
     ]
   },
   "context": {
-    "url": "https://tolink.et/p/selam",
+    "url": "https://goto.et/selam",
     "links": { "b_contact/website": "https://tolink.et/w1", "b_text/t0": "https://tolink.et/w2", "b_social/i_linkedin": "https://tolink.et/w3", "b_social/i_x": "https://tolink.et/w4" },
-    "assets": { "a_photo": "https://tolink.et/p-assets/ws1/a_photo-480.webp" },
-    "beaconUrl": "https://tolink.et/p/_e",
+    "assets": { "a_photo": "https://goto.et/p-assets/ws1/a_photo-480.webp" },
+    "beaconUrl": "https://goto.et/_e",
     "branding": true
   },
   "valid": true,

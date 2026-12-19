@@ -2,9 +2,19 @@
 import type { Link, LinkIn, LinkPatch } from '@/api/types';
 import { isoToLocalInput, localInputToIso } from '@/shared/format';
 
-export const UTM_FIELDS = ['source', 'medium', 'campaign', 'term', 'content'] as const;
+/** The UTM fields nearly every link uses, and the other ones Google Analytics knows. */
+export const BASIC_UTM = ['source', 'medium', 'campaign', 'term', 'content'] as const;
+export const MORE_UTM = ['id', 'source_platform', 'creative_format', 'marketing_tactic'] as const;
+export const UTM_FIELDS = [...BASIC_UTM, ...MORE_UTM] as const;
 export type UtmField = (typeof UTM_FIELDS)[number];
 export type UtmValues = Record<UtmField, string>;
+
+/** A custom parameter being edited. Without a value it is only counted when a visit brings it. */
+export interface ParamRow {
+  name: string;
+  value: string;
+}
+export const MAX_PARAMS = 10;
 
 export interface LinkForm {
   destination: string;
@@ -12,6 +22,7 @@ export interface LinkForm {
   backHalf: string;
   tags: string[];
   utm: UtmValues;
+  params: ParamRow[];
   utmTemplateId: string | null;
   /** `<input type="datetime-local">` value, local time; `''` for no expiry. */
   expiresAt: string;
@@ -28,7 +39,32 @@ export function normalizeDestination(value: string): string {
   return v && !/^[a-z][a-z0-9+.-]*:\/\//i.test(v) ? `https://${v}` : v;
 }
 
-const emptyUtm = (): UtmValues => ({ source: '', medium: '', campaign: '', term: '', content: '' });
+const emptyUtm = () => Object.fromEntries(UTM_FIELDS.map((f) => [f, ''])) as UtmValues;
+
+const paramRows = (params: Record<string, string | null>): ParamRow[] =>
+  Object.entries(params).map(([name, value]) => ({ name, value: value ?? '' }));
+
+/** The API's form of the rows (rows without a name are left out). */
+export function paramsBody(rows: ParamRow[]): Record<string, string | null> {
+  const named = rows.filter((r) => r.name.trim());
+  return Object.fromEntries(named.map((r) => [r.name.trim(), r.value.trim() || null]));
+}
+
+/** What is wrong with the name of row `i`, if anything (the server's rules). */
+export function paramProblem(rows: ParamRow[], i: number): string {
+  const row = rows[i]!;
+  const name = row.name.trim();
+  if (!name) return row.value.trim() ? 'Give every parameter a name.' : '';
+  if (!/^[A-Za-z0-9_][A-Za-z0-9_.[\]-]{0,63}$/.test(name)) {
+    return `"${name}": use letters, digits, "_", "-", "." or brackets.`;
+  }
+  const key = name.toLowerCase();
+  if ((UTM_FIELDS as readonly string[]).some((f) => key === `utm_${f}`)) {
+    return `${key} has its own field above.`;
+  }
+  const first = rows.findIndex((r) => r.name.trim().toLowerCase() === key);
+  return first < i ? `"${name}" is there twice.` : '';
+}
 
 export function emptyForm(): LinkForm {
   return {
@@ -37,6 +73,7 @@ export function emptyForm(): LinkForm {
     backHalf: '',
     tags: [],
     utm: emptyUtm(),
+    params: [],
     utmTemplateId: null,
     expiresAt: '',
     iosDestination: '',
@@ -54,6 +91,7 @@ export function formFromLink(link: Link): LinkForm {
     backHalf: link.back_half,
     tags: [...link.tags],
     utm,
+    params: paramRows(link.params),
     utmTemplateId: null,
     expiresAt: isoToLocalInput(link.expires_at),
     iosDestination: link.ios_destination ?? '',
@@ -62,7 +100,7 @@ export function formFromLink(link: Link): LinkForm {
   };
 }
 
-function utmBody(utm: UtmValues) {
+export function utmBody(utm: UtmValues) {
   const out: Partial<Record<UtmField, string | null>> = {};
   for (const f of UTM_FIELDS) out[f] = utm[f].trim() || null;
   return out;
@@ -77,6 +115,8 @@ export function toCreateBody(form: LinkForm): LinkIn {
   if (form.backHalf.trim()) body.back_half = form.backHalf.trim();
   if (form.tags.length) body.tags = form.tags;
   if (hasUtm(form.utm)) body.utm = utmBody(form.utm);
+  const params = paramsBody(form.params);
+  if (Object.keys(params).length) body.params = params;
   if (form.utmTemplateId) body.utm_template_id = form.utmTemplateId;
   const expires = localInputToIso(form.expiresAt);
   if (expires) body.expires_at = expires;
@@ -100,6 +140,9 @@ export function toPatch(form: LinkForm, original: Link): LinkPatch {
   if (form.title.trim() !== before.title) patch.title = form.title.trim() || null;
   if (form.tags.join('\u0000') !== before.tags.join('\u0000')) patch.tags = form.tags;
   if (UTM_FIELDS.some((f) => form.utm[f].trim() !== before.utm[f])) patch.utm = utmBody(form.utm);
+  const params = paramsBody(form.params);
+  const sorted = (p: Record<string, string | null>) => JSON.stringify(Object.entries(p).sort());
+  if (sorted(params) !== sorted(paramsBody(before.params))) patch.params = params;
   if (form.utmTemplateId) patch.utm_template_id = form.utmTemplateId;
   if (form.expiresAt !== before.expiresAt) patch.expires_at = localInputToIso(form.expiresAt);
   const ios = normalizeDestination(form.iosDestination);

@@ -11,6 +11,16 @@
         elsewhere keep working where they are.
       </p>
 
+      <Alert v-if="locked" class="mb-4" data-test="import-locked">
+        <AlertDescription>
+          <span
+            >Importing links is on paid plans.
+            <router-link class="text-primary hover:underline" :to="{ name: 'settings-plan' }"
+              >See plans</router-link
+            ></span
+          >
+        </AlertDescription>
+      </Alert>
       <Card class="mb-4 shadow-none">
         <CardContent class="grid gap-4">
           <FormField #default="{ id }" label="CSV file">
@@ -39,8 +49,9 @@
             The first line names the columns. ToloLink looks for the long URL (for example
             <code>long_url</code>), the short link (<code>link</code>), <code>title</code>,
             <code>tags</code>, <code>external_id</code> (your own reference),
-            <code>ios_destination</code> and <code>android_destination</code>. Only the long URL is
-            needed.
+            <code>ios_destination</code>, <code>android_destination</code>, the UTM fields
+            (<code>utm_source</code>) and custom parameters (<code>param:ref</code>). Only the long
+            URL is needed.
           </div>
           <Alert v-if="parseError" variant="destructive" data-test="import-error">
             <AlertDescription>{{ parseError }}</AlertDescription>
@@ -110,7 +121,7 @@
           />
           <LoadingButton
             :loading="running"
-            :disabled="!parsed.rows.length || !can('editor')"
+            :disabled="!parsed.rows.length || !can('editor') || locked"
             data-test="import-start"
             @click="start"
           >
@@ -189,6 +200,8 @@ const { can } = useCurrentWorkspace();
 const { createMany } = useLinkMutations();
 const entitlements = useEntitlements();
 const limit = computed(() => entitlements.data.value?.limits['links.per_month'] ?? null);
+
+const locked = computed(() => entitlements.data.value?.capabilities['links.bulk'] === false);
 
 const file = ref<File | null>(null);
 const parsed = ref<ParsedImport | null>(null);

@@ -5,7 +5,7 @@ import { expect, test } from "@playwright/test";
  * One HTML document per page; only CSS adapts it. Runs once (in the desktop project) and
  * resizes the viewport itself.
  */
-const BASE = "http://localhost:4174/p/";
+const BASE = "http://localhost:4174/";
 const PAGES = ["link-in-bio-basic", "business-card", "products", "campaign", "amharic", "telegram-whatsapp"];
 const VIEWPORTS = [
   { width: 320, height: 640 },

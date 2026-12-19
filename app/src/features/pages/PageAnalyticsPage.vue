@@ -89,6 +89,16 @@
             :label="sourceLabel"
           />
           <BreakdownCard
+            v-for="s in utmSections"
+            :key="s.key"
+            :title="s.title"
+            :test-id="`page-utm-${s.key}`"
+            measure-label="Views"
+            :rows="pageRows(data, `utm_${s.key}s`)"
+            :loading="report.isLoading.value"
+            :label="(r) => (r.value === null ? 'Not set' : String(r.value))"
+          />
+          <BreakdownCard
             title="Locations"
             test-id="page-countries"
             measure-label="Views"
@@ -145,7 +155,13 @@ import { errorMessage } from '@/api/errors';
 import BreakdownCard from '@/features/analytics/components/BreakdownCard.vue';
 import TrendChart from '@/features/analytics/components/TrendChart.vue';
 import { defaultInterval, DEFAULT_FILTERS, type Interval } from '@/features/analytics/filters';
-import { deviceLabel, placeLabel, referrerLabel, sourceLabel } from '@/features/analytics/labels';
+import {
+  deviceLabel,
+  placeLabel,
+  referrerLabel,
+  sourceLabel,
+  UTM_SECTIONS,
+} from '@/features/analytics/labels';
 import { countryName, type BreakdownRow } from '@/features/analytics/rows';
 import { useWorkspaceStore, wsKey } from '@/features/workspaces/store';
 import { displayUrl } from '@/shared/format';
@@ -193,6 +209,13 @@ const linkRows = computed<BreakdownRow[]>(() =>
     scans: 0,
     unique_visitors: l.unique_visitors,
   })),
+);
+// Sources have their own card; the other UTM values appear once a visit brought one.
+const utmSections = computed(() =>
+  UTM_SECTIONS.filter(
+    (s) =>
+      s.key !== 'source' && pageRows(data.value, `utm_${s.key}s`).some((r) => r.value !== null),
+  ),
 );
 const tapRows = computed(() => toTapRows(data.value));
 </script>

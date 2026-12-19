@@ -11,7 +11,7 @@ test('a link with phone destinations and parameter passing', async ({ page, api 
   await page.getByTestId('mobile-destinations').click();
   await page.getByTestId('ios-destination').fill('apps.apple.com/app/id1');
   await page.getByTestId('forward-query').click();
-  await page.getByText('UTM parameters').click();
+  await page.getByText('UTM and custom parameters').click();
   await page.getByTestId('utm-sms').click();
   await page.getByTestId('save').click();
 
@@ -39,15 +39,15 @@ test('a product code checks the GTIN and shows its print size', async ({ page, a
   await page.getByTestId('save').click();
 
   const card = page.getByTestId('qr-card');
-  await expect(card).toContainText('gs1.tolink.et/01/09506000134352/10/LOT7');
+  await expect(card).toContainText('gs1.et/01/09506000134352/10/LOT7');
   await expect(card.getByTestId('print-size')).toHaveText('Print 14 mm or wider');
   expect(api.links[0]).toMatchObject({ destination: 'https://shop.example.et/coffee' });
 });
 
 test('a product link without a code gets a product code again', async ({ page, api }) => {
-  const link = api.addLink({ kind: 'gs1', short_url: 'https://gs1.tolink.et/01/09506000134352' });
+  const link = api.addLink({ kind: 'gs1', short_url: 'https://gs1.et/01/09506000134352' });
   await page.goto(`/qr-codes/new?link_id=${link.id as number}`);
-  await expect(page.getByTestId('product-link')).toContainText('gs1.tolink.et/01/09506000134352');
+  await expect(page.getByTestId('product-link')).toContainText('gs1.et/01/09506000134352');
   await expect(page.getByTestId('content-gtin')).toHaveCount(0);
   await page.getByTestId('save').click();
   await expect(page.getByTestId('qr-card')).toHaveCount(1);
@@ -69,4 +69,52 @@ test('a large import goes in batches and its results can be downloaded', async (
   const download = page.waitForEvent('download');
   await page.getByTestId('import-download').click();
   expect((await download).suggestedFilename()).toBe('sms-results.csv');
+});
+
+test('all UTM fields and custom parameters, saved as a template too', async ({ page, api }) => {
+  await page.goto('/links/new');
+  await page.getByTestId('destination').fill('shop.example.et/order');
+  await page.getByText('UTM and custom parameters').click();
+  await expect(page.getByTestId('utm-marketing_tactic')).toHaveCount(0);
+  await page.getByTestId('utm-more').click();
+  await page.getByTestId('utm-marketing_tactic').fill('remarketing');
+  await page.getByTestId('param-add').click();
+  await page.getByTestId('param-name').fill('utm_source');
+  await expect(page.getByTestId('param-error')).toContainText('has its own field');
+  await page.getByTestId('save').click();
+  expect(api.links).toHaveLength(0);
+  await page.getByTestId('param-name').fill('ref');
+  await page.getByTestId('param-value').fill('Partner-7');
+  await page.getByTestId('param-add').click();
+  await page.getByTestId('param-name').nth(1).fill('affiliate_id');
+
+  await page.getByTestId('utm-template-save').click();
+  await page.getByRole('dialog').getByRole('textbox').fill('Partner');
+  await page.getByRole('dialog').getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByTestId('utm-template')).toBeVisible();
+  const params = { ref: 'Partner-7', affiliate_id: null };
+  expect(api.utmTemplates[0]).toMatchObject({ name: 'Partner', params });
+
+  await page.getByTestId('save').click();
+  await expect(page.getByTestId('details-params')).toContainText('ref = Partner-7');
+  expect(api.links[0]).toMatchObject({ utm: { marketing_tactic: 'remarketing' }, params });
+});
+
+test('reserved names and locked features say so', async ({ page, api }) => {
+  api.capabilities['links.custom_params'] = false;
+  api.capabilities['links.bulk'] = false;
+  await page.goto('/links/new');
+  await page.getByTestId('destination').fill('shop.example.et/order');
+  await page.getByTestId('back-half').fill('Telebirr');
+  await expect(page.getByText('is reserved')).toBeVisible();
+  await page.getByTestId('back-half').fill('abebe-shop');
+  await expect(page.getByText('is reserved')).toHaveCount(0);
+  await page.getByText('UTM and custom parameters').click();
+  await expect(page.getByTestId('plan-badge')).toHaveText('Paid plans');
+  await page.getByTestId('param-add').click();
+  await page.getByTestId('param-name').fill('ref');
+  await page.getByTestId('save').click();
+  await expect(page.getByTestId('upgrade-title')).toHaveText('Custom parameters are on paid plans');
+  await page.goto('/links/import');
+  await expect(page.getByTestId('import-locked')).toBeVisible();
 });

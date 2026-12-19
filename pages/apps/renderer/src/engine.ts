@@ -26,7 +26,7 @@ import { renderPageHtml } from "./html";
 
 /** Where a site's pages are served; configured by whoever deploys Pages, not by the host per call. */
 export interface SiteConfig {
-  /** Public base URL, slug appended: "https://tolink.et/p/" */
+  /** Public base URL, slug appended: "https://goto.et/" */
   base_url: string;
   /** Public URL of <root>/assets/ (stylesheet, fonts); default base_url + "_assets/". */
   assets_url?: string;

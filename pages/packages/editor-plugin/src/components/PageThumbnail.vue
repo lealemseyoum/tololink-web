@@ -35,7 +35,7 @@ const samples = useSamplesWhenNeeded();
 function useSamplesWhenNeeded() {
   return computed(() => (sampleAssetIds(props.doc).length ? useSampleAssets().value : {}));
 }
-const context = computed<RenderContext>(() => ({ url: "https://example.com/p/preview", links: {}, assets: { ...samples.value, ...props.assets }, beaconUrl: null, branding: false }));
+const context = computed<RenderContext>(() => ({ url: "https://example.com/preview", links: {}, assets: { ...samples.value, ...props.assets }, beaconUrl: null, branding: false }));
 </script>
 
 <template>

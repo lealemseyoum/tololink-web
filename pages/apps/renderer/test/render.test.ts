@@ -22,9 +22,9 @@ describe("renderPageHtml", () => {
   it("adds SEO and Open Graph tags and the page script", async () => {
     const fx = fixtures["link-in-bio-basic"]!;
     const html = await renderPageHtml(fx.doc as PageDocument, fx.context as RenderContext, meta);
-    expect(html).toContain('<link rel="canonical" href="https://tolink.et/p/abebe">');
+    expect(html).toContain('<link rel="canonical" href="https://goto.et/abebe">');
     expect(html).toContain('<meta property="og:title" content="Abebe Kebede">');
-    expect(html).toContain('data-beacon="https://tolink.et/p/_e"');
+    expect(html).toContain('data-beacon="https://goto.et/_e"');
     expect(html).toContain("<script>(()=>{");
   });
 
@@ -73,7 +73,7 @@ describe("renderPageHtml", () => {
 
 async function engineFor() {
   const root = await mkdtemp(join(tmpdir(), "pages-"));
-  return { root, engine: createEngine({ root, build: "b1", sites: { tolink: { base_url: "https://tolink.et/p/" } } }) };
+  return { root, engine: createEngine({ root, build: "b1", sites: { tolink: { base_url: "https://goto.et/" } } }) };
 }
 
 function input(version: number, overrides: Partial<PublishInput> = {}): PublishInput {
@@ -96,7 +96,7 @@ describe("engine.publish", () => {
   it("writes index.html and contact.vcf and switches the live link atomically, keeping the last renders", async () => {
     const { root, engine } = await engineFor();
     for (let v = 1; v <= KEEP_RENDERS + 2; v++) {
-      expect(await engine.publish(input(v))).toEqual({ url: "https://tolink.et/p/selam", build: "b1", files: ["index.html", "contact.vcf"] });
+      expect(await engine.publish(input(v))).toEqual({ url: "https://goto.et/selam", build: "b1", files: ["index.html", "contact.vcf"] });
     }
     const last = KEEP_RENDERS + 2;
     const live = liveLink(root, "tolink", "selam");
@@ -212,7 +212,7 @@ describe("release 1 serving details", () => {
     expect(fonts.every((f) => /\.[0-9a-f]{10}\.woff2$/.test(f))).toBe(true);
     const html = await readFile(join(liveLink(root, "tolink", "selam"), "index.html"), "utf8");
     const latin = fonts.find((f) => f.startsWith("noto-sans-latin-wght"))!;
-    expect(html).toContain(`<link rel="preload" href="https://tolink.et/p/_assets/fonts/${latin}"`);
+    expect(html).toContain(`<link rel="preload" href="https://goto.et/_assets/fonts/${latin}"`);
     // @font-face rules live in the shared stylesheet, with URLs relative to it.
     const [sheet] = (await readdir(join(root, "assets"))).filter((f) => f.endsWith(".css"));
     const css = await readFile(join(root, "assets", sheet!), "utf8");
@@ -230,7 +230,7 @@ describe("release 1 serving details", () => {
     expect(sheets[0]).toMatch(/^pages\.[0-9a-f]{10}\.css$/);
     for (const slug of ["selam", "other"]) {
       const html = await readFile(join(liveLink(root, "tolink", slug), "index.html"), "utf8");
-      expect(html.match(/<link rel="stylesheet"[^>]*>/g)).toEqual([`<link rel="stylesheet" href="https://tolink.et/p/_assets/${sheets[0]}">`]);
+      expect(html.match(/<link rel="stylesheet"[^>]*>/g)).toEqual([`<link rel="stylesheet" href="https://goto.et/_assets/${sheets[0]}">`]);
       expect(html).not.toContain("@font-face");
       expect(html).not.toMatch(/<style>[^<]*\.pages-root/);
     }

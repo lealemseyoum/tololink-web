@@ -57,6 +57,8 @@ describe('readImport', () => {
         externalId: '',
         ios: '',
         android: '',
+        utm: {},
+        params: {},
       },
       {
         line: 4,
@@ -67,8 +69,25 @@ describe('readImport', () => {
         externalId: '',
         ios: '',
         android: '',
+        utm: {},
+        params: {},
       },
     ]);
+  });
+
+  it('reads UTM fields and custom parameters; empty cells add nothing', () => {
+    const csv =
+      'long_url,UTM Source,utm_source_platform,param:Partner_ID,Param: ref\na.et,sms,,K9,\nb.et,,,,p7';
+    const { rows } = readImport(csv);
+    expect(rows.map((r) => [r.utm, r.params])).toEqual([
+      [{ source: 'sms' }, { Partner_ID: 'K9' }],
+      [{}, { ref: 'p7' }],
+    ]);
+    expect(importBody(rows[0]!, false)).toEqual({
+      destination: 'https://a.et',
+      utm: { source: 'sms' },
+      params: { Partner_ID: 'K9' },
+    });
   });
 
   it('explains a file without a long URL column', () => {
@@ -86,6 +105,8 @@ const row = (n: number, more: Partial<ImportRow> = {}): ImportRow => ({
   externalId: '',
   ios: '',
   android: '',
+  utm: {},
+  params: {},
   ...more,
 });
 
