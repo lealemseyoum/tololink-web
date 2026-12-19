@@ -110,6 +110,7 @@ export const LIMIT_LABELS: Record<string, string> = {
   'members.max': 'Team members',
   'analytics.history_days': 'Analytics history (days)',
   'pages.max': 'Pages',
+  'campaigns.max': 'Campaigns',
 };
 
 /** Human labels for the backend's capability keys. */
@@ -124,5 +125,7 @@ export const CAPABILITY_LABELS: Record<string, string> = {
   'links.mobile_destinations': 'iPhone and Android destinations',
   'links.forward_query': 'Pass parameters to the destination',
   'links.custom_params': 'Custom parameters',
+  'links.utm_templates': 'UTM templates',
+  'pages.analytics': 'Page analytics',
   'qr.gs1': 'Product (GS1) QR codes',
 };

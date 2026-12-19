@@ -63,6 +63,12 @@ const FEATURES: Record<string, Feature> = {
   },
   'links.forward_query': { title: 'Passing parameters is on paid plans', offer: null },
   'links.custom_params': { title: 'Custom parameters are on paid plans', offer: null },
+  'links.utm_templates': { title: 'UTM templates are on paid plans', offer: null },
+  'pages.analytics': { title: 'Page analytics are on paid plans', offer: null },
+  'campaigns.max': {
+    title: "You've reached your campaigns limit",
+    offer: (n) => count(n, 'campaigns'),
+  },
   'qr.gs1': { title: 'Product QR codes are on paid plans', offer: null },
 };
 
