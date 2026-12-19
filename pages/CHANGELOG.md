@@ -4,6 +4,13 @@ Pages is released with tololink-web since the move: its tag `v<version>` makes t
 (editor bundled) and the renderer and web images at that version. Entries up to 0.2.0 are
 tololink-pages releases.
 
+## 0.20.1 - 2026-12-19
+
+Found while checking 0.20.0 in production. Works with ToloLink 0.15.0.
+
+- **Import** reads a `back_half` column (also `alias`, `slug`). Before, only a whole short link (`link`) was read and such a column was ignored without a word, so the links got random back-halves. The preview now names the columns it doesn't use and says why a line is skipped.
+- **Link details** show the link's UTM values.
+
 ## 0.20.0 - 2026-12-19
 
 Needs ToloLink 0.15.0 (ADRs 0017 to 0019); deploy both together.

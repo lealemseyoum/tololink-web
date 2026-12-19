@@ -47,11 +47,11 @@
           </FormField>
           <div class="text-muted-foreground text-xs">
             The first line names the columns. ToloLink looks for the long URL (for example
-            <code>long_url</code>), the short link (<code>link</code>), <code>title</code>,
-            <code>tags</code>, <code>external_id</code> (your own reference),
-            <code>ios_destination</code>, <code>android_destination</code>, the UTM fields
-            (<code>utm_source</code>) and custom parameters (<code>param:ref</code>). Only the long
-            URL is needed.
+            <code>long_url</code>), the back-half (<code>back_half</code>, or <code>link</code> with
+            a whole short link), <code>title</code>, <code>tags</code>,
+            <code>external_id</code> (your own reference), <code>ios_destination</code>,
+            <code>android_destination</code>, the UTM fields (<code>utm_source</code>) and custom
+            parameters (<code>param:ref</code>). Only the long URL is needed.
           </div>
           <Alert v-if="parseError" variant="destructive" data-test="import-error">
             <AlertDescription>{{ parseError }}</AlertDescription>
@@ -71,8 +71,18 @@
             </div>
             <div v-if="parsed.skipped.length" class="text-muted-foreground text-xs">
               {{ parsed.skipped.length }}
-              {{ parsed.skipped.length === 1 ? 'line has' : 'lines have' }}
-              no long URL and will be skipped.
+              {{ parsed.skipped.length === 1 ? 'line' : 'lines' }} will be skipped:
+              <template v-for="(s, i) in parsed.skipped.slice(0, 5)" :key="s.line"
+                >{{ i ? '; ' : '' }}line {{ s.line }} ({{ s.reason }})</template
+              >{{ parsed.skipped.length > 5 ? '; …' : '' }}
+            </div>
+            <div
+              v-if="parsed.unused.length"
+              class="text-muted-foreground text-xs"
+              data-test="import-unused"
+            >
+              {{ parsed.unused.length === 1 ? 'Column' : 'Columns' }} not used:
+              {{ parsed.unused.join(', ') }}
             </div>
           </div>
           <label class="flex items-center gap-2 text-sm">

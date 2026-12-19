@@ -71,6 +71,21 @@ test('a large import goes in batches and its results can be downloaded', async (
   expect((await download).suggestedFilename()).toBe('sms-results.csv');
 });
 
+test('import keeps a back-half column and reports a reserved one', async ({ page }) => {
+  await page.goto('/links/import');
+  const rows = ['url,back_half,Created', 'a.et,abebe-sale,1', 'b.et,telebirr,1'];
+  await page.getByTestId('import-file').setInputFiles({
+    name: 'links.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from(rows.join('\n')),
+  });
+  await expect(page.getByTestId('import-row').first()).toContainText('abebe-sale');
+  await expect(page.getByTestId('import-unused')).toHaveText('Column not used: Created');
+  await page.getByTestId('import-start').click();
+  await expect(page.getByTestId('import-summary')).toHaveText('1 link imported, 1 not imported.');
+  await expect(page.getByTestId('import-failed')).toContainText('reserved');
+});
+
 test('all UTM fields and custom parameters, saved as a template too', async ({ page, api }) => {
   await page.goto('/links/new');
   await page.getByTestId('destination').fill('shop.example.et/order');
@@ -97,6 +112,7 @@ test('all UTM fields and custom parameters, saved as a template too', async ({ p
 
   await page.getByTestId('save').click();
   await expect(page.getByTestId('details-params')).toContainText('ref = Partner-7');
+  await expect(page.getByTestId('details-utm')).toContainText('marketing_tactic = remarketing');
   expect(api.links[0]).toMatchObject({ utm: { marketing_tactic: 'remarketing' }, params });
 });
 

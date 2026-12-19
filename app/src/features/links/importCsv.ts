@@ -4,7 +4,7 @@
  * Exports differ in their column names, so columns are found by name, case and
  * spacing ignored: the long URL ("long_url", "Long URL", "destination", "url",
  * "original url"), the short link ("link", "short link", "short_url", "bitlink")
- * whose path becomes the back-half, "title", "tags", "external_id", "ios_destination"
+ * whose path becomes the back-half, or the back-half itself ("back_half", "alias", "slug"), "title", "tags", "external_id", "ios_destination"
  * and "android_destination", any UTM field ("utm_source"), and "param:<name>" for custom parameters.
  */
 import type { BulkItem, Link, LinkIn } from '@/api/types';
@@ -60,6 +60,7 @@ const norm = (h: string) =>
 const COLUMNS = {
   destination: ['long url', 'destination', 'destination url', 'original url', 'url', 'long link'],
   short: ['link', 'short link', 'short url', 'bitlink', 'custom link', 'shortlink'],
+  backHalf: ['back half', 'custom back half', 'alias', 'slug', 'short code'],
   title: ['title', 'name'],
   tags: ['tags', 'tag'],
   externalId: ['external id', 'reference', 'recipient', 'customer id'],
@@ -86,8 +87,10 @@ export interface ImportRow {
 
 export interface ParsedImport {
   rows: ImportRow[];
-  /** Lines without a usable long URL. */
+  /** Lines that can't be imported: no long URL, or a back-half that is too long. */
   skipped: { line: number; reason: string }[];
+  /** Columns of the file nothing is read from, as the file names them. */
+  unused: string[];
   /** Set when the file has no long-URL column at all. */
   error: string | null;
 }
@@ -115,7 +118,7 @@ function splitTags(value: string): string[] {
 
 export function readImport(text: string): ParsedImport {
   const [header, ...lines] = parseCsv(text);
-  if (!header) return { rows: [], skipped: [], error: 'The file is empty.' };
+  if (!header) return { rows: [], skipped: [], unused: [], error: 'The file is empty.' };
   const names = header.map(norm);
   const index = {} as Record<Column, number>;
   for (const col of Object.keys(COLUMNS) as Column[]) {
@@ -128,6 +131,7 @@ export function readImport(text: string): ParsedImport {
     return {
       rows: [],
       skipped: [],
+      unused: [],
       error: 'No long URL column found. The first line needs a column such as "long_url".',
     };
   }
@@ -139,6 +143,12 @@ export function readImport(text: string): ParsedImport {
   const paramColumns = raw
     .map((h, i) => [/^param:\s*(\S+)$/i.exec(h)?.[1] ?? '', i] as const)
     .filter(([name]) => name);
+  const used = new Set([
+    ...Object.values(index),
+    ...utmColumns.map(([, i]) => i),
+    ...paramColumns.map(([, i]) => i),
+  ]);
+  const unused = raw.filter((h, i) => h && !used.has(i));
   const rows: ImportRow[] = [];
   const skipped: ParsedImport['skipped'] = [];
   lines.forEach((cells, i) => {
@@ -153,11 +163,17 @@ export function readImport(text: string): ParsedImport {
       skipped.push({ line, reason: 'No long URL' });
       return;
     }
+    // As written, so one that can't be used is reported and not replaced.
+    const backHalf = cell('backHalf') || backHalfOf(cell('short'));
+    if (backHalf.length > 64) {
+      skipped.push({ line, reason: 'The back-half is longer than 64 characters' });
+      return;
+    }
     rows.push({
       line,
       destination,
       title: cell('title').slice(0, 255),
-      backHalf: backHalfOf(cell('short')),
+      backHalf,
       tags: splitTags(cell('tags')),
       externalId: cell('externalId').slice(0, 100),
       ios: cell('ios'),
@@ -166,7 +182,7 @@ export function readImport(text: string): ParsedImport {
       params: filled(paramColumns),
     });
   });
-  return { rows, skipped, error: null };
+  return { rows, skipped, unused, error: null };
 }
 
 /** The create body for one row; the back-half only when kept. */

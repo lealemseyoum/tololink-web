@@ -1236,7 +1236,12 @@ export class FakeApi {
     if (path === '/links/bulk' && method === 'POST') {
       const bodies = body().links as Json[];
       this.bulkSizes.push(bodies.length);
-      const results = bodies.map((b, index) => ({ index, ...this.createLink(b) }));
+      const reserved = { error: 'alias_reserved', message: '"telebirr" is reserved' };
+      const results = bodies.map((b, index) =>
+        b.back_half === 'telebirr'
+          ? { index, status: 422, link: null, error: reserved }
+          : { index, ...this.createLink(b) },
+      );
       const created = results.filter((r) => r.link).length;
       return this.json(route, 200, { results, created, failed: results.length - created });
     }
