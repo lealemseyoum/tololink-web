@@ -1,6 +1,6 @@
 /** Short links and UTM templates (`/links`, `/utm-templates`), always inside one workspace. */
 import { api, inWorkspace, unwrap } from '@/api/client';
-import type { Link, LinkIn, LinkPage, LinkPatch } from '@/api/types';
+import type { BulkItem, Link, LinkIn, LinkPage, LinkPatch } from '@/api/types';
 import type { components, paths } from '@/api/schema';
 
 export type UtmTemplate = components['schemas']['TemplateOut'];
@@ -36,6 +36,12 @@ export async function getLink(ws: string, id: number): Promise<Link> {
 
 export async function createLink(ws: string, body: LinkIn): Promise<Link> {
   return unwrap(api.POST('/api/v1/links', { ...inWorkspace(ws), body }));
+}
+
+/** Up to 1,000 links; one result per link, in order (some may have failed). */
+export async function createLinks(ws: string, links: LinkIn[]): Promise<BulkItem[]> {
+  const body = { links };
+  return (await unwrap(api.POST('/api/v1/links/bulk', { ...inWorkspace(ws), body }))).results;
 }
 
 export async function updateLink(ws: string, id: number, body: LinkPatch): Promise<Link> {

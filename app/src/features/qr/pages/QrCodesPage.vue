@@ -206,6 +206,7 @@ const landingLead = computed(() =>
 );
 const TYPE_BLURB: Record<QrType, string> = {
   url: 'Send people to a web address. You can change it later.',
+  gs1_digital_link: 'Put a GS1 Digital Link on packaging, with the GTIN, batch and expiry date.',
   wifi: 'Let guests join your network without typing the password.',
   vcard: 'Share your name, phone and email in one scan.',
   phone: 'Start a phone call to your number.',

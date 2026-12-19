@@ -15,6 +15,7 @@ export type Link = S['LinkOut'];
 export type LinkPage = S['LinkPage'];
 export type LinkIn = S['LinkIn'];
 export type LinkPatch = S['LinkPatch'];
+export type BulkItem = S['BulkItem'];
 export type Qr = S['QrOut'];
 export type QrIn = S['QrIn'];
 export type QrPatch = S['QrPatch'];

@@ -1,11 +1,14 @@
 import { describe, expect, it, vi } from 'vitest';
 
+import type { BulkItem } from '@/api/types';
 import {
   backHalfOf,
   importBody,
   parseCsv,
   readImport,
+  resultsCsv,
   runImport,
+  type ImportRow,
 } from '@/features/links/importCsv';
 
 describe('parseCsv', () => {
@@ -51,6 +54,9 @@ describe('readImport', () => {
         title: 'Menu',
         backHalf: 'menu',
         tags: ['food', 'cafe'],
+        externalId: '',
+        ios: '',
+        android: '',
       },
       {
         line: 4,
@@ -58,6 +64,9 @@ describe('readImport', () => {
         title: 'የመስቀል ቅናሽ',
         backHalf: '',
         tags: ['holiday'],
+        externalId: '',
+        ios: '',
+        android: '',
       },
     ]);
   });
@@ -68,51 +77,103 @@ describe('readImport', () => {
   });
 });
 
+const row = (n: number, more: Partial<ImportRow> = {}): ImportRow => ({
+  line: n + 1,
+  destination: `example.com/${n}`,
+  title: '',
+  backHalf: `b${n}`,
+  tags: [],
+  externalId: '',
+  ios: '',
+  android: '',
+  ...more,
+});
+
 describe('importBody', () => {
-  const row = { line: 2, destination: 'example.com', title: '', backHalf: 'x', tags: [] };
   it('adds https and keeps the back-half only when asked', () => {
-    expect(importBody(row, true)).toEqual({ destination: 'https://example.com', back_half: 'x' });
-    expect(importBody(row, false)).toEqual({ destination: 'https://example.com' });
+    const body = { destination: 'https://example.com/1' };
+    expect(importBody(row(1), true)).toEqual({ ...body, back_half: 'b1' });
+    expect(importBody(row(1), false)).toEqual(body);
+  });
+
+  it('sends the reference and the phone destinations', () => {
+    const [r] = readImport('url,External ID,iOS URL,android\na.et,r-7,i.et,https://b.et').rows;
+    expect(importBody(r!, true)).toEqual({
+      destination: 'https://a.et',
+      external_id: 'r-7',
+      ios_destination: 'https://i.et',
+      android_destination: 'https://b.et',
+    });
   });
 });
 
-describe('runImport', () => {
-  const rows = [1, 2, 3].map((n) => ({
-    line: n + 1,
-    destination: `example.com/${n}`,
-    title: '',
-    backHalf: `b${n}`,
-    tags: [],
-  }));
+const made = (url: string) => ({ index: 0, status: 201, link: { short_url: url } }) as BulkItem;
+const refused = (status: number, error: string, message: string): BulkItem => ({
+  index: 0,
+  status,
+  error: { error, message },
+});
 
-  it('retries a taken back-half with a new one and reports other failures', async () => {
+describe('runImport', () => {
+  const rows = [row(1), row(2), row(3)];
+
+  it('retries taken back-halves with new ones and reports other failures', async () => {
     const create = vi
       .fn()
-      .mockRejectedValueOnce({ status: 409, message: 'taken' })
-      .mockResolvedValueOnce({})
-      .mockRejectedValueOnce({ status: 422, message: 'Destination has no host' })
-      .mockResolvedValueOnce({});
+      .mockResolvedValueOnce([
+        refused(409, 'alias_taken', 'taken'),
+        refused(422, 'url_invalid', 'Destination has no host'),
+        made('https://tolink.et/b3'),
+      ])
+      .mockResolvedValueOnce([made('https://tolink.et/new')]);
     const progress = vi.fn();
     const result = await runImport(rows, true, create, progress);
-    expect(result).toEqual({
+    expect(result).toMatchObject({
       created: 2,
       renamed: [{ line: 2, backHalf: 'b1' }],
       failed: [{ line: 3, reason: 'Destination has no host' }],
       stopped: null,
     });
-    expect(create).toHaveBeenNthCalledWith(2, { destination: 'https://example.com/1' });
+    expect(result.links.map((l) => l.line)).toEqual([2, 4]);
+    expect(create).toHaveBeenNthCalledWith(2, [{ destination: 'https://example.com/1' }]);
     expect(progress).toHaveBeenLastCalledWith(3);
   });
 
-  it('stops at the plan limit', async () => {
+  it('sends batches and stops at the plan limit', async () => {
+    const many = Array.from({ length: 250 }, (_, i) => row(i + 1));
     const create = vi
       .fn()
-      .mockResolvedValueOnce({})
-      .mockRejectedValueOnce({ status: 403, code: 'limit_reached', message: 'Plan limit' });
-    const result = await runImport(rows, false, create);
-    expect(result.created).toBe(1);
-    expect(result.stopped).toBe('Plan limit');
-    expect(result.failed.map((f) => f.line)).toEqual([3, 4]);
+      .mockImplementationOnce((b: unknown[]) => Promise.resolve(b.map(() => made('x'))))
+      .mockImplementationOnce((b: unknown[]) =>
+        Promise.resolve(
+          b.map((_, i) => (i < 20 ? made('x') : refused(403, 'limit_reached', 'Plan limit'))),
+        ),
+      );
+    const result = await runImport(many, false, create);
     expect(create).toHaveBeenCalledTimes(2);
+    expect(result).toMatchObject({ created: 120, stopped: 'Plan limit' });
+    expect(result.failed).toHaveLength(130);
+    expect(result.failed.at(-1)).toEqual({ line: 251, reason: 'Not imported: stopped' });
+  });
+
+  it('says to look first when a request got no answer', async () => {
+    const create = vi.fn().mockRejectedValue(new Error('Network down'));
+    const result = await runImport(rows, true, create);
+    expect(result.stopped).toBe('Network down');
+    expect(result.failed[0]!.reason).toMatch(/check Links/);
+  });
+});
+
+describe('resultsCsv', () => {
+  it('lists every row and disarms formulas', async () => {
+    const rows = [row(1, { title: '=1+1', externalId: 'r,1' }), row(2)];
+    const create = vi
+      .fn()
+      .mockResolvedValue([made('https://tolink.et/a'), refused(422, 'x', 'No host')]);
+    const csv = resultsCsv(rows, await runImport(rows, false, create));
+    expect(csv.split('\r\n').slice(1, 3)).toEqual([
+      `2,example.com/1,https://tolink.et/a,'=1+1,"r,1",created`,
+      '3,example.com/2,,,,No host',
+    ]);
   });
 });

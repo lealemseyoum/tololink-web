@@ -4,6 +4,14 @@ Pages is released with tololink-web since the move: its tag `v<version>` makes t
 (editor bundled) and the renderer and web images at that version. Entries up to 0.2.0 are
 tololink-pages releases.
 
+## 0.19.0 - 2026-12-19
+
+Needs ToloLink 0.14.0 (ADR 0016).
+
+- **Link form**: separate destinations for iPhone and Android, a switch that passes the short link's parameters on to the destination, and "Fill for SMS" for the UTM values. The link's page and Analytics → Devices show which destination visitors were sent to.
+- **Import** makes links 100 at a time instead of one by one, reads `external_id`, `ios_destination` and `android_destination` columns, and the results (with the new short links) can be downloaded as CSV.
+- **Product (GS1) QR codes**: a GTIN with its check digit checked while typing, batch, serial and expiry date, and the smallest size to print.
+
 ## 0.18.1 - 2026-12-19
 
 - The dashboard has a ToloLink browser icon (a placeholder design) instead of the framework's default one.

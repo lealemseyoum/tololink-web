@@ -6,6 +6,7 @@ import { useWorkspaceStore, wsKey } from '@/features/workspaces/store';
 
 import {
   createLink,
+  createLinks,
   deleteLink,
   getLink,
   listLinks,
@@ -49,6 +50,14 @@ export function useLinkMutations() {
     create: useMutation({
       mutationFn: (body: LinkIn) => createLink(ws(), body),
       onSuccess: () =>
+        Promise.all([
+          refresh(),
+          qc.invalidateQueries({ queryKey: wsKey(store.currentId, 'usage') }),
+        ]),
+    }),
+    createMany: useMutation({
+      mutationFn: (bodies: LinkIn[]) => createLinks(ws(), bodies),
+      onSettled: () =>
         Promise.all([
           refresh(),
           qc.invalidateQueries({ queryKey: wsKey(store.currentId, 'usage') }),

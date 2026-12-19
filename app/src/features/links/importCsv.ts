@@ -4,9 +4,10 @@
  * Exports differ in their column names, so columns are found by name, case and
  * spacing ignored: the long URL ("long_url", "Long URL", "destination", "url",
  * "original url"), the short link ("link", "short link", "short_url", "bitlink")
- * whose path becomes the back-half, "title" and "tags".
+ * whose path becomes the back-half, "title", "tags", "external_id", "ios_destination"
+ * and "android_destination".
  */
-import type { LinkIn } from '@/api/types';
+import type { BulkItem, Link, LinkIn } from '@/api/types';
 
 import { normalizeDestination } from './form';
 
@@ -61,6 +62,9 @@ const COLUMNS = {
   short: ['link', 'short link', 'short url', 'bitlink', 'custom link', 'shortlink'],
   title: ['title', 'name'],
   tags: ['tags', 'tag'],
+  externalId: ['external id', 'reference', 'recipient', 'customer id'],
+  ios: ['ios destination', 'ios url', 'ios'],
+  android: ['android destination', 'android url', 'android'],
 } as const;
 
 type Column = keyof typeof COLUMNS;
@@ -72,6 +76,10 @@ export interface ImportRow {
   title: string;
   backHalf: string;
   tags: string[];
+  /** The customer's own reference, such as a recipient or order number. */
+  externalId: string;
+  ios: string;
+  android: string;
 }
 
 export interface ParsedImport {
@@ -137,6 +145,9 @@ export function readImport(text: string): ParsedImport {
       title: cell('title').slice(0, 255),
       backHalf: backHalfOf(cell('short')),
       tags: splitTags(cell('tags')),
+      externalId: cell('externalId').slice(0, 100),
+      ios: cell('ios'),
+      android: cell('android'),
     });
   });
   return { rows, skipped, error: null };
@@ -147,58 +158,105 @@ export function importBody(row: ImportRow, keepBackHalf: boolean): LinkIn {
   const body: LinkIn = { destination: normalizeDestination(row.destination) };
   if (row.title) body.title = row.title;
   if (row.tags.length) body.tags = row.tags;
+  if (row.externalId) body.external_id = row.externalId;
+  if (row.ios) body.ios_destination = normalizeDestination(row.ios);
+  if (row.android) body.android_destination = normalizeDestination(row.android);
   if (keepBackHalf && row.backHalf) body.back_half = row.backHalf;
   return body;
 }
 
 export interface ImportResult {
   created: number;
+  /** The links made, with the line each came from. */
+  links: { line: number; link: Link }[];
   /** Rows created with a new back-half because theirs was taken. */
   renamed: { line: number; backHalf: string }[];
   failed: { line: number; reason: string }[];
-  /** Set when the import stopped early (plan limit or rate limit); the rest were not tried. */
+  /** Set when the import stopped early (plan limit, rate limit, no answer); the rest were not tried. */
   stopped: string | null;
 }
 
-interface ErrorLike {
-  status?: number;
-  code?: string;
-  message?: string;
-}
+/** Rows per request: small enough for a moving progress bar and the API's 1 MB body limit. */
+export const IMPORT_BATCH = 100;
+
+const isLimit = (item: BulkItem) => item.error?.error === 'limit_reached' || item.status === 429;
 
 /**
- * Create the rows one by one. A taken back-half is retried with a generated
- * one; a plan or rate limit stops the run, since every later row would fail too.
+ * Create the rows in batches. Taken back-halves are tried again with generated
+ * ones; a plan or rate limit stops the run, since every later row would fail too.
  */
 export async function runImport(
   rows: ImportRow[],
   keepBackHalf: boolean,
-  create: (body: LinkIn) => Promise<unknown>,
+  createMany: (bodies: LinkIn[]) => Promise<BulkItem[]>,
   onProgress: (done: number) => void = () => {},
 ): Promise<ImportResult> {
-  const result: ImportResult = { created: 0, renamed: [], failed: [], stopped: null };
-  for (const [i, row] of rows.entries()) {
+  const result: ImportResult = { created: 0, links: [], renamed: [], failed: [], stopped: null };
+  for (let start = 0; start < rows.length && !result.stopped; start += IMPORT_BATCH) {
+    let batch = rows.slice(start, start + IMPORT_BATCH);
+    const settle = (row: ImportRow, item: BulkItem | undefined) => {
+      if (item?.link) {
+        result.links.push({ line: row.line, link: item.link });
+        return true;
+      }
+      if (item && isLimit(item)) result.stopped = item.error?.message ?? 'Limit reached';
+      result.failed.push({ line: row.line, reason: item?.error?.message ?? 'No result' });
+      return false;
+    };
     try {
-      try {
-        await create(importBody(row, keepBackHalf));
-      } catch (err) {
-        if ((err as ErrorLike).status !== 409 || !keepBackHalf || !row.backHalf) throw err;
-        await create(importBody(row, false));
-        result.renamed.push({ line: row.line, backHalf: row.backHalf });
+      const items = await createMany(batch.map((r) => importBody(r, keepBackHalf)));
+      const taken = batch.filter((r, i) => {
+        if (keepBackHalf && r.backHalf && items[i]?.status === 409) return true;
+        settle(r, items[i]);
+        return false;
+      });
+      batch = taken;
+      if (taken.length) {
+        const again = await createMany(taken.map((r) => importBody(r, false)));
+        taken.forEach((r, i) => {
+          if (settle(r, again[i])) result.renamed.push({ line: r.line, backHalf: r.backHalf });
+        });
       }
-      result.created++;
     } catch (err) {
-      const e = err as ErrorLike;
-      if (e.code === 'limit_reached' || e.status === 429) {
-        result.stopped = e.message ?? 'Limit reached';
-        result.failed.push(
-          ...rows.slice(i).map((r) => ({ line: r.line, reason: 'Not imported: stopped' })),
-        );
-        break;
-      }
-      result.failed.push({ line: row.line, reason: e.message ?? String(err) });
+      // The whole request failed. Without an answer some of its links may exist all the same.
+      const e = err as { status?: number; message?: string };
+      result.stopped = e.message ?? String(err);
+      const reason = e.status
+        ? 'Not imported: stopped'
+        : 'No answer from the server: check Links before importing this line again';
+      result.failed.push(...batch.map((r) => ({ line: r.line, reason })));
     }
-    onProgress(i + 1);
+    const done = Math.min(start + IMPORT_BATCH, rows.length);
+    if (result.stopped) {
+      const reason = 'Not imported: stopped';
+      result.failed.push(...rows.slice(done).map((r) => ({ line: r.line, reason })));
+    }
+    onProgress(done);
   }
+  const byLine = (a: { line: number }, b: { line: number }) => a.line - b.line;
+  result.links.sort(byLine);
+  result.failed.sort(byLine);
+  result.created = result.links.length;
   return result;
+}
+
+/** A CSV cell; text that a spreadsheet would run as a formula gets a leading apostrophe. */
+function csvCell(value: string | number | null): string {
+  let v = String(value ?? '');
+  if (typeof value === 'string' && /^[=+\-@\t\r]/.test(v)) v = `'${v}`;
+  return /[",\r\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
+}
+
+/** What happened to every row, with the new short links, as a CSV file's text. */
+export function resultsCsv(rows: ImportRow[], result: ImportResult): string {
+  const links = new Map(result.links.map((x) => [x.line, x.link]));
+  const reasons = new Map(result.failed.map((x) => [x.line, x.reason]));
+  const lines = rows.map((r) => {
+    const link = links.get(r.line);
+    const status = link ? 'created' : (reasons.get(r.line) ?? '');
+    return [r.line, r.destination, link?.short_url ?? '', r.title, r.externalId, status];
+  });
+  const header = ['line', 'long_url', 'short_url', 'title', 'external_id', 'result'];
+  // The byte order mark makes Excel read Amharic as UTF-8.
+  return '\uFEFF' + [header, ...lines].map((l) => l.map(csvCell).join(',')).join('\r\n') + '\r\n';
 }

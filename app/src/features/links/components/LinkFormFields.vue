@@ -109,16 +109,91 @@
             </Button>
           </div>
         </FormField>
+        <Button
+          v-if="!hasAnyUtm"
+          type="button"
+          variant="outline"
+          size="sm"
+          class="justify-self-start"
+          data-test="utm-sms"
+          @click="fillSms"
+        >
+          <MessageSquare /> Fill for SMS
+        </Button>
         <FormField v-for="f in UTM_FIELDS" :key="f" #default="{ id }" :label="`utm_${f}`">
           <Input :id="id" v-model="model.utm[f]" maxlength="255" :data-test="`utm-${f}`" />
         </FormField>
       </CollapsibleContent>
     </Collapsible>
+
+    <Collapsible :default-open="hasPlatform" class="rounded-md border">
+      <CollapsibleTrigger as-child>
+        <button
+          type="button"
+          class="flex w-full items-center gap-2 p-3 text-left text-sm"
+          data-test="mobile-destinations"
+        >
+          <Smartphone class="size-4" />
+          <span class="flex-1">
+            <span class="block font-medium">iPhone and Android destinations</span>
+            <span class="text-muted-foreground block text-xs"
+              >Send phones to your app or its store page</span
+            >
+          </span>
+          <ChevronDown class="size-4 opacity-60" />
+        </button>
+      </CollapsibleTrigger>
+      <CollapsibleContent class="grid gap-3 border-t p-3">
+        <FormField
+          #default="{ id, invalid }"
+          label="iPhone and iPad (optional)"
+          :error="fieldError('ios_destination')"
+        >
+          <Input
+            :id="id"
+            v-model="model.iosDestination"
+            :placeholder="IOS_PLACEHOLDER"
+            maxlength="2048"
+            :aria-invalid="invalid"
+            data-test="ios-destination"
+          />
+        </FormField>
+        <FormField
+          #default="{ id, invalid }"
+          label="Android (optional)"
+          :error="fieldError('android_destination')"
+        >
+          <Input
+            :id="id"
+            v-model="model.androidDestination"
+            :placeholder="ANDROID_PLACEHOLDER"
+            maxlength="2048"
+            :aria-invalid="invalid"
+            data-test="android-destination"
+          />
+        </FormField>
+        <p class="text-muted-foreground text-xs">
+          Use a web address that your app opens (Universal Link or App Link) or its store page.
+          Everyone else goes to the destination URL.
+        </p>
+      </CollapsibleContent>
+    </Collapsible>
+
+    <label class="flex items-center gap-3 rounded-md border p-3 text-sm">
+      <span class="flex-1">
+        <span class="block font-medium">Pass parameters to the destination</span>
+        <span class="text-muted-foreground block text-xs">
+          Add <code>?order=7</code> to the short link and the destination gets it too. Parameters
+          the destination already has stay as they are.
+        </span>
+      </span>
+      <Switch v-model="model.forwardQuery" data-test="forward-query" />
+    </label>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ChevronDown, Tag, X } from '@lucide/vue';
+import { ChevronDown, MessageSquare, Smartphone, Tag, X } from '@lucide/vue';
 import { computed, ref } from 'vue';
 
 import type { ApiError } from '@/api/errors';
@@ -134,6 +209,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { Switch } from '@/components/ui/switch';
 
 import { UTM_FIELDS, type LinkForm } from '../form';
 import { useUtmTemplates } from '../queries';
@@ -151,6 +227,15 @@ const utmSummary = computed(() =>
     .join(', '),
 );
 
+/** The usual values of links in text messages; the campaign is the user's to name. */
+function fillSms() {
+  model.value.utm.source = 'sms';
+  model.value.utm.medium = 'sms';
+}
+const hasPlatform = computed(
+  () => !!(model.value.iosDestination || model.value.androidDestination),
+);
+
 function onTemplate(v: unknown) {
   const id = templates.value.find((t) => String(t.id) === String(v))?.id;
   model.value.utmTemplateId = id ?? null;
@@ -162,6 +247,8 @@ function fieldError(field: string): string | undefined {
 
 // Kept out of the template: vue-tsc mis-parses a `//` inside an attribute value.
 const URL_PLACEHOLDER = 'https://example.com/very/long/page';
+const IOS_PLACEHOLDER = 'https://apps.apple.com/app/id123456789';
+const ANDROID_PLACEHOLDER = 'https://play.google.com/store/apps/details?id=com.example';
 const localError = ref('');
 const destinationError = computed(() => localError.value || fieldError('destination'));
 /** Checks the required fields; shows the message under the field. */

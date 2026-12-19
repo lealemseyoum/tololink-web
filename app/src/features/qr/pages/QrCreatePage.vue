@@ -75,7 +75,7 @@
                       <Input :id="id" v-model="form.backHalf" maxlength="64" />
                     </FormField>
                   </template>
-                  <LinkPicker v-else v-model="form.linkId" :error="errors.link" />
+                  <LinkPicker v-else v-model="form.linkId" no-products :error="errors.link" />
                   <div class="text-muted-foreground text-xs">
                     Website codes are dynamic: they hold a short link, so you can change where they
                     lead after printing.
@@ -86,7 +86,33 @@
                   ref="contentFields"
                   v-model="form.content"
                   :type="form.type as ContentType"
+                  :only="productLink ? ['expiry'] : undefined"
                 />
+                <template v-if="form.type === 'gs1_digital_link'">
+                  <div v-if="productLink" class="text-sm" data-test="product-link">
+                    For the product link <b>{{ displayUrl(productLink.short_url) }}</b>.
+                  </div>
+                  <FormField
+                    v-else
+                    #default="{ id, invalid }"
+                    label="Destination URL"
+                    :error="errors.destination"
+                  >
+                    <Input
+                      :id="id"
+                      v-model="form.destination"
+                      :placeholder="URL_PLACEHOLDER"
+                      maxlength="2048"
+                      :aria-invalid="invalid"
+                      data-test="qr-destination"
+                    />
+                  </FormField>
+                  <div class="text-muted-foreground text-xs">
+                    A GS1 Digital Link code for packaging. Phones open your destination, which you
+                    can change after printing. The product details can't change. Before you rely on
+                    checkout scanning, test a printed code with your retailer.
+                  </div>
+                </template>
 
                 <FormField #default="{ id }" label="Title (optional)">
                   <Input :id="id" v-model="form.title" maxlength="255" data-test="qr-title" />
@@ -159,7 +185,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useValidation } from '@/composables/useValidation';
 import { notify } from '@/lib/dialogs';
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { errorMessage } from '@/api/errors';
@@ -168,6 +194,8 @@ import { useEntitlements, useUsage } from '@/features/billing/queries';
 import { remaining } from '@/features/home/home';
 import LinkPicker from '@/features/links/components/LinkPicker.vue';
 import { normalizeDestination } from '@/features/links/form';
+import { useLink } from '@/features/links/queries';
+import { displayUrl } from '@/shared/format';
 
 import QrContentFields from '../components/QrContentFields.vue';
 import QrDesignFields from '../components/QrDesignFields.vue';
@@ -212,13 +240,35 @@ function onTypeChange(value: unknown) {
   if (typeof value !== 'string' || !value) return; // a chosen type cannot be unchosen
   const type = value as QrType;
   form.value.type = type;
+  if (type === 'gs1_digital_link') form.value.linkMode = 'new';
   form.value.content = defaultContent(type);
 }
+
+// Opened for a link: a product link takes a product code, whose details come from the link.
+const wantedLink = useLink(() => (Number.isInteger(linkId) && linkId > 0 ? linkId : null));
+const productLink = computed(() => {
+  const link = wantedLink.data.value;
+  return link?.kind === 'gs1' && form.value.linkMode === 'existing' && form.value.linkId === link.id
+    ? link
+    : null;
+});
+watch(productLink, (link) => {
+  if (!link) return;
+  form.value.type = 'gs1_digital_link';
+  form.value.content = { expiry: '' };
+});
 
 /** Checks the code's details (step 1); shows the messages under the fields. */
 function validateDetails(): boolean {
   const f = form.value;
-  if (f.type !== 'url') return contentFields.value?.validate() ?? true;
+  if (f.type !== 'url') {
+    const contentOk = contentFields.value?.validate() ?? true;
+    const needsUrl = f.type === 'gs1_digital_link' && !productLink.value;
+    const urlOk = validate({
+      destination: needsUrl && !f.destination.trim() && 'Enter the website address',
+    });
+    return contentOk && urlOk;
+  }
   return validate({
     destination: f.linkMode === 'new' && !f.destination.trim() && 'Enter the website address',
     link: f.linkMode === 'existing' && f.linkId == null && 'Choose a link',
